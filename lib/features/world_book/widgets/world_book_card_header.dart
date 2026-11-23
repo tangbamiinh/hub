@@ -116,14 +116,13 @@ class WorldBookCardHeader extends StatelessWidget {
       ),
     );
 
+    final count = Text(
+      '${book.enabledEntryCount}/${book.entries.length}',
+      style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+    );
     final heading = <Widget>[
       Expanded(child: wrapTitle?.call(titleRow) ?? titleRow),
       const SizedBox(width: 6),
-      Text(
-        '${book.enabledEntryCount}/${book.entries.length}',
-        style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
-      ),
-      const SizedBox(width: 4),
     ];
     final actions = <Widget>[
       if (selected != null)
@@ -180,13 +179,23 @@ class WorldBookCardHeader extends StatelessWidget {
         final stackActions =
             selected == null &&
             constraints.maxWidth < 300 + (countSize - 12).clamp(0, 36);
-        if (!stackActions) return Row(children: [...heading, ...actions]);
+        if (!stackActions) {
+          return Row(
+            children: [...heading, count, const SizedBox(width: 4), ...actions],
+          );
+        }
+        // Once the actions move to their own line the count has to travel with
+        // them: left on the title line it reads as part of the heading and no
+        // longer lines up with the buttons it summarises.
         return Column(
           children: [
             Row(children: heading),
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: Wrap(children: actions),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [count, const SizedBox(width: 4), ...actions],
+              ),
             ),
           ],
         );
