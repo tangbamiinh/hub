@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
+import 'package:record/record.dart';
 
 import '../../../core/providers/asr_provider.dart';
 import '../../../core/providers/settings_provider.dart';
@@ -701,17 +704,42 @@ class _AsrEditorState extends State<_AsrEditor> {
   Future<void> _checkSystem() async {
     if (_checkingSystem) return;
     setState(() => _checkingSystem = true);
-    bool available;
-    try {
-      available = await widget.checkSystemAvailability();
-    } catch (_) {
-      available = false;
+    var available = await _probeSystem();
+    if (!available) {
+      // A denied RECORD_AUDIO makes the system recognizer report itself
+      // unavailable without saying why, which leaves Add disabled with no way
+      // to reach the permission prompt from this screen. Ask for the
+      // microphone and probe again before declaring it unavailable.
+      if (await _requestMicrophoneAccess()) available = await _probeSystem();
     }
     if (!mounted) return;
     setState(() {
       _checkingSystem = false;
       _systemAvailable = available;
     });
+  }
+
+  Future<bool> _probeSystem() async {
+    try {
+      return await widget.checkSystemAvailability();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> _requestMicrophoneAccess() async {
+    if (defaultTargetPlatform != TargetPlatform.android &&
+        defaultTargetPlatform != TargetPlatform.iOS) {
+      return false;
+    }
+    final recorder = AudioRecorder();
+    try {
+      return await recorder.hasPermission();
+    } catch (_) {
+      return false;
+    } finally {
+      await recorder.dispose();
+    }
   }
 
   void _selectKind(AsrServiceKind kind) {
