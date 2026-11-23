@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:video_player/video_player.dart';
 
 import 'package:Kelivo/core/models/media_provider.dart';
 import 'package:Kelivo/features/chat/widgets/media_tool_content.dart';
@@ -128,6 +129,58 @@ void main() {
     );
 
     expect(find.textContaining('no longer available'), findsNWidgets(2));
+  });
+
+  testWidgets('a video poster offers playback instead of an external handoff', (
+    tester,
+  ) async {
+    final videoPath = '${tempDir.path}/clip.mp4';
+    File(videoPath).writeAsBytesSync(const [0, 0, 0, 24, 102, 116, 121, 112]);
+
+    await tester.pumpWidget(
+      _wrap(
+        MediaToolContent(
+          result: _result(
+            status: 'succeeded',
+            outputs: [_output(videoPath, MediaKind.video)],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('clip.mp4'), findsOneWidget);
+    expect(find.textContaining('Tap to play'), findsOneWidget);
+    expect(find.textContaining('30s'), findsOneWidget);
+    // Nothing has been decoded yet: the poster is the resting state.
+    expect(find.byType(VideoPlayer), findsNothing);
+  });
+
+  testWidgets('a video that cannot be decoded falls back to an error note', (
+    tester,
+  ) async {
+    final videoPath = '${tempDir.path}/broken.mp4';
+    File(videoPath).writeAsBytesSync(const [0, 0, 0, 24, 102, 116, 121, 112]);
+
+    await tester.pumpWidget(
+      _wrap(
+        MediaToolContent(
+          result: _result(
+            status: 'succeeded',
+            outputs: [_output(videoPath, MediaKind.video)],
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('broken.mp4'));
+    // The loading spinner animates, so settle a fixed number of frames instead
+    // of waiting for quiescence.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // No platform video backend in widget tests, so the tap must fail softly.
+    expect(tester.takeException(), isNull);
+    expect(find.byType(VideoPlayer), findsNothing);
   });
 
   testWidgets('a truncated track is labelled', (tester) async {

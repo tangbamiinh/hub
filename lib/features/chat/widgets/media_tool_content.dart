@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:open_filex/open_filex.dart';
 
 import '../../../core/models/media_provider.dart';
 import '../../../icons/lucide_adapter.dart';
@@ -9,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/audio_clip_player.dart';
 import '../../../theme/app_font_weights.dart';
 import '../pages/image_viewer_page.dart';
+import 'media_video_tile.dart';
 
 /// Renders one media tool result inline in the timeline.
 ///
@@ -69,7 +69,7 @@ class MediaToolContent extends StatelessWidget {
         case MediaKind.image:
           children.add(_ImageOutput(output: output, hide: hideImages));
         case MediaKind.video:
-          children.add(_FileTile(output: output, icon: Lucide.FileVideo));
+          children.add(MediaVideoTile(output: output));
         case MediaKind.music:
           children.add(_AudioTile(output: output));
       }
@@ -180,72 +180,6 @@ class _AudioTile extends StatelessWidget {
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FileTile extends StatelessWidget {
-  const _FileTile({required this.output, required this.icon});
-
-  final MediaOutput output;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final cs = theme.colorScheme;
-    if (!File(output.path).existsSync()) {
-      return _MissingFile(kind: output.kind);
-    }
-    final name = output.path.split('/').last;
-    final seconds = output.durationMs == null
-        ? null
-        : (output.durationMs! / 1000).round();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Material(
-        color: cs.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () => OpenFilex.open(output.path, type: output.mime),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Row(
-              children: [
-                Icon(icon, size: 20, color: cs.primary),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: AppFontWeights.medium,
-                        ),
-                      ),
-                      Text(
-                        [
-                          l10n.mediaToolOpenVideo,
-                          if (seconds != null) '${seconds}s',
-                        ].join(' · '),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(Lucide.Play, size: 18, color: cs.primary),
-              ],
-            ),
-          ),
         ),
       ),
     );
