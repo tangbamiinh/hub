@@ -51,3 +51,31 @@ Termux PRoot runtime from `dependencies/termux/*.tar.xz` — no network needed.
 git fetch https://github.com/chevey339/kelivo.git master
 git rebase FETCH_HEAD     # branch minh
 ```
+
+## Migrating chat history from another app
+
+`tool/rikkahub_import.py <rikka_hub.db> <kelivo.db>` converts a RikkaHub
+backup DB into this app's schema (`conversation_rows` / `message_rows` /
+`message_part_rows`). It only INSERTs — the target must be a DB the app itself
+created (schema v5), because the DDL is drift-generated.
+
+Procedure, all on-device (no root):
+
+1. RikkaHub → Settings → Data Backup → Export to File (writes a zip to
+   `/sdcard/Download`). Pull + unzip it; `rikka_hub.db` is inside.
+2. Get a Kelivo DB to seed: launch the app once so it creates
+   `app_flutter/kelivo.db`, then read it back. `adb shell run-as` only works on
+   a debuggable build — but **`isDebuggable = true` on a release/AOT build
+   aborts at startup** (`dart.cc: 799 unreachable code`, SIGABRT), so the
+   release APK cannot be used for this. Either ship a debug build signed with
+   the fork key, or restore a DB that came out of the app's own backup.
+3. Run the converter with `--assistant-id <id>` (find ids in `assistant_rows`).
+4. Push the file back over `app_flutter/kelivo.db` **after deleting
+   `kelivo.db-wal` / `kelivo.db-shm`**, then relaunch.
+
+Carried over: conversations, titles, timestamps, roles, text, reasoning
+(renders as the "Deep Thinking" block), tool calls (`{"id","name",
+"arguments","content","server"}` → native tool rows), token usage.
+Not carried over: attachments/media, RikkaHub assistants, providers, memory
+files, world books, workspace state.
+
