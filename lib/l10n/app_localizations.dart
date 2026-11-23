@@ -172,6 +172,192 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 result} other{{count} results}}'**
   String settingsSearchResultCount(int count);
 
+  /// Settings row label opening the media generation (image/video/music providers) page.
+  ///
+  /// In en, this message translates to:
+  /// **'Media generation'**
+  String get settingsPageMediaGeneration;
+
+  /// Title of the media generation settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Media generation'**
+  String get mediaGenerationTitle;
+
+  /// Explains that this page configures providers for in-chat image, video and music generation.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure providers for in-chat image, video and music generation. Each assistant can switch the three tools on or off separately.'**
+  String get mediaGenerationSubtitle;
+
+  /// Label for the image generation kind, used as a section header and menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get mediaKindImage;
+
+  /// Label for the video generation kind, used as a section header and menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get mediaKindVideo;
+
+  /// Label for the music generation kind, used as a section header and menu item.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get mediaKindMusic;
+
+  /// Button that adds a new media provider; also the sheet title when creating one.
+  ///
+  /// In en, this message translates to:
+  /// **'Add provider'**
+  String get mediaAddProvider;
+
+  /// Form field label for a provider's display name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get mediaProviderName;
+
+  /// Form field label for the provider protocol/adapter type (e.g. openai, aliyun).
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get mediaProviderType;
+
+  /// Form field label for the provider API base URL.
+  ///
+  /// In en, this message translates to:
+  /// **'Base URL'**
+  String get mediaProviderBaseUrl;
+
+  /// Form field label for the provider API key.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get mediaProviderApiKey;
+
+  /// Form field label for the model id sent to the provider.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get mediaProviderModel;
+
+  /// Form field label for the default aspect ratio used when the model does not pass one.
+  ///
+  /// In en, this message translates to:
+  /// **'Default aspect ratio'**
+  String get mediaProviderAspectRatio;
+
+  /// Form field label for the default resolution (pixels for images, a short-edge tier such as 720P for video).
+  ///
+  /// In en, this message translates to:
+  /// **'Default resolution'**
+  String get mediaProviderResolution;
+
+  /// Form field label for the default clip or track duration in seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Default duration (seconds)'**
+  String get mediaProviderDuration;
+
+  /// Switch label that enables or disables one media provider.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get mediaProviderEnabled;
+
+  /// Button that deletes the provider being edited.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete provider'**
+  String get mediaProviderDelete;
+
+  /// Button that saves the media provider form.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get mediaSave;
+
+  /// Button that dismisses the media provider form without saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get mediaCancel;
+
+  /// Inline validation message shown when required provider fields are empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, base URL, API key and model are required.'**
+  String get mediaValidationRequired;
+
+  /// Title on a media tool card when the server-side job has not finished yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Still generating'**
+  String get mediaToolRunningTitle;
+
+  /// Explains that the server is still rendering the job and it may complete after the message.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is still working on this job. It may finish after this message.'**
+  String get mediaToolRunningBody;
+
+  /// Title on a media tool card when generation failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Generation failed'**
+  String get mediaToolFailedTitle;
+
+  /// Placeholder shown instead of a generated image when the user hides tool-result images.
+  ///
+  /// In en, this message translates to:
+  /// **'Image generated (tool-result images are hidden)'**
+  String get mediaToolImageHidden;
+
+  /// Shown when a previously generated media file no longer exists on disk.
+  ///
+  /// In en, this message translates to:
+  /// **'File is no longer available'**
+  String get mediaToolFileMissing;
+
+  /// Hint on a video tile that tapping opens the system player; followed by the clip length.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to play'**
+  String get mediaToolOpenVideo;
+
+  /// Shown under a generated track when the server cut it shorter than requested.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cut this track short.'**
+  String get mediaToolTruncated;
+
+  /// Subtitle under the three media tool toggles in an assistant's local tools tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate media from the conversation'**
+  String get assistantLocalToolsMediaSection;
+
+  /// Local tool toggle title for image generation.
+  ///
+  /// In en, this message translates to:
+  /// **'Image generation'**
+  String get assistantMediaImageTool;
+
+  /// Local tool toggle title for video generation.
+  ///
+  /// In en, this message translates to:
+  /// **'Video generation'**
+  String get assistantMediaVideoTool;
+
+  /// Local tool toggle title for music generation.
+  ///
+  /// In en, this message translates to:
+  /// **'Music generation'**
+  String get assistantMediaMusicTool;
+
   /// Sample greeting string with no caller in the supplied source; likely a demo or template localization entry.
   ///
   /// In en, this message translates to:
@@ -30971,6 +31157,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear group selection'**
   String get worldBookGroupClearSelection;
+
+  /// Shown under the image generation toggle in the assistant local tools tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw an image from a prompt and show it in the chat.'**
+  String get assistantMediaImageToolSubtitle;
+
+  /// Shown under the video generation toggle in the assistant local tools tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Render a short clip from a prompt. Takes minutes on local GPUs.'**
+  String get assistantMediaVideoToolSubtitle;
+
+  /// Shown under the music generation toggle in the assistant local tools tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Compose a short track from a style and optional lyrics.'**
+  String get assistantMediaMusicToolSubtitle;
+
+  /// Tooltip and action label for probing a media provider without generating anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Test credentials'**
+  String get mediaProviderTest;
 }
 
 class _AppLocalizationsDelegate

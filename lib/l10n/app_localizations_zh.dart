@@ -44,6 +44,99 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settingsPageMediaGeneration => '媒体生成';
+
+  @override
+  String get mediaGenerationTitle => '媒体生成';
+
+  @override
+  String get mediaGenerationSubtitle => '配置聊天内图像、视频与音乐生成所用的服务商。每个助手可分别开启这三个工具。';
+
+  @override
+  String get mediaKindImage => '图像';
+
+  @override
+  String get mediaKindVideo => '视频';
+
+  @override
+  String get mediaKindMusic => '音乐';
+
+  @override
+  String get mediaAddProvider => '添加服务商';
+
+  @override
+  String get mediaProviderName => '名称';
+
+  @override
+  String get mediaProviderType => '类型';
+
+  @override
+  String get mediaProviderBaseUrl => '接口地址';
+
+  @override
+  String get mediaProviderApiKey => '接口密钥';
+
+  @override
+  String get mediaProviderModel => '模型';
+
+  @override
+  String get mediaProviderAspectRatio => '默认画面比例';
+
+  @override
+  String get mediaProviderResolution => '默认分辨率';
+
+  @override
+  String get mediaProviderDuration => '默认时长（秒）';
+
+  @override
+  String get mediaProviderEnabled => '启用';
+
+  @override
+  String get mediaProviderDelete => '删除服务商';
+
+  @override
+  String get mediaSave => '保存';
+
+  @override
+  String get mediaCancel => '取消';
+
+  @override
+  String get mediaValidationRequired => '名称、接口地址、接口密钥与模型均为必填。';
+
+  @override
+  String get mediaToolRunningTitle => '仍在生成';
+
+  @override
+  String get mediaToolRunningBody => '服务端仍在处理该任务，可能在本条消息之后才完成。';
+
+  @override
+  String get mediaToolFailedTitle => '生成失败';
+
+  @override
+  String get mediaToolImageHidden => '已生成图像（工具结果图片已隐藏）';
+
+  @override
+  String get mediaToolFileMissing => '文件已不可用';
+
+  @override
+  String get mediaToolOpenVideo => '点击播放';
+
+  @override
+  String get mediaToolTruncated => '服务端截短了该曲目。';
+
+  @override
+  String get assistantLocalToolsMediaSection => '在对话中生成媒体内容';
+
+  @override
+  String get assistantMediaImageTool => '图像生成';
+
+  @override
+  String get assistantMediaVideoTool => '视频生成';
+
+  @override
+  String get assistantMediaMusicTool => '音乐生成';
+
+  @override
   String get helloWorld => '你好，世界！';
 
   @override
@@ -16737,6 +16830,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get worldBookGroupClearSelection => '清空本组勾选';
+
+  @override
+  String get assistantMediaImageToolSubtitle => '按提示词生成图片并显示在对话中。';
+
+  @override
+  String get assistantMediaVideoToolSubtitle => '按提示词渲染短视频，本地 GPU 需要几分钟。';
+
+  @override
+  String get assistantMediaMusicToolSubtitle => '按风格和可选歌词创作一段短音乐。';
+
+  @override
+  String get mediaProviderTest => '测试凭据';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -16777,6 +16882,99 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String settingsSearchResultCount(int count) {
     return '找到 $count 项设置';
   }
+
+  @override
+  String get settingsPageMediaGeneration => '媒体生成';
+
+  @override
+  String get mediaGenerationTitle => '媒体生成';
+
+  @override
+  String get mediaGenerationSubtitle => '配置聊天内图像、视频与音乐生成所用的服务商。每个助手可分别开启这三个工具。';
+
+  @override
+  String get mediaKindImage => '图像';
+
+  @override
+  String get mediaKindVideo => '视频';
+
+  @override
+  String get mediaKindMusic => '音乐';
+
+  @override
+  String get mediaAddProvider => '添加服务商';
+
+  @override
+  String get mediaProviderName => '名称';
+
+  @override
+  String get mediaProviderType => '类型';
+
+  @override
+  String get mediaProviderBaseUrl => '接口地址';
+
+  @override
+  String get mediaProviderApiKey => '接口密钥';
+
+  @override
+  String get mediaProviderModel => '模型';
+
+  @override
+  String get mediaProviderAspectRatio => '默认画面比例';
+
+  @override
+  String get mediaProviderResolution => '默认分辨率';
+
+  @override
+  String get mediaProviderDuration => '默认时长（秒）';
+
+  @override
+  String get mediaProviderEnabled => '启用';
+
+  @override
+  String get mediaProviderDelete => '删除服务商';
+
+  @override
+  String get mediaSave => '保存';
+
+  @override
+  String get mediaCancel => '取消';
+
+  @override
+  String get mediaValidationRequired => '名称、接口地址、接口密钥与模型均为必填。';
+
+  @override
+  String get mediaToolRunningTitle => '仍在生成';
+
+  @override
+  String get mediaToolRunningBody => '服务端仍在处理该任务，可能在本条消息之后才完成。';
+
+  @override
+  String get mediaToolFailedTitle => '生成失败';
+
+  @override
+  String get mediaToolImageHidden => '已生成图像（工具结果图片已隐藏）';
+
+  @override
+  String get mediaToolFileMissing => '文件已不可用';
+
+  @override
+  String get mediaToolOpenVideo => '点击播放';
+
+  @override
+  String get mediaToolTruncated => '服务端截短了该曲目。';
+
+  @override
+  String get assistantLocalToolsMediaSection => '在对话中生成媒体内容';
+
+  @override
+  String get assistantMediaImageTool => '图像生成';
+
+  @override
+  String get assistantMediaVideoTool => '视频生成';
+
+  @override
+  String get assistantMediaMusicTool => '音乐生成';
 
   @override
   String get helloWorld => '你好，世界！';
@@ -22033,7 +22231,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get aboutPageKelivoSearchAlreadyUnlocked => '这扇门你已经推开过了。';
 
   @override
-  String get aboutPageAppName => 'Kelivo';
+  String get aboutPageAppName => 'Hub';
+
+  @override
+  String get aboutPageDeveloper => '开发者';
 
   @override
   String get aboutPageAppDescription => '开源AI 助手';
@@ -33469,6 +33670,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get worldBookGroupClearSelection => '清空本组勾选';
+
+  @override
+  String get assistantMediaImageToolSubtitle => '按提示词生成图片并显示在对话中。';
+
+  @override
+  String get assistantMediaVideoToolSubtitle => '按提示词渲染短视频，本地 GPU 需要几分钟。';
+
+  @override
+  String get assistantMediaMusicToolSubtitle => '按风格和可选歌词创作一段短音乐。';
+
+  @override
+  String get mediaProviderTest => '测试凭据';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -33509,6 +33722,99 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String settingsSearchResultCount(int count) {
     return '找到 $count 項設定';
   }
+
+  @override
+  String get settingsPageMediaGeneration => '媒體生成';
+
+  @override
+  String get mediaGenerationTitle => '媒體生成';
+
+  @override
+  String get mediaGenerationSubtitle => '設定聊天內圖像、影片與音樂生成所用的服務商。每個助手可分別開啟這三個工具。';
+
+  @override
+  String get mediaKindImage => '圖像';
+
+  @override
+  String get mediaKindVideo => '影片';
+
+  @override
+  String get mediaKindMusic => '音樂';
+
+  @override
+  String get mediaAddProvider => '新增服務商';
+
+  @override
+  String get mediaProviderName => '名稱';
+
+  @override
+  String get mediaProviderType => '類型';
+
+  @override
+  String get mediaProviderBaseUrl => '介面位址';
+
+  @override
+  String get mediaProviderApiKey => '介面金鑰';
+
+  @override
+  String get mediaProviderModel => '模型';
+
+  @override
+  String get mediaProviderAspectRatio => '預設畫面比例';
+
+  @override
+  String get mediaProviderResolution => '預設解析度';
+
+  @override
+  String get mediaProviderDuration => '預設時長（秒）';
+
+  @override
+  String get mediaProviderEnabled => '啟用';
+
+  @override
+  String get mediaProviderDelete => '刪除服務商';
+
+  @override
+  String get mediaSave => '儲存';
+
+  @override
+  String get mediaCancel => '取消';
+
+  @override
+  String get mediaValidationRequired => '名稱、介面位址、介面金鑰與模型均為必填。';
+
+  @override
+  String get mediaToolRunningTitle => '仍在生成';
+
+  @override
+  String get mediaToolRunningBody => '伺服端仍在處理該任務，可能在本則訊息之後才完成。';
+
+  @override
+  String get mediaToolFailedTitle => '生成失敗';
+
+  @override
+  String get mediaToolImageHidden => '已生成圖像（工具結果圖片已隱藏）';
+
+  @override
+  String get mediaToolFileMissing => '檔案已無法使用';
+
+  @override
+  String get mediaToolOpenVideo => '點擊播放';
+
+  @override
+  String get mediaToolTruncated => '伺服端截短了該曲目。';
+
+  @override
+  String get assistantLocalToolsMediaSection => '在對話中生成媒體內容';
+
+  @override
+  String get assistantMediaImageTool => '圖像生成';
+
+  @override
+  String get assistantMediaVideoTool => '影片生成';
+
+  @override
+  String get assistantMediaMusicTool => '音樂生成';
 
   @override
   String get helloWorld => '你好，世界！';
@@ -38779,7 +39085,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get aboutPageKelivoSearchAlreadyUnlocked => '這扇門你已經推開過了。';
 
   @override
-  String get aboutPageAppName => 'Kelivo';
+  String get aboutPageAppName => 'Hub';
+
+  @override
+  String get aboutPageDeveloper => '開發者';
 
   @override
   String get aboutPageAppDescription => '開源 AI 助理';
@@ -50252,4 +50561,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get worldBookGroupClearSelection => '清空本組勾選';
+
+  @override
+  String get assistantMediaImageToolSubtitle => '依提示詞生成圖片並顯示在對話中。';
+
+  @override
+  String get assistantMediaVideoToolSubtitle => '依提示詞渲染短片，本地 GPU 需要幾分鐘。';
+
+  @override
+  String get assistantMediaMusicToolSubtitle => '依風格與可選歌詞創作一段短音樂。';
+
+  @override
+  String get mediaProviderTest => '測試憑證';
 }

@@ -41,7 +41,8 @@ void main() {
     );
     await callback.close();
 
-    expect(callback.redirectUri.scheme, 'psyche.kelivo');
+    // The Hub fork registers its own scheme so both apps can coexist.
+    expect(callback.redirectUri.scheme, 'minh.kelivo');
     expect(callback.redirectUri.host, 'mcp-oauth-callback');
     expect(callback.redirectUri.pathSegments, hasLength(1));
     expect(callback.redirectUri.hasQuery, isFalse);

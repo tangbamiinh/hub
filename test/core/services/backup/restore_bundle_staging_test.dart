@@ -742,6 +742,14 @@ void main() {
         final manifest = jsonDecode(await file.readAsString()) as Map;
         manifest['formatVersion'] = 2;
         manifest.remove('assetRoots');
+        // A v1.3.0 candidate never carried `media`; drop the directory the
+        // current stager created so the fixture matches what that app wrote.
+        final legacyMedia = Directory(
+          p.join(staged.payloadDirectory.path, 'media'),
+        );
+        if (legacyMedia.existsSync()) {
+          legacyMedia.deleteSync(recursive: true);
+        }
         final originalBytes = utf8.encode(jsonEncode(manifest));
         await file.writeAsBytes(originalBytes, flush: true);
         final hash = sha256.convert(originalBytes).toString();

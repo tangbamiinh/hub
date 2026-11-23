@@ -10,6 +10,37 @@
   "settingsSearchNoResults": "No settings found",
   "settingsSearchNoResultsHint": "Try a different name or a shorter keyword.",
   "settingsSearchResultCount": "{count, plural, =1{1 result} other{{count} results}}",
+  "settingsPageMediaGeneration": "Media generation",
+  "mediaGenerationTitle": "Media generation",
+  "mediaGenerationSubtitle": "Configure providers for in-chat image, video and music generation. Each assistant can switch the three tools on or off separately.",
+  "mediaKindImage": "Image",
+  "mediaKindVideo": "Video",
+  "mediaKindMusic": "Music",
+  "mediaAddProvider": "Add provider",
+  "mediaProviderName": "Name",
+  "mediaProviderType": "Type",
+  "mediaProviderBaseUrl": "Base URL",
+  "mediaProviderApiKey": "API key",
+  "mediaProviderModel": "Model",
+  "mediaProviderAspectRatio": "Default aspect ratio",
+  "mediaProviderResolution": "Default resolution",
+  "mediaProviderDuration": "Default duration (seconds)",
+  "mediaProviderEnabled": "Enabled",
+  "mediaProviderDelete": "Delete provider",
+  "mediaSave": "Save",
+  "mediaCancel": "Cancel",
+  "mediaValidationRequired": "Name, base URL, API key and model are required.",
+  "mediaToolRunningTitle": "Still generating",
+  "mediaToolRunningBody": "The server is still working on this job. It may finish after this message.",
+  "mediaToolFailedTitle": "Generation failed",
+  "mediaToolImageHidden": "Image generated (tool-result images are hidden)",
+  "mediaToolFileMissing": "File is no longer available",
+  "mediaToolOpenVideo": "Tap to play",
+  "mediaToolTruncated": "The server cut this track short.",
+  "assistantLocalToolsMediaSection": "Generate media from the conversation",
+  "assistantMediaImageTool": "Image generation",
+  "assistantMediaVideoTool": "Video generation",
+  "assistantMediaMusicTool": "Music generation",
   "@settingsSearchResultCount": {
     "placeholders": {
       "count": {
@@ -757,12 +788,23 @@
   "backupArchiveFileSizeLimit": "The backup file “{name}” exceeds the per-file limit of {limit}.",
   "@backupArchiveFileSizeLimit": {
     "description": "Backup export or restore error. {name} is a file path inside the ZIP and {limit} is the formatted maximum supported uncompressed size of one file.",
-    "placeholders": {"name": {"type": "String"}, "limit": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
   },
   "backupArchiveTotalSizeLimit": "The uncompressed backup exceeds the {limit} limit.",
   "@backupArchiveTotalSizeLimit": {
     "description": "Error when the combined file sizes in a backup ZIP exceed the supported uncompressed total. {limit} is the formatted maximum size.",
-    "placeholders": {"limit": {"type": "String"}}
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
   },
   "backupPageFilesLabel": "Files and Images",
   "backupPageSettingsSaveFailed": "Could not save the backup settings. Please try again.",
@@ -23004,5 +23046,114 @@
   "worldBookGroupClearSelection": "Clear group selection",
   "@worldBookGroupClearSelection": {
     "description": "Action in the chat World Book picker to deselect all books in this folder for the current chat or assistant."
+  },
+  "@settingsPageMediaGeneration": {
+    "description": "Settings row label opening the media generation (image/video/music providers) page."
+  },
+  "@mediaGenerationTitle": {
+    "description": "Title of the media generation settings page."
+  },
+  "@mediaGenerationSubtitle": {
+    "description": "Explains that this page configures providers for in-chat image, video and music generation."
+  },
+  "@mediaKindImage": {
+    "description": "Label for the image generation kind, used as a section header and menu item."
+  },
+  "@mediaKindVideo": {
+    "description": "Label for the video generation kind, used as a section header and menu item."
+  },
+  "@mediaKindMusic": {
+    "description": "Label for the music generation kind, used as a section header and menu item."
+  },
+  "@mediaAddProvider": {
+    "description": "Button that adds a new media provider; also the sheet title when creating one."
+  },
+  "@mediaProviderName": {
+    "description": "Form field label for a provider's display name."
+  },
+  "@mediaProviderType": {
+    "description": "Form field label for the provider protocol/adapter type (e.g. openai, aliyun)."
+  },
+  "@mediaProviderBaseUrl": {
+    "description": "Form field label for the provider API base URL."
+  },
+  "@mediaProviderApiKey": {
+    "description": "Form field label for the provider API key."
+  },
+  "@mediaProviderModel": {
+    "description": "Form field label for the model id sent to the provider."
+  },
+  "@mediaProviderAspectRatio": {
+    "description": "Form field label for the default aspect ratio used when the model does not pass one."
+  },
+  "@mediaProviderResolution": {
+    "description": "Form field label for the default resolution (pixels for images, a short-edge tier such as 720P for video)."
+  },
+  "@mediaProviderDuration": {
+    "description": "Form field label for the default clip or track duration in seconds."
+  },
+  "@mediaProviderEnabled": {
+    "description": "Switch label that enables or disables one media provider."
+  },
+  "@mediaProviderDelete": {
+    "description": "Button that deletes the provider being edited."
+  },
+  "@mediaSave": {
+    "description": "Button that saves the media provider form."
+  },
+  "@mediaCancel": {
+    "description": "Button that dismisses the media provider form without saving."
+  },
+  "@mediaValidationRequired": {
+    "description": "Inline validation message shown when required provider fields are empty."
+  },
+  "@mediaToolRunningTitle": {
+    "description": "Title on a media tool card when the server-side job has not finished yet."
+  },
+  "@mediaToolRunningBody": {
+    "description": "Explains that the server is still rendering the job and it may complete after the message."
+  },
+  "@mediaToolFailedTitle": {
+    "description": "Title on a media tool card when generation failed."
+  },
+  "@mediaToolImageHidden": {
+    "description": "Placeholder shown instead of a generated image when the user hides tool-result images."
+  },
+  "@mediaToolFileMissing": {
+    "description": "Shown when a previously generated media file no longer exists on disk."
+  },
+  "@mediaToolOpenVideo": {
+    "description": "Hint on a video tile that tapping opens the system player; followed by the clip length."
+  },
+  "@mediaToolTruncated": {
+    "description": "Shown under a generated track when the server cut it shorter than requested."
+  },
+  "@assistantLocalToolsMediaSection": {
+    "description": "Subtitle under the three media tool toggles in an assistant's local tools tab."
+  },
+  "@assistantMediaImageTool": {
+    "description": "Local tool toggle title for image generation."
+  },
+  "@assistantMediaVideoTool": {
+    "description": "Local tool toggle title for video generation."
+  },
+  "@assistantMediaMusicTool": {
+    "description": "Local tool toggle title for music generation."
+  },
+  "assistantMediaImageToolSubtitle": "Draw an image from a prompt and show it in the chat.",
+  "assistantMediaVideoToolSubtitle": "Render a short clip from a prompt. Takes minutes on local GPUs.",
+  "assistantMediaMusicToolSubtitle": "Compose a short track from a style and optional lyrics.",
+  "@assistantMediaImageToolSubtitle": {
+    "description": "Shown under the image generation toggle in the assistant local tools tab."
+  },
+  "@assistantMediaVideoToolSubtitle": {
+    "description": "Shown under the video generation toggle in the assistant local tools tab."
+  },
+  "@assistantMediaMusicToolSubtitle": {
+    "description": "Shown under the music generation toggle in the assistant local tools tab."
+  },
+  "mediaProviderTest": "Test credentials",
+  "@mediaProviderTest": {
+    "description": "Tooltip and action label for probing a media provider without generating anything."
   }
 }

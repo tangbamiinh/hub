@@ -52,6 +52,103 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String get settingsPageMediaGeneration => 'Medya oluşturma';
+
+  @override
+  String get mediaGenerationTitle => 'Medya oluşturma';
+
+  @override
+  String get mediaGenerationSubtitle =>
+      'Sohbet içinde görsel, video ve müzik oluşturmak için sağlayıcıları yapılandırın. Her asistan bu üç aracı ayrı ayrı açıp kapatabilir.';
+
+  @override
+  String get mediaKindImage => 'Görsel';
+
+  @override
+  String get mediaKindVideo => 'Video';
+
+  @override
+  String get mediaKindMusic => 'Müzik';
+
+  @override
+  String get mediaAddProvider => 'Sağlayıcı ekle';
+
+  @override
+  String get mediaProviderName => 'Ad';
+
+  @override
+  String get mediaProviderType => 'Tür';
+
+  @override
+  String get mediaProviderBaseUrl => 'Temel URL';
+
+  @override
+  String get mediaProviderApiKey => 'API anahtarı';
+
+  @override
+  String get mediaProviderModel => 'Model';
+
+  @override
+  String get mediaProviderAspectRatio => 'Varsayılan en-boy oranı';
+
+  @override
+  String get mediaProviderResolution => 'Varsayılan çözünürlük';
+
+  @override
+  String get mediaProviderDuration => 'Varsayılan süre (saniye)';
+
+  @override
+  String get mediaProviderEnabled => 'Etkin';
+
+  @override
+  String get mediaProviderDelete => 'Sağlayıcıyı sil';
+
+  @override
+  String get mediaSave => 'Kaydet';
+
+  @override
+  String get mediaCancel => 'İptal';
+
+  @override
+  String get mediaValidationRequired =>
+      'Ad, temel URL, API anahtarı ve model zorunludur.';
+
+  @override
+  String get mediaToolRunningTitle => 'Hâlâ oluşturuluyor';
+
+  @override
+  String get mediaToolRunningBody =>
+      'Sunucu bu işi hâlâ işliyor. Bu mesajdan sonra tamamlanabilir.';
+
+  @override
+  String get mediaToolFailedTitle => 'Oluşturma başarısız';
+
+  @override
+  String get mediaToolImageHidden =>
+      'Görsel oluşturuldu (araç sonucu görselleri gizli)';
+
+  @override
+  String get mediaToolFileMissing => 'Dosya artık kullanılamıyor';
+
+  @override
+  String get mediaToolOpenVideo => 'Oynatmak için dokunun';
+
+  @override
+  String get mediaToolTruncated => 'Sunucu bu parçayı kısalttı.';
+
+  @override
+  String get assistantLocalToolsMediaSection => 'Sohbetten medya oluştur';
+
+  @override
+  String get assistantMediaImageTool => 'Görsel oluşturma';
+
+  @override
+  String get assistantMediaVideoTool => 'Video oluşturma';
+
+  @override
+  String get assistantMediaMusicTool => 'Müzik oluşturma';
+
+  @override
   String get helloWorld => 'Merhaba Dünya!';
 
   @override
@@ -5565,7 +5662,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu kapıdan zaten geçtiniz.';
 
   @override
-  String get aboutPageAppName => 'Kelivo';
+  String get aboutPageAppName => 'Hub';
 
   @override
   String get aboutPageDeveloper => 'Developer';
@@ -17819,4 +17916,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get worldBookGroupClearSelection => 'Grup seçimini temizle';
+
+  @override
+  String get assistantMediaImageToolSubtitle =>
+      'İstemden görsel üretip sohbette gösterir.';
+
+  @override
+  String get assistantMediaVideoToolSubtitle =>
+      'İstemden kısa bir klip oluşturur. Yerel GPU\'da dakikalar sürer.';
+
+  @override
+  String get assistantMediaMusicToolSubtitle =>
+      'Stil ve isteğe bağlı sözlerle kısa bir parça besteler.';
+
+  @override
+  String get mediaProviderTest => 'Kimlik bilgilerini test et';
 }

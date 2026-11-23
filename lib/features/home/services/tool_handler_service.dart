@@ -35,7 +35,9 @@ import '../../../core/services/skills/skills_service.dart';
 import '../../../core/services/workspace/tool_run_registry.dart';
 import '../../../core/services/workspace/workspace_runtime.dart';
 import '../../../core/services/workspace/workspace_tools_service.dart';
+import '../../../core/services/media/media_tool_executor.dart';
 import '../../../core/providers/workspace_provider.dart';
+import '../../../utils/app_directories.dart';
 import 'ask_user_interaction_service.dart';
 import 'built_in_tool_names.dart';
 import 'local_tools_service.dart';
@@ -767,6 +769,20 @@ class ToolHandlerService {
                   );
                 }),
               );
+            },
+            onRunMediaTool: (toolName, mediaArgs) async {
+              final settings = contextProvider.read<SettingsProvider>();
+              final root = await AppDirectories.getContentDirectory();
+              final executor = MediaToolExecutor(
+                providers: settings.mediaProviders,
+                outputRoot: () async => root,
+              );
+              final result = await executor.run(
+                toolName: toolName,
+                arguments: mediaArgs,
+                conversationId: conversationId ?? 'unsaved',
+              );
+              return result.toJsonString();
             },
           );
           if (localResult != null) {

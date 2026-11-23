@@ -6,6 +6,7 @@ import 'package:flutter/painting.dart';
 
 import 'package:markstream/markstream_core.dart';
 import '../../../core/services/tools/view_image_tool.dart';
+import '../../../core/models/media_provider.dart';
 import '../../../utils/mcp_structured_image.dart';
 import '../../home/services/ask_user_interaction_service.dart';
 import '../../home/services/local_tools_service.dart';
@@ -107,6 +108,68 @@ class PendingApprovalKey {
     }
   }
   return (kept.join('\n').trim(), images);
+}
+
+/// Decodes the JSON summary produced by `generate_image` / `generate_video` /
+/// `generate_music`.
+///
+/// Returns the text that should remain visible plus the typed result. A tool
+/// call whose arguments match the media lane but whose result is not a media
+/// object keeps its text, so a half-written legacy row still renders.
+(String, MediaResult?) parseToolResultMedia(
+  String? content, {
+  String? toolName,
+}) {
+  if (content == null || content.trim().isEmpty) return ('', null);
+  if (toolName != null && !LocalToolNames.mediaGeneration.contains(toolName)) {
+    return (content, null);
+  }
+  Object? decoded;
+  try {
+    decoded = jsonDecode(content);
+  } catch (_) {
+    return (content, null);
+  }
+  if (decoded is! Map) return (content, null);
+  final kind = MediaKind.fromWireName(decoded['kind']?.toString());
+  final status = decoded['status']?.toString();
+  if (kind == null || status == null) return (content, null);
+  if (!const {'succeeded', 'running', 'failed'}.contains(status)) {
+    return (content, null);
+  }
+
+  final outputs = <MediaOutput>[];
+  final rawOutputs = decoded['outputs'];
+  if (rawOutputs is List) {
+    for (final item in rawOutputs) {
+      if (item is! Map) continue;
+      final output = MediaOutput.fromJson(Map<String, dynamic>.from(item));
+      if (output.path.trim().isEmpty) continue;
+      outputs.add(output);
+    }
+  }
+  if (outputs.isEmpty && status == 'succeeded') {
+    // A success with no files is a broken row: let the raw text show instead of
+    // rendering an empty "generated" card.
+    return (content, null);
+  }
+
+  final progressValue = decoded['progress'];
+  return (
+    '',
+    MediaResult(
+      status: status,
+      kind: kind,
+      providerName: decoded['provider']?.toString() ?? '',
+      providerType: decoded['provider_type']?.toString() ?? '',
+      model: decoded['model']?.toString() ?? '',
+      outputs: outputs,
+      error: decoded['error']?.toString(),
+      jobId: decoded['job_id']?.toString(),
+      progress: progressValue is num ? progressValue.toDouble() : null,
+      stage: decoded['stage']?.toString(),
+    ),
+  );
 }
 
 String _stripStandaloneToolImages(String content) {

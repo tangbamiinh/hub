@@ -60,6 +60,7 @@ final class BackupScope {
       'avatars',
       'fonts',
       'sessions',
+      'media',
     },
     if (includes(BackupCategory.skills)) 'skills',
     if (includes(BackupCategory.workspaces)) 'workspaces',

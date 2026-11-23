@@ -99,8 +99,10 @@ import 'timeline_projection.dart';
 import 'incremental_timeline_projection.dart';
 import 'viewport_block_list.dart';
 import '../../../core/models/message_part_snapshot.dart';
+import '../../../core/models/media_provider.dart';
 import 'select_copy_sheet.dart';
 import 'timeline_visibility.dart';
+import 'media_tool_content.dart';
 import 'citation_sources_sheet.dart';
 import '../../../shared/markdown/citation_syntax.dart';
 import 'chat_surface.dart';
@@ -6816,6 +6818,7 @@ class _ChainOfThoughtToolStepState extends State<_ChainOfThoughtToolStep>
   Map<String, dynamic>? _cachedMetadata;
   String _cleanText = '';
   List<String> _imagePaths = const [];
+  MediaResult? _mediaResult;
 
   bool get _askUserAnswered =>
       widget.part.content?.trim().isNotEmpty == true && !widget.part.loading;
@@ -6847,8 +6850,13 @@ class _ChainOfThoughtToolStepState extends State<_ChainOfThoughtToolStep>
     if (content == _cachedContent && metadata == _cachedMetadata) return;
     _cachedContent = content;
     _cachedMetadata = metadata;
-    final (cleanText, paths) = parseToolResultImages(
+    final (mediaText, media) = parseToolResultMedia(
       content,
+      toolName: widget.part.toolName,
+    );
+    _mediaResult = media;
+    final (cleanText, paths) = parseToolResultImages(
+      media == null ? content : mediaText,
       metadata: metadata,
     );
     _cleanText = UnicodeSanitizer.sanitize(cleanText);
@@ -7026,8 +7034,18 @@ class _ChainOfThoughtToolStepState extends State<_ChainOfThoughtToolStep>
               color: fg.body,
             ),
           );
+    final mediaResult = _mediaResult;
+    final mediaCard = mediaResult == null
+        ? null
+        : MediaToolContent(
+            result: mediaResult,
+            hideImages: hideToolResultImages,
+          );
     final showImages =
-        !_isAskUser && !hideToolResultImages && imagePaths.isNotEmpty;
+        mediaCard == null &&
+        !_isAskUser &&
+        !hideToolResultImages &&
+        imagePaths.isNotEmpty;
     final useCompactImage =
         showImages && usesCompactToolImage(widget.part.toolName, imagePaths);
     final thumbnailsKey = ValueKey('tool-image-thumbnails:${widget.part.id}');
@@ -7066,6 +7084,7 @@ class _ChainOfThoughtToolStepState extends State<_ChainOfThoughtToolStep>
     final Widget? content =
         (summaryContent == null &&
             imageThumbnails == null &&
+            mediaCard == null &&
             !(isPendingApproval && !isWorkspace))
         ? null
         : Column(
@@ -7074,6 +7093,10 @@ class _ChainOfThoughtToolStepState extends State<_ChainOfThoughtToolStep>
               if (summaryContent != null) summaryContent,
               if (isPendingApproval && !isWorkspace)
                 SwitchToFullAccess(conversationId: widget.conversationId),
+              if (mediaCard != null) ...[
+                if (summaryContent != null) const SizedBox(height: 8),
+                mediaCard,
+              ],
               if (summaryContent != null && imageThumbnails != null)
                 const SizedBox(height: 8),
               if (imageThumbnails != null) imageThumbnails,
@@ -7167,6 +7190,7 @@ class _ToolCallItem extends StatefulWidget {
 class _ToolCallItemState extends State<_ToolCallItem> {
   // Cache image paths (local file or URL)
   List<String> _imagePaths = const [];
+  MediaResult? _mediaResult;
   String? _lastContent;
   Map<String, dynamic>? _lastMetadata;
 
@@ -7177,7 +7201,15 @@ class _ToolCallItemState extends State<_ToolCallItem> {
     _lastContent = content;
     _lastMetadata = metadata;
 
-    final (_, paths) = parseToolResultImages(content, metadata: metadata);
+    final (mediaText, media) = parseToolResultMedia(
+      content,
+      toolName: widget.part.toolName,
+    );
+    _mediaResult = media;
+    final (_, paths) = parseToolResultImages(
+      media == null ? content : mediaText,
+      metadata: metadata,
+    );
     _imagePaths = paths;
   }
 
@@ -7247,6 +7279,9 @@ class _ToolCallItemState extends State<_ToolCallItem> {
     final hideToolResultImages = context.select<SettingsProvider, bool>(
       (s) => s.hideToolResultImages,
     );
+    // Tool results stream in after the first frame: refresh the cached media
+    // card and image strip whenever the part's content changes.
+    _updateImageCache();
     final hasImages = !hideToolResultImages && _imagePaths.isNotEmpty;
     final l10n = AppLocalizations.of(context)!;
     final ttsText = widget.part.toolName == LocalToolNames.textToSpeech
@@ -7528,8 +7563,15 @@ class _ToolCallItemState extends State<_ToolCallItem> {
             ],
             if (!isWorkspace && isPendingApproval)
               SwitchToFullAccess(conversationId: widget.conversationId),
-            // Show image thumbnails if available
-            if (hasImages) ...[
+            // Media tools render their own image/video/audio card; the generic
+            // image strip stays for every other tool.
+            if (_mediaResult != null) ...[
+              const SizedBox(height: 10),
+              MediaToolContent(
+                result: _mediaResult!,
+                hideImages: hideToolResultImages,
+              ),
+            ] else if (hasImages) ...[
               const SizedBox(height: 10),
               SizedBox(
                 height: kToolImageCardHeight,

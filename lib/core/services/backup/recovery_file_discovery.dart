@@ -242,6 +242,7 @@ abstract final class RecoveryFileDiscovery {
                     'drafts',
                     'workspaces',
                     'sessions',
+                    'media',
                   }.contains(name) ||
                   name.startsWith('.kelivo_restore') ||
                   name.startsWith('.kelivo_retained_receipts'))) {

@@ -113,6 +113,68 @@ adb push kelivo.db /data/local/tmp/ && adb shell "run-as com.tangbamiinh.hub sh 
 adb install -r build/app/outputs/flutter-apk/app-release.apk                # back to AOT
 ```
 
+## In-chat media generation (ported from the RikkaHub fork)
+
+One provider-agnostic lane, three local tools. Nothing here uses provider-native
+`image_generation`: the tools are ordinary `LocalToolNames` entries, so per-assistant
+gating, approval, transcript persistence and the tool JSON contract are the ones the
+rest of the app already has.
+
+| Feature | Old app | Here |
+|---|---|---|
+| `generate_image` | RikkaHub `e35d7bc`, `636d779` | `lib/core/services/media/openai_image_provider.dart` (OpenAI-compatible `/images/generations`, `b64_json` or `url`) and `aliyun_image_provider.dart` (DashScope multimodal) |
+| `generate_video` | `3675d90` | `vllmomni_video_provider.dart` (multipart `POST /videos`, `task=t2va`, poll `GET /videos/{id}`, download `/videos/{id}/content`) |
+| MiniMax cloud video | — | `minimax_video_provider.dart` (`POST /video_generation` + `GET /query/video_generation/{id}`); a separate type because cross-calling the two returns `404 {"detail":"Not Found"}` |
+| `generate_music` | `7e40a68`, `4c50b1e` | `yue2_music_provider.dart` (`POST /music` job → `/music/{id}/content?format=mp3`) |
+| Inline card | `0ce01ce`, `0b8f2ff` | `lib/features/chat/widgets/media_tool_content.dart`, wired into `_ChainOfThoughtToolStep` (the live timeline) and `_ToolCallItem` (recovered tool messages) |
+| Provider settings | — | `lib/features/settings/pages/media_generation_page.dart`, persisted as `media_providers_v1` |
+| Dispatch | — | `lib/core/services/media/media_tool_executor.dart` |
+| Parse | — | `parseToolResultMedia` in `timeline_visibility.dart` |
+
+Contract: the tool result is a JSON **string** stored in the existing tool part —
+`{"status","kind","provider","provider_type","model","job_id","progress","stage",
+"outputs":[{"path","mime","kind","width","height","duration_ms"}],"error"}` — so a
+reopened chat renders exactly what a live one did. Files land in
+`<content dir>/media/<kind>/<conversationId>/`.
+
+Behaviour worth knowing:
+
+- Every adapter takes `http.Client? client` (same shape as `NetworkTtsService`), so
+  the suites run on `MockClient` without touching the network.
+- Canvas is snapped to multiples of 32 for the DiT patch grid (`720 → 704`).
+- `yue2` rejects empty lyrics, so an instrumental request sends `[Instrumental]`; the
+  server marks every render `stage: "truncated"`, so the flag is only surfaced when the
+  audio really is shorter than requested.
+- Wait budgets: image 4 min, video 20 min (MiniMax-H3 at 50 steps on an A100 pair needs
+  ~9 min for 4 s; the distilled **FastH3** lane serves the same clip in ~30 s), music 8 min.
+  Exceeding one returns `status: "running"` with the job id instead of a bare timeout.
+- A **FastH3** lane is a 4-step student and hard-refuses any other step count, so
+  `vllmomni_video_provider.dart` asks the front door once (`GET <base>/lanes`, i.e.
+  `/v1/lanes`) and sends the advertised `num_inference_steps`; a server without that route
+  keeps its own default. Hardcoding 4 would silently degrade a 50-step base lane, and
+  hardcoding 50 breaks every fast lane (`HTTP 400 FastH3 is a four-step student…`, returned
+  in ~30 ms after a misleading `200 queued`).
+- The API key never reaches the transcript: `MediaToolExecutor._sanitize` scrubs it from
+  every error and stage string, and the settings page never renders it back in full.
+- Settings → Media generation tiles have a probe button (one authenticated `GET`,
+  no generation) — that is the cheap credential check; the first real call is the
+  expensive one.
+
+Live gate (no device needed): `HERMES_CUSTOM_INFERENCE_ZHIHENG_APP_API_KEY=… flutter test
+tool/live/media_live_video_test.dart` builds the real adapter against the real gateway and
+asserts a downloaded mp4 — it reads the key from the environment, so no credential is in the
+tree. Measured through `inference.zhiheng.app` on the FastH3 lane: 64 s wall, 4.46 s clip.
+
+Tests: `flutter test test/core/services/media test/core/providers/settings_provider_media_providers_test.dart
+test/local_tools_media_test.dart test/features/chat/widgets/parse_tool_result_media_test.dart
+test/features/chat/widgets/media_tool_content_test.dart`.
+A live pass is `integration_test/media_e2e_test.dart` (skipped unless
+`--dart-define=MEDIA_BASE_URL/MEDIA_API_KEY` are supplied).
+
+Not covered: iOS/macOS rendering of the media card (no device in this loop), backup of
+files under `media/` (tool results store absolute paths; a restore on another device
+leaves them dangling), and video jobs longer than the 20-minute budget.
+
 ## Moving the app to a new package id (what `dev.minh.kelivo` → `com.tangbamiinh.hub` took)
 
 Renaming `applicationId` gives a *new* app: new data dir, empty database, nothing

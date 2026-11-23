@@ -49,6 +49,101 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get settingsPageMediaGeneration => '미디어 생성';
+
+  @override
+  String get mediaGenerationTitle => '미디어 생성';
+
+  @override
+  String get mediaGenerationSubtitle =>
+      '채팅 내 이미지, 동영상, 음악 생성을 위한 제공자를 설정합니다. 각 도우미에서 세 도구를 따로 켜고 끌 수 있습니다.';
+
+  @override
+  String get mediaKindImage => '이미지';
+
+  @override
+  String get mediaKindVideo => '동영상';
+
+  @override
+  String get mediaKindMusic => '음악';
+
+  @override
+  String get mediaAddProvider => '제공자 추가';
+
+  @override
+  String get mediaProviderName => '이름';
+
+  @override
+  String get mediaProviderType => '유형';
+
+  @override
+  String get mediaProviderBaseUrl => '기본 URL';
+
+  @override
+  String get mediaProviderApiKey => 'API 키';
+
+  @override
+  String get mediaProviderModel => '모델';
+
+  @override
+  String get mediaProviderAspectRatio => '기본 화면 비율';
+
+  @override
+  String get mediaProviderResolution => '기본 해상도';
+
+  @override
+  String get mediaProviderDuration => '기본 길이(초)';
+
+  @override
+  String get mediaProviderEnabled => '사용';
+
+  @override
+  String get mediaProviderDelete => '제공자 삭제';
+
+  @override
+  String get mediaSave => '저장';
+
+  @override
+  String get mediaCancel => '취소';
+
+  @override
+  String get mediaValidationRequired => '이름, 기본 URL, API 키, 모델은 필수입니다.';
+
+  @override
+  String get mediaToolRunningTitle => '아직 생성 중';
+
+  @override
+  String get mediaToolRunningBody =>
+      '서버가 아직 이 작업을 처리하고 있습니다. 이 메시지 이후에 완료될 수 있습니다.';
+
+  @override
+  String get mediaToolFailedTitle => '생성 실패';
+
+  @override
+  String get mediaToolImageHidden => '이미지가 생성됨(도구 결과 이미지가 숨겨져 있음)';
+
+  @override
+  String get mediaToolFileMissing => '파일을 더 이상 사용할 수 없습니다';
+
+  @override
+  String get mediaToolOpenVideo => '탭하여 재생';
+
+  @override
+  String get mediaToolTruncated => '서버가 이 트랙을 짧게 잘랐습니다.';
+
+  @override
+  String get assistantLocalToolsMediaSection => '대화에서 미디어 생성';
+
+  @override
+  String get assistantMediaImageTool => '이미지 생성';
+
+  @override
+  String get assistantMediaVideoTool => '동영상 생성';
+
+  @override
+  String get assistantMediaMusicTool => '음악 생성';
+
+  @override
   String get helloWorld => '안녕하세요!';
 
   @override
@@ -5393,7 +5488,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aboutPageKelivoSearchAlreadyUnlocked => '이미 이 문을 열어본 적이 있습니다.';
 
   @override
-  String get aboutPageAppName => 'Kelivo';
+  String get aboutPageAppName => 'Hub';
 
   @override
   String get aboutPageDeveloper => 'Developer';
@@ -17176,4 +17271,17 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get worldBookGroupClearSelection => '그룹 선택 해제';
+
+  @override
+  String get assistantMediaImageToolSubtitle => '프롬프트로 이미지를 생성해 대화에 표시합니다.';
+
+  @override
+  String get assistantMediaVideoToolSubtitle =>
+      '프롬프트로 짧은 영상을 렌더링합니다. 로컬 GPU에서는 몇 분 걸립니다.';
+
+  @override
+  String get assistantMediaMusicToolSubtitle => '스타일과 선택적 가사로 짧은 트랙을 만듭니다.';
+
+  @override
+  String get mediaProviderTest => '자격 증명 테스트';
 }

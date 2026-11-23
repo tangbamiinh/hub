@@ -98,6 +98,21 @@ final class RestoreBundleStaging {
     'skills',
     'workspaces',
     'sessions',
+    'media',
+  ];
+
+  /// Roots a v1.3.0 backup could carry. `media` arrived with the in-chat media
+  /// lane, long after the v2 manifest was frozen, so a v2 candidate never
+  /// declares it — asserting it there would demand a directory the archive
+  /// cannot contain.
+  static const _legacyAssetRoots = [
+    'upload',
+    'images',
+    'avatars',
+    'fonts',
+    'skills',
+    'workspaces',
+    'sessions',
   ];
   static const _databaseEntry = 'database/kelivo.db';
   // Settings contain structured preferences, never chat rows or binary assets.
@@ -501,7 +516,7 @@ final class RestoreBundleStaging {
     // v1.3.0 staged all asset roots together. Interpret that exact schema in
     // memory without rewriting the manifest bound by the existing receipts.
     final rawAssetRoots = formatVersion == 2
-        ? (includeFiles ? _assetRoots : const <String>[])
+        ? (includeFiles ? _legacyAssetRoots : const <String>[])
         : manifest['assetRoots'];
     if (rawAssetRoots is! List ||
         rawAssetRoots.any(
@@ -1350,6 +1365,13 @@ final class RestoreBundleStaging {
           .relative(entity.path, from: candidate.path)
           .replaceAll('\\', '/');
       if (type == FileSystemEntityType.directory) {
+        // A root this candidate does not declare (e.g. the empty `media` dir
+        // the current stager creates under a v1.3.0 manifest) is not part of
+        // the bundle: ignore it rather than rejecting the whole restore.
+        if (!expectedDirectories.contains(relativePath) &&
+            _assetRoots.contains(relativePath)) {
+          continue;
+        }
         if (!expectedDirectories.contains(relativePath)) {
           throw RestoreFormatException('restore_staging_candidate_directory', {
             'candidate directory': candidate.path,

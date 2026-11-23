@@ -11,6 +11,10 @@ import 'calculator_service.dart';
 
 typedef TextToSpeechStarter = Future<void> Function(String text);
 
+/// Runs one media tool (image/video/music) and returns its JSON summary.
+typedef MediaToolRunner =
+    Future<String> Function(String toolName, Map<String, dynamic> args);
+
 class LocalToolNames {
   const LocalToolNames._();
 
@@ -30,6 +34,9 @@ class LocalToolNames {
   static const String remindersQuery = 'reminders_query';
   static const String remindersCreate = 'reminders_create';
   static const String remindersComplete = 'reminders_complete';
+  static const String generateImage = 'generate_image';
+  static const String generateVideo = 'generate_video';
+  static const String generateMusic = 'generate_music';
 
   static const List<String> all = [
     timeInfo,
@@ -48,12 +55,22 @@ class LocalToolNames {
     remindersQuery,
     remindersCreate,
     remindersComplete,
+    generateImage,
+    generateVideo,
+    generateMusic,
   ];
 
   static const List<String> requiresUserApproval = [
     calendarCreate,
     remindersCreate,
     remindersComplete,
+  ];
+
+  /// Tools handled by the media lane instead of the ordinary local-tool switch.
+  static const List<String> mediaGeneration = [
+    generateImage,
+    generateVideo,
+    generateMusic,
   ];
 }
 
@@ -478,6 +495,12 @@ class LocalToolsService {
         return _remindersCreateDefinition();
       case LocalToolNames.remindersComplete:
         return _remindersCompleteDefinition;
+      case LocalToolNames.generateImage:
+        return _generateImageDefinition;
+      case LocalToolNames.generateVideo:
+        return _generateVideoDefinition;
+      case LocalToolNames.generateMusic:
+        return _generateMusicDefinition;
       default:
         throw ArgumentError.value(name, 'name', 'Unknown local tool');
     }
@@ -520,9 +543,21 @@ class LocalToolsService {
     Map<String, dynamic> args,
     Assistant? assistant, {
     TextToSpeechStarter? onSpeakText,
+    MediaToolRunner? onRunMediaTool,
   }) async {
     if (assistant == null || !assistant.localToolIds.contains(name)) {
       return null;
+    }
+    if (name == LocalToolNames.generateImage ||
+        name == LocalToolNames.generateVideo ||
+        name == LocalToolNames.generateMusic) {
+      if (onRunMediaTool == null) {
+        return jsonEncode(<String, dynamic>{
+          'status': 'failed',
+          'error': 'media generation is not wired in this context',
+        });
+      }
+      return onRunMediaTool(name, args);
     }
     if (name == LocalToolNames.timeInfo) {
       return jsonEncode(_buildTimeInfoPayload(DateTime.now()));
@@ -1292,4 +1327,136 @@ class LocalToolsService {
       });
     }
   }
+
+  // ===== Media generation =====
+  //
+  // All three tools share one result contract: a JSON object with `status`
+  // (`succeeded` / `running` / `failed`), `kind`, `provider`, `model` and
+  // `outputs` (files on disk). The card renders images/video/audio from that
+  // same object, so a resumed chat shows exactly what the turn produced.
+
+  static const Map<String, dynamic> _generateImageDefinition = {
+    'type': 'function',
+    'function': {
+      'name': LocalToolNames.generateImage,
+      'description':
+          'Generate one or more images from a text prompt and show them inline in the chat. '
+          'Call this whenever the user asks you to draw, paint, illustrate or create a picture. '
+          'The result is JSON: check `status` before speaking about it. When `status` is not '
+          '`succeeded`, tell the user the real error instead of claiming the image exists. '
+          'Prefer this tool over any provider-native image tool you are also offered.',
+      'parameters': {
+        'type': 'object',
+        'properties': {
+          'prompt': {
+            'type': 'string',
+            'description':
+                'What to draw. Be concrete about subject, composition, style and light. '
+                'Write the prompt in English unless the user asked for text inside the image.',
+          },
+          'aspect_ratio': {
+            'type': 'string',
+            'enum': ['1:1', '16:9', '9:16', '4:3', '3:4', '3:2', '2:3'],
+            'description': 'Canvas shape. Defaults to the provider setting.',
+          },
+          'resolution': {
+            'type': 'string',
+            'description':
+                'Optional explicit pixel size such as 1024x1024. Leave empty to derive it '
+                'from aspect_ratio.',
+          },
+          'count': {
+            'type': 'integer',
+            'minimum': 1,
+            'maximum': 4,
+            'description': 'How many images to generate. Defaults to 1.',
+          },
+          'seed': {'type': 'integer', 'description': 'Optional seed.'},
+          'provider_id': {
+            'type': 'string',
+            'description':
+                'Optional configured provider id. Leave empty to use the default.',
+          },
+        },
+        'required': ['prompt'],
+      },
+    },
+  };
+
+  static const Map<String, dynamic> _generateVideoDefinition = {
+    'type': 'function',
+    'function': {
+      'name': LocalToolNames.generateVideo,
+      'description':
+          'Generate a short video clip (text-to-video) and show it inline in the chat. '
+          'Rendering takes minutes; the call waits and then returns JSON with `status`. '
+          'If `status` is `running`, the server is still working — say so and do not '
+          'invent a finished result.',
+      'parameters': {
+        'type': 'object',
+        'properties': {
+          'prompt': {
+            'type': 'string',
+            'description':
+                'Describe the shot: subject, motion, camera, lighting, mood. English works best.',
+          },
+          'aspect_ratio': {
+            'type': 'string',
+            'enum': ['16:9', '9:16', '1:1'],
+            'description': 'Frame shape. Servers usually require 16:9 or 9:16.',
+          },
+          'duration_seconds': {
+            'type': 'integer',
+            'minimum': 4,
+            'maximum': 15,
+            'description':
+                'Clip length in seconds. Defaults to the provider setting.',
+          },
+          'resolution': {
+            'type': 'string',
+            'enum': ['480P', '540P', '720P', '768P', '1080P'],
+            'description':
+                'Short-edge tier. Leave empty for the provider default.',
+          },
+          'seed': {'type': 'integer', 'description': 'Optional seed.'},
+        },
+        'required': ['prompt'],
+      },
+    },
+  };
+
+  static const Map<String, dynamic> _generateMusicDefinition = {
+    'type': 'function',
+    'function': {
+      'name': LocalToolNames.generateMusic,
+      'description':
+          'Generate a song or instrumental track and show it inline in the chat with a player. '
+          'Provide a style and, when the user wants vocals, lyrics. Returns JSON with `status`; '
+          'a `stage` of `truncated` means the server cut the track shorter than requested.',
+      'parameters': {
+        'type': 'object',
+        'properties': {
+          'style': {
+            'type': 'string',
+            'description':
+                'Genre, instrumentation, tempo and mood, e.g. "lo-fi hip hop, warm vinyl, 80 bpm".',
+          },
+          'lyrics': {
+            'type': 'string',
+            'description':
+                'Optional lyrics with [Verse] / [Chorus] section tags. Leave empty for '
+                'instrumental.',
+          },
+          'duration_seconds': {
+            'type': 'integer',
+            'minimum': 20,
+            'maximum': 240,
+            'description': 'Target length. Defaults to the provider setting.',
+          },
+          'seed': {'type': 'integer', 'description': 'Optional seed.'},
+        },
+        'required': ['style'],
+      },
+    },
+  };
 }

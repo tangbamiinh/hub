@@ -304,6 +304,9 @@ class DataSync {
     'skills',
     'workspaces',
     'sessions',
+    // Generated media. Videos dominate the archive, so this is the first root
+    // to look at when a backup suddenly grows by tens of megabytes.
+    'media',
   ];
 
   final ChatService chatService;

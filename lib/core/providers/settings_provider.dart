@@ -1,4 +1,5 @@
 import '../models/image_upload_quality.dart';
+import '../models/media_provider.dart';
 export '../models/image_upload_quality.dart';
 import '../models/attachment_retention.dart';
 import '../models/native_compaction.dart';
@@ -450,6 +451,7 @@ class SettingsProvider extends ChangeNotifier {
   static const String _ttsTextSelectionModeKey = 'tts_text_selection_mode_v1';
   static const String _asrServicesKey = 'asr_services_v1';
   static const String _asrSelectedServiceIdKey = 'asr_selected_service_id_v1';
+  static const String _mediaProvidersKey = 'media_providers_v1';
   // Desktop UI
   static const String _desktopSidebarWidthKey = 'desktop_sidebar_width_v1';
   static const String _desktopSidebarOpenKey = 'desktop_sidebar_open_v1';
@@ -489,6 +491,20 @@ class SettingsProvider extends ChangeNotifier {
     if (selectedId == null) return null;
     for (final service in _asrServices) {
       if (service.id == selectedId) return service;
+    }
+    return null;
+  }
+
+  // Media generation (image / video / music) is opt-in per provider, and each
+  // local tool is separately gated per assistant.
+  List<MediaProviderOptions> _mediaProviders = const <MediaProviderOptions>[];
+  List<MediaProviderOptions> get mediaProviders => _mediaProviders;
+
+  MediaProviderOptions? mediaProviderFor(MediaKind kind) {
+    for (final provider in _mediaProviders) {
+      if (provider.kind == kind && provider.enabled && provider.isConfigured) {
+        return provider;
+      }
     }
     return null;
   }
@@ -1578,6 +1594,28 @@ class SettingsProvider extends ChangeNotifier {
         await prefs.setString(_asrSelectedServiceIdKey, _selectedAsrServiceId!);
       }
     }
+    // Media providers are a flat JSON list; one malformed row must not wipe the
+    // others.
+    final decodedMediaProviders = <MediaProviderOptions>[];
+    try {
+      final raw = prefs.getString(_mediaProvidersKey) ?? '';
+      if (raw.isNotEmpty) {
+        final list = jsonDecode(raw) as List<dynamic>;
+        for (final value in list) {
+          try {
+            final options = MediaProviderOptions.fromJson(
+              Map<String, dynamic>.from(value as Map),
+            );
+            if (options.id.trim().isNotEmpty) {
+              decodedMediaProviders.add(options);
+            }
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+    _mediaProviders = List<MediaProviderOptions>.unmodifiable(
+      decodedMediaProviders,
+    );
     _backupEncryptionEnabled =
         prefs.getBool(_backupEncryptionEnabledKey) ?? false;
     if (_providerConfigs.isEmpty) {
@@ -1823,6 +1861,16 @@ class SettingsProvider extends ChangeNotifier {
       jsonEncode(_asrServices.map((service) => service.toJson()).toList()),
     );
     await _persistSelectedAsrServiceId(prefs);
+  }
+
+  Future<void> setMediaProviders(List<MediaProviderOptions> value) async {
+    _mediaProviders = List<MediaProviderOptions>.unmodifiable(value);
+    notifyListeners();
+    final prefs = _preferences;
+    await prefs.setString(
+      _mediaProvidersKey,
+      jsonEncode(_mediaProviders.map((provider) => provider.toJson()).toList()),
+    );
   }
 
   Future<void> setSelectedAsrServiceId(String? id) async {

@@ -52,6 +52,104 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsPageMediaGeneration => 'Media generation';
+
+  @override
+  String get mediaGenerationTitle => 'Media generation';
+
+  @override
+  String get mediaGenerationSubtitle =>
+      'Configure providers for in-chat image, video and music generation. Each assistant can switch the three tools on or off separately.';
+
+  @override
+  String get mediaKindImage => 'Image';
+
+  @override
+  String get mediaKindVideo => 'Video';
+
+  @override
+  String get mediaKindMusic => 'Music';
+
+  @override
+  String get mediaAddProvider => 'Add provider';
+
+  @override
+  String get mediaProviderName => 'Name';
+
+  @override
+  String get mediaProviderType => 'Type';
+
+  @override
+  String get mediaProviderBaseUrl => 'Base URL';
+
+  @override
+  String get mediaProviderApiKey => 'API key';
+
+  @override
+  String get mediaProviderModel => 'Model';
+
+  @override
+  String get mediaProviderAspectRatio => 'Default aspect ratio';
+
+  @override
+  String get mediaProviderResolution => 'Default resolution';
+
+  @override
+  String get mediaProviderDuration => 'Default duration (seconds)';
+
+  @override
+  String get mediaProviderEnabled => 'Enabled';
+
+  @override
+  String get mediaProviderDelete => 'Delete provider';
+
+  @override
+  String get mediaSave => 'Save';
+
+  @override
+  String get mediaCancel => 'Cancel';
+
+  @override
+  String get mediaValidationRequired =>
+      'Name, base URL, API key and model are required.';
+
+  @override
+  String get mediaToolRunningTitle => 'Still generating';
+
+  @override
+  String get mediaToolRunningBody =>
+      'The server is still working on this job. It may finish after this message.';
+
+  @override
+  String get mediaToolFailedTitle => 'Generation failed';
+
+  @override
+  String get mediaToolImageHidden =>
+      'Image generated (tool-result images are hidden)';
+
+  @override
+  String get mediaToolFileMissing => 'File is no longer available';
+
+  @override
+  String get mediaToolOpenVideo => 'Tap to play';
+
+  @override
+  String get mediaToolTruncated => 'The server cut this track short.';
+
+  @override
+  String get assistantLocalToolsMediaSection =>
+      'Generate media from the conversation';
+
+  @override
+  String get assistantMediaImageTool => 'Image generation';
+
+  @override
+  String get assistantMediaVideoTool => 'Video generation';
+
+  @override
+  String get assistantMediaMusicTool => 'Music generation';
+
+  @override
   String get helloWorld => 'Hello World!';
 
   @override
@@ -17718,4 +17816,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get worldBookGroupClearSelection => 'Clear group selection';
+
+  @override
+  String get assistantMediaImageToolSubtitle =>
+      'Draw an image from a prompt and show it in the chat.';
+
+  @override
+  String get assistantMediaVideoToolSubtitle =>
+      'Render a short clip from a prompt. Takes minutes on local GPUs.';
+
+  @override
+  String get assistantMediaMusicToolSubtitle =>
+      'Compose a short track from a style and optional lyrics.';
+
+  @override
+  String get mediaProviderTest => 'Test credentials';
 }

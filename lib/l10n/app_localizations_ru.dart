@@ -54,6 +54,103 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get settingsPageMediaGeneration => 'Генерация медиа';
+
+  @override
+  String get mediaGenerationTitle => 'Генерация медиа';
+
+  @override
+  String get mediaGenerationSubtitle =>
+      'Настройте провайдеров для генерации изображений, видео и музыки в чате. В каждом ассистенте эти три инструмента включаются отдельно.';
+
+  @override
+  String get mediaKindImage => 'Изображение';
+
+  @override
+  String get mediaKindVideo => 'Видео';
+
+  @override
+  String get mediaKindMusic => 'Музыка';
+
+  @override
+  String get mediaAddProvider => 'Добавить провайдера';
+
+  @override
+  String get mediaProviderName => 'Название';
+
+  @override
+  String get mediaProviderType => 'Тип';
+
+  @override
+  String get mediaProviderBaseUrl => 'Базовый URL';
+
+  @override
+  String get mediaProviderApiKey => 'API-ключ';
+
+  @override
+  String get mediaProviderModel => 'Модель';
+
+  @override
+  String get mediaProviderAspectRatio => 'Соотношение сторон по умолчанию';
+
+  @override
+  String get mediaProviderResolution => 'Разрешение по умолчанию';
+
+  @override
+  String get mediaProviderDuration => 'Длительность по умолчанию (с)';
+
+  @override
+  String get mediaProviderEnabled => 'Включено';
+
+  @override
+  String get mediaProviderDelete => 'Удалить провайдера';
+
+  @override
+  String get mediaSave => 'Сохранить';
+
+  @override
+  String get mediaCancel => 'Отмена';
+
+  @override
+  String get mediaValidationRequired =>
+      'Название, базовый URL, API-ключ и модель обязательны.';
+
+  @override
+  String get mediaToolRunningTitle => 'Ещё генерируется';
+
+  @override
+  String get mediaToolRunningBody =>
+      'Сервер всё ещё обрабатывает задачу. Она может завершиться после этого сообщения.';
+
+  @override
+  String get mediaToolFailedTitle => 'Ошибка генерации';
+
+  @override
+  String get mediaToolImageHidden =>
+      'Изображение создано (изображения в результатах инструментов скрыты)';
+
+  @override
+  String get mediaToolFileMissing => 'Файл больше недоступен';
+
+  @override
+  String get mediaToolOpenVideo => 'Нажмите, чтобы воспроизвести';
+
+  @override
+  String get mediaToolTruncated => 'Сервер сократил этот трек.';
+
+  @override
+  String get assistantLocalToolsMediaSection => 'Генерация медиа в диалоге';
+
+  @override
+  String get assistantMediaImageTool => 'Генерация изображений';
+
+  @override
+  String get assistantMediaVideoTool => 'Генерация видео';
+
+  @override
+  String get assistantMediaMusicTool => 'Генерация музыки';
+
+  @override
   String get helloWorld => 'Привет, мир!';
 
   @override
@@ -5602,7 +5699,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Вы уже проходили через эту дверь.';
 
   @override
-  String get aboutPageAppName => 'Kelivo';
+  String get aboutPageAppName => 'Hub';
 
   @override
   String get aboutPageDeveloper => 'Developer';
@@ -18030,4 +18127,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get worldBookGroupClearSelection => 'Снять выбор группы';
+
+  @override
+  String get assistantMediaImageToolSubtitle =>
+      'Нарисует изображение по запросу и покажет его в чате.';
+
+  @override
+  String get assistantMediaVideoToolSubtitle =>
+      'Отрендерит короткий клип по запросу. На локальном GPU это минуты.';
+
+  @override
+  String get assistantMediaMusicToolSubtitle =>
+      'Сочинит короткий трек по стилю и необязательному тексту.';
+
+  @override
+  String get mediaProviderTest => 'Проверить ключ';
 }

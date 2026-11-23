@@ -148,6 +148,13 @@ final class RestoreBundleMover {
         onProgress: onProgress,
       );
       for (final root in candidate.assetRoots) {
+        // A backup written before a root existed (e.g. `media`, added with the
+        // in-chat media lane) cannot be missing something it never carried, so
+        // prove only the roots this bundle actually has.
+        if (source.rootStates[root] == null ||
+            source.rootStates[root] == RestorePreviousAssetRootState.missing) {
+          continue;
+        }
         if (_exactAssetRootPresence(source, expected, root) ||
             !_exactAssetRootPresence(target, expected, root)) {
           throw StateError('restore_mover_assets_not_installed:$root');
@@ -407,12 +414,13 @@ final class RestoreBundleMover {
       previousStore.previousDirectory,
       rootNames: oldAssets.rootStates.keys,
     );
-    final oldState = oldAssets.rootStates[root]!;
-    final previousPresent = _exactAssetRootPresence(
-      previousActual,
-      oldAssets,
-      root,
-    );
+    // A previous bundle written before the root existed has no entry for it;
+    // roll back with that root treated as absent instead of crashing on `!`.
+    final oldState =
+        oldAssets.rootStates[root] ?? RestorePreviousAssetRootState.missing;
+    final previousPresent =
+        oldAssets.rootStates.containsKey(root) &&
+        _exactAssetRootPresence(previousActual, oldAssets, root);
 
     if (oldState == RestorePreviousAssetRootState.missing) {
       if (previousPresent) {

@@ -106,6 +106,39 @@ class _LocalToolsTab extends StatelessWidget {
             ),
             _iosDivider(context),
             _LocalToolRow(
+              icon: Lucide.Image,
+              title: l10n.assistantMediaImageTool,
+              subtitle: l10n.assistantMediaImageToolSubtitle,
+              enabled: assistant.localToolIds.contains(
+                LocalToolNames.generateImage,
+              ),
+              onChanged: (value) =>
+                  toggleTool(LocalToolNames.generateImage, value),
+            ),
+            _iosDivider(context),
+            _LocalToolRow(
+              icon: Lucide.FileVideo,
+              title: l10n.assistantMediaVideoTool,
+              subtitle: l10n.assistantMediaVideoToolSubtitle,
+              enabled: assistant.localToolIds.contains(
+                LocalToolNames.generateVideo,
+              ),
+              onChanged: (value) =>
+                  toggleTool(LocalToolNames.generateVideo, value),
+            ),
+            _iosDivider(context),
+            _LocalToolRow(
+              icon: Lucide.AudioLines,
+              title: l10n.assistantMediaMusicTool,
+              subtitle: l10n.assistantMediaMusicToolSubtitle,
+              enabled: assistant.localToolIds.contains(
+                LocalToolNames.generateMusic,
+              ),
+              onChanged: (value) =>
+                  toggleTool(LocalToolNames.generateMusic, value),
+            ),
+            _iosDivider(context),
+            _LocalToolRow(
               icon: Lucide.MessageCircleQuestionMark,
               title: l10n.assistantEditLocalToolAskUserTitle,
               subtitle: l10n.assistantEditLocalToolAskUserSubtitle,
