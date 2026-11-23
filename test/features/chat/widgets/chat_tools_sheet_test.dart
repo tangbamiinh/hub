@@ -310,6 +310,10 @@ void main() {
             scrollable: find.byType(Scrollable).first,
           );
         }
+        // The sheet's fractional translation is still settling right after
+        // scrollUntilVisible, and hitting a render object that needs layout
+        // trips a framework assertion instead of a readable failure.
+        await tester.pumpAndSettle();
         expect(row, findsOneWidget);
         await tester.tap(row);
         await tester.pumpAndSettle();

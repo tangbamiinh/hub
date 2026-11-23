@@ -39,6 +39,9 @@ void main() {
       LocalToolNames.remindersQuery,
       LocalToolNames.remindersCreate,
       LocalToolNames.remindersComplete,
+      LocalToolNames.generateImage,
+      LocalToolNames.generateVideo,
+      LocalToolNames.generateMusic,
     ]);
   });
 }
