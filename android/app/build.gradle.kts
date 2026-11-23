@@ -68,6 +68,16 @@ android {
     }
 
     buildTypes {
+        getByName("debug") {
+            // Sign debug builds with the fork key too: same applicationId +
+            // same signer means `adb install -r` swaps release<->debug in place
+            // and keeps app data (needed for `run-as` DB work). A release/AOT
+            // build with isDebuggable=true aborts at startup, so a real debug
+            // build is the only way in.
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
         getByName("release") {
             if (keystorePropertiesFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")

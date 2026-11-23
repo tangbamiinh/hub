@@ -79,3 +79,45 @@ Carried over: conversations, titles, timestamps, roles, text, reasoning
 Not carried over: attachments/media, RikkaHub assistants, providers, memory
 files, world books, workspace state.
 
+### Providers and assistants
+
+`tool/rikkahub_config.py <settings.json> <kelivo.db>` writes `provider_rows`
+and `assistant_rows`, then repoints the imported conversations:
+
+- Only providers with a non-empty `apiKey` are imported — the rest of
+  RikkaHub's list is upstream's factory presets, and Kelivo seeds its own.
+- Payloads are **cloned from a row the app wrote** (`load_template`) and then
+  patched, so drift's column list, the settings router's field validation and
+  the JSON contract track whatever build produced the database. Inventing a
+  payload by hand is the failure mode.
+- Providers land at the top of the list (existing rows get shifted by N).
+- Assistant UUIDs are preserved, so `conversation_rows.assistant_id` can point
+  at the same identity it did in RikkaHub.
+
+Getting the database in and out needs `run-as`, i.e. a **debug build signed
+with the fork key** — `debug` reuses `signingConfigs["release"]` precisely so
+`adb install -r` can swap release↔debug in place without losing app data:
+
+```bash
+flutter build apk --debug --target-platform android-arm64
+adb install -r build/app/outputs/flutter-apk/app-debug.apk   # data preserved
+adb exec-out run-as dev.minh.kelivo cat /data/data/dev.minh.kelivo/app_flutter/kelivo.db > kelivo.db
+# ...edit with sqlite3...
+adb push kelivo.db /data/local/tmp/ && adb shell "run-as dev.minh.kelivo sh -c \
+  'rm -f /data/data/dev.minh.kelivo/app_flutter/kelivo.db-{wal,shm} && \
+   cp /data/local/tmp/kelivo.db /data/data/dev.minh.kelivo/app_flutter/kelivo.db'"
+adb install -r build/app/outputs/flutter-apk/app-release.apk                # back to AOT
+```
+
+Notes that cost time to discover:
+
+- `run-as <pkg> <cmd>` needs an **absolute** path — the process cwd is not the
+  app's data dir, so `cat > app_flutter/kelivo.db` fails with ENOENT.
+- The shell on the other end of `adb shell` eats `>` before `run-as` sees it;
+  either quote the whole command twice or push to `/data/local/tmp` and `cp`.
+- Kelivo's drawer lists conversations **per assistant**
+  (`side_drawer.dart` filters by `assistantId`). Conversations repointed at an
+  imported assistant disappear from the default assistant's list — expected,
+  but it reads as data loss until you switch assistants.
+
+
