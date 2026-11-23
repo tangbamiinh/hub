@@ -9,7 +9,7 @@
 //     --dart-define=MEDIA_IMAGE_MODEL=qwen-image-2.1-turbo \
 //     --dart-define=MEDIA_MUSIC_MODEL=yue2-3b \
 //     --dart-define=MEDIA_VIDEO_MODEL=minimax-h3 \
-//     --dart-define=MEDIA_RUN_VIDEO=1
+//     --dart-define=MEDIA_RUN_VIDEO=true
 //
 // Without the defines every case is skipped, so the file is safe to leave in
 // the tree: it only proves something when a key is supplied at run time.
@@ -37,7 +37,24 @@ const String _videoModel = String.fromEnvironment(
 );
 const bool _runVideo = bool.fromEnvironment('MEDIA_RUN_VIDEO');
 
+/// `host:port` of an HTTP proxy the device can reach. Only needed when the
+/// emulator's own egress is blocked and the host has a working proxy.
+const String _proxy = String.fromEnvironment('MEDIA_PROXY');
+
 bool get _configured => _baseUrl.isNotEmpty && _apiKey.isNotEmpty;
+
+class _ProxyOverrides extends HttpOverrides {
+  _ProxyOverrides(this.authority);
+
+  final String authority;
+
+  @override
+  HttpClient createHttpClient(SecurityContext? context) {
+    final client = super.createHttpClient(context);
+    client.findProxy = (_) => 'PROXY $authority';
+    return client;
+  }
+}
 
 MediaProviderOptions _provider({
   required String id,
@@ -62,6 +79,10 @@ Future<Directory> _contentRoot() async =>
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+  if (_proxy.isNotEmpty) {
+    print('Routing media e2e through proxy $_proxy');
+    HttpOverrides.global = _ProxyOverrides(_proxy);
+  }
 
   testWidgets('image generation writes a decoded PNG', (tester) async {
     if (!_configured) {
