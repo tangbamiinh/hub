@@ -6,13 +6,13 @@ Base: upstream `v1.3.7+89` (`e0832d2`). Branch `minh` holds the rebrand.
 
 | Thing | Value | Where |
 |---|---|---|
-| Package id | `dev.minh.kelivo` (installs beside `com.psyche.kelivo`) | `android/app/build.gradle.kts` |
+| Package id | `com.tangbamiinh.hub` (installs beside `com.psyche.kelivo`; `namespace` stays `com.psyche.kelivo` so the R class and Kotlin sources don't move) | `android/app/build.gradle.kts` |
 | Launcher label | `Hub` | `android/app/src/main/AndroidManifest.xml` |
 | Developer shown in-app | `tangbamiinh` (About → Developer row) | `lib/features/settings/pages/about_page.dart` |
 | OAuth callback scheme | `minh.kelivo://mcp-oauth-callback` | manifest + `lib/core/services/auth/oauth_callback_io.dart` |
 | Default palette | teal (`#00696B` / `#4FD8D8`) on the `default` palette | `lib/theme/palettes.dart` |
 | Dynamic color default | **off** (fork default; wallpaper colors no longer override the palette) | `lib/core/providers/settings_provider.dart` |
-| Icon | teal K monogram, regenerated for all platforms | `assets/app_icon*.png` → `dart run flutter_launcher_icons` |
+| Icon | teal H monogram, regenerated for all platforms | `assets/app_icon*.png` → `dart run flutter_launcher_icons` (source of truth: `tool/reletter_icon.py`) |
 | Signing | `~/.android/kelivo-fork.jks`, alias `kelivo-fork`, creds in `android/key.properties` (gitignored) | `android/app/build.gradle.kts` already wires it |
 
 `android:label` is the only launcher-name knob. In-app, the About page header is a
@@ -105,13 +105,35 @@ with the fork key** — `debug` reuses `signingConfigs["release"]` precisely so
 ```bash
 flutter build apk --debug --target-platform android-arm64
 adb install -r build/app/outputs/flutter-apk/app-debug.apk   # data preserved
-adb exec-out run-as dev.minh.kelivo cat /data/data/dev.minh.kelivo/app_flutter/kelivo.db > kelivo.db
+adb exec-out run-as com.tangbamiinh.hub cat /data/data/com.tangbamiinh.hub/app_flutter/kelivo.db > kelivo.db
 # ...edit with sqlite3...
-adb push kelivo.db /data/local/tmp/ && adb shell "run-as dev.minh.kelivo sh -c \
-  'rm -f /data/data/dev.minh.kelivo/app_flutter/kelivo.db-{wal,shm} && \
-   cp /data/local/tmp/kelivo.db /data/data/dev.minh.kelivo/app_flutter/kelivo.db'"
+adb push kelivo.db /data/local/tmp/ && adb shell "run-as com.tangbamiinh.hub sh -c \
+  'rm -f /data/data/com.tangbamiinh.hub/app_flutter/kelivo.db-{wal,shm} && \
+   cp /data/local/tmp/kelivo.db /data/data/com.tangbamiinh.hub/app_flutter/kelivo.db'"
 adb install -r build/app/outputs/flutter-apk/app-release.apk                # back to AOT
 ```
+
+## Moving the app to a new package id (what `dev.minh.kelivo` → `com.tangbamiinh.hub` took)
+
+Renaming `applicationId` gives a *new* app: new data dir, empty database, nothing
+carried over. Order that works:
+
+1. Install a **debug build of the old id** (`adb install -r`) so `run-as` is
+   available, then tar the real data — not the whole dir: `app_flutter/flutter_assets`
+   holds a 216 MB `kernel_blob.bin` that only exists because a debug APK ran, and
+   `.kelivo_business_lease/` pins the old process as the DB owner.
+   `tar -cf - app_flutter/kelivo.db* app_flutter/skills app_flutter/snapshots
+   files/model_catalog` is ~9 MB of the 226 MB.
+2. `chat_storage_meta_rows` stores absolute roots
+   (`sandbox_path_migration_version`, `asset_reference_backfill_version` →
+   `/data/user/0/<pkg>/app_flutter`). Rewrite them to the new id, or the app
+   re-runs its storage migrations against a path that no longer exists.
+3. Build + install the debug APK of the **new** id, `adb push` the tar to
+   `/data/local/tmp`, `run-as <new> sh -c 'cd /data/data/<new> && tar -xf ...'`
+   (the app uid owns what it extracts), launch, verify.
+4. `adb install -r` the release APK over it — same fork key, data kept — then
+   only uninstall the old id once providers/assistants/chats are confirmed.
+
 
 Notes that cost time to discover:
 
