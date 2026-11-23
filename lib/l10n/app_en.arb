@@ -2782,7 +2782,8 @@
   "aboutPageEasterEggButton": "Nice!",
   "aboutPageKelivoSearchUnlocked": "An unnamed door opened a crack. You might find it in Settings.",
   "aboutPageKelivoSearchAlreadyUnlocked": "You've already been through this door.",
-  "aboutPageAppName": "Kelivo",
+  "aboutPageAppName": "Hub",
+  "aboutPageDeveloper": "Developer",
   "aboutPageAppDescription": "Open-source AI Assistant",
   "aboutPageNoQQGroup": "No QQ group yet",
   "aboutPageVersion": "Version",
@@ -13182,6 +13183,9 @@
   },
   "@aboutPageKelivoSearchAlreadyUnlocked": {
     "description": "Success notification shown when the hidden feature was already unlocked previously."
+  },
+  "@aboutPageDeveloper": {
+    "description": "Label for the developer/fork maintainer row on the about page."
   },
   "@aboutPageAppName": {
     "description": "The app name 'Kelivo' displayed in the about page header and desktop home page."

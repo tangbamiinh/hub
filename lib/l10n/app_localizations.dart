@@ -10006,8 +10006,14 @@ abstract class AppLocalizations {
   /// The app name 'Kelivo' displayed in the about page header and desktop home page.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo'**
+  /// **'Hub'**
   String get aboutPageAppName;
+
+  /// Label for the developer/fork maintainer row on the about page.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get aboutPageDeveloper;
 
   /// Short tagline under the app name on the about page describing Kelivo as an open-source AI assistant.
   ///

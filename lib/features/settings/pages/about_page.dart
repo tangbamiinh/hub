@@ -449,7 +449,7 @@ class _AboutPageState extends State<AboutPage> {
                             behavior: HitTestBehavior.opaque,
                             onTap: _onAppNameTap,
                             child: Text(
-                              'Kelivo',
+                              'Hub',
                               key: const ValueKey('about-page-app-name'),
                               style: TextStyle(
                                 fontSize: 16,
@@ -514,6 +514,14 @@ class _AboutPageState extends State<AboutPage> {
                 label: l10n.aboutPageSystem,
                 detailBuilder: (_) =>
                     Text(_systemInfo.isEmpty ? '...' : _systemInfo),
+                onTap: null, // informational only
+              ),
+              _iosDivider(context),
+              _iosNavRow(
+                context,
+                icon: Lucide.User,
+                label: l10n.aboutPageDeveloper,
+                detailBuilder: (_) => const Text('tangbamiinh'),
                 onTap: null, // informational only
               ),
               _iosDivider(context),

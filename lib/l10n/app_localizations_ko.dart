@@ -5396,6 +5396,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get aboutPageAppName => 'Kelivo';
 
   @override
+  String get aboutPageDeveloper => 'Developer';
+
+  @override
   String get aboutPageAppDescription => '오픈소스 AI 어시스턴트';
 
   @override

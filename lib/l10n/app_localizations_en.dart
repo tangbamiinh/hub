@@ -5524,7 +5524,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'You\'ve already been through this door.';
 
   @override
-  String get aboutPageAppName => 'Kelivo';
+  String get aboutPageAppName => 'Hub';
+
+  @override
+  String get aboutPageDeveloper => 'Developer';
 
   @override
   String get aboutPageAppDescription => 'Open-source AI Assistant';

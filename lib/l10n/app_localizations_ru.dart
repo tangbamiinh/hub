@@ -5605,6 +5605,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aboutPageAppName => 'Kelivo';
 
   @override
+  String get aboutPageDeveloper => 'Developer';
+
+  @override
   String get aboutPageAppDescription => 'Открытый ИИ-ассистент';
 
   @override

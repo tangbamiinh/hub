@@ -5298,7 +5298,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutPageKelivoSearchAlreadyUnlocked => '这扇门你已经推开过了。';
 
   @override
-  String get aboutPageAppName => 'Kelivo';
+  String get aboutPageAppName => 'Hub';
+
+  @override
+  String get aboutPageDeveloper => '开发者';
 
   @override
   String get aboutPageAppDescription => '开源AI 助手';

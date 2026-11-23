@@ -7,15 +7,19 @@ Base: upstream `v1.3.7+89` (`e0832d2`). Branch `minh` holds the rebrand.
 | Thing | Value | Where |
 |---|---|---|
 | Package id | `dev.minh.kelivo` (installs beside `com.psyche.kelivo`) | `android/app/build.gradle.kts` |
-| Launcher label | `Kelivo M` | `android/app/src/main/AndroidManifest.xml` |
+| Launcher label | `Hub` | `android/app/src/main/AndroidManifest.xml` |
+| Developer shown in-app | `tangbamiinh` (About → Developer row) | `lib/features/settings/pages/about_page.dart` |
 | OAuth callback scheme | `minh.kelivo://mcp-oauth-callback` | manifest + `lib/core/services/auth/oauth_callback_io.dart` |
 | Default palette | teal (`#00696B` / `#4FD8D8`) on the `default` palette | `lib/theme/palettes.dart` |
 | Dynamic color default | **off** (fork default; wallpaper colors no longer override the palette) | `lib/core/providers/settings_provider.dart` |
 | Icon | teal K monogram, regenerated for all platforms | `assets/app_icon*.png` → `dart run flutter_launcher_icons` |
 | Signing | `~/.android/kelivo-fork.jks`, alias `kelivo-fork`, creds in `android/key.properties` (gitignored) | `android/app/build.gradle.kts` already wires it |
 
-`android:label` is the only launcher-name knob; in-app "Kelivo" strings live in
-`lib/l10n/app_en.arb` (`aboutPageAppName`) and need `flutter gen-l10n` after edits.
+`android:label` is the only launcher-name knob. In-app, the About page header is a
+hardcoded `'Hub'` in `lib/features/settings/pages/about_page.dart` (the
+`aboutPageAppName` arb string is kept in sync for other surfaces), and the
+accessibility service labels are per-locale in `android/app/src/main/res/values*/phone_control.xml`.
+Anything brand-visible also needs a `flutter gen-l10n` pass after arb edits.
 
 ## Toolchain
 

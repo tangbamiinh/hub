@@ -5568,6 +5568,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aboutPageAppName => 'Kelivo';
 
   @override
+  String get aboutPageDeveloper => 'Developer';
+
+  @override
   String get aboutPageAppDescription => 'Açık kaynaklı AI asistanı';
 
   @override
