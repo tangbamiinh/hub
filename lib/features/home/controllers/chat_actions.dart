@@ -473,6 +473,13 @@ class ChatActions {
   /// resumed, continued or retried under the same message id; the id is the only handle that
   /// survives all three. Absent for every ordinary send, which is why nothing else changes.
   final Map<String, ValueChanged<String>> _textDeltaSinks = {};
+
+  /// Fired once when the stream for that message ends, however it ends.
+  ///
+  /// A voice turn needs this because `sendMessage` returns when generation *starts*: without a
+  /// completion signal the relay is told `reply.end` a few milliseconds into the answer, and the
+  /// caller hears silence while the model is still writing.
+  final Map<String, VoidCallback> _textDoneSinks = {};
   final _generationPreparations = <Completer<void>>{};
 
   Future<T> _trackGenerationPreparation<T>(
@@ -1157,7 +1164,10 @@ class ChatActions {
   /// The call UI owns this on hang-up and on barge-in: a sink left behind would keep writing into
   /// a call that no longer exists, and `_handleStreamDone` is not guaranteed to run for a turn the
   /// user ended.
-  void dropTextDeltaSink(String messageId) => _textDeltaSinks.remove(messageId);
+  void dropTextDeltaSink(String messageId) {
+    _textDeltaSinks.remove(messageId);
+    _textDoneSinks.remove(messageId);
+  }
 
   /// Send a new message and start generating assistant response.
   ///
@@ -1173,6 +1183,7 @@ class ChatActions {
     Assistant? assistantOverride,
     ({String providerKey, String modelId})? modelOverride,
     ValueChanged<String>? onTextDelta,
+    VoidCallback? onTextDone,
     ValueChanged<String>? onGenerationStarted,
     bool scheduled = false,
     bool scheduledNotify = true,
@@ -1193,6 +1204,7 @@ class ChatActions {
         assistantOverride: assistantOverride,
         modelOverride: modelOverride,
         onTextDelta: onTextDelta,
+        onTextDone: onTextDone,
         onGenerationStarted: onGenerationStarted,
         scheduled: scheduled,
         scheduledNotify: scheduledNotify,
@@ -1218,6 +1230,7 @@ class ChatActions {
     Assistant? assistantOverride,
     ({String providerKey, String modelId})? modelOverride,
     ValueChanged<String>? onTextDelta,
+    VoidCallback? onTextDone,
     ValueChanged<String>? onGenerationStarted,
     bool scheduled = false,
     bool scheduledNotify = true,
@@ -1334,6 +1347,9 @@ class ChatActions {
     onGenerationStarted?.call(assistantMessage.id);
     if (onTextDelta != null) {
       _textDeltaSinks[assistantMessage.id] = onTextDelta;
+    }
+    if (onTextDone != null) {
+      _textDoneSinks[assistantMessage.id] = onTextDone;
     }
 
     if (await chatController.appendPersistedTailMessages([
@@ -3427,6 +3443,7 @@ class ChatActions {
     // Before the guard: a stopped turn must not keep a listener that would speak into a call
     // that has already moved on.
     _textDeltaSinks.remove(state.messageId);
+    _textDoneSinks.remove(state.messageId)?.call();
     if (state.stopRequested || state.terminalPersisted) return;
     _setRetryStatus(state, null);
     final messageId = state.messageId;
@@ -3595,6 +3612,7 @@ class ChatActions {
   /// Handle stream done callback.
   Future<void> _handleStreamDone(stream_ctrl.StreamingState state) async {
     _textDeltaSinks.remove(state.messageId);
+    _textDoneSinks.remove(state.messageId)?.call();
     if (state.stopRequested || state.terminalPersisted) return;
     state.finishRequestTiming();
     final conversationId = state.conversationId;

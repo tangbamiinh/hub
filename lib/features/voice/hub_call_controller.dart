@@ -80,6 +80,7 @@ class HubCallController extends ChangeNotifier {
       );
       final ticket = await api.mint(room: _ticket.room, identity: _ticket.identity);
       _ticket = HubCallTicketState(room: ticket.room, identity: ticket.identity);
+      debugPrint('[hub-call] ticket ok room=${ticket.room}');
 
       final room = lk.Room(
         roomOptions: const lk.RoomOptions(
@@ -104,6 +105,7 @@ class HubCallController extends ChangeNotifier {
       });
       _notify();
     } catch (e) {
+      debugPrint('[hub-call] start failed: $e');
       _fail(e);
     }
   }
@@ -183,6 +185,13 @@ class HubCallController extends ChangeNotifier {
   Future<void> _runTurn(String turnId, String question) async {
     final spoken = SpokenTextBuffer();
     var sentAny = false;
+    // `sendMessage` returns as soon as the stream is wired up, not when the model is done. The
+    // end of the answer arrives through onTextDone; publishing reply.end before that tells the
+    // relay the turn is over while the model is still writing, and the caller hears silence.
+    final done = Completer<void>();
+    void markDone() {
+      if (!done.isCompleted) done.complete();
+    }
 
     Future<void> push(String text) async {
       if (text.isEmpty) return;
@@ -191,17 +200,20 @@ class HubCallController extends ChangeNotifier {
       await _publish({'type': 'reply.delta', 'turn_id': turnId, 'text': text});
     }
 
+    void onDelta(String delta) {
+      if (!identical(_openTurn, turnId)) return;
+      if (spoken.exhausted) return;
+      final speakable = spoken.add(delta);
+      if (speakable.isNotEmpty) unawaited(push(speakable));
+    }
+
     try {
       var result = await chatActions.sendMessage(
         input: ChatInputData(text: question),
         conversation: conversation,
         assistantOverride: assistant,
-        onTextDelta: (delta) {
-          if (!identical(_openTurn, turnId)) return;
-          if (spoken.exhausted) return;
-          final speakable = spoken.add(delta);
-          if (speakable.isNotEmpty) unawaited(push(speakable));
-        },
+        onTextDelta: onDelta,
+        onTextDone: markDone,
       );
       if (!identical(_openTurn, turnId)) return;
       debugPrint(
@@ -216,16 +228,13 @@ class HubCallController extends ChangeNotifier {
           input: ChatInputData(text: question),
           conversation: conversation,
           assistantOverride: assistant,
-          onTextDelta: (delta) {
-            if (!identical(_openTurn, turnId)) return;
-            if (spoken.exhausted) return;
-            final speakable = spoken.add(delta);
-            if (speakable.isNotEmpty) unawaited(push(speakable));
-          },
+          onTextDelta: onDelta,
+          onTextDone: markDone,
         );
         if (!identical(_openTurn, turnId)) return;
         debugPrint('[hub-call] turn $turnId retried after cancel -> ${result.success}');
       }
+      _turnMessageId = result.assistantMessage?.id;
       if (!result.success) {
         // Surfaced on the call screen as well as spoken: a silent call whose transcript shows
         // nothing is indistinguishable from a dead microphone, and the code is what makes the
@@ -233,10 +242,11 @@ class HubCallController extends ChangeNotifier {
         _error = 'model: ${result.errorMessage ?? 'unknown'}';
         await push('I could not answer that one.');
       } else {
+        await done.future.timeout(const Duration(seconds: 120), onTimeout: () {});
+        if (!identical(_openTurn, turnId)) return;
         final rest = spoken.finish();
         if (rest.isNotEmpty) await push(rest);
       }
-      _turnMessageId = result.assistantMessage?.id;
       await _publish({'type': 'reply.end', 'turn_id': turnId});
       _rememberFinished(turnId);
       if (!sentAny) {
@@ -287,13 +297,13 @@ class HubCallController extends ChangeNotifier {
   }
 
   Future<void> hangUp() async {
-    if (_openTurn != null) {
-      await _publish({'type': 'reply.cancel', 'turn_id': _openTurn});
-    }
+    // Nothing here may block the hang-up. Every step below talks to the network (publish, then
+    // disconnect), and a socket that has gone quiet turns any unprotected await into a button that
+    // does nothing when pressed -- which is exactly how a dead call feels.
+    final turn = _openTurn;
     final messageId = _turnMessageId;
     _turnMessageId = null;
     _openTurn = null;
-    if (messageId != null) chatActions.dropTextDeltaSink(messageId);
     _ticker?.cancel();
     _ticker = null;
     _events?.dispose();
@@ -302,8 +312,20 @@ class HubCallController extends ChangeNotifier {
     _room = null;
     _phase = HubCallPhase.ended;
     _notify();
+    if (messageId != null) chatActions.dropTextDeltaSink(messageId);
+    if (turn != null) {
+      try {
+        await _publish({
+          'type': 'reply.cancel',
+          'turn_id': turn,
+        }).timeout(const Duration(milliseconds: 700));
+      } catch (_) {}
+      unawaited(chatActions.cancelStreaming(conversation));
+    }
     try {
-      await room?.disconnect();
+      await room?.disconnect().timeout(const Duration(seconds: 2));
+    } catch (_) {}
+    try {
       await room?.dispose();
     } catch (_) {}
   }

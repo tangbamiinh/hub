@@ -59,7 +59,7 @@ class _HubCallPageState extends State<HubCallPage> {
       // A failed call has no conversation to come back to: drop the route so the caller is not
       // staring at a dead screen wondering whether to press anything.
       _closing = true;
-      Navigator.of(context).maybePop();
+      Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_call.error.isEmpty ? 'Call failed' : _call.error)),
       );
@@ -69,8 +69,11 @@ class _HubCallPageState extends State<HubCallPage> {
   Future<void> _hangUp() async {
     if (_closing) return;
     _closing = true;
+    // `pop()`, not `maybePop()`: this route sits inside a PopScope(canPop: false) so the system
+    // back gesture can be intercepted, and maybePop consults that veto -- it would return without
+    // popping and call onPopInvoked again, which is why the End button did nothing at all.
+    if (mounted) Navigator.of(context).pop();
     await _call.hangUp();
-    if (mounted) Navigator.of(context).maybePop();
   }
 
   @override

@@ -1914,9 +1914,30 @@ class _HomePageState extends State<HomePage>
 
   /// Open the call screen for the conversation on screen.
   Future<void> _startVoiceCall() async {
-    final conversation = _controller.currentConversation;
-    if (conversation == null) return;
+    var conversation = _controller.currentConversation;
+    if (conversation == null) {
+      // A fresh chat has no conversation row yet. Creating one here is the difference between a
+      // button that works and a button that swallows the tap -- the caller expects to talk, not to
+      // learn the app's data model.
+      await _controller.createNewConversationAnimated();
+      conversation = _controller.currentConversation;
+    }
+    if (conversation == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Open a chat first.')),
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
+    // Re-bound to a final local: a captured nullable local is not promoted inside the route
+    // builder closure, so the compiler cannot see the null check above.
+    final active = conversation;
     final config = HubVoiceConfig.built;
+    debugPrint(
+      '[hub-call] start conversation=${active.id} configured=${config.isConfigured}',
+    );
     if (!config.isConfigured) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Voice calling is not configured in this build.')),
@@ -1925,13 +1946,13 @@ class _HomePageState extends State<HomePage>
     }
     final assistant = context
         .read<AssistantProvider>()
-        .resolveConversationAssistant(conversation.assistantId);
+        .resolveConversationAssistant(active.assistantId);
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => HubCallPage(
           api: HubVoiceApi(endpoint: config.endpoint, bearer: config.bearer),
           chatActions: _controller.chatActions,
-          conversation: conversation,
+          conversation: active,
           assistant: assistant,
         ),
       ),
