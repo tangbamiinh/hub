@@ -12,7 +12,7 @@ Base: upstream `v1.3.7+89` (`e0832d2`). Branch `minh` holds the rebrand.
 | OAuth callback scheme | `minh.kelivo://mcp-oauth-callback` | manifest + `lib/core/services/auth/oauth_callback_io.dart` |
 | Default palette | teal (`#00696B` / `#4FD8D8`) on the `default` palette | `lib/theme/palettes.dart` |
 | Dynamic color default | **off** (fork default; wallpaper colors no longer override the palette) | `lib/core/providers/settings_provider.dart` |
-| Icon | teal H monogram, regenerated for all platforms | `assets/app_icon*.png` → `dart run flutter_launcher_icons` (source of truth: `tool/reletter_icon.py`) |
+| Icon | **orbit mark** (ring = hub, core = session, two nodes = models/tools), dark squircle; adaptive foreground scaled 1.26 for the 66 dp safe circle, monochrome layer uses transparent gaps. Generated from `brand/hub/*.svg` by `brand/hub/apply_android.py`; splash by `make_splash.py`; desktop/web/iOS icons still via `flutter_launcher_icons` | `brand/hub/` → `android/app/src/main/res/mipmap-*` |
 | Signing | `~/.android/kelivo-fork.jks`, alias `kelivo-fork`, creds in `android/key.properties` (gitignored) | `android/app/build.gradle.kts` already wires it |
 
 `android:label` is the only launcher-name knob. In-app, the About page header is a
