@@ -944,6 +944,8 @@ class _NetworkTtsEditorPageState extends State<_NetworkTtsEditorPage> {
           ? initial.format
           : initial is FishAudioTtsOptions
           ? initial.format
+          : initial is OpenAiTtsOptions
+          ? initial.format
           : 'mp3',
     );
     _sampleRateCtl = TextEditingController(
@@ -1148,6 +1150,15 @@ class _NetworkTtsEditorPageState extends State<_NetworkTtsEditorPage> {
                                 : _voiceLabelFor(_kind, l10n),
                             controller: _voiceCtl,
                             hint: _defaultVoice(_kind),
+                          ),
+                        if (_kind == NetworkTtsKind.openai)
+                          _TtsEditorSelectField(
+                            label: l10n.ttsServicesFieldFormatLabel,
+                            value: _formatCtl.text,
+                            options: OpenAiTtsOptions.formats,
+                            labelFor: (value) => value.toUpperCase(),
+                            onChanged: (value) =>
+                                setState(() => _formatCtl.text = value),
                           ),
                         if (_isMimoVoiceClone)
                           Padding(
@@ -1552,6 +1563,9 @@ class _NetworkTtsEditorPageState extends State<_NetworkTtsEditorPage> {
           baseUrl: base,
           model: model,
           voice: voice,
+          format: _formatCtl.text.trim().isEmpty
+              ? OpenAiTtsOptions.formatMp3
+              : _formatCtl.text.trim(),
         );
       case NetworkTtsKind.deepseek:
         return DeepSeekTtsOptions(

@@ -1582,6 +1582,73 @@ void main() {
       },
     );
 
+    test(
+      'OpenAI TTS asks for mp3 by default and labels the reply mp3',
+      () async {
+        final bodies = <Map<String, dynamic>>[];
+        final server = await _bindServer((request) async {
+          bodies.add(
+            jsonDecode(await utf8.decoder.bind(request).join())
+                as Map<String, dynamic>,
+          );
+          request.response.statusCode = HttpStatus.ok;
+          request.response.headers.contentType = ContentType('audio', 'mpeg');
+          request.response.add(<int>[1, 2, 3]);
+          await request.response.close();
+        });
+        addTearDown(() async => server.close(force: true));
+
+        final result = await NetworkTtsService.synthesize(
+          options: OpenAiTtsOptions(
+            enabled: true,
+            name: 'OpenAI',
+            apiKey: 'k',
+            baseUrl: _baseUrl(server),
+            model: 'gpt-4o-mini-tts',
+            voice: 'alloy',
+          ),
+          text: 'hello',
+        );
+
+        expect(bodies.single['response_format'], 'mp3');
+        expect(result.mime, 'audio/mpeg');
+      },
+    );
+
+    test(
+      'OpenAI TTS honours a wav format even when the server answers audio/pcm',
+      () async {
+        final bodies = <Map<String, dynamic>>[];
+        final server = await _bindServer((request) async {
+          bodies.add(
+            jsonDecode(await utf8.decoder.bind(request).join())
+                as Map<String, dynamic>,
+          );
+          request.response.statusCode = HttpStatus.ok;
+          request.response.headers.contentType = ContentType('audio', 'pcm');
+          request.response.add(<int>[1, 2, 3]);
+          await request.response.close();
+        });
+        addTearDown(() async => server.close(force: true));
+
+        final result = await NetworkTtsService.synthesize(
+          options: OpenAiTtsOptions(
+            enabled: true,
+            name: 'A100',
+            apiKey: 'k',
+            baseUrl: _baseUrl(server),
+            model: 'tts',
+            voice: 'alloy',
+            format: OpenAiTtsOptions.formatWav,
+          ),
+          text: 'xin chao',
+        );
+
+        expect(bodies.single['response_format'], 'wav');
+        expect(result.mime, 'audio/wav');
+      },
+    );
+
     test('StepFun merges PCM chunks and wraps them as one WAV', () async {
       var requestCount = 0;
       final server = await _bindServer((request) async {

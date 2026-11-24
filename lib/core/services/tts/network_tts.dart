@@ -100,6 +100,7 @@ abstract class TtsServiceOptions {
           baseUrl: (json['baseUrl'] ?? 'https://api.openai.com/v1').toString(),
           model: (json['model'] ?? 'gpt-4o-mini-tts').toString(),
           voice: (json['voice'] ?? 'alloy').toString(),
+          format: (json['format'] ?? OpenAiTtsOptions.formatMp3).toString(),
         );
       case 'deepseek':
         return DeepSeekTtsOptions(
@@ -277,6 +278,7 @@ abstract class TtsServiceOptions {
           baseUrl: (json['baseUrl'] ?? 'https://api.openai.com/v1').toString(),
           model: (json['model'] ?? 'gpt-4o-mini-tts').toString(),
           voice: (json['voice'] ?? 'alloy').toString(),
+          format: (json['format'] ?? OpenAiTtsOptions.formatMp3).toString(),
         );
     }
   }
@@ -300,10 +302,21 @@ int _toInt(dynamic v, int def) {
 }
 
 class OpenAiTtsOptions extends TtsServiceOptions {
+  static const String formatMp3 = 'mp3';
+  static const String formatWav = 'wav';
+  static const List<String> formats = [formatMp3, formatWav];
+
   final String apiKey;
   final String baseUrl;
   final String model;
   final String voice;
+
+  /// ``response_format`` sent to /audio/speech. OpenAI's own service answers
+  /// mp3, but self-hosted OpenAI-compatible servers (vLLM, faster-whisper
+  /// stacks) often only produce wav/pcm, and they answer with raw PCM when
+  /// asked for anything else.
+  final String format;
+
   OpenAiTtsOptions({
     super.id,
     required super.enabled,
@@ -312,6 +325,7 @@ class OpenAiTtsOptions extends TtsServiceOptions {
     required this.baseUrl,
     required this.model,
     required this.voice,
+    this.format = formatMp3,
   }) : super(kind: NetworkTtsKind.openai);
 
   @override
@@ -324,6 +338,7 @@ class OpenAiTtsOptions extends TtsServiceOptions {
     'baseUrl': baseUrl,
     'model': model,
     'voice': voice,
+    'format': format,
   };
 }
 
@@ -948,11 +963,14 @@ class NetworkTtsService {
           ? '${opt.baseUrl}audio/speech'
           : '${opt.baseUrl}/audio/speech',
     );
+    final format = opt.format == OpenAiTtsOptions.formatWav
+        ? OpenAiTtsOptions.formatWav
+        : OpenAiTtsOptions.formatMp3;
     final body = jsonEncode({
       'model': opt.model,
       'input': text,
       'voice': opt.voice,
-      'response_format': 'mp3',
+      'response_format': format,
     });
     final req = http.Request('POST', uri)
       ..headers['Authorization'] = 'Bearer ${opt.apiKey}'
@@ -969,10 +987,16 @@ class NetworkTtsService {
       );
     }
     final bytes = await resp.stream.toBytes();
-    return NetworkTtsResult(
-      bytes: Uint8List.fromList(bytes),
-      mime: 'audio/mpeg',
-    );
+    // Trust the declared format over the response header: self-hosted servers
+    // answer audio/pcm for anything they cannot encode, and labelling that as
+    // mp3 makes the player fail on a decoded-format mismatch.
+    final headerType = resp.headers['content-type'] ?? '';
+    final mime = headerType.startsWith('audio/wav')
+        ? 'audio/wav'
+        : format == OpenAiTtsOptions.formatWav
+        ? 'audio/wav'
+        : 'audio/mpeg';
+    return NetworkTtsResult(bytes: Uint8List.fromList(bytes), mime: mime);
   }
 
   static Future<NetworkTtsResult> _deepSeekSpeech(
