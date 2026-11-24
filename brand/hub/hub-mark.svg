@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="22%" r="95%">
+      <stop offset="0%" stop-color="#1B2C48"/>
+      <stop offset="52%" stop-color="#0B131F"/>
+      <stop offset="100%" stop-color="#05080E"/>
+    </radialGradient>
+    <radialGradient id="bglight" cx="28%" cy="20%" r="96%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#EEF3F9"/>
+      <stop offset="100%" stop-color="#DCE6F1"/>
+    </radialGradient>
+    <linearGradient id="mark" gradientUnits="userSpaceOnUse" x1="200" y1="880" x2="830" y2="170">
+      <stop offset="0%" stop-color="#12B892"/>
+      <stop offset="46%" stop-color="#35D3BE"/>
+      <stop offset="100%" stop-color="#5FA6FF"/>
+    </linearGradient>
+    <linearGradient id="markLight" gradientUnits="userSpaceOnUse" x1="200" y1="880" x2="830" y2="170">
+      <stop offset="0%" stop-color="#0E9C7C"/>
+      <stop offset="46%" stop-color="#17A9A0"/>
+      <stop offset="100%" stop-color="#2E73D8"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter>
+    <filter id="sh" x="-32%" y="-32%" width="164%" height="164%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#000" flood-opacity="0.42"/>
+    </filter>
+  </defs>
+<g transform="translate(512 512) scale(1.0) translate(-512 -512)"><g filter="url(#sh)">
+      <g filter="url(#glow)" opacity="0.13">
+        <circle cx="512" cy="512" r="176" fill="none" stroke="url(#mark)" stroke-width="26"/>
+      </g>
+      <circle cx="512" cy="512" r="176" fill="none" stroke="url(#mark)" stroke-width="46"/>
+      <circle cx="512" cy="512" r="54" fill="url(#mark)"/>
+      <circle cx="620.4" cy="373.3" r="48" fill="url(#mark)" stroke="#0A1119" stroke-width="13"/>
+      <circle cx="342.8" cy="560.5" r="32" fill="#5FA6FF" stroke="#0A1119" stroke-width="11"/></g></g></svg>

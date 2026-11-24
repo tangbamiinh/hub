@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="w" gradientUnits="userSpaceOnUse" x1="200" y1="880" x2="830" y2="170">
+      <stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+  </defs>
+  <defs>
+    <mask id="ringcut">
+      <rect width="1024" height="1024" fill="black"/>
+      <circle cx="512" cy="512" r="176" fill="none" stroke="white" stroke-width="46"/>
+      <circle cx="620.4" cy="373.3" r="67.5" fill="black"/>
+      <circle cx="342.8" cy="560.5" r="47.4" fill="black"/>
+    </mask>
+  </defs>
+  <g transform="translate(512 512) scale(1.26) translate(-512 -512)">
+    <g mask="url(#ringcut)">
+      <circle cx="512" cy="512" r="176" fill="none" stroke="white"
+              stroke-width="46" stroke-linecap="butt"/>
+    </g>
+    <circle cx="512" cy="512" r="54" fill="white"/>
+    <circle cx="620.4" cy="373.3" r="48" fill="white"/>
+    <circle cx="342.8" cy="560.5" r="32" fill="white"/>
+  </g></svg>
