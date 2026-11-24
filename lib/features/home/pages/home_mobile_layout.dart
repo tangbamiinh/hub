@@ -41,6 +41,7 @@ class HomeMobileScaffold extends StatelessWidget {
     required this.onSelectConversation,
     required this.onNewConversation,
     required this.onOpenMiniMap,
+    this.onStartVoiceCall,
     required this.onCreateNewConversation,
     required this.onToggleTemporaryConversation,
     required this.onSelectModel,
@@ -68,6 +69,9 @@ class HomeMobileScaffold extends StatelessWidget {
   final void Function(String id) onSelectConversation;
   final VoidCallback onNewConversation;
   final VoidCallback onOpenMiniMap;
+  /// Starts a duplex voice call. Null where the caller cannot place one -- the widget stays
+  /// reusable (and previewable) without a live voice backend.
+  final VoidCallback? onStartVoiceCall;
   final Future<void> Function() onCreateNewConversation;
   final Future<void> Function() onToggleTemporaryConversation;
   final VoidCallback onSelectModel;
@@ -269,6 +273,14 @@ class HomeMobileScaffold extends StatelessWidget {
               ],
             ),
       actions: [
+        if (onStartVoiceCall case final start?)
+          IosIconButton(
+            size: 20,
+            minSize: 44,
+            onTap: start,
+            semanticLabel: 'Voice call',
+            icon: Lucide.Phone,
+          ),
         IosIconButton(
           size: 20,
           minSize: 44,

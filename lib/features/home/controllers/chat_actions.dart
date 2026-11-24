@@ -466,6 +466,13 @@ class ChatActions {
   /// prevents a stale finally from clearing a newer claim.
   final Map<String, int> _sendInFlightClaims = <String, int>{};
   var _sendInFlightClaimSerial = 0;
+
+  /// Live text listeners, keyed by assistant message id.
+  ///
+  /// Keyed by message rather than passed down through the chunk handlers because a turn can be
+  /// resumed, continued or retried under the same message id; the id is the only handle that
+  /// survives all three. Absent for every ordinary send, which is why nothing else changes.
+  final Map<String, ValueChanged<String>> _textDeltaSinks = {};
   final _generationPreparations = <Completer<void>>{};
 
   Future<T> _trackGenerationPreparation<T>(
@@ -1145,6 +1152,13 @@ class ChatActions {
   // Send Message
   // ============================================================================
 
+  /// Stop forwarding live text for [messageId].
+  ///
+  /// The call UI owns this on hang-up and on barge-in: a sink left behind would keep writing into
+  /// a call that no longer exists, and `_handleStreamDone` is not guaranteed to run for a turn the
+  /// user ended.
+  void dropTextDeltaSink(String messageId) => _textDeltaSinks.remove(messageId);
+
   /// Send a new message and start generating assistant response.
   ///
   /// Returns [ChatActionResult] with success status and the assistant message.
@@ -1158,6 +1172,7 @@ class ChatActions {
     required Conversation conversation,
     Assistant? assistantOverride,
     ({String providerKey, String modelId})? modelOverride,
+    ValueChanged<String>? onTextDelta,
     ValueChanged<String>? onGenerationStarted,
     bool scheduled = false,
     bool scheduledNotify = true,
@@ -1177,6 +1192,7 @@ class ChatActions {
         conversation: conversation,
         assistantOverride: assistantOverride,
         modelOverride: modelOverride,
+        onTextDelta: onTextDelta,
         onGenerationStarted: onGenerationStarted,
         scheduled: scheduled,
         scheduledNotify: scheduledNotify,
@@ -1201,6 +1217,7 @@ class ChatActions {
     required Conversation conversation,
     Assistant? assistantOverride,
     ({String providerKey, String modelId})? modelOverride,
+    ValueChanged<String>? onTextDelta,
     ValueChanged<String>? onGenerationStarted,
     bool scheduled = false,
     bool scheduledNotify = true,
@@ -1315,6 +1332,9 @@ class ChatActions {
     // so that MessageListView can detect it's streaming on first render
     streamController.markStreamingStarted(assistantMessage.id);
     onGenerationStarted?.call(assistantMessage.id);
+    if (onTextDelta != null) {
+      _textDeltaSinks[assistantMessage.id] = onTextDelta;
+    }
 
     if (await chatController.appendPersistedTailMessages([
       userMessage,
@@ -3005,6 +3025,9 @@ class ChatActions {
         break;
       case TextDelta(:final text):
         _handleContentChunk(state, text);
+        // A voice call needs the text as it is written, not at the next checkpoint: a delta that
+        // waits for the throttle is a sentence the caller hears after they have stopped listening.
+        _textDeltaSinks[state.messageId]?.call(text);
         _scheduleStreamingCheckpoint(state);
       case ReasoningStart(:final id):
         streamController.handleReasoningStart(id, state);
@@ -3401,6 +3424,9 @@ class ChatActions {
     dynamic e,
     stream_ctrl.StreamingState state,
   ) async {
+    // Before the guard: a stopped turn must not keep a listener that would speak into a call
+    // that has already moved on.
+    _textDeltaSinks.remove(state.messageId);
     if (state.stopRequested || state.terminalPersisted) return;
     _setRetryStatus(state, null);
     final messageId = state.messageId;
@@ -3568,6 +3594,7 @@ class ChatActions {
 
   /// Handle stream done callback.
   Future<void> _handleStreamDone(stream_ctrl.StreamingState state) async {
+    _textDeltaSinks.remove(state.messageId);
     if (state.stopRequested || state.terminalPersisted) return;
     state.finishRequestTiming();
     final conversationId = state.conversationId;

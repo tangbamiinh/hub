@@ -98,6 +98,9 @@ import '../controllers/home_page_controller.dart';
 import '../controllers/scroll_controller.dart' as scroll_ctrl;
 import 'home_mobile_layout.dart';
 import 'home_desktop_layout.dart';
+import '../../voice/hub_call_page.dart';
+import '../../voice/hub_voice_api.dart';
+import '../../voice/hub_voice_config.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
 
 class HomePage extends StatefulWidget {
@@ -1061,6 +1064,7 @@ class _HomePageState extends State<HomePage>
         await _controller.createNewConversationAnimated();
       },
       onOpenMiniMap: _openMiniMap,
+      onStartVoiceCall: () => unawaited(_startVoiceCall()),
       onCreateNewConversation: () async {
         await _controller.createNewConversationAnimated();
         if (mounted) {
@@ -1905,6 +1909,32 @@ class _HomePageState extends State<HomePage>
             ),
           ),
       ],
+    );
+  }
+
+  /// Open the call screen for the conversation on screen.
+  Future<void> _startVoiceCall() async {
+    final conversation = _controller.currentConversation;
+    if (conversation == null) return;
+    final config = HubVoiceConfig.built;
+    if (!config.isConfigured) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Voice calling is not configured in this build.')),
+      );
+      return;
+    }
+    final assistant = context
+        .read<AssistantProvider>()
+        .resolveConversationAssistant(conversation.assistantId);
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => HubCallPage(
+          api: HubVoiceApi(endpoint: config.endpoint, bearer: config.bearer),
+          chatActions: _controller.chatActions,
+          conversation: conversation,
+          assistant: assistant,
+        ),
+      ),
     );
   }
 

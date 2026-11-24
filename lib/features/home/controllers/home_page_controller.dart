@@ -67,6 +67,7 @@ import 'stream_controller.dart' as stream_ctrl;
 import 'generation_controller.dart';
 import 'scroll_controller.dart' as scroll_ctrl;
 import 'home_view_model.dart';
+import 'chat_actions.dart';
 import '../services/context_usage_service.dart';
 import '../services/message_builder_service.dart';
 import '../services/message_generation_service.dart';
@@ -222,6 +223,9 @@ class HomePageController extends ChangeNotifier {
 
   @visibleForTesting
   HomeViewModel get debugViewModel => _viewModel;
+
+  /// The same pipeline the composer uses, exposed for the call screen.
+  ChatActions get chatActions => _viewModel.chatActions;
 
   // ============================================================================
   // State Fields

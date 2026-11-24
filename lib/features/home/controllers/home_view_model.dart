@@ -191,6 +191,12 @@ class HomeViewModel extends ChangeNotifier {
       const ChatSuggestionService();
   late final ChatActions _chatActions;
 
+  /// The send pipeline, for callers that are not the composer.
+  ///
+  /// A voice call is a second way into the same turn: it has to send through this object or it
+  /// becomes a parallel pipeline with its own provider key and its own tool registry.
+  ChatActions get chatActions => _chatActions;
+
   @visibleForTesting
   ChatActions get debugChatActions => _chatActions;
   final Map<String, QueuedChatInput> _queuedInputs = {};
