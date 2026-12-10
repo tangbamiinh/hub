@@ -2,6 +2,11 @@
 
 Base: upstream `v1.3.7+89` (`e0832d2`). Branch `minh` holds the rebrand.
 
+Remotes: `origin` → `git@github.com:tangbamiinh/kelivo.git` (**private**, default branch `minh`),
+`upstream` → `https://github.com/chevey339/kelivo.git` (fetch only). The clone was originally shallow, so
+the first push to `origin` was rejected (`remote unpack failed … did not receive expected object`);
+`git fetch --unshallow upstream master` is the fix and only needs doing once.
+
 ## What changed
 
 | Thing | Value | Where |
