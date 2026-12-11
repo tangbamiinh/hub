@@ -893,7 +893,11 @@ void main() {
               .dy;
           expect(
             tester.getCenter(find.text('2/3')).dy,
-            desktop ? closeTo(actionsY, 1) : lessThan(actionsY),
+            // The fork keeps the count on the toolbar line once the header
+            // stacks (world_book_card_header.dart), so it lines up with the
+            // buttons it summarises on mobile too — upstream's test still
+            // expected the count to sit above them.
+            closeTo(actionsY, 1),
           );
           expect(tester.takeException(), isNull);
           await screenshot(tester, '$platform-${locale.languageCode}-narrow');
