@@ -884,10 +884,7 @@ void main() {
         // check and shows an indeterminate spinner ("正在检查附件使用情况…").
         // pumpAndSettle cannot settle while that animates, so wait for the
         // check to finish and then pump a bounded number of frames.
-        await _until(
-          tester,
-          () => find.text('正在检查附件使用情况…').evaluate().isEmpty,
-        );
+        await _until(tester, () => find.text('正在检查附件使用情况…').evaluate().isEmpty);
         await tester.pump(const Duration(milliseconds: 250));
         expect(tester.takeException(), isNull);
         tester.view.physicalSize = Size(desktop ? 1200 : 400, 320);
