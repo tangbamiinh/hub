@@ -880,13 +880,21 @@ void main() {
         expect(find.text('头像与背景'), findsOneWidget);
         AppSnackBarManager().dismissAll();
         await tester.pump(const Duration(seconds: 3));
-        await tester.pumpAndSettle();
+        // The deletes succeed now, so the page re-runs the attachment-usage
+        // check and shows an indeterminate spinner ("正在检查附件使用情况…").
+        // pumpAndSettle cannot settle while that animates, so wait for the
+        // check to finish and then pump a bounded number of frames.
+        await _until(
+          tester,
+          () => find.text('正在检查附件使用情况…').evaluate().isEmpty,
+        );
+        await tester.pump(const Duration(milliseconds: 250));
         expect(tester.takeException(), isNull);
         tester.view.physicalSize = Size(desktop ? 1200 : 400, 320);
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 250));
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(milliseconds: 250));
       },
       variant: platform,
     );
