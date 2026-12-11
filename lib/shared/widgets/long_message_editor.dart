@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:re_editor/re_editor.dart';
 import 'package:markstream/markstream.dart' show containsStrongRtl;
 import 'dart:async';
+import 'dart:ui' show BoxWidthStyle;
+import '../text_input/android_flutter_input.dart';
 import '../text_input/message_editing_controller.dart';
 import '../markdown/chat_prose_direction.dart';
 import 'app_text_selection_toolbar.dart';
@@ -27,10 +29,14 @@ class LongMessageEditor extends StatefulWidget {
     required this.controller,
     required this.decoration,
     this.scrollController,
+    this.documentUndoController,
+    this.documentClipboardActions = false,
+    this.lineScrollbarBuilder,
     this.autofocus = false,
     this.focusNode,
     this.style,
     this.cursorColor,
+    this.selectionWidthStyle,
     this.minLines = 8,
     this.maxLines,
     this.expands = false,
@@ -50,10 +56,19 @@ class LongMessageEditor extends StatefulWidget {
   final Future<void> Function()? onInputModeExit;
   final InputDecoration decoration;
   final ScrollController? scrollController;
+
+  /// An enclosing UndoHistory can own edits to a document spanning several
+  /// editor views. Keyboard and platform undo must then act on that history.
+  final UndoHistoryController? documentUndoController;
+  final bool documentClipboardActions;
+
+  /// Optional scrollbar for the line editor used by long documents.
+  final CodeScrollbarBuilder? lineScrollbarBuilder;
   final bool autofocus;
   final FocusNode? focusNode;
   final TextStyle? style;
   final Color? cursorColor;
+  final BoxWidthStyle? selectionWidthStyle;
   final int? minLines;
   final int? maxLines;
   final bool expands;
@@ -129,6 +144,7 @@ class LongMessageEditorState extends State<LongMessageEditor>
     widget.controller.addListener(_copyFromTextController);
     _focus.addListener(_onFocusChanged);
     _undoController.addListener(_updatePlatformUndoState);
+    widget.documentUndoController?.addListener(_updatePlatformUndoState);
     _document?.userEdits.addListener(_onDocumentUserEdit);
     _inputGeneration = _document?.inputGeneration ?? 0;
   }
@@ -283,6 +299,12 @@ class LongMessageEditorState extends State<LongMessageEditor>
   @override
   void didUpdateWidget(LongMessageEditor oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.documentUndoController != oldWidget.documentUndoController) {
+      oldWidget.documentUndoController?.removeListener(
+        _updatePlatformUndoState,
+      );
+      widget.documentUndoController?.addListener(_updatePlatformUndoState);
+    }
     if (oldWidget.focusNode != widget.focusNode) {
       _refocusAfterModeExit = false;
       _focus.removeListener(_onFocusChanged);
@@ -340,16 +362,29 @@ class LongMessageEditorState extends State<LongMessageEditor>
   bool get canUndo =>
       !widget.readOnly &&
       !_inputPaused &&
-      (_document?.history?.canUndo ?? _undoController.value.canUndo);
+      (widget.documentUndoController?.value.canUndo ??
+          _document?.history?.canUndo ??
+          _undoController.value.canUndo);
 
   @override
   bool get canRedo =>
       !widget.readOnly &&
       !_inputPaused &&
-      (_document?.history?.canRedo ?? _undoController.value.canRedo);
+      (widget.documentUndoController?.value.canRedo ??
+          _document?.history?.canRedo ??
+          _undoController.value.canRedo);
 
   @override
   void undo() {
+    if (widget.documentUndoController != null) {
+      if (!widget.readOnly && !_inputPaused) {
+        Actions.invoke(
+          context,
+          const UndoTextIntent(SelectionChangedCause.keyboard),
+        );
+      }
+      return;
+    }
     if (_document?.history != null) {
       if (!widget.readOnly && !_inputPaused) {
         unawaited(_document!.performCommand('undo'));
@@ -366,6 +401,15 @@ class LongMessageEditorState extends State<LongMessageEditor>
 
   @override
   void redo() {
+    if (widget.documentUndoController != null) {
+      if (!widget.readOnly && !_inputPaused) {
+        Actions.invoke(
+          context,
+          const RedoTextIntent(SelectionChangedCause.keyboard),
+        );
+      }
+      return;
+    }
     if (_document?.history != null) {
       if (!widget.readOnly && !_inputPaused) {
         unawaited(_document!.performCommand('redo'));
@@ -596,6 +640,7 @@ class LongMessageEditorState extends State<LongMessageEditor>
   void dispose() {
     _toolbar.hide(context);
     if (UndoManager.client == this) UndoManager.client = null;
+    widget.documentUndoController?.removeListener(_updatePlatformUndoState);
     _undoController.dispose();
     _document?.userEdits.removeListener(_onDocumentUserEdit);
     widget.controller.removeListener(_copyFromTextController);
@@ -611,7 +656,7 @@ class LongMessageEditorState extends State<LongMessageEditor>
 
   @override
   Widget build(BuildContext context) {
-    if (_document?.history != null) {
+    if (widget.documentUndoController != null || _document?.history != null) {
       return Actions(
         actions: {
           UndoTextIntent: CallbackAction<UndoTextIntent>(
@@ -827,7 +872,7 @@ class LongMessageEditorState extends State<LongMessageEditor>
     }
     _renderingLines = renderingLines;
     if (!renderingLines) {
-      return RepaintBoundary(
+      final field = RepaintBoundary(
         child: TextField(
           controller: widget.controller,
           textDirection: _textDirection,
@@ -843,6 +888,7 @@ class LongMessageEditorState extends State<LongMessageEditor>
           onSubmitted: widget.onSubmitted,
           style: widget.style,
           cursorColor: widget.cursorColor,
+          selectionWidthStyle: widget.selectionWidthStyle,
           textInputAction: widget.textInputAction,
           contentInsertionConfiguration: widget.contentInsertionConfiguration,
           contextMenuBuilder: (context, state) {
@@ -878,6 +924,13 @@ class LongMessageEditorState extends State<LongMessageEditor>
           decoration: widget.decoration,
         ),
       );
+      return _document?.nativeInputEnabled == true &&
+              widget.inputConnectionFactory == null
+          ? EditorInputConnectionScope(
+              connect: AndroidFlutterInputConnection.new,
+              child: field,
+            )
+          : field;
     }
     final theme = Theme.of(context);
     final style = _scaledStyle(context);
@@ -905,12 +958,15 @@ class LongMessageEditorState extends State<LongMessageEditor>
             scrollController: _scroll,
             wordWrap: true,
             autocompleteSymbols: false,
-            shortcutsActivatorsBuilder: const _PlainMessageShortcuts(),
+            shortcutsActivatorsBuilder: _PlainMessageShortcuts(
+              widget.documentClipboardActions,
+            ),
             chunkAnalyzer: const NonCodeChunkAnalyzer(),
             maxLengthSingleLineRendering: 1 << 30,
             padding: EdgeInsets.zero,
             margin: EdgeInsets.zero,
-            scrollbarBuilder: (_, child, _) => child,
+            scrollbarBuilder:
+                widget.lineScrollbarBuilder ?? (_, child, _) => child,
             style: CodeEditorStyle(
               fontSize: style.fontSize,
               fontFamily: style.fontFamily,
@@ -944,12 +1000,18 @@ class LongMessageEditorState extends State<LongMessageEditor>
 }
 
 class _PlainMessageShortcuts extends DefaultCodeShortcutsActivatorsBuilder {
-  const _PlainMessageShortcuts();
+  const _PlainMessageShortcuts(this.documentClipboardActions);
+  final bool documentClipboardActions;
 
   @override
   List<ShortcutActivator>? build(CodeShortcutType type) => switch (type) {
+    CodeShortcutType.selectAll ||
+    CodeShortcutType.cut ||
+    CodeShortcutType.copy ||
+    CodeShortcutType.paste when documentClipboardActions => const [],
     CodeShortcutType.undo ||
     CodeShortcutType.redo ||
+    CodeShortcutType.save ||
     CodeShortcutType.indent ||
     CodeShortcutType.outdent ||
     CodeShortcutType.lineMoveUp ||

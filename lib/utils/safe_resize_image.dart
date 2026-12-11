@@ -5,6 +5,23 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+const int kMaxViewerDecodeEdge = 4096;
+const int kMaxViewerDecodePixels = 12 * 1024 * 1024;
+
+({int width, int height}) computeViewerDecodePixels({
+  required double logicalWidth,
+  required double logicalHeight,
+  required double devicePixelRatio,
+}) {
+  final dpr = devicePixelRatio <= 0 ? 1.0 : devicePixelRatio;
+  return clampDecodedPixelSize(
+    width: math.max(1.0, logicalWidth * dpr),
+    height: math.max(1.0, logicalHeight * dpr),
+    maxEdge: kMaxViewerDecodeEdge,
+    maxPixels: kMaxViewerDecodePixels,
+  );
+}
+
 /// How [SafeResizeImage] maps a source onto the decode box.
 ///
 /// [contain] keeps the full image inside the box (tool / viewer).
@@ -109,6 +126,7 @@ class SafeResizeImage extends ImageProvider<SafeResizeImageKey> {
     this.maxEdge,
     this.maxPixels,
     this.cacheRevision,
+    this.maxSourcePixels,
   });
 
   factory SafeResizeImage.wrap(
@@ -120,6 +138,7 @@ class SafeResizeImage extends ImageProvider<SafeResizeImageKey> {
     int? maxEdge,
     int? maxPixels,
     int? cacheRevision,
+    int? maxSourcePixels,
   }) {
     if (!_isSupportedBaseProvider(imageProvider)) {
       throw FlutterError(
@@ -136,6 +155,7 @@ class SafeResizeImage extends ImageProvider<SafeResizeImageKey> {
       maxEdge: maxEdge,
       maxPixels: maxPixels,
       cacheRevision: cacheRevision,
+      maxSourcePixels: maxSourcePixels,
     );
   }
 
@@ -151,6 +171,7 @@ class SafeResizeImage extends ImageProvider<SafeResizeImageKey> {
     int? maxEdge,
     int? maxPixels,
     int? cacheRevision,
+    int? maxSourcePixels,
   }) {
     if (_isSupportedBaseProvider(imageProvider)) {
       return SafeResizeImage.wrap(
@@ -162,6 +183,7 @@ class SafeResizeImage extends ImageProvider<SafeResizeImageKey> {
         maxEdge: maxEdge,
         maxPixels: maxPixels,
         cacheRevision: cacheRevision,
+        maxSourcePixels: maxSourcePixels,
       );
     }
     return SafeResizeImage(
@@ -173,6 +195,7 @@ class SafeResizeImage extends ImageProvider<SafeResizeImageKey> {
       maxEdge: maxEdge,
       maxPixels: maxPixels,
       cacheRevision: cacheRevision,
+      maxSourcePixels: maxSourcePixels,
     );
   }
 
@@ -182,6 +205,7 @@ class SafeResizeImage extends ImageProvider<SafeResizeImageKey> {
   /// Every decoded size then gets a fresh cache identity, including unmounted
   /// images that cannot be reached by evicting a currently displayed provider.
   final int? cacheRevision;
+  final int? maxSourcePixels;
   final int width;
   final int height;
   final SafeResizeFit fit;
@@ -207,6 +231,12 @@ class SafeResizeImage extends ImageProvider<SafeResizeImageKey> {
       return decode(
         buffer,
         getTargetSize: (intrinsicWidth, intrinsicHeight) {
+          final limit = key.maxSourcePixels;
+          if (limit != null &&
+              intrinsicHeight > 0 &&
+              intrinsicWidth > limit ~/ intrinsicHeight) {
+            throw StateError('Image exceeds the source pixel budget');
+          }
           final target = computeSafeResizeTarget(
             intrinsicWidth: intrinsicWidth,
             intrinsicHeight: intrinsicHeight,
@@ -256,6 +286,7 @@ class SafeResizeImage extends ImageProvider<SafeResizeImageKey> {
               maxEdge: maxEdge,
               maxPixels: maxPixels,
               cacheRevision: cacheRevision,
+              maxSourcePixels: maxSourcePixels,
             );
             if (completer == null) {
               result = SynchronousFuture<SafeResizeImageKey>(wrapped);
@@ -291,6 +322,7 @@ class SafeResizeImage extends ImageProvider<SafeResizeImageKey> {
         allowUpscaling == other.allowUpscaling &&
         maxEdge == other.maxEdge &&
         maxPixels == other.maxPixels &&
+        maxSourcePixels == other.maxSourcePixels &&
         cacheRevision == other.cacheRevision;
   }
 
@@ -303,6 +335,7 @@ class SafeResizeImage extends ImageProvider<SafeResizeImageKey> {
     allowUpscaling,
     maxEdge,
     maxPixels,
+    maxSourcePixels,
     cacheRevision,
   );
 }
@@ -336,10 +369,12 @@ class SafeResizeImageKey {
     required this.maxEdge,
     required this.maxPixels,
     this.cacheRevision,
+    this.maxSourcePixels,
   });
 
   final Object providerCacheKey;
   final int? cacheRevision;
+  final int? maxSourcePixels;
   final int width;
   final int height;
   final SafeResizeFit fit;
@@ -357,6 +392,7 @@ class SafeResizeImageKey {
         other.allowUpscaling == allowUpscaling &&
         other.maxEdge == maxEdge &&
         other.maxPixels == maxPixels &&
+        other.maxSourcePixels == maxSourcePixels &&
         other.cacheRevision == cacheRevision;
   }
 
@@ -369,6 +405,7 @@ class SafeResizeImageKey {
     allowUpscaling,
     maxEdge,
     maxPixels,
+    maxSourcePixels,
     cacheRevision,
   );
 }

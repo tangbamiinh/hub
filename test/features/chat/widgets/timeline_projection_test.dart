@@ -2,6 +2,7 @@ import 'package:Kelivo/core/models/message_part.dart';
 import 'package:Kelivo/features/chat/widgets/timeline_projection.dart';
 import 'package:Kelivo/features/chat/widgets/timeline_visibility.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:markstream/markstream_core.dart' show SourceSpan;
 
 TimelineToolRef _live({
   required String providerId,
@@ -28,6 +29,71 @@ List<TimelineToolRef> _toolsIn(TimelineProjection projected) {
 }
 
 void main() {
+  test(
+    'a visual replacement across text parts maps back to the original source',
+    () {
+      const hidden = '<think>plan</think>';
+      final projection = projectAssistantTimeline(
+        parts: const [
+          TextPart('${hidden}lin'),
+          TextPart('ked text'),
+          ToolCallPart('{"name":"search_web"}'),
+        ],
+        visualContent: 'linked text',
+        liveTools: const [],
+        reasoningSegments: const [],
+        transformProtectedText: (source) => source.replaceAll('linked', 'X'),
+      );
+      final body = projection.blocks.singleWhere((block) => block.isText);
+      expect(body.text, 'X text');
+      expect(
+        body.sourceMap!.sourceRange(0, 1),
+        SourceSpan(hidden.length, hidden.length + 6),
+      );
+      expect(
+        body.sourceMap!.sourceRange(2, 6),
+        SourceSpan(hidden.length + 7, hidden.length + 11),
+      );
+    },
+  );
+
+  test(
+    'an image becoming available splits consecutive tools at its call site',
+    () {
+      final projection = projectAssistantTimeline(
+        parts: const [
+          ToolCallPart('{"id":"a","name":"first","arguments":{}}'),
+          ToolCallPart('{"id":"b","name":"generate_image","arguments":{}}'),
+          ToolCallPart('{"id":"c","name":"second","arguments":{}}'),
+        ],
+        liveTools: const [],
+        reasoningSegments: const [],
+        visualContent: '',
+        partsArrivalOrdered: true,
+      );
+      final cache = TimelineVisibilityCache();
+      final ordinal = _toolsIn(
+        projection,
+      ).indexWhere((call) => call.providerId == 'b');
+      List<TimelineVisibleBlock> visible(Set<int> sites, {bool tools = true}) =>
+          cache.project(
+            projection,
+            showThinkingCards: false,
+            showToolCards: tools,
+            imageCallOrdinals: sites,
+            isPendingApproval: (_) => false,
+          );
+      expect(visible({}).single.thinkingSteps, hasLength(2));
+      final blocks = visible({ordinal});
+      expect(blocks, hasLength(3));
+      expect(blocks.first.thinkingSteps.single.tool!.toolName, 'first');
+      expect(blocks[1].imageCallOrdinal, ordinal);
+      expect(blocks.last.thinkingSteps.single.tool!.toolName, 'second');
+      expect(visible({ordinal}, tools: false).single.imageCallOrdinal, ordinal);
+      expect(visible({}).single.thinkingSteps, hasLength(2));
+    },
+  );
+
   test('tool parsing is reused until its immutable payload changes', () {
     const first = ToolCallPart(
       '{"id":"t","name":"search","arguments":{},"content":"same","metadata":{"version":1}}',

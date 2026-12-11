@@ -8,6 +8,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 // ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 import 'package:Kelivo/core/database/app_database.dart';
 import 'package:Kelivo/core/database/business_data.dart';
@@ -16,7 +17,10 @@ import 'package:Kelivo/core/database/business_preferences.dart';
 import 'package:Kelivo/core/database/business_restore_service.dart';
 import 'package:Kelivo/core/database/business_settings_router.dart';
 import 'package:Kelivo/core/database/chat_database_repository.dart';
+import 'package:Kelivo/core/database/extension_entity_store.dart';
+import 'package:Kelivo/core/database/media_repository.dart';
 import 'package:Kelivo/core/models/backup.dart';
+import 'package:Kelivo/core/models/media_creation.dart';
 import 'package:Kelivo/core/providers/assistant_provider.dart';
 import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/core/services/backup/backup_cancel_token.dart';
@@ -24,6 +28,7 @@ import 'package:Kelivo/core/services/backup/backup_task_progress.dart';
 import 'package:Kelivo/core/services/backup/data_sync.dart';
 import 'package:Kelivo/core/services/chat/chat_service.dart';
 import 'package:Kelivo/utils/app_directories.dart';
+import 'package:Kelivo/utils/kelivo_file_uri.dart';
 import 'package:Kelivo/utils/sandbox_path_resolver.dart';
 
 class _Paths extends PathProviderPlatform {
@@ -43,17 +48,22 @@ class _Paths extends PathProviderPlatform {
 class _SnapshotChat extends ChatService {
   _SnapshotChat(this.file);
   final File file;
+  int fullSnapshots = 0;
 
   @override
   Future<ChatDatabaseSnapshotInfo> createBackupDatabaseSnapshot(
     File destinationFile, {
     BackupProgressSink? onProgress,
     BackupCancelToken? cancelToken,
+    bool recovery = false,
     Duration timeout = const Duration(minutes: 10),
-  }) => ChatDatabaseRepository.createConsistentSnapshot(
-    sourceFile: file,
-    destinationFile: destinationFile,
-  );
+  }) {
+    fullSnapshots++;
+    return ChatDatabaseRepository.createConsistentSnapshot(
+      sourceFile: file,
+      destinationFile: destinationFile,
+    );
+  }
 }
 
 class _MergingChat extends ChatService {
@@ -68,11 +78,45 @@ class _MergingChat extends ChatService {
 BackupScope _only(Set<BackupCategory> categories) =>
     BackupScope(excluded: BackupCategory.values.toSet().difference(categories));
 
+Future<void> _addCreation(AppDatabase database, String id) async {
+  final repository = MediaRepository(database);
+  final date = DateTime.utc(2026);
+  await repository.enqueue(
+    GenerationBatchRowsCompanion.insert(
+      id: id,
+      providerId: 'provider',
+      modelId: 'model',
+      mode: MediaMode.image,
+      prompt: 'Paint a bird',
+      paramsJson: '{}',
+      referencesJson: '[]',
+      status: GenerationStatus.succeeded,
+      source: GenerationSource.workbench,
+      createdAt: date,
+    ),
+  );
+  await repository.addItem(
+    GenerationItemRow(
+      id: '$id-image',
+      batchId: id,
+      ordinal: 0,
+      mode: MediaMode.image,
+      path: 'kelivo-file:///generations/$id/image.png',
+      mime: 'image/png',
+      byteSize: 3,
+      favorite: false,
+      status: GenerationItemStatus.ready,
+      createdAt: date,
+    ),
+  );
+}
+
 Map<String, Object?> _fixture(String prefix) => {
   'provider_configs_v1': jsonEncode({
     prefix: {'id': prefix, 'apiKey': '$prefix-provider-secret'},
   }),
   'providers_order_v1': [prefix],
+  BusinessKeyRegistry.modelSelectorCollapsedGroupsKey: [prefix, ''],
   'assistants_v1': jsonEncode([
     {'id': prefix, 'name': '$prefix assistant'},
   ]),
@@ -134,6 +178,7 @@ void main() {
   late BusinessRepository sourceRepository;
   late BusinessRepository targetRepository;
   late DataSync exporter;
+  late _SnapshotChat sourceChat;
   late DataSync importer;
   late PathProviderPlatform previousPaths;
 
@@ -157,8 +202,9 @@ void main() {
       sourceRepository,
     ).overwrite(_fixture('source'));
     await BusinessRestoreService(targetRepository).overwrite(_fixture('local'));
+    sourceChat = _SnapshotChat(File('${root.path}/source.db'));
     exporter = DataSync(
-      chatService: _SnapshotChat(File('${root.path}/source.db')),
+      chatService: sourceChat,
       businessRepository: sourceRepository,
     );
     importer = DataSync(
@@ -175,6 +221,303 @@ void main() {
     PathProviderPlatform.instance = previousPaths;
     await root.delete(recursive: true);
   });
+
+  test(
+    'creations and files include only published draft attachments',
+    () async {
+      await _addCreation(source, 'topic');
+      final upload = await Directory('${root.path}/upload').create();
+      const prefix = 'draft-12345678-1234-1234-1234-123456789abc';
+      for (final suffix in ['1.txt', '2.txt']) {
+        await File('${upload.path}/$prefix-$suffix').writeAsString(suffix);
+      }
+      await ExtensionEntityStore(source).upsert(
+        'composerPublishedFile',
+        'kelivo-file:///upload/$prefix-1.txt',
+        {},
+      );
+      final backup = await exporter.prepareBackupFile(
+        WebDavConfig(
+          scope: _only({BackupCategory.creations, BackupCategory.files}),
+        ),
+      );
+      final archive = ZipDecoder().decodeBytes(await backup.readAsBytes());
+      try {
+        expect(
+          archive.findFile('upload/$prefix-1.txt')!.readBytes(),
+          utf8.encode('1.txt'),
+        );
+        expect(archive.findFile('upload/$prefix-2.txt'), isNull);
+        expect(sourceChat.fullSnapshots, 0);
+      } finally {
+        archive.clearSync();
+        await DataSync.cleanupTemporaryBackupFile(backup);
+      }
+    },
+  );
+
+  test(
+    'creation export reads the committed snapshot during a concurrent write',
+    () async {
+      await _addCreation(source, 'current');
+      final writer = sqlite.sqlite3.open('${root.path}/source.db');
+      try {
+        writer.execute('BEGIN IMMEDIATE');
+        writer.execute(
+          "UPDATE generation_batch_rows SET prompt = 'uncommitted'",
+        );
+        await source.customStatement('PRAGMA busy_timeout = 100');
+        final media = MediaRepository(target);
+        await MediaRepository(source).copyToBackup(media);
+        expect((await media.batch('current'))!.prompt, 'Paint a bird');
+      } finally {
+        writer.close();
+      }
+    },
+  );
+
+  test(
+    'creation export rejects invalid raw values before copying them',
+    () async {
+      await _addCreation(source, 'invalid');
+      await source.customStatement('PRAGMA ignore_check_constraints = ON');
+      try {
+        await source.customStatement(
+          'UPDATE generation_item_rows SET favorite = 2',
+        );
+      } finally {
+        await source.customStatement('PRAGMA ignore_check_constraints = OFF');
+      }
+      final media = MediaRepository(target);
+      await expectLater(
+        MediaRepository(source).copyToBackup(media),
+        throwsStateError,
+      );
+      expect(await media.hasCreations, isFalse);
+    },
+  );
+
+  test(
+    'file-backed creation snapshots read independently of the chat writer',
+    () async {
+      await _addCreation(source, 'current');
+      final media = MediaRepository(target);
+      await source.transaction(() async {
+        await source.customStatement(
+          "UPDATE generation_batch_rows SET prompt = 'pending'",
+        );
+        await MediaRepository(source).copyToBackup(media);
+        expect((await media.batch('current'))!.prompt, 'Paint a bird');
+      });
+      expect(
+        (await MediaRepository(source).batch('current'))!.prompt,
+        'pending',
+      );
+    },
+  );
+
+  for (final mode in RestoreMode.values) {
+    test('creations-only $mode restores both metadata and files', () async {
+      final chat = ChatService(
+        existingRepository: ChatDatabaseRepository(target),
+      );
+      try {
+        final sourceContent = Directory('${root.path}/source-content');
+        PathProviderPlatform.instance = _Paths(sourceContent.path);
+        await _addCreation(source, 'incoming');
+        await source.customStatement(
+          "UPDATE generation_item_rows SET id='image' WHERE batch_id='incoming'",
+        );
+        await ExtensionEntityStore(source).upsert(
+          'contextCompressionTask',
+          'chat-only',
+          {'summary': 'Private chat summary'},
+        );
+        final incoming = File(
+          '${sourceContent.path}/generations/incoming/image.png',
+        );
+        await incoming.parent.create(recursive: true);
+        await incoming.writeAsString('new');
+        await File(
+          '${incoming.parent.path}/unfinished.part',
+        ).writeAsString('pending');
+        final backup = await exporter.prepareBackupFile(
+          WebDavConfig(scope: _only({BackupCategory.creations})),
+        );
+        expect(sourceChat.fullSnapshots, 0);
+        final archive = ZipDecoder().decodeBytes(await backup.readAsBytes());
+        final snapshot = AppDatabase.open(
+          file: await File(
+            '${root.path}/creations.db',
+          ).writeAsBytes(archive.findFile('database/kelivo.db')!.readBytes()!),
+        );
+        try {
+          expect(
+            await snapshot.select(snapshot.extensionEntityRows).get(),
+            isEmpty,
+          );
+        } finally {
+          await snapshot.close();
+        }
+        await expectLater(
+          DataSync.inspectRecoverySnapshot(backup),
+          throwsFormatException,
+        );
+        expect(archive.findFile('generations/incoming/image.png'), isNotNull);
+        expect(
+          archive.findFile('generations/incoming/unfinished.part'),
+          isNull,
+        );
+
+        PathProviderPlatform.instance = _Paths(root.path);
+        await _addCreation(target, 'local');
+        final local = File('${root.path}/generations/local/image.png');
+        await local.parent.create(recursive: true);
+        await local.writeAsString('old');
+        final oldIncoming = File('${root.path}/generations/incoming/image.png');
+        if (mode == RestoreMode.overwrite) {
+          await _addCreation(target, 'incoming');
+          await oldIncoming.parent.create(recursive: true);
+          await oldIncoming.writeAsString('old version');
+        }
+        final sync = DataSync(
+          chatService: chat,
+          businessRepository: targetRepository,
+        );
+        await sync.restoreFromLocalFile(
+          backup,
+          const WebDavConfig(),
+          mode: mode,
+        );
+        final restored = MediaRepository(target);
+        final restoredPath = (await restored.itemsForBatch(
+          'incoming',
+        )).single.path;
+        final installed = KelivoFileUri.resolveToAbsolute(
+          restoredPath,
+          root: root.path,
+        )!;
+        expect(await File(installed).readAsString(), 'new');
+        expect(await oldIncoming.exists(), mode == RestoreMode.merge);
+        expect(
+          await restored.batch('local') != null,
+          mode == RestoreMode.merge,
+        );
+        expect(await local.exists(), mode == RestoreMode.merge);
+        expect(await targetRepository.getPreference('theme_mode_v1'), 'light');
+        if (mode == RestoreMode.overwrite) {
+          // A second device edited the same original, under its pre-restore name.
+          PathProviderPlatform.instance = _Paths(sourceContent.path);
+          await _addCreation(source, 'edit');
+          const oldUri = 'kelivo-file:///generations/incoming/image.png';
+          await source.customStatement(
+            'UPDATE generation_batch_rows SET references_json=? WHERE id=?',
+            [
+              jsonEncode([
+                {'path': oldUri, 'role': 'image'},
+              ]),
+              'edit',
+            ],
+          );
+          final updated = await exporter.prepareBackupFile(
+            WebDavConfig(scope: _only({BackupCategory.creations})),
+          );
+          PathProviderPlatform.instance = _Paths(root.path);
+          await sync.restoreFromLocalFile(
+            updated,
+            const WebDavConfig(),
+            mode: RestoreMode.merge,
+          );
+          final edit = await restored.batch('edit');
+          expect(
+            (jsonDecode(edit!.referencesJson) as List).single['path'],
+            restoredPath,
+          );
+          expect(await oldIncoming.exists(), isFalse);
+          await restored.deleteItem('image');
+          await File(installed).delete();
+          expect(
+            (jsonDecode((await restored.batch('edit'))!.referencesJson) as List)
+                .single['unavailable'],
+            true,
+          );
+          await sync.restoreFromLocalFile(
+            updated,
+            const WebDavConfig(),
+            mode: RestoreMode.merge,
+          );
+          final revived =
+              (jsonDecode((await restored.batch('edit'))!.referencesJson)
+                      as List)
+                  .single;
+          expect(revived['path'], oldUri);
+          expect(revived['unavailable'], isNot(true));
+          expect(await restored.ownsImage(oldUri), isTrue);
+        }
+      } finally {
+        await chat.close();
+        chat.dispose();
+      }
+    });
+  }
+
+  test(
+    'explicit empty creation backup clears local creations on overwrite',
+    () async {
+      final chat = ChatService(
+        existingRepository: ChatDatabaseRepository(target),
+      );
+      try {
+        final scope = _only({BackupCategory.creations});
+        final backup = await exporter.prepareBackupFile(
+          WebDavConfig(scope: scope),
+        );
+        final archive = ZipDecoder().decodeBytes(await backup.readAsBytes());
+        expect(archive.findFile('database/kelivo.db'), isNull);
+        await _addCreation(target, 'local');
+        final asset = File('${root.path}/generations/local/image.png');
+        await asset.parent.create(recursive: true);
+        await asset.writeAsString('old');
+        final sync = DataSync(
+          chatService: chat,
+          businessRepository: targetRepository,
+        );
+        await sync.restoreFromLocalFile(backup, const WebDavConfig());
+        expect(await MediaRepository(target).hasCreations, isFalse);
+        expect(await asset.exists(), isFalse);
+      } finally {
+        await chat.close();
+        chat.dispose();
+      }
+    },
+  );
+
+  test(
+    'excluding creations removes rows and assets from a chat backup',
+    () async {
+      await _addCreation(source, 'incoming');
+      final asset = File('${root.path}/generations/incoming/image.png');
+      await asset.parent.create(recursive: true);
+      await asset.writeAsString('new');
+      final backup = await exporter.prepareBackupFile(
+        const WebDavConfig(
+          scope: BackupScope(excluded: {BackupCategory.creations}),
+        ),
+      );
+      final archive = ZipDecoder().decodeBytes(await backup.readAsBytes());
+      expect(archive.findFile('generations/incoming/image.png'), isNull);
+      final snapshot = File('${root.path}/exported.db');
+      await snapshot.writeAsBytes(
+        archive.findFile('database/kelivo.db')!.readBytes()!,
+      );
+      final database = AppDatabase.open(file: snapshot);
+      try {
+        expect(await MediaRepository(database).hasCreations, isFalse);
+      } finally {
+        await database.close();
+      }
+    },
+  );
 
   for (final platform in [
     TargetPlatform.android,
@@ -420,6 +763,12 @@ void main() {
               exported.containsKey('world_books_grouping_v1'),
               category == BackupCategory.worldBooks,
             );
+            expect(
+              exported.containsKey(
+                BusinessKeyRegistry.modelSelectorCollapsedGroupsKey,
+              ),
+              category == BackupCategory.providers,
+            );
             for (final entry in keys.entries) {
               expect(
                 exported.containsKey(entry.value),
@@ -452,6 +801,10 @@ void main() {
                 ? incoming['world_books_grouping_v1']
                 : before['world_books_grouping_v1'],
           );
+          expect(after[BusinessKeyRegistry.modelSelectorCollapsedGroupsKey], [
+            category == BackupCategory.providers ? 'source' : 'local',
+            '',
+          ]);
           for (final entry in keys.entries) {
             expect(
               after[entry.value],

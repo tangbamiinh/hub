@@ -52,7 +52,7 @@ void main() {
     maxWait: const {MediaKind.image: Duration(seconds: 5)},
   );
 
-  test('writes into media/<kind>/<conversation> and returns JSON', () async {
+  test('writes into generations/<kind>/<conversation> and returns JSON', () async {
     final result = await build().run(
       toolName: 'generate_image',
       arguments: {'prompt': 'a lighthouse at dusk'},
@@ -62,7 +62,7 @@ void main() {
     expect(result.status, 'succeeded');
     expect(result.kind, MediaKind.image);
     final path = result.outputs.single.path;
-    expect(path, startsWith('${root.path}/media/image/conv-42/'));
+    expect(path, startsWith('${root.path}/generations/image/conv-42/'));
 
     final decoded = jsonDecode(result.toJsonString()) as Map<String, dynamic>;
     expect(decoded['status'], 'succeeded');

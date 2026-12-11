@@ -52,7 +52,7 @@ class MediaToolExecutor {
   final List<MediaProviderOptions> providers;
   final http.Client client;
 
-  /// Overrides the `<root>/media/<kind>/<conversation>` directory. Production
+  /// Overrides the `<root>/generations/<kind>/<conversation>` directory. Production
   /// passes [AppDirectories] here; tests pass a temp dir.
   final Future<Directory> Function()? outputRoot;
   final Map<MediaKind, Duration> _maxWait;
@@ -113,7 +113,7 @@ class MediaToolExecutor {
         ? await outputRoot!()
         : await _defaultOutputRoot();
     final dir = Directory(
-      '${root.path}/media/${kind.wireName}/$conversationId',
+      '${root.path}/generations/${kind.wireName}/$conversationId',
     );
     final adapter = _adapterFor(provider);
     if (adapter == null) {

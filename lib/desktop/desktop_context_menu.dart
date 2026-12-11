@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../icons/lucide_adapter.dart';
 import '../shared/widgets/ios_tactile.dart';
+import '../shared/widgets/ios_switch.dart';
 import '../core/services/haptics.dart';
 import 'package:Kelivo/theme/app_font_weights.dart';
 import 'desktop_overlay_backdrop.dart';
@@ -12,24 +13,28 @@ import 'desktop_overlay_backdrop.dart';
 class DesktopContextMenuItem {
   final IconData? icon;
   final String? svgAsset;
-  final bool tintSvg;
   final String label;
   final String? subtitle;
+  final String? groupLabel;
   final VoidCallback? onTap;
   final bool danger;
+  final ({String label, VoidCallback onTap})? more;
   final bool checked;
+  final bool? switchValue;
   final bool startsGroup;
 
   const DesktopContextMenuItem({
     this.icon,
     this.svgAsset,
-    this.tintSvg = true,
     required this.label,
     this.subtitle,
+    this.groupLabel,
     this.onTap,
     this.danger = false,
     this.checked = false,
+    this.switchValue,
     this.startsGroup = false,
+    this.more,
   });
 }
 
@@ -40,6 +45,7 @@ Future<void> showDesktopContextMenuAt(
   required List<DesktopContextMenuItem> items,
   Color? backgroundColor,
   bool compact = false,
+  double borderRadius = 16,
 }) async {
   // Match the navigator used by showGeneralDialog, including nested panes.
   final overlay = Navigator.of(context, rootNavigator: true).overlay;
@@ -82,7 +88,8 @@ Future<void> showDesktopContextMenuAt(
                   subtitle: item.subtitle,
                   compact: compact,
                 ) +
-                (item.startsGroup ? 9 : 0),
+                (item.startsGroup ? 9 : 0) +
+                (item.groupLabel == null ? 0 : 26),
           )
           .clamp(44.0, menuMaxHeight);
       const double gap = 8; // offset from cursor
@@ -103,6 +110,36 @@ Future<void> showDesktopContextMenuAt(
           ? (local.dy - gap - estMenuHeight).clamp(minY, maxY)
           : (local.dy + gap).clamp(minY, maxY);
 
+      Widget buildItem(DesktopContextMenuItem item) {
+        void select(VoidCallback action) {
+          Navigator.of(ctx).pop();
+          action();
+        }
+
+        final more = item.more;
+        return _GlassMenuItem(
+          compact: compact,
+          icon: item.icon,
+          svgAsset: item.svgAsset,
+          label: item.label,
+          subtitle: item.subtitle,
+          danger: item.danger,
+          checked: item.checked,
+          switchValue: item.switchValue,
+          onTap: item.onTap == null ? null : () => select(item.onTap!),
+          trailing: more == null
+              ? null
+              : IosIconButton(
+                  icon: Lucide.Ellipsis,
+                  size: 17,
+                  minSize: 32,
+                  tooltip: more.label,
+                  semanticLabel: more.label,
+                  onTap: () => select(more.onTap),
+                ),
+        );
+      }
+
       return Material(
         type: MaterialType.transparency,
         child: Stack(
@@ -120,7 +157,7 @@ Future<void> showDesktopContextMenuAt(
                     child: DecoratedBox(
                       decoration: ShapeDecoration(
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(borderRadius),
                           side: BorderSide(
                             color: isDark
                                 ? cs.onSurface.withValues(alpha: 0.08)
@@ -130,7 +167,7 @@ Future<void> showDesktopContextMenuAt(
                         ),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(borderRadius),
                         child: DesktopOverlayBackdrop(
                           sigma: 14,
                           child: DecoratedBox(
@@ -161,22 +198,29 @@ Future<void> showDesktopContextMenuAt(
                                             ),
                                           ),
                                         ),
-                                      _GlassMenuItem(
-                                        compact: compact,
-                                        icon: it.icon,
-                                        svgAsset: it.svgAsset,
-                                        tintSvg: it.tintSvg,
-                                        label: it.label,
-                                        subtitle: it.subtitle,
-                                        danger: it.danger,
-                                        checked: it.checked,
-                                        onTap: it.onTap == null
-                                            ? null
-                                            : () {
-                                                Navigator.of(ctx).pop();
-                                                it.onTap!();
-                                              },
-                                      ),
+                                      if (it.groupLabel case final label?)
+                                        Padding(
+                                          padding: const EdgeInsets.fromLTRB(
+                                            12,
+                                            6,
+                                            12,
+                                            4,
+                                          ),
+                                          child: Align(
+                                            alignment: AlignmentDirectional
+                                                .centerStart,
+                                            child: Text(
+                                              label,
+                                              style: TextStyle(
+                                                fontSize: 11.5,
+                                                fontWeight:
+                                                    AppFontWeights.semibold,
+                                                color: cs.onSurfaceVariant,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      buildItem(it),
                                     ],
                                   ],
                                 ),
@@ -242,9 +286,13 @@ double _estimateMenuWidth(
     if (it.icon != null || it.svgAsset != null) {
       width += 18 /*icon*/ + 10 /*gap*/;
     }
-    if (it.checked) {
+    if (it.more != null) width += 32;
+    if (it.switchValue != null) {
+      width += 8 + 34;
+    } else if (it.checked) {
       width += 8 /*gap*/ + 16 /*check*/;
     }
+    tp.dispose();
     if (width > maxText) maxText = width;
   }
   return (maxText.ceilToDouble() + 4).clamp(minW, maxW);
@@ -313,23 +361,25 @@ class _GlassMenuItem extends StatefulWidget {
   const _GlassMenuItem({
     this.icon,
     this.svgAsset,
-    required this.tintSvg,
     required this.label,
     this.subtitle,
     this.onTap,
     this.danger = false,
     this.checked = false,
+    this.switchValue,
     this.compact = false,
+    this.trailing,
   });
   final IconData? icon;
   final String? svgAsset;
-  final bool tintSvg;
   final String label;
   final String? subtitle;
   final VoidCallback? onTap;
   final bool danger;
   final bool checked;
+  final bool? switchValue;
   final bool compact;
+  final Widget? trailing;
 
   @override
   State<_GlassMenuItem> createState() => _GlassMenuItemState();
@@ -387,9 +437,7 @@ class _GlassMenuItemState extends State<_GlassMenuItem> {
                     widget.svgAsset!,
                     width: 18,
                     height: 18,
-                    colorFilter: widget.tintSvg
-                        ? ColorFilter.mode(ic, BlendMode.srcIn)
-                        : null,
+                    colorFilter: ColorFilter.mode(ic, BlendMode.srcIn),
                   ),
                 const SizedBox(width: 10),
               ],
@@ -424,7 +472,20 @@ class _GlassMenuItemState extends State<_GlassMenuItem> {
                   ],
                 ),
               ),
-              if (widget.checked) ...[
+              if (widget.trailing case final trailing?) trailing,
+              if (widget.switchValue case final value?) ...[
+                const SizedBox(width: 8),
+                IosSwitch(
+                  value: value,
+                  width: 34,
+                  height: 20,
+                  hitTestSize: 34,
+                  semanticLabel: widget.label,
+                  onChanged: widget.onTap == null
+                      ? null
+                      : (_) => widget.onTap!(),
+                ),
+              ] else if (widget.checked) ...[
                 const SizedBox(width: 8),
                 Icon(Lucide.Check, size: 16, color: cs.primary),
               ],

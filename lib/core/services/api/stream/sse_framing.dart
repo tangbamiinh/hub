@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../../logging/flutter_logger.dart';
+import '../../network/inline_response.dart';
 import 'sse_event.dart';
 
 /// Parse a UTF-8 SSE byte stream into [SseEvent]s.
@@ -34,6 +35,7 @@ Stream<SseEvent> parseSseEventStrings(
       }
     }
   } catch (error, stackTrace) {
+    if (error is InlineResponseTooLarge) rethrow;
     for (final event in parser._takeEventsBeforeError()) {
       yield event;
     }
@@ -46,7 +48,12 @@ Stream<SseEvent> parseSseEventStrings(
 
 /// Incremental SSE framer. One instance per response stream.
 class SseEventParser {
-  SseEventParser({this.recoverAdjacentJsonDataRecords = false});
+  SseEventParser({
+    this.recoverAdjacentJsonDataRecords = false,
+    this.maxEventChars = maxMediaResponseBytes,
+  });
+  final int maxEventChars;
+  int _dataChars = 0;
 
   /// Compatibility mode for OpenAI-compatible proxies that omit the blank
   /// delimiter between adjacent, data-only JSON events.
@@ -58,10 +65,13 @@ class SseEventParser {
   final bool recoverAdjacentJsonDataRecords;
 
   final StringBuffer _carry = StringBuffer();
+  String _linePrefix = '';
   final List<String> _dataLines = <String>[];
   String? _id;
   String? _event;
   int? _retryMillis;
+  static final _newlines = RegExp(r'\r\n|[\r\n]');
+  bool _pendingCarriageReturn = false;
   bool _started = false;
   bool _lastLineWasBlank = false;
   bool _reportedAdjacentJsonRecovery = false;
@@ -75,40 +85,66 @@ class SseEventParser {
         text = text.substring(1);
       }
     }
-    _carry.write(text);
-    return _drain(flushIncompleteLine: false);
-  }
-
-  List<SseEvent> close() {
-    final events = _drain(flushIncompleteLine: true);
-    events.addAll(_takeEvents());
+    final events = <SseEvent>[];
+    var start = 0;
+    if (_pendingCarriageReturn) {
+      _finishLine(events);
+      _pendingCarriageReturn = false;
+      if (text.startsWith('\n')) start = 1;
+    }
+    // Scan only newly arrived text. A single base64 line can span thousands
+    // of network packets; materialize its accumulated prefix only once.
+    for (final match in _newlines.allMatches(text, start)) {
+      _appendLine(text, start, match.start, events);
+      start = match.end;
+      if (start == text.length &&
+          text.codeUnitAt(match.start) == 13 &&
+          match.end - match.start == 1) {
+        _pendingCarriageReturn = true;
+      } else {
+        _finishLine(events);
+      }
+    }
+    if (start < text.length) _appendLine(text, start, text.length, events);
     return events;
   }
 
-  List<SseEvent> _drain({required bool flushIncompleteLine}) {
-    var buffer = _carry.toString();
-    _carry.clear();
-    final deferTrailingCarriageReturn =
-        !flushIncompleteLine && buffer.endsWith('\r');
-    if (deferTrailingCarriageReturn) {
-      buffer = buffer.substring(0, buffer.length - 1);
+  void _appendLine(String text, int start, int end, List<SseEvent> events) {
+    final length = _carry.length + end - start;
+    if (length > maxEventChars) {
+      throw const InlineResponseTooLarge();
     }
-    buffer = buffer.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
-    final events = <SseEvent>[];
-    while (true) {
-      final index = buffer.indexOf('\n');
-      if (index < 0) {
-        if (flushIncompleteLine) {
-          if (buffer.isNotEmpty) _processLine(buffer, events);
-        } else if (buffer.isNotEmpty) {
-          _carry.write(buffer);
+    if (_linePrefix.length < 16) {
+      _linePrefix += text.substring(
+        start,
+        (start + 16 - _linePrefix.length).clamp(start, end),
+      );
+    }
+    if (_dataChars != 0 && _linePrefix.startsWith('data:')) {
+      final fieldChars = _linePrefix.startsWith('data: ') ? 6 : 5;
+      if (_dataChars + 1 + length - fieldChars > maxEventChars) {
+        if (!_shouldReleasePendingJsonBefore(_linePrefix)) {
+          throw const InlineResponseTooLarge();
         }
-        break;
+        _reportAdjacentJsonRecovery(1);
+        events.addAll(_takeEvents());
       }
-      _processLine(buffer.substring(0, index), events);
-      buffer = buffer.substring(index + 1);
     }
-    if (deferTrailingCarriageReturn) _carry.write('\r');
+    _carry.write(text.substring(start, end));
+  }
+
+  void _finishLine(List<SseEvent> events) {
+    final line = _carry.toString();
+    _carry.clear();
+    _linePrefix = '';
+    _processLine(line, events);
+  }
+
+  List<SseEvent> close() {
+    final events = <SseEvent>[];
+    if (_pendingCarriageReturn || _carry.isNotEmpty) _finishLine(events);
+    _pendingCarriageReturn = false;
+    events.addAll(_takeEvents());
     return events;
   }
 
@@ -135,8 +171,7 @@ class SseEventParser {
         _dataLines.isEmpty) {
       return false;
     }
-    final nextData = _dataValueOf(line);
-    if (nextData == null || nextData.trim().isEmpty) return false;
+    if (!_nonEmptyData.hasMatch(line)) return false;
     return _isStandaloneJsonObjectOrDone(_dataLines.join('\n'));
   }
 
@@ -150,8 +185,9 @@ class SseEventParser {
 
   List<SseEvent> _takeEventsBeforeError() {
     final recovered = <SseEvent>[];
-    if (_carry.toString().endsWith('\r')) {
-      recovered.addAll(_drain(flushIncompleteLine: true));
+    if (_pendingCarriageReturn) {
+      _pendingCarriageReturn = false;
+      _finishLine(recovered);
     }
 
     if (!recoverAdjacentJsonDataRecords ||
@@ -174,8 +210,9 @@ class SseEventParser {
 
     final colon = line.indexOf(':');
     final field = colon < 0 ? line : line.substring(0, colon);
-    var value = colon < 0 ? '' : line.substring(colon + 1);
-    if (value.startsWith(' ')) value = value.substring(1);
+    var start = colon < 0 ? line.length : colon + 1;
+    if (start < line.length && line.codeUnitAt(start) == 32) start++;
+    final value = line.substring(start);
 
     switch (field) {
       case 'id':
@@ -183,6 +220,8 @@ class SseEventParser {
       case 'event':
         _event = value;
       case 'data':
+        _dataChars += value.length + (_dataLines.isEmpty ? 0 : 1);
+        if (_dataChars > maxEventChars) throw const InlineResponseTooLarge();
         _dataLines.add(value);
       case 'retry':
         _retryMillis = int.tryParse(value);
@@ -228,6 +267,7 @@ class SseEventParser {
     _event = null;
     _retryMillis = null;
     _dataLines.clear();
+    _dataChars = 0;
     _lastLineWasBlank = false;
   }
 
@@ -240,15 +280,8 @@ class SseEventParser {
   }
 }
 
-String? _dataValueOf(String line) {
-  if (line.isEmpty || line.startsWith(':')) return null;
-  final colon = line.indexOf(':');
-  final field = colon < 0 ? line : line.substring(0, colon);
-  if (field != 'data') return null;
-  var value = colon < 0 ? '' : line.substring(colon + 1);
-  if (value.startsWith(' ')) value = value.substring(1);
-  return value;
-}
+// Check adjacent records without slicing a second copy of an image-sized line.
+final _nonEmptyData = RegExp(r'^data:\s*\S');
 
 bool _isStandaloneJsonObjectOrDone(String data) {
   if (data == '[DONE]') return true;

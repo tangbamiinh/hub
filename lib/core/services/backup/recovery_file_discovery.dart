@@ -242,6 +242,9 @@ abstract final class RecoveryFileDiscovery {
                     'drafts',
                     'workspaces',
                     'sessions',
+                    'generations',
+                    // Legacy fork media root: still scanned so files written
+                    // before the rename can be recovered.
                     'media',
                   }.contains(name) ||
                   name.startsWith('.kelivo_restore') ||

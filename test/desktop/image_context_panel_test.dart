@@ -144,11 +144,14 @@ void main() {
     final recall = imageSwitch('Allow the model to recall images');
     final automatic = imageSwitch('Manage history images automatically');
     expect(tester.widget<IosSwitch>(recall).value, isFalse);
-    expect(tester.widget<IosSwitch>(automatic).value, isTrue);
+    expect(tester.widget<IosSwitch>(automatic).value, isFalse);
     await tester.tap(recall);
     await settlePanel(tester);
     expect((await chat.imageContextSettings('chat')).allowRecall, isTrue);
-    expect(tester.widget<IosSwitch>(automatic).value, isTrue);
+    expect(tester.widget<IosSwitch>(automatic).value, isFalse);
+    await tester.tap(automatic);
+    await settlePanel(tester);
+    expect((await chat.imageContextSettings('chat')).automatic, isTrue);
 
     await tester.scrollUntilVisible(
       find.byTooltip('Pin image').hitTestable(),
@@ -306,6 +309,32 @@ void main() {
     expect((await chat.imageContextSettings('chat')).excluded, {image.key});
   });
 
+  testWidgets('automatic management offers a count or the image budget', (
+    tester,
+  ) async {
+    usage.images = [];
+    await openPanel(tester);
+    final automatic = imageSwitch('Manage history images automatically');
+    final limit = find.text('History image limit');
+    expect(limit, findsNothing);
+    await tester.tap(automatic);
+    await settlePanel(tester);
+    expect(find.text('20'), findsOneWidget);
+    await tester.tap(limit);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '7');
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await settlePanel(tester);
+    expect((await chat.imageContextSettings('chat')).historyImageLimit, 7);
+    await tester.tap(limit);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use image budget only'));
+    await settlePanel(tester);
+    expect((await chat.imageContextSettings('chat')).historyImageLimit, 0);
+    expect(find.text('Use image budget only'), findsOneWidget);
+  });
+
   testWidgets('image panel allows recall control before the first image', (
     tester,
   ) async {
@@ -318,11 +347,11 @@ void main() {
     await tester.tap(recall);
     await settlePanel(tester);
     expect((await chat.imageContextSettings('chat')).allowRecall, isTrue);
-    expect(tester.widget<IosSwitch>(automatic).value, isTrue);
+    expect(tester.widget<IosSwitch>(automatic).value, isFalse);
     expect(find.text('No images yet'), findsOneWidget);
     await tester.tap(automatic);
     await settlePanel(tester);
-    expect((await chat.imageContextSettings('chat')).automatic, isFalse);
+    expect((await chat.imageContextSettings('chat')).automatic, isTrue);
     expect(tester.widget<IosSwitch>(recall).value, isTrue);
   });
 }

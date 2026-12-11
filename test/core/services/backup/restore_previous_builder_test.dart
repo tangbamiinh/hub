@@ -66,6 +66,9 @@ void main() {
         'skills': RestorePreviousAssetRootState.missing,
         'workspaces': RestorePreviousAssetRootState.missing,
         'sessions': RestorePreviousAssetRootState.missing,
+        'generations': RestorePreviousAssetRootState.missing,
+        // Legacy fork root: still tracked so a rollback can restore archives
+        // taken before the media → generations rename.
         'media': RestorePreviousAssetRootState.missing,
       });
       expect(bundle.plan.assets?.entries.keys, [

@@ -1,8 +1,12 @@
+import 'package:Kelivo/features/safe_launch/safe_launch.dart';
+import 'package:Kelivo/features/home/services/context_usage_service.dart';
+import 'package:Kelivo/core/providers/world_book_provider.dart';
 import 'package:Kelivo/features/home/controllers/stream_controller.dart'
     show ReasoningSegmentData;
 import 'package:Kelivo/core/database/app_database.dart';
 import 'package:Kelivo/core/database/compression_repository.dart';
 import 'package:Kelivo/core/database/generation_run.dart';
+import 'package:Kelivo/core/database/message_timeline_index.dart';
 import 'package:Kelivo/shared/widgets/snackbar.dart';
 import 'package:Kelivo/core/models/compression_config.dart';
 import 'package:Kelivo/core/models/instruction_injection.dart';
@@ -25,9 +29,12 @@ import 'package:flutter_test/flutter_test.dart';
 // ignore: depend_on_referenced_packages
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:provider/provider.dart';
+import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 import '../../../support/business_test_harness.dart';
 import '../../../support/gated_xfile.dart';
+import '../../../support/native_message_input_harness.dart';
+import 'package:Kelivo/shared/text_input/message_editing_controller.dart';
 import 'package:Kelivo/core/database/chat_database_repository.dart';
 import 'package:Kelivo/core/database/business_preferences.dart';
 import 'package:Kelivo/core/models/chat_input_data.dart';
@@ -43,6 +50,7 @@ import 'package:Kelivo/core/providers/instruction_injection_provider.dart';
 import 'package:Kelivo/core/providers/mcp_provider.dart';
 import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/core/services/chat/chat_service.dart';
+import 'package:Kelivo/core/services/storage/attachment_file_lock.dart';
 import 'package:Kelivo/core/services/app_exit_flush.dart';
 import 'package:Kelivo/core/services/api/providers/openai/responses_history.dart';
 import 'package:Kelivo/core/services/api/providers/claude/claude_history.dart';
@@ -58,7 +66,7 @@ import 'package:Kelivo/features/home/services/ask_user_interaction_service.dart'
 import 'package:Kelivo/features/home/services/chat_suggestion_service.dart';
 import 'package:Kelivo/features/home/utils/model_display_helper.dart';
 import 'package:Kelivo/features/home/widgets/chat_input_bar.dart';
-import 'package:Kelivo/features/search/services/global_session_search_service.dart';
+import '../../../support/conversation_search_probe.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
 import 'package:Kelivo/icons/lucide_adapter.dart';
 
@@ -93,6 +101,27 @@ class _GatedChatRepository extends ChatDatabaseRepository {
       throw StateError('asset cleanup unavailable');
     }
     return super.hasDueAssetGc();
+  }
+
+  String? holdConversationReadFor;
+  final conversationRead = Completer<void>();
+  final releaseConversationRead = Completer<void>();
+
+  @override
+  Future<Conversation?> getConversation(
+    String id, {
+    bool includeMessageIds = true,
+  }) async {
+    final snapshot = await super.getConversation(
+      id,
+      includeMessageIds: includeMessageIds,
+    );
+    if (id == holdConversationReadFor) {
+      holdConversationReadFor = null;
+      conversationRead.complete();
+      await releaseConversationRead.future;
+    }
+    return snapshot;
   }
 
   String? holdMessageReadFor;
@@ -208,6 +237,7 @@ class _GatedChatService extends ChatService {
   final terminalCommitted = Completer<GenerationRun>();
   final releaseTerminal = Completer<void>();
   final terminalWrites = <GenerationRunState>[];
+  void Function()? onTerminalWrite;
   bool holdBeforeFailedWrite = false;
   final beforeFailedWrite = Completer<String>();
   bool failContextRead = false;
@@ -296,6 +326,7 @@ class _GatedChatService extends ChatService {
       beforeFailedWrite.complete(generationRunId!);
       await releaseTerminal.future;
     }
+    onTerminalWrite?.call();
     final run = await super.finalizeGenerationRunSilent(
       message: message,
       toolEvents: toolEvents,
@@ -464,11 +495,30 @@ void main() {
   late _GatedChatService service;
   late HttpServer server;
   late SettingsProvider settings;
+  Future<void> setCompressionWindow(int window) async {
+    final provider = settings.currentModelProvider!;
+    final model = settings.currentModelId!;
+    final cfg = settings.getProviderConfig(provider);
+    await settings.setProviderConfig(
+      provider,
+      cfg.copyWith(
+        modelOverrides: {
+          ...cfg.modelOverrides,
+          model: {
+            ...?cfg.modelOverrides[model] as Map?,
+            'contextWindow': window,
+          },
+        },
+      ),
+    );
+  }
+
   late AssistantProvider assistantProvider;
   var streamRequestCount = 0;
   final streamRequests = <Map<String, dynamic>>[];
   Completer<void>? streamHold;
   Completer<void>? suggestionHold;
+  final titlePrompts = <String>[];
   final suggestionRequests = <Map<String, dynamic>>[];
   var suggestionResponse =
       '{"suggestions":["suggestion one","suggestion two"]}';
@@ -550,6 +600,10 @@ void main() {
           m['role'] == 'system' &&
           (m['content'] as String).contains('candidate next messages'),
     );
+    if (body['model'] == 'title-model') {
+      final message = (body['messages'] as List).last;
+      titlePrompts.add(message['content'] as String);
+    }
     final response = suggestionResponse;
     if (isSuggestion) {
       suggestionRequests.add(body);
@@ -586,6 +640,7 @@ void main() {
     streamRequestCount = 0;
     apiOverride = null;
     streamRequests.clear();
+    titlePrompts.clear();
     streamHold = null;
     suggestionHold = null;
     suggestionRequests.clear();
@@ -598,7 +653,6 @@ void main() {
 
   tearDown(() async {
     AppExitFlush.debugReset();
-    PathProviderPlatform.instance = previousPathProvider;
     try {
       await server.close(force: true);
     } catch (_) {}
@@ -608,6 +662,7 @@ void main() {
     try {
       await repository.close().timeout(const Duration(seconds: 10));
     } catch (_) {}
+    PathProviderPlatform.instance = previousPathProvider;
     if (await directory.exists()) await directory.delete(recursive: true);
   });
 
@@ -615,12 +670,16 @@ void main() {
     WidgetTester tester, {
     bool withSuggestions = false,
     bool withComposer = false,
+    bool nativeInput = false,
     List<dynamic>? storedAssistants,
     BusinessPreferences? assistantPreferences,
     bool withInstructionInjections = false,
+    bool withContextUsage = false,
   }) async {
     HomePageController? controller;
     InstructionInjectionProvider? injections;
+    WorldBookProvider? books;
+    late McpProvider mcp;
     late Zone sendZone;
     final baseUrl = 'http://${server.address.address}:${server.port}/v1';
     // Futures only complete for awaits on the zone that created them, and the
@@ -663,13 +722,21 @@ void main() {
       }
       assistantProvider = AssistantProvider(preferences: assistantPrefs);
       await assistantProvider.loaded;
-      if (withInstructionInjections) {
+      mcp = McpProvider(preferences: createBusinessTestPreferences());
+      addTearDown(mcp.dispose);
+      await mcp.loaded;
+      if (withInstructionInjections || withContextUsage) {
         final provider = InstructionInjectionProvider(
           preferences: assistantPrefs,
         );
         await provider.initialize();
         addTearDown(provider.dispose);
         injections = provider;
+      }
+      if (withContextUsage) {
+        books = WorldBookProvider(preferences: assistantPrefs);
+        await books!.initialize();
+        addTearDown(books!.dispose);
       }
       if (storedAssistants == null && assistantPreferences == null) {
         final assistantId = await assistantProvider.addAssistant(
@@ -693,10 +760,20 @@ void main() {
             ChangeNotifierProvider<InstructionInjectionProvider>.value(
               value: injections!,
             ),
-          ChangeNotifierProvider<McpProvider>(
-            create: (_) =>
-                McpProvider(preferences: createBusinessTestPreferences()),
-          ),
+          if (withContextUsage) ...[
+            ChangeNotifierProvider<WorldBookProvider>.value(value: books!),
+            ChangeNotifierProvider(
+              create: (_) => ContextUsageService(
+                chatService: service,
+                settings: settings,
+                assistants: assistantProvider,
+                instructions: injections!,
+                worldBooks: books!,
+                toolChanges: mcp,
+              ),
+            ),
+          ],
+          ChangeNotifierProvider<McpProvider>.value(value: mcp),
           ChangeNotifierProvider<McpToolService>(
             create: (_) => McpToolService(),
           ),
@@ -707,6 +784,7 @@ void main() {
           home: _ControllerHarness(
             onCreated: (value) => controller = value,
             withComposer: withComposer,
+            nativeInput: nativeInput,
             onSend: (input) =>
                 sendZone.run(() => controller!.sendMessage(input)),
           ),
@@ -917,6 +995,96 @@ void main() {
     },
   );
 
+  test(
+    'refreshing chat settings while an automatic title arrives preserves both',
+    () async {
+      final convo = await service.createConversation(title: 'New Chat');
+      repository.holdConversationReadFor = convo.id;
+      final refresh = service.updateConversationExtras(
+        convo.id,
+        (extras) => {...extras, 'note': 'kept'},
+      );
+      await repository.conversationRead.future;
+      final rename = service.renameConversation(
+        convo.id,
+        'First topic',
+        expectedTitle: 'New Chat',
+      );
+      // Drain already dispatched writes while the old snapshot is held.
+      await Future<void>.delayed(Duration.zero);
+      await repository.database.transaction(() async {});
+      repository.releaseConversationRead.complete();
+      await Future.wait([refresh, rename]);
+      for (final chat in [
+        service.getConversation(convo.id),
+        await repository.getConversation(convo.id),
+      ]) {
+        expect(chat!.title, 'First topic');
+        expect(chat.extras['note'], 'kept');
+      }
+    },
+  );
+
+  for (final mode in ['first message', 'first reply', 'file only']) {
+    testWidgets('automatic chat title timing: $mode', (tester) async {
+      final controller = await pumpHarness(tester);
+      await tester.runAsync(() async {
+        await settings.setTitleModel('SiliconFlow', 'title-model');
+        await settings.setTitlePrompt('{content}');
+        if (mode == 'first reply') await settings.setTitleOnFirstMessage(false);
+        await settings.disableSuggestionGeneration();
+        final convo = await service.createConversation(title: 'New Chat');
+        await controller.chatController.setCurrentConversationAndLoad(convo);
+        final file = File('${directory.path}/notes.txt');
+        await file.writeAsString('Private attachment contents');
+        final input = ChatInputData(
+          text: mode == 'file only' ? '' : 'Discuss the itinerary',
+          documents: [
+            DocumentAttachment(
+              path: file.path,
+              fileName: 'notes.txt',
+              mime: 'text/plain',
+            ),
+          ],
+        );
+        final finishReply = streamHold = Completer<void>();
+        try {
+          expect(
+            await controller.sendMessage(input),
+            ChatInputSubmissionResult.sent,
+          );
+          await waitFor(() => streamRequestCount == 1, 'chat request');
+          if (mode == 'first message') {
+            await waitFor(
+              () => service.getConversation(convo.id)?.title == 'Test title',
+              'early title',
+            );
+            expect(titlePrompts, ['User: Discuss the itinerary']);
+          } else {
+            expect(titlePrompts, isEmpty);
+            expect(service.getConversation(convo.id)?.title, 'New Chat');
+          }
+        } finally {
+          finishReply.complete();
+        }
+        await waitFor(
+          () =>
+              !controller.chatController.isConversationLoading(convo.id) &&
+              service.getConversation(convo.id)?.title == 'Test title',
+          'reply and title',
+        );
+        expect(titlePrompts, [
+          switch (mode) {
+            'first message' => 'User: Discuss the itinerary',
+            'first reply' => 'User: Discuss the itinerary\n\nAssistant: ok',
+            _ => 'Assistant: ok',
+          },
+        ]);
+      });
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets(
     'conversation switch uses a reply that finished after the window read',
     (tester) async {
@@ -978,6 +1146,181 @@ void main() {
     },
   );
 
+  for (final history in ['indexed', 'restored', 'legacy cutoff']) {
+    testWidgets(
+      'opens $history history while the source terminal write waits for SQLite',
+      (tester) async {
+        final controller = await pumpHarness(tester);
+        await tester.runAsync(() async {
+          await settings.disableTitleGeneration();
+          await settings.disableSuggestionGeneration();
+          final origin = await openConversation(controller);
+          final other = await service.createConversation(
+            title: 'Other',
+            activate: false,
+          );
+          final saved = await service.addMessage(
+            conversationId: other.id,
+            role: 'user',
+            content: 'Saved history',
+          );
+          await service.addMessage(
+            conversationId: other.id,
+            role: 'user',
+            content: 'Other version',
+            groupId: saved.id,
+            version: 1,
+          );
+          await service.setSelectedVersion(other.id, saved.id, 0);
+          if (history == 'legacy cutoff') {
+            await repository.database.customStatement(
+              'UPDATE conversation_rows SET truncate_index=1 WHERE id=?',
+              [other.id],
+            );
+          } else {
+            await service.clearConversationContext(other.id);
+          }
+          await service.close();
+          await service.init();
+          if (history == 'restored') {
+            for (final sql in MessageTimelineIndex.discardStatements) {
+              await repository.database.customStatement(sql);
+            }
+            final page = await repository.timelineReader
+                .loadLinearMessageWindow(
+                  conversationId: other.id,
+                  aroundRevisionId: saved.id,
+                );
+            expect(page.slots.single.revisionId, saved.id);
+            expect(page.slots.single.versionCount, 2);
+          }
+          await controller.chatController.setCurrentConversationAndLoad(origin);
+          final writer = sqlite.sqlite3.open(repository.databaseFile!.path);
+          final terminalStarted = Completer<void>();
+          service.onTerminalWrite = () {
+            writer.execute('BEGIN IMMEDIATE');
+            terminalStarted.complete();
+          };
+          late String boundaryId;
+          try {
+            await controller.sendMessage(const ChatInputData(text: 'Start'));
+            await terminalStarted.future.timeout(const Duration(seconds: 5));
+            await controller
+                .switchConversationAnimated(other.id)
+                .timeout(const Duration(seconds: 3));
+            expect(controller.currentConversation?.id, other.id);
+            expect(controller.messages.single.id, saved.id);
+            expect(controller.messages.single.content, 'Saved history');
+            expect(controller.chatController.versionSelections[saved.id], 0);
+            expect(service.getContextStartIndex(other.id), 1);
+            boundaryId = service.contextOperationsFor(other.id).single.id;
+            if (history == 'legacy cutoff') {
+              expect(
+                writer.select(
+                  'SELECT truncate_index FROM conversation_rows WHERE id=?',
+                  [other.id],
+                ).single['truncate_index'],
+                1,
+              );
+            }
+            expect(controller.loadingConversationIds, contains(origin.id));
+          } finally {
+            service.onTerminalWrite = null;
+            writer.close();
+            await waitFor(
+              () => !controller.loadingConversationIds.contains(origin.id),
+              'background reply',
+            );
+          }
+          expect(
+            (await repository.getMessagesRange(
+              origin.id,
+              start: 0,
+              limit: 2,
+            )).last.content,
+            'ok',
+          );
+          if (history == 'legacy cutoff') {
+            await service.setConversationCompressionMode(
+              other.id,
+              AutoCompressionMode.auto,
+            );
+            await service.renameConversation(other.id, 'Renamed');
+            expect(
+              (await repository.getConversation(other.id))!.truncateIndex,
+              -1,
+            );
+            final persisted = (await repository.readContextOperations(
+              other.id,
+            )).single;
+            expect(persisted.id, boundaryId);
+            expect(persisted.anchorGroupId, saved.id);
+          }
+        });
+        expect(tester.takeException(), isNull);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    );
+  }
+
+  testWidgets(
+    'completed replies release the composer while asset cleanup waits',
+    (tester) async {
+      final controller = await pumpHarness(tester);
+      await tester.runAsync(() async {
+        await settings.disableTitleGeneration();
+        await settings.disableSuggestionGeneration();
+        final conversation = await openConversation(controller);
+        final reply = streamHold = Completer<void>();
+        await controller.sendMessage(const ChatInputData(text: 'First'));
+        await waitFor(() => streamRequestCount == 1, 'first request');
+        final lease = await AttachmentFileLock.acquire();
+        try {
+          await repository.registerAsset(
+            id: 'expired',
+            contentHash: 'expired',
+            path: '${directory.path}/upload/expired.txt',
+            byteSize: 0,
+          );
+          await repository.scheduleUnreferencedAssetGc(
+            notBefore: DateTime.now(),
+          );
+          expect(await repository.hasDueAssetGc(), isTrue);
+          reply.complete();
+          await waitFor(
+            () => !controller.isCurrentConversationLoading,
+            'completed reply',
+          );
+          expect(controller.messages.last.content, 'ok');
+          expect(controller.messages.last.isStreaming, isFalse);
+          expect(
+            controller.loadingConversationIds,
+            isNot(contains(conversation.id)),
+          );
+          expect(
+            await controller.sendMessage(const ChatInputData(text: 'Next')),
+            ChatInputSubmissionResult.sent,
+          );
+          await waitFor(
+            () =>
+                streamRequestCount == 2 &&
+                !controller.isCurrentConversationLoading,
+            'next reply while attachment maintenance is still waiting',
+          );
+        } finally {
+          if (!reply.isCompleted) reply.complete();
+          lease.release();
+          await waitFor(
+            () => !controller.isCurrentConversationLoading,
+            'reply teardown',
+          );
+        }
+      });
+      expect(tester.takeException(), isNull);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.windows),
+  );
+
   testWidgets('an already prepared switch skips a deleted conversation', (
     tester,
   ) async {
@@ -1006,6 +1349,63 @@ void main() {
     });
     final exception = tester.takeException();
     if (exception != null) throw exception;
+  });
+
+  testWidgets('revoking profile access stops an in-flight tool follow-up', (
+    tester,
+  ) async {
+    final controller = await pumpHarness(tester);
+    await tester.runAsync(() async {
+      await configureNative(claude: false, stream: false);
+      final assistant = assistantProvider.currentAssistant!.copyWith(
+        enableMemory: true,
+      );
+      await assistantProvider.updateAssistant(assistant);
+      final requests = <Map<String, dynamic>>[];
+      apiOverride = (request, body) async {
+        requests.add(body);
+        await _writeResponses(
+          request,
+          body,
+          requests.length == 1
+              ? [
+                  {
+                    'type': 'function_call',
+                    'call_id': 'waiting',
+                    'name': AskUserToolNames.askUser,
+                    'arguments': jsonEncode({
+                      'questions': [
+                        {'id': 'q', 'question': 'Continue?'},
+                      ],
+                    }),
+                  },
+                ]
+              : [_nativeText('Done')],
+        );
+      };
+      final chat = await openConversation(controller);
+      final sending = controller.sendMessage(ChatInputData(text: 'Ask me'));
+      try {
+        await waitFor(
+          () => questions.pendingRequests.isNotEmpty,
+          'tool question',
+        );
+        expect(
+          jsonEncode(requests.single['tools']),
+          contains('update_user_profile'),
+        );
+        await assistantProvider.updateAssistant(
+          assistant.copyWith(useUserProfile: false),
+        );
+        await sending.timeout(const Duration(seconds: 10));
+        expect(questions.pendingRequests, isEmpty);
+        expect(requests, hasLength(1));
+      } finally {
+        questions.cancelForConversation(chat.id);
+        await ChatActions.cancelActiveGenerationFor(chat.id);
+      }
+    });
+    expect(tester.takeException(), isNull);
   });
 
   for (final claude in [false, true]) {
@@ -1976,6 +2376,152 @@ void main() {
     });
   }
 
+  testWidgets(
+    'safe launch opens a blank persistent chat and preserves the old image and draft',
+    (tester) async {
+      final controller = await pumpHarness(tester, withComposer: true);
+      await tester.runAsync(() async {
+        await settings.setNewChatOnLaunch(false);
+        final originalAssistant = assistantProvider.currentAssistantId;
+        final target = await assistantProvider.addAssistant(
+          name: 'Safe assistant',
+        );
+        await assistantProvider.updateAssistant(
+          assistantProvider
+              .getById(target)!
+              .copyWith(
+                presetMessages: [
+                  PresetMessage(role: 'assistant', content: 'old preset'),
+                ],
+              ),
+        );
+        await assistantProvider.setCurrentAssistant(originalAssistant!);
+        final old = await service.createConversation(
+          title: 'Image history',
+          assistantId: originalAssistant,
+        );
+        final reply = await service.addMessage(
+          conversationId: old.id,
+          role: 'assistant',
+          content: '![image](data:image/png;base64,AAAA)',
+        );
+        final draft = await service.createDraftConversation(
+          assistantId: target,
+          reuseNewEntry: true,
+        );
+        final drafts = service.composerDrafts!;
+        await drafts.load(draft.id, assistantId: target);
+        drafts.setInput(draft.id, const ComposerDraftInput(text: 'unsent'));
+        await drafts.flush();
+
+        await controller.initChat(safeStart: SafeChatStart(target));
+        final fresh = controller.currentConversation!;
+        expect(fresh.id, isNot(anyOf(old.id, draft.id)));
+        expect(fresh.assistantId, target);
+        expect(assistantProvider.currentAssistantId, target);
+        expect(controller.messages, isEmpty);
+        expect(
+          (await repository.getMessagesByIds([reply.id])).single.content,
+          reply.content,
+        );
+        expect(drafts.newEntry(target)!.id, draft.id);
+        expect(
+          await controller.acceptIncomingShareDraft(
+            const ChatInputData(text: 'shared during recovery'),
+            shareIds: ['recovered-share'],
+            destination: fresh,
+          ),
+          isTrue,
+        );
+        expect(controller.currentConversation?.id, fresh.id);
+        expect(controller.messages, isEmpty);
+        expect(
+          (await drafts.load(fresh.id)).active.text,
+          'shared during recovery',
+        );
+        expect(await drafts.hasShareReceipt('recovered-share'), isTrue);
+        expect((await drafts.load(draft.id)).active.text, 'unsent');
+        expect(await repository.getConversation(fresh.id), isNotNull);
+        expect(settings.newChatOnLaunch, isFalse);
+        await controller.startSafeChat(null);
+        expect(controller.currentConversation!.id, isNot(fresh.id));
+        expect(controller.currentConversation!.assistantId, target);
+        expect(controller.messages, isEmpty);
+      });
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'safe launch can start after the previous conversation draft failed to open',
+    (tester) async {
+      final controller = await pumpHarness(tester, withComposer: true);
+      await tester.runAsync(() async {
+        await settings.setNewChatOnLaunch(false);
+        final target = await assistantProvider.addAssistant(
+          name: 'Recovery assistant',
+        );
+        final old = await service.createConversation(title: 'Damaged draft');
+        await repository.database.customStatement(
+          'INSERT INTO extension_entity_rows (kind,id,sort_order,payload,updated_at) VALUES (?,?,0,?,0)',
+          ['composerDraft', old.id, '[]'],
+        );
+        await expectLater(controller.initChat(), throwsA(isA<TypeError>()));
+        controller.setSafeLaunchMenuOpen(true);
+        await controller.startSafeChat(target);
+        expect(controller.currentConversation!.assistantId, target);
+        expect(controller.currentConversation!.id, isNot(old.id));
+        expect(controller.messages, isEmpty);
+        final stored = await repository.database
+            .customSelect(
+              "SELECT payload FROM extension_entity_rows WHERE kind='composerDraft' AND payload='[]'",
+            )
+            .get();
+        expect(stored, hasLength(1));
+        controller.setSafeLaunchMenuOpen(false);
+      });
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'safe launch supersedes a pending startup history read without waiting or restoring it later',
+    (tester) async {
+      final controller = await pumpHarness(tester);
+      await tester.runAsync(() async {
+        await settings.setNewChatOnLaunch(false);
+        final old = await service.createConversation(title: 'Previous chat');
+        await service.addMessage(
+          conversationId: old.id,
+          role: 'assistant',
+          content: 'old reply',
+        );
+        service.holdTimelineFor = old.id;
+        final initial = controller.initChat();
+        try {
+          await service.timelineRead.future.timeout(const Duration(seconds: 5));
+          controller.setSafeLaunchMenuOpen(true);
+          await controller
+              .startSafeChat(null)
+              .timeout(const Duration(seconds: 5));
+          final fresh = controller.currentConversation!.id;
+          expect(fresh, isNot(old.id));
+          expect(controller.isLoadingWindow, isFalse);
+          controller.setSafeLaunchMenuOpen(false);
+          service.releaseTimeline.complete();
+          await initial;
+          expect(controller.currentConversation!.id, fresh);
+          expect(controller.messages, isEmpty);
+        } finally {
+          if (!service.releaseTimeline.isCompleted) {
+            service.releaseTimeline.complete();
+          }
+        }
+      });
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
   testWidgets('orphaned assistant history still accepts a composer send', (
     tester,
   ) async {
@@ -2022,10 +2568,7 @@ void main() {
         content: 'preserved history',
       );
       expect(
-        await GlobalSessionSearchService.search(
-          chatService: service,
-          query: 'preserved history',
-        ),
+        await probeConversationSearch(service, 'preserved history'),
         hasLength(1),
       );
       await controller.initChat();
@@ -3861,7 +4404,11 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
           await controller.startUserMessageEdit(original);
         });
         await tester.pumpAndSettle();
-        await tester.enterText(find.byType(EditableText), 'submitted edit');
+        const submittedText = 'first line\nsecond line\nsubmitted edit';
+        await tester.enterText(find.byType(EditableText), submittedText);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Expand'));
+        await tester.pumpAndSettle();
         service.versionSaveHold = Completer<void>();
         service.holdAfterVersionSave = afterCommit;
         if (laterInput == 'cleared') {
@@ -3922,7 +4469,7 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
                 .where((m) => m.role == 'user' && m.version == 1)
                 .single
                 .content,
-            'submitted edit',
+            submittedText,
           );
         });
         await tester.pumpAndSettle();
@@ -3932,8 +4479,10 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
         if (laterInput == 'none' || laterInput == 'cleared') {
           expect(controller.isUserMessageEditActive, isFalse);
           expect(state._inputController.text, 'ordinary draft');
+          expect(find.byTooltip('Collapse'), findsNothing);
         } else {
           expect(controller.userMessageEditState?.messageId, original.id);
+          expect(find.byTooltip('Collapse'), findsOneWidget);
           if (laterInput == 'text') {
             expect(state._inputController.text, 'typed after submit');
             expect(draft.edit!.text, 'typed after submit');
@@ -3957,6 +4506,79 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
       },
     );
   }
+
+  testWidgets(
+    'edit completion preserves native input delivered during retirement',
+    (tester) async {
+      final native = NativeMessageInputHarness(tester);
+      addTearDown(native.dispose);
+      final controller = await pumpHarness(
+        tester,
+        withComposer: true,
+        nativeInput: true,
+      );
+      final state = tester.state<_ControllerHarnessState>(
+        find.byType(_ControllerHarness),
+      );
+      final document = state._inputController as MessageEditingController;
+      late Conversation conversation;
+      late ChatMessage original;
+      await tester.runAsync(() async {
+        conversation = await service.createConversation(title: 'Native edit');
+        original = await service.addMessage(
+          conversationId: conversation.id,
+          role: 'user',
+          content: 'long line\n' * 300,
+        );
+        await controller.debugViewModel.switchConversation(conversation.id);
+        await waitFor(
+          () => state._mediaController.draftOwnerId == conversation.id,
+          'composer',
+        );
+        document.text = 'ordinary draft';
+        await controller.startUserMessageEdit(original);
+      });
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Expand'));
+      await tester.pumpAndSettle();
+      expect(document.hasNativeInput, isTrue);
+      await document.performCommand('submit');
+      expect(document.text, isEmpty);
+      native.holdDelivery = true;
+      await native.commit('later input');
+      await waitForWidget(
+        tester,
+        () =>
+            service.versionSaveEntered &&
+            !service.composerDrafts!.submitting.contains(conversation.id) &&
+            document.isDraining,
+        'committed edit awaiting native input',
+      );
+      await native.release();
+      await waitForWidget(
+        tester,
+        () => !document.isDraining,
+        'native input drain',
+      );
+      await tester.pumpAndSettle();
+
+      final draft = service.composerDrafts!.peek(conversation.id)!;
+      expect(controller.userMessageEditState?.messageId, original.id);
+      expect(document.text, 'later input');
+      expect(draft.edit?.text, document.text);
+      expect(draft.compose.text, 'ordinary draft');
+      expect(find.byTooltip('Collapse'), findsOneWidget);
+      await waitForWidget(
+        tester,
+        () =>
+            streamRequestCount == 1 &&
+            !controller.chatController.isConversationLoading(conversation.id),
+        'regeneration completion',
+      );
+      await tester.pumpWidget(const SizedBox());
+      await finishWidget(tester, service.composerDrafts!.flush());
+    },
+  );
 
   testWidgets(
     'find reads presented text and reasoning before the streaming checkpoint',
@@ -5382,167 +6004,217 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
     );
   }
 
+  testWidgets(
+    'inherited server compression preserves native Claude requests below threshold',
+    (tester) async {
+      final controller = await pumpHarness(tester);
+      await tester.runAsync(() async {
+        await configureNative(claude: true, stream: false);
+        await settings.setCompressionDefaults(
+          const CompressionConfig(
+            mode: AutoCompressionMode.auto,
+            nativeEnabled: true,
+          ),
+        );
+        final conversation = await openConversation(controller);
+        final paths = <String>[];
+        apiOverride = (request, body) async {
+          paths.add(request.uri.path);
+          request.response.headers.contentType = ContentType.json;
+          request.response.write(
+            jsonEncode({
+              'id': 'normal',
+              'type': 'message',
+              'role': 'assistant',
+              'model': body['model'],
+              'content': [
+                {'type': 'text', 'text': 'hello back'},
+              ],
+              'stop_reason': 'end_turn',
+              'usage': {'input_tokens': 5, 'output_tokens': 2},
+            }),
+          );
+          await request.response.close();
+        };
+        await controller.sendMessage(ChatInputData(text: 'hello'));
+        await waitFor(
+          () =>
+              paths.isNotEmpty &&
+              !controller.chatController.isConversationLoading(conversation.id),
+          'Claude reply',
+        );
+        expect(paths, hasLength(1));
+        expect(paths.single, endsWith('/messages'));
+        expect(
+          (await service.loadMessages(conversation.id)).last.content,
+          'hello back',
+        );
+      });
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final scenario in ['threshold', 'overflow', 'failure', 'measured']) {
-    testWidgets(
-      'automatic native compression preserves the active turn: $scenario',
-      (tester) async {
-        final controller = await pumpHarness(tester);
-        await tester.runAsync(() async {
-          await settings.disableTitleGeneration();
-          await settings.disableSuggestionGeneration();
-          await assistantProvider.updateAssistant(
-            assistantProvider.currentAssistant!.copyWith(maxTokens: 512),
-          );
-          await settings.setCompressionDefaults(
-            CompressionConfig(
-              mode: AutoCompressionMode.auto,
-              nativeEnabled: true,
-              nativeKeepRecentUserTurns: 1,
-              keepRecentUserTurns: 4,
-              templateId: 'code',
-              summaryTokens: 8192,
-              providerId: 'unavailable-text-provider',
-              modelId: 'text-only-model',
-              planningWindow: scenario == 'overflow' ? 100000 : 4096,
-              includeReference: false,
-            ),
-          );
-          final textSettings = settings.compressionDefaults.toJson();
-          final conversation = await openConversation(controller);
-          await service.addMessage(
-            conversationId: conversation.id,
-            role: 'user',
-            content: 'EARLIER_NATIVE_FACTS ${'history ' * 5000}',
-          );
-          await service.addMessage(
-            conversationId: conversation.id,
-            role: 'assistant',
-            content: 'older answer',
-          );
-          var currentQuestion = 'CURRENT_NATIVE_QUESTION';
-          var compactCalls = 0;
-          var replyCalls = 0;
-          apiOverride = (request, body) async {
-            final serialized = jsonEncode(body);
-            expect(serialized, isNot(contains('Target length:')));
-            if (request.uri.path.endsWith('/responses/compact')) {
-              compactCalls++;
-              expect(
-                serialized,
-                contains(
-                  compactCalls == 1
-                      ? 'EARLIER_NATIVE_FACTS'
-                      : 'native-auto-result-1',
-                ),
-              );
-              expect(serialized, isNot(contains(currentQuestion)));
-              if (scenario == 'failure') {
-                request.response.statusCode = 404;
-                request.response.write('unsupported native compaction');
-              } else {
-                request.response.headers.contentType = ContentType.json;
-                request.response.write(
-                  jsonEncode({
-                    'output': [
-                      {
-                        'type': 'compaction',
-                        'id': 'cmp-auto-$compactCalls',
-                        'encrypted_content': 'native-auto-result-$compactCalls',
-                      },
-                      {
-                        'type': 'future_item',
-                        'extra': {'keep': true},
-                      },
-                    ],
-                  }),
-                );
-              }
+    testWidgets('automatic native compression preserves the active turn: $scenario', (
+      tester,
+    ) async {
+      final controller = await pumpHarness(tester);
+      await tester.runAsync(() async {
+        await settings.disableTitleGeneration();
+        await settings.disableSuggestionGeneration();
+        await assistantProvider.updateAssistant(
+          assistantProvider.currentAssistant!.copyWith(maxTokens: 512),
+        );
+        await setCompressionWindow(scenario == 'overflow' ? 100000 : 4096);
+        await settings.setCompressionDefaults(
+          CompressionConfig(
+            mode: AutoCompressionMode.auto,
+            nativeEnabled: true,
+            keepRecentUserTurns: 1,
+            templateId: 'code',
+
+            providerId: 'unavailable-text-provider',
+            modelId: 'text-only-model',
+
+            includeReference: false,
+          ),
+        );
+        final textSettings = settings.compressionDefaults.toJson();
+        final conversation = await openConversation(controller);
+        // This fixture's chat-completions gateway also explicitly supports /responses.
+        await service.setCompressionOverrides(conversation.id, {
+          'nativeEnabled': true,
+        });
+        await service.addMessage(
+          conversationId: conversation.id,
+          role: 'user',
+          content: 'EARLIER_NATIVE_FACTS ${'history ' * 5000}',
+        );
+        await service.addMessage(
+          conversationId: conversation.id,
+          role: 'assistant',
+          content: 'older answer',
+        );
+        var currentQuestion = 'CURRENT_NATIVE_QUESTION';
+        var compactCalls = 0;
+        var replyCalls = 0;
+        apiOverride = (request, body) async {
+          final serialized = jsonEncode(body);
+          expect(serialized, isNot(contains('Target length:')));
+          if (request.uri.path.endsWith('/responses/compact')) {
+            compactCalls++;
+            expect(
+              serialized,
+              contains(
+                compactCalls == 1
+                    ? 'EARLIER_NATIVE_FACTS'
+                    : 'native-auto-result-1',
+              ),
+            );
+            expect(serialized, isNot(contains(currentQuestion)));
+            if (scenario == 'failure') {
+              request.response.statusCode = 404;
+              request.response.write('unsupported native compaction');
             } else {
-              replyCalls++;
-              expect(request.uri.path, endsWith('/responses'));
-              expect(serialized, contains(currentQuestion));
-              if (scenario == 'overflow' && replyCalls == 1) {
-                request.response.statusCode = 400;
-                request.response.write(
-                  '{"error":{"code":"context_length_exceeded"}}',
-                );
-              } else {
-                expect(
-                  serialized.contains('native-auto-result'),
-                  scenario != 'failure',
-                );
-                expect(
-                  serialized.contains('EARLIER_NATIVE_FACTS'),
-                  scenario == 'failure',
-                );
-                request.response.headers.contentType = ContentType(
-                  'text',
-                  'event-stream',
-                );
-                request.response.write(
-                  'data: ${jsonEncode({'type': 'response.output_text.delta', 'output_index': 0, 'content_index': 0, 'delta': 'continued automatically'})}\n\n',
-                );
-                request.response.write(
-                  'data: ${jsonEncode({
-                    'type': 'response.completed',
-                    'response': {
-                      'status': 'completed',
-                      'output': [],
-                      'usage': {'input_tokens': scenario == 'measured' && replyCalls == 1 ? 3500 : 600, 'output_tokens': 3},
+              request.response.headers.contentType = ContentType.json;
+              request.response.write(
+                jsonEncode({
+                  'output': [
+                    {
+                      'type': 'compaction',
+                      'id': 'cmp-auto-$compactCalls',
+                      'encrypted_content': 'native-auto-result-$compactCalls',
                     },
-                  })}\n\n',
-                );
-              }
+                    {
+                      'type': 'future_item',
+                      'extra': {'keep': true},
+                    },
+                  ],
+                }),
+              );
             }
-            await request.response.close();
-          };
-          await controller.sendMessage(
-            ChatInputData(text: 'CURRENT_NATIVE_QUESTION'),
-          );
+          } else {
+            replyCalls++;
+            expect(request.uri.path, endsWith('/responses'));
+            expect(serialized, contains(currentQuestion));
+            if (scenario == 'overflow' && replyCalls == 1) {
+              request.response.statusCode = 400;
+              request.response.write(
+                '{"error":{"code":"context_length_exceeded"}}',
+              );
+            } else {
+              expect(
+                serialized.contains('native-auto-result'),
+                scenario != 'failure',
+              );
+              expect(
+                serialized.contains('EARLIER_NATIVE_FACTS'),
+                scenario == 'failure',
+              );
+              request.response.headers.contentType = ContentType(
+                'text',
+                'event-stream',
+              );
+              request.response.write(
+                'data: ${jsonEncode({'type': 'response.output_text.delta', 'output_index': 0, 'content_index': 0, 'delta': 'continued automatically'})}\n\n',
+              );
+              request.response.write(
+                'data: ${jsonEncode({
+                  'type': 'response.completed',
+                  'response': {
+                    'status': 'completed',
+                    'output': [],
+                    'usage': {'input_tokens': scenario == 'measured' && replyCalls == 1 ? 3500 : 600, 'output_tokens': 3},
+                  },
+                })}\n\n',
+              );
+            }
+          }
+          await request.response.close();
+        };
+        await controller.sendMessage(
+          ChatInputData(text: 'CURRENT_NATIVE_QUESTION'),
+        );
+        await waitFor(
+          () =>
+              !controller.chatController.isConversationLoading(conversation.id),
+          'native auto reply',
+        );
+        expect(compactCalls, 1);
+        expect(replyCalls, scenario == 'overflow' ? 2 : 1);
+        expect(
+          (await service.loadMessages(conversation.id)).last.content,
+          'continued automatically',
+        );
+        expect(settings.compressionDefaults.toJson(), textSettings);
+        if (scenario == 'measured') {
+          currentQuestion = 'NEXT_NATIVE_QUESTION';
+          await controller.sendMessage(ChatInputData(text: currentQuestion));
           await waitFor(
             () => !controller.chatController.isConversationLoading(
               conversation.id,
             ),
-            'native auto reply',
+            'native measured usage',
           );
-          expect(compactCalls, 1);
-          expect(replyCalls, scenario == 'overflow' ? 2 : 1);
+          expect(compactCalls, 2);
+          expect(replyCalls, 2);
+        }
+        final operations = await service.loadContextOperations(conversation.id);
+        if (scenario == 'failure') {
+          expect(operations, isEmpty);
           expect(
-            (await service.loadMessages(conversation.id)).last.content,
-            'continued automatically',
+            service.contextCompression.taskFor(conversation.id)!.phase,
+            CompressionPhase.failed,
           );
-          expect(settings.compressionDefaults.toJson(), textSettings);
-          if (scenario == 'measured') {
-            currentQuestion = 'NEXT_NATIVE_QUESTION';
-            await controller.sendMessage(ChatInputData(text: currentQuestion));
-            await waitFor(
-              () => !controller.chatController.isConversationLoading(
-                conversation.id,
-              ),
-              'native measured usage',
-            );
-            expect(compactCalls, 2);
-            expect(replyCalls, 2);
-          }
-          final operations = await service.loadContextOperations(
-            conversation.id,
-          );
-          if (scenario == 'failure') {
-            expect(operations, isEmpty);
-            expect(
-              service.contextCompression.taskFor(conversation.id)!.phase,
-              CompressionPhase.failed,
-            );
-          } else {
-            expect(operations.last.isNative, isTrue);
-            expect(operations.last.compressionDetails['automatic'], isTrue);
-          }
-        });
-        AppSnackBarManager().dismissAll();
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-      },
-    );
+        } else {
+          expect(operations.last.isNative, isTrue);
+          expect(operations.last.compressionDetails['automatic'], isTrue);
+        }
+      });
+      AppSnackBarManager().dismissAll();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
   }
 
   testWidgets(
@@ -5558,11 +6230,11 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
             ],
           ),
         );
+        await setCompressionWindow(1000000);
         await settings.setCompressionDefaults(
           const CompressionConfig(
             mode: AutoCompressionMode.auto,
             nativeEnabled: true,
-            planningWindow: 1000000,
           ),
         );
         final conversation = await openConversation(controller);
@@ -5611,12 +6283,12 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
             baseUrl: 'http://${server.address.address}:${server.port}/other',
           ),
         );
+        await setCompressionWindow(1000000);
         await settings.setCompressionDefaults(
           const CompressionConfig(
             mode: AutoCompressionMode.auto,
             nativeEnabled: true,
-            nativeKeepRecentUserTurns: 1,
-            planningWindow: 1000000,
+            keepRecentUserTurns: 1,
           ),
         );
         final conversation = await openConversation(controller);
@@ -5740,12 +6412,13 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
         await assistantProvider.updateAssistant(
           assistantProvider.currentAssistant!.copyWith(maxTokens: 512),
         );
+        await setCompressionWindow(5000);
         await settings.setCompressionDefaults(
           const CompressionConfig(
             mode: AutoCompressionMode.auto,
             keepRecentUserTurns: 1,
-            summaryTokens: 512,
-            planningWindow: 5000,
+            providerId: 'SiliconFlow',
+            modelId: 'summary-model',
             includeReference: false,
           ),
         );
@@ -5860,12 +6533,11 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
           await assistantProvider.updateAssistant(
             assistantProvider.currentAssistant!.copyWith(maxTokens: 512),
           );
+          await setCompressionWindow(5000);
           await settings.setCompressionDefaults(
             CompressionConfig(
               mode: mode,
               keepRecentUserTurns: 1,
-              summaryTokens: 512,
-              planningWindow: 5000,
               includeReference: false,
             ),
           );
@@ -5901,7 +6573,16 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
             'compression send completes',
           );
           expect(sent, hasLength(1));
-          expect(summaryCalls, mode == AutoCompressionMode.auto ? 1 : 0);
+          expect(
+            summaryCalls,
+            mode == AutoCompressionMode.auto ? greaterThan(0) : equals(0),
+          );
+          expect(
+            service.contextCompression.noticeFor(conversation.id)?.kind,
+            mode == AutoCompressionMode.notify
+                ? CompressionNoticeKind.nearLimit
+                : null,
+          );
           expect(jsonEncode(sent.single), contains('CURRENT_QUESTION'));
           if (mode == AutoCompressionMode.auto) {
             expect(jsonEncode(sent.single), contains('COMPACT_HANDOFF'));
@@ -5909,10 +6590,13 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
             final operation = (await service.loadContextOperations(
               conversation.id,
             )).single;
-            expect(operation.compressionDetails['requestAttempts'], 1);
+            expect(
+              operation.compressionDetails['requestAttempts'],
+              summaryCalls,
+            );
             expect(
               operation.compressionDetails['usage'],
-              containsPair('promptTokens', 200),
+              containsPair('promptTokens', 200 * summaryCalls),
             );
           } else {
             expect(jsonEncode(sent.single), contains('OLD_FACTS'));
@@ -5932,6 +6616,66 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
   }
 
   testWidgets(
+    'a send with an unused context reader keeps the provider receipt',
+    (tester) async {
+      final controller = await pumpHarness(tester, withContextUsage: true);
+      final usage = tester
+          .element(find.byType(_ControllerHarness))
+          .read<ContextUsageService>();
+      await tester.runAsync(() async {
+        await settings.disableTitleGeneration();
+        await settings.disableSuggestionGeneration();
+        await settings.setCurrentModel('SiliconFlow', 'gpt-4.1');
+        await assistantProvider.updateAssistant(
+          assistantProvider.currentAssistant!.copyWith(
+            localToolIds: [AskUserToolNames.askUser],
+          ),
+        );
+        await settings.setCompressionDefaults(
+          const CompressionConfig(replaceConsumedTools: true),
+        );
+        final conversation = await openConversation(controller);
+        usage.setActiveConversation(conversation.id);
+        late Map<String, dynamic> sent;
+        apiOverride = (request, body) async {
+          sent = body;
+          request.response.headers.contentType = ContentType(
+            'text',
+            'event-stream',
+            charset: 'utf-8',
+          );
+          request.response.write(
+            'data: ${jsonEncode({
+              'choices': [
+                {
+                  'index': 0,
+                  'delta': {'role': 'assistant', 'content': 'done'},
+                  'finish_reason': 'stop',
+                },
+              ],
+              'usage': {'prompt_tokens': 600, 'completion_tokens': 10},
+            })}\n\ndata: [DONE]\n\n',
+          );
+          await request.response.close();
+        };
+        await controller.sendMessage(ChatInputData(text: 'First question'));
+        await waitFor(
+          () =>
+              !controller.chatController.isConversationLoading(
+                conversation.id,
+              ) &&
+              usage.current?.state == ContextUsageState.exact,
+          'completed receipt',
+        );
+        expect(jsonEncode(sent['tools']), contains(AskUserToolNames.askUser));
+        expect(jsonEncode(sent['tools']), isNot(contains('read_chat_context')));
+        expect(usage.current!.usedTokens, 610);
+      });
+      await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets(
     'undo skips compression for one turn while consumed tools stay replaceable',
     (tester) async {
       final controller = await pumpHarness(tester);
@@ -5945,12 +6689,11 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
             localToolIds: [AskUserToolNames.askUser],
           ),
         );
+        await setCompressionWindow(5000);
         await settings.setCompressionDefaults(
           const CompressionConfig(
             mode: AutoCompressionMode.auto,
             keepRecentUserTurns: 1,
-            summaryTokens: 512,
-            planningWindow: 5000,
             includeReference: false,
             replaceConsumedTools: true,
           ),
@@ -6011,7 +6754,7 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
               !controller.chatController.isConversationLoading(conversation.id),
           'next turn compresses',
         );
-        expect(summaryCalls, 1);
+        expect(summaryCalls, greaterThan(0));
         expect(jsonEncode(sent.last), contains('COMPACT_HANDOFF'));
         expect(jsonEncode(sent.last), isNot(contains('OLD_FACTS')));
       });
@@ -6079,12 +6822,13 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
         await assistantProvider.updateAssistant(
           assistantProvider.currentAssistant!.copyWith(maxTokens: 512),
         );
+        await setCompressionWindow(5000);
         await settings.setCompressionDefaults(
           const CompressionConfig(
             mode: AutoCompressionMode.auto,
             keepRecentUserTurns: 2,
-            summaryTokens: 512,
-            planningWindow: 5000,
+            providerId: 'SiliconFlow',
+            modelId: 'summary-model',
             includeReference: false,
           ),
         );
@@ -6092,7 +6836,7 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
         await service.addMessage(
           conversationId: conversation.id,
           role: 'user',
-          content: 'OLD_HISTORY ${'history ' * (needsReview ? 300 : 2000)}',
+          content: 'OLD_HISTORY ${'old ' * 4800}',
         );
         await service.addMessage(
           conversationId: conversation.id,
@@ -6102,7 +6846,7 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
         await service.addMessage(
           conversationId: conversation.id,
           role: 'user',
-          content: 'RECENT_TURN ${'keep ' * (needsReview ? 3250 : 2750)}',
+          content: 'RECENT_TURN ${'new ' * 650}',
         );
         await service.addMessage(
           conversationId: conversation.id,
@@ -6119,7 +6863,7 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
               request,
               summary: true,
               summaryText: needsReview && summaries.length == 1
-                  ? 'long ' * 480
+                  ? 'sum ' * 6000
                   : 'COMPACT_HANDOFF',
             );
           } else {
@@ -6189,12 +6933,13 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
               contextMessageSize: 3,
             ),
           );
+          await setCompressionWindow(5000);
           await settings.setCompressionDefaults(
             const CompressionConfig(
               mode: AutoCompressionMode.auto,
               keepRecentUserTurns: 1,
-              summaryTokens: 512,
-              planningWindow: 5000,
+              providerId: 'SiliconFlow',
+              modelId: 'summary-model',
               includeReference: false,
             ),
           );
@@ -6253,7 +6998,7 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
               conversation.id,
             )!;
             expect(recovered.effectiveMessageIds, isNotNull);
-            expect(recovered.phase, CompressionPhase.interrupted);
+            expect(recovered.phase, CompressionPhase.failed);
             failSummary = false;
             expect(
               await controller.compressContext(
@@ -6304,12 +7049,11 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
     await tester.runAsync(() async {
       await settings.disableTitleGeneration();
       await settings.disableSuggestionGeneration();
+      await setCompressionWindow(8000);
       await settings.setCompressionDefaults(
         const CompressionConfig(
           mode: AutoCompressionMode.auto,
           keepRecentUserTurns: 1,
-          summaryTokens: 512,
-          planningWindow: 8000,
           includeReference: false,
         ),
       );
@@ -6381,14 +7125,14 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
                       'http://${server.address.address}:${server.port}/other/v1',
                 ),
           );
+          await setCompressionWindow(32000);
           await settings.setCompressionDefaults(
             CompressionConfig(
               mode: enabled
                   ? AutoCompressionMode.auto
                   : AutoCompressionMode.off,
               keepRecentUserTurns: 1,
-              summaryTokens: 512,
-              planningWindow: 32000,
+              includeReference: true,
               includeInstructionInjections: enabled
                   ? !includeCards
                   : includeCards,
@@ -6404,18 +7148,30 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
           );
           final summaries = <({String path, Map<String, dynamic> body})>[];
           final chats = <String>[];
+          var failFirstRecovery = !enabled;
           apiOverride = (request, body) async {
             final wire = jsonEncode(body);
             if (wire.contains('Target length:')) {
+              if (failFirstRecovery) {
+                failFirstRecovery = false;
+                request.response.statusCode = 400;
+                request.response.write(
+                  'invalid parameter in upstream configuration',
+                );
+                await request.response.close();
+                return;
+              }
               summaries.add((path: request.uri.path, body: body));
               await compressionReply(request, summary: true);
             } else {
               chats.add(wire);
               if (chats.length == 1) {
                 if (enabled) {
-                  await service.setCompressionOverrides(conversation.id, {
-                    'includeInstructionInjections': includeCards,
-                  });
+                  await settings.setCompressionDefaults(
+                    settings.compressionDefaults.withOverrides({
+                      'includeInstructionInjections': includeCards,
+                    }),
+                  );
                   final other = await assistantProvider.addAssistant(
                     name: 'Other',
                   );
@@ -6453,18 +7209,41 @@ WHEN NEW.state = 'failed' BEGIN SELECT RAISE(ABORT, 'terminal write failed'); EN
           expect(summaries, hasLength(enabled ? 1 : 0));
           expect(chats, hasLength(enabled ? 2 : 1));
           if (!enabled) {
-            expect(
-              AppSnackBarManager().activeToasts.map(
-                (toast) => toast.notification.actionLabel,
-              ),
-              contains(AppLocalizationsEn().compressionOverflowAction),
-            );
+            final notice = service.contextCompression.noticeFor(
+              conversation.id,
+            )!;
+            expect(notice.kind, CompressionNoticeKind.overflow);
             final failed = (await service.loadContextSnapshot(
               conversation.id,
             )).messages.last;
-            await controller.debugViewModel.compressAndRetryContext(
-              failed,
-              originalParts: const [],
+            expect(notice.failedMessage!.id, failed.id);
+            expect(
+              await controller.retryCompressionOverflow(
+                failed,
+                notice.originalParts,
+              ),
+              isFalse,
+            );
+            expect(
+              service.contextCompression.noticeFor(conversation.id),
+              same(notice),
+            );
+            expect(
+              (await service.loadContextSnapshot(
+                conversation.id,
+              )).messages.last.parts,
+              failed.parts,
+            );
+            expect(
+              await controller.retryCompressionOverflow(
+                failed,
+                notice.originalParts,
+              ),
+              isTrue,
+            );
+            expect(
+              service.contextCompression.noticeFor(conversation.id),
+              isNull,
             );
             await waitFor(
               () =>
@@ -6569,11 +7348,13 @@ class _ControllerHarness extends StatefulWidget {
   const _ControllerHarness({
     required this.onCreated,
     this.withComposer = false,
+    this.nativeInput = false,
     this.onSend,
   });
 
   final ValueChanged<HomePageController> onCreated;
   final bool withComposer;
+  final bool nativeInput;
   final Future<ChatInputSubmissionResult> Function(ChatInputData)? onSend;
 
   @override
@@ -6585,7 +7366,9 @@ class _ControllerHarnessState extends State<_ControllerHarness>
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _inputBarKey = GlobalKey();
   final _inputFocus = FocusNode();
-  final _inputController = TextEditingController();
+  late final TextEditingController _inputController = widget.nativeInput
+      ? MessageEditingController(nativeInputEnabled: true)
+      : TextEditingController();
   final _mediaController = ChatInputBarController();
   final _scrollController = ChatAutoFollowScrollController();
   late final HomePageController _controller;

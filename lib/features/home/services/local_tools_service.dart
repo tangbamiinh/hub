@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../../core/models/assistant.dart';
 import '../../../core/models/health_data_type.dart';
 import '../../../core/services/browser/browser_tools_service.dart';
+import '../../../core/services/tools/generate_image_tool.dart';
 import 'calculator_service.dart';
 
 typedef TextToSpeechStarter = Future<void> Function(String text);
@@ -18,6 +19,7 @@ typedef MediaToolRunner =
 class LocalToolNames {
   const LocalToolNames._();
 
+  static const String generateImage = GenerateImageTool.name;
   static const String timeInfo = 'get_time_info';
   static const String clipboard = 'clipboard_tool';
   static const String textToSpeech = 'text_to_speech';
@@ -34,11 +36,15 @@ class LocalToolNames {
   static const String remindersQuery = 'reminders_query';
   static const String remindersCreate = 'reminders_create';
   static const String remindersComplete = 'reminders_complete';
-  static const String generateImage = 'generate_image';
+  // Image generation is upstream's GenerateImageTool (creation stack); the
+  // fork's media lane keeps only music. `generateVideo` is retained for parse
+  // compatibility with rows written before the creation stack owned video, but
+  // it is no longer advertised to models.
   static const String generateVideo = 'generate_video';
   static const String generateMusic = 'generate_music';
 
   static const List<String> all = [
+    generateImage,
     timeInfo,
     clipboard,
     textToSpeech,
@@ -55,8 +61,6 @@ class LocalToolNames {
     remindersQuery,
     remindersCreate,
     remindersComplete,
-    generateImage,
-    generateVideo,
     generateMusic,
   ];
 
@@ -67,6 +71,10 @@ class LocalToolNames {
   ];
 
   /// Tools handled by the media lane instead of the ordinary local-tool switch.
+  ///
+  /// `generateVideo` stays listed so results written by builds that still
+  /// offered it keep parsing; only image (upstream's tool) and music are
+  /// advertised now.
   static const List<String> mediaGeneration = [
     generateImage,
     generateVideo,
@@ -463,6 +471,8 @@ class LocalToolsService {
 
   static Map<String, dynamic> definitionFor(String name) {
     switch (name) {
+      case LocalToolNames.generateImage:
+        return GenerateImageTool.definition(allowReferences: true);
       case LocalToolNames.browser:
         return BrowserToolsService.getToolDefinition();
       case LocalToolNames.phoneControl:
@@ -509,6 +519,8 @@ class LocalToolsService {
   static List<Map<String, dynamic>> buildToolDefinitions({
     required Assistant? assistant,
     required bool supportsTools,
+    int? imageReferenceLimit,
+    int minimumImageReferences = 0,
   }) {
     if (!supportsTools || assistant == null) {
       return const <Map<String, dynamic>>[];
@@ -522,7 +534,17 @@ class LocalToolsService {
     for (final id in LocalToolNames.all) {
       if (!assistant.localToolIds.contains(id)) continue;
       if (!isAvailableOnThisPlatform(id)) continue;
-      if (id == LocalToolNames.healthSummary) {
+      if (id == LocalToolNames.generateImage) {
+        if (imageReferenceLimit != null) {
+          tools.add(
+            GenerateImageTool.definition(
+              allowReferences: imageReferenceLimit > 0,
+              minReferences: minimumImageReferences,
+              maxReferences: imageReferenceLimit,
+            ),
+          );
+        }
+      } else if (id == LocalToolNames.healthSummary) {
         tools.add(
           _healthSummaryDefinition(
             HealthDataTypeIds.intersectAvailable(

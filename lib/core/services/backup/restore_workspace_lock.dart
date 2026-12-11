@@ -36,6 +36,8 @@ final class RestoreWorkspaceLock {
     'skills',
     'workspaces',
     'sessions',
+    'generations',
+    // Legacy fork root; only ever locked when it already exists on disk.
     'media',
   };
   static const _previousDirectoryNames = {'previous.pending', 'previous'};

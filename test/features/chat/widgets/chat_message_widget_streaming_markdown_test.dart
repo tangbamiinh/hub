@@ -1,5 +1,7 @@
 import "../../../support/business_test_harness.dart";
 import 'package:Kelivo/core/models/chat_message.dart';
+import 'package:Kelivo/core/models/message_part.dart';
+import 'package:Kelivo/core/models/message_part_snapshot.dart';
 import 'package:Kelivo/core/providers/settings_provider.dart';
 import 'package:Kelivo/core/providers/tts_provider.dart';
 import 'package:Kelivo/features/chat/widgets/chat_message_widget.dart';
@@ -11,6 +13,7 @@ import 'package:Kelivo/shared/widgets/mermaid_image_cache.dart';
 import 'package:markstream/markstream.dart';
 import '../../../support/markdown_render_helpers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -46,6 +49,64 @@ String _allRichTextPlainText(WidgetTester tester) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets(
+    'a hovered citation follows its source URL through streaming updates',
+    (tester) async {
+      const first = 'https://one.example/report';
+      const second = 'https://two.example/new?q=1#anchor';
+      final url = ValueNotifier<String?>(first);
+      addTearDown(url.dispose);
+      await tester.pumpWidget(
+        _buildHarness(
+          child: ValueListenableBuilder<String?>(
+            valueListenable: url,
+            builder: (_, current, _) => ChatMessageWidget(
+              message: ChatMessage(
+                id: 'hovered-citation',
+                role: 'assistant',
+                content: 'Source [cite:abc].',
+                conversationId: 'chat',
+                isStreaming: true,
+              ),
+              toolParts: [
+                ToolUIPart(
+                  id: 'search',
+                  toolName: 'search_web',
+                  arguments: const {},
+                  content:
+                      '{"items":[{"id":"abc","index":2,"url":"${current ?? ''}"}]}',
+                ),
+              ],
+              showModelIcon: false,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final chip = find.descendant(
+        of: find.byType(CitationScope),
+        matching: find.text('2'),
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: const Offset(700, 500));
+      await mouse.moveTo(tester.getCenter(chip));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(first), findsOneWidget);
+      url.value = second;
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(first), findsNothing);
+      expect(find.text(second), findsOneWidget);
+      url.value = null;
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(second), findsNothing);
+      await mouse.removePointer();
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
 
   for (final width in [390.0, 1000.0]) {
     testWidgets(
@@ -223,6 +284,52 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
   }
+
+  testWidgets('a cited table stays together across streamed text parts', (
+    tester,
+  ) async {
+    final snapshots = MessagePartSnapshotBuilder(arrivalOrdered: true);
+    final parts = <MessagePart>[
+      const ToolCallPart(
+        '{"id":"search","name":"search_web","content":"done"}',
+      ),
+      const TextPart('**Upcoming events**\n| Day | Event |\n|---|---|\n'),
+    ];
+    Future<void> showTable({required bool streaming, required int rows}) async {
+      await tester.pumpWidget(
+        _buildHarness(
+          child: ChatMessageWidget(
+            message: ChatMessage(
+              id: 'cited-table',
+              role: 'assistant',
+              conversationId: 'chat',
+              parts: snapshots.update(parts),
+              isStreaming: streaming,
+            ),
+            showModelIcon: false,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(MarkstreamView), findsOneWidget);
+      expect(
+        markdownParagraph(tester, 'Upcoming events').text.toPlainText(),
+        'Upcoming events',
+      );
+      expect(
+        tester.widget<Table>(find.byType(Table)).children,
+        hasLength(rows),
+      );
+    }
+
+    await showTable(streaming: true, rows: 1);
+    parts.add(const TextPart('| 1 | [Event A](https://example.com/a) |'));
+    await showTable(streaming: true, rows: 2);
+    parts.addAll(const [TextPart('\n'), TextPart('| 2 | Event B |\n')]);
+    await showTable(streaming: true, rows: 3);
+    await showTable(streaming: false, rows: 3);
+    expect(markdownParagraph(tester, 'Event B').text.toPlainText(), 'Event B');
+  });
 
   testWidgets('ChatMessageWidget preserves table scroll when streaming ends', (
     tester,

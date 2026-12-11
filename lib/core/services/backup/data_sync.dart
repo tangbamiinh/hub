@@ -3,6 +3,7 @@ import 'package:Kelivo/core/models/tool_permission_mode.dart';
 import 'package:sqlite3/sqlite3.dart' as composer_sqlite;
 import 'dart:async';
 import 'dart:convert';
+import 'dart:collection';
 import 'dart:io';
 import '../../database/database_family_preserver.dart';
 
@@ -21,10 +22,12 @@ import '../../database/business_preferences.dart';
 import '../../database/business_restore_service.dart';
 import '../../database/business_settings_router.dart';
 import '../../database/app_database.dart';
+import '../../database/message_search_index.dart';
 import '../../database/message_timeline_index.dart';
 import '../../database/chat_database_repository.dart';
 import '../../database/schema_migrations.dart';
 import '../../models/backup.dart';
+import '../../models/backup_encryption_algorithm.dart';
 import '../../models/chat_message.dart';
 import '../../models/message_part.dart';
 import '../../models/conversation.dart';
@@ -35,8 +38,10 @@ import '../migration/legacy_message_content_decoder.dart';
 import '../migration/legacy_record_sanitizer.dart';
 import '../../utils/multimodal_input_utils.dart';
 import '../../../utils/app_directories.dart';
+import '../../../utils/kelivo_file_uri.dart';
 import '../../../utils/sandbox_path_resolver.dart';
 import '../../database/backup_portability.dart';
+import '../../database/media_repository.dart';
 import 'backup_settings_validator.dart';
 import 'restore_bundle_preparation.dart';
 import 'restore_durability.dart';
@@ -47,17 +52,25 @@ import 'backup_partials.dart';
 import 'backup_cancel_token.dart';
 import 'backup_encryption.dart';
 import 'backup_file_digest.dart';
+import 'backup_sha256.dart';
+import 'legacy_chat_json.dart';
+import 'legacy_chat_records.dart';
 import 'backup_archive_limits.dart';
+import 'backup_zip_directory.dart';
 import 'backup_isolate_runner.dart';
 import 'backup_task_progress.dart';
 import 'streaming_zip_entry.dart';
 
 typedef _ParsedChatBackup = ({
   List<Conversation> conversations,
-  List<ChatMessage> messages,
-  Map<String, List<Map<String, dynamic>>> toolEvents,
-  Map<String, String> geminiThoughtSigs,
+  List<LegacyChatMessageRef> headers,
+  String recordsPath,
+  Map<String, LegacyRecordRange> toolEvents,
+  Map<String, LegacyRecordRange> geminiThoughtSigs,
 });
+
+List<Map<String, dynamic>> _legacyToolEvents(Object? value) =>
+    (value as List).cast<Map<String, dynamic>>();
 
 typedef _BackupEntryMetadata = ({int bytes, String sha256});
 
@@ -67,6 +80,10 @@ typedef PreparedBackupArchive = ({
   ChatDatabaseSnapshotInfo? info,
   String appVersion,
 });
+
+final class BackupArchiveTooNew extends FormatException {
+  const BackupArchiveTooNew() : super('manifest_version');
+}
 
 /// What restoring a backup file would mean for this build, determined from its
 /// manifest alone.
@@ -131,6 +148,7 @@ List<MessagePart> _normalizeAttachmentPartUris(List<MessagePart> parts) {
             uri: uri,
             mime: part.mime,
             assetId: part.assetId,
+            generationItemId: part.generationItemId,
             unavailable: part.unavailable,
           ),
         );
@@ -175,6 +193,7 @@ List<MessagePart> _remapRestoredAttachmentPartUris(List<MessagePart> parts) {
             uri: uri,
             mime: part.mime,
             assetId: part.assetId,
+            generationItemId: part.generationItemId,
             unavailable: part.unavailable,
           ),
         );
@@ -222,6 +241,7 @@ List<MessagePart> recomputeAttachmentAvailability(
           uri: part.uri,
           mime: part.mime,
           assetId: part.assetId,
+          generationItemId: part.generationItemId,
           unavailable: unavailable,
         ),
       );
@@ -306,6 +326,10 @@ class DataSync {
     'sessions',
     // Generated media. Videos dominate the archive, so this is the first root
     // to look at when a backup suddenly grows by tens of megabytes.
+    'generations',
+    // Legacy root: accepted so archives written before the `media` →
+    // `generations` rename still import. Never packed — BackupScope.assetRoots
+    // no longer lists it.
     'media',
   ];
 
@@ -315,6 +339,9 @@ class DataSync {
   final RestoreDurability? _restoreDurability;
   BackupMergeReport? _lastMergeReport;
   BackupMergeReport? get lastMergeReport => _lastMergeReport;
+  MediaRepository get _mediaRepository =>
+      chatService.chatRepositoryOrNull?.mediaRepository ??
+      businessRepository.mediaRepository;
 
   DataSync({
     required this.chatService,
@@ -353,34 +380,40 @@ class DataSync {
   }) {
     var canResume = true;
     void Function()? resumeUi;
-    return _runLiveBusinessRestore<void>(() async {
-      await RestoreBundlePreparation.prepare(
-        appDataDirectory: Directory(appDataPath),
-        extractedDirectory: Directory(extractedPath),
-        consumeExtractedFiles: true,
-        sourceManifestSha256: sourceManifestSha256,
-        bundleIncludesChats: includeChats,
-        bundleIncludesFiles: includeFiles,
-        restoreChats: restoreChats,
-        restoreFiles: restoreFiles,
-        scope: scope,
-        validatedSettings: validatedSettings,
-        onProgress: onProgress,
-        cancelToken: cancelToken,
-        durability: _restoreDurability,
-        beforePublish: () async {
-          final uiStore = chatService.chatRepositoryOrNull?.genUiStates;
-          await uiStore?.pauseAndDrain();
-          resumeUi = uiStore?.resume;
-          // This conclusion also controls settings, even with no mounted UI store.
-          canResume = false;
-        },
-        onUnpublishedDiscarded: () {
-          canResume = true;
-          resumeUi?.call();
-        },
-      );
-    }, canResumeOnError: () => canResume);
+    return _runLiveBusinessRestore<void>(
+      () => AttachmentFileLock.synchronized(() async {
+        final media = chatService.chatRepositoryOrNull?.mediaRepository;
+        await RestoreBundlePreparation.prepare(
+          appDataDirectory: Directory(appDataPath),
+          extractedDirectory: Directory(extractedPath),
+          consumeExtractedFiles: true,
+          sourceManifestSha256: sourceManifestSha256,
+          bundleIncludesChats: includeChats,
+          bundleIncludesFiles: includeFiles,
+          restoreChats: restoreChats,
+          restoreFiles: restoreFiles,
+          scope: scope,
+          validatedSettings: validatedSettings,
+          onProgress: onProgress,
+          cancelToken: cancelToken,
+          durability: _restoreDurability,
+          beforePublish: () async {
+            final uiStore = chatService.chatRepositoryOrNull?.genUiStates;
+            await uiStore?.pauseAndDrain();
+            resumeUi = uiStore?.resume;
+            media?.pauseWrites();
+            // This conclusion also controls settings, even with no mounted UI store.
+            canResume = false;
+          },
+          onUnpublishedDiscarded: () {
+            canResume = true;
+            resumeUi?.call();
+            media?.resumeWrites();
+          },
+        );
+      }),
+      canResumeOnError: () => canResume,
+    );
   }
 
   /// Prepares a local snapshot without opening the live database or providers.
@@ -430,7 +463,9 @@ class DataSync {
             ),
             onProgress: onProgress,
           );
-      if (!info.includeChats || info.databaseInfo == null) {
+      if (!info.scope.includes(BackupCategory.chats) ||
+          !info.includeChats ||
+          info.databaseInfo == null) {
         throw const FormatException('restore_preparation_database_required');
       }
       final settings = await runBackupIsolate<Map<String, dynamic>, String>(
@@ -498,39 +533,77 @@ class DataSync {
     );
     Object? failure;
     try {
-      await runBackupIsolate<void, _BackupExtractArgs>(
-        body: _extractZipInIsolate,
-        payload: _BackupExtractArgs(
-          zipPath: snapshot.path,
-          extractDirPath: extracted.path,
-        ),
+      final prepared = await prepareLocalCopyDatabase(
+        source: snapshot,
+        directory: extracted,
+        isArchive: true,
       );
-      final info =
-          await runBackupIsolate<_VersionedBackupInfo, _BackupPreflightArgs>(
-            body: _preflightVersionedBackupInIsolate,
-            payload: _BackupPreflightArgs(
-              manifestPath: p.join(extracted.path, _manifestEntryName),
-              extractDirPath: extracted.path,
-              allowUnverifiedForwardCompatible: false,
-            ),
-          );
-      if (!info.includeChats) {
-        throw const FormatException('restore_preparation_database_required');
-      }
-      final settings = await runBackupIsolate<Map<String, dynamic>, String>(
-        body: _readSettingsJsonInIsolate,
-        payload: p.join(extracted.path, 'settings.json'),
-      );
-      BackupSettingsValidator.normalizeAndValidate(settings);
-      // Preflight already validated the database on its worker isolate. Reuse
-      // those verified counts instead of blocking the UI with a second pass.
-      return info.databaseInfo!;
+      return prepared.info;
     } catch (error) {
       failure = error;
       rethrow;
     } finally {
       await deleteTempDirectoryWhenIsolateSafe(extracted, error: failure);
     }
+  }
+
+  /// Prepares a disposable database for inspection. The caller owns [directory].
+  static Future<({File file, ChatDatabaseSnapshotInfo info})>
+  prepareLocalCopyDatabase({
+    required File source,
+    required Directory directory,
+    required bool isArchive,
+    BackupProgressSink? onProgress,
+    BackupCancelToken? cancelToken,
+  }) async {
+    final file = File(
+      p.join(
+        directory.path,
+        isArchive ? _databaseEntryName : AppDatabase.databaseFileName,
+      ),
+    );
+    final info = await runBackupIsolate(
+      payload: (
+        source: source.path,
+        directory: directory.path,
+        file: file.path,
+        isArchive: isArchive,
+      ),
+      cancelToken: cancelToken,
+      onProgress: onProgress,
+      body: (ctx, args) async {
+        ctx.throwIfCancelled();
+        if (!args.isArchive) {
+          ctx.reportProgress(
+            const BackupProgress(
+              phase: BackupPhase.checkingDatabase,
+              processed: 0,
+            ),
+          );
+          return _prepareDatabaseFamily(File(args.source), File(args.file));
+        }
+        _extractZipSync(args.source, args.directory, ctx: ctx);
+        final info = await _preflightVersionedBackup(
+          manifestPath: p.join(args.directory, _manifestEntryName),
+          extractDirPath: args.directory,
+          ctx: ctx,
+        );
+        if (!info.scope.includes(BackupCategory.chats) ||
+            !info.includeChats ||
+            info.databaseInfo == null) {
+          throw const FormatException('restore_preparation_database_required');
+        }
+        BackupSettingsValidator.normalizeAndValidate(
+          _readSettingsJsonInIsolate(
+            ctx,
+            p.join(args.directory, 'settings.json'),
+          ),
+        );
+        return info.databaseInfo!;
+      },
+    );
+    cancelToken?.throwIfCancelled();
+    return (file: file, info: info);
   }
 
   // ===== WebDAV helpers =====
@@ -656,16 +729,22 @@ class DataSync {
         '    <d:displayname/>\n'
         '  </d:prop>\n'
         '</d:propfind>';
-    final res = await http.Client().send(req).then(http.Response.fromStream);
-    if (res.statusCode != 207 &&
-        (res.statusCode < 200 || res.statusCode >= 300)) {
-      throw Exception('WebDAV test failed: ${res.statusCode}');
+    final client = http.Client();
+    try {
+      final res = await client.send(req).then(http.Response.fromStream);
+      if (res.statusCode != 207 &&
+          (res.statusCode < 200 || res.statusCode >= 300)) {
+        throw Exception('WebDAV test failed: ${res.statusCode}');
+      }
+    } finally {
+      client.close();
     }
   }
 
   Future<File> prepareBackupFile(
     WebDavConfig cfg, {
     String? password,
+    bool recovery = false,
     BackupProgressSink? onProgress,
     BackupCancelToken? cancelToken,
   }) async {
@@ -680,10 +759,14 @@ class DataSync {
         businessPreferences?.getBool('backup_encryption_enabled_v1') == true) {
       throw const FormatException('backup_password_required');
     }
+    final algorithm = BackupEncryptionAlgorithm.fromPreference(
+      businessPreferences?.get(BackupEncryptionAlgorithm.preferenceKey),
+    );
     final archive = await _prepareBackupArchive(
       chatService: chatService,
       verifyPayload: false,
       includeChats: cfg.scope.includes(BackupCategory.chats),
+      creationSource: _mediaRepository,
       includeFiles: cfg.scope.assetRoots.isNotEmpty,
       scope: cfg.scope,
       exportSettings: () =>
@@ -691,6 +774,7 @@ class DataSync {
       snapshotDatabase: (destination) =>
           chatService.createBackupDatabaseSnapshot(
             destination,
+            recovery: recovery,
             onProgress: onProgress,
             cancelToken: cancelToken,
           ),
@@ -706,6 +790,7 @@ class DataSync {
         source: archive.file,
         destination: encrypted,
         password: password,
+        algorithm: algorithm,
         onProgress: onProgress,
         cancelToken: cancelToken,
       );
@@ -753,6 +838,7 @@ class DataSync {
     bool verifyPayload = true,
     required bool includeChats,
     required bool includeFiles,
+    MediaRepository? creationSource,
     BackupScope scope = const BackupScope(),
     required _BackupSettingsSource exportSettings,
     required _BackupDatabaseSource snapshotDatabase,
@@ -815,7 +901,13 @@ class DataSync {
 
       ChatDatabaseSnapshotInfo? snapshotInfo;
       var publishedDraftFiles = <String>{};
-      if (includeChats) {
+      var publishedCreationFiles = const <String>{};
+      final creationsOnly =
+          !includeChats &&
+          scope.includes(BackupCategory.creations) &&
+          creationSource != null &&
+          await creationSource.hasCreations;
+      if (includeChats || creationsOnly) {
         final databaseFile = File(p.join(workDir.path, '_bk_kelivo.db'));
         databaseTmp = databaseFile;
         onProgress?.call(
@@ -825,9 +917,48 @@ class DataSync {
             cancellable: true,
           ),
         );
-        snapshotInfo = await snapshotDatabase(databaseFile);
-        publishedDraftFiles = _publishedDraftFilesFrom(databaseFile);
-        await _sanitizeBackupDatabase(databaseFile, scope: scope);
+        cancelToken?.throwIfCancelled();
+        if (creationsOnly) {
+          final database = AppDatabase.open(file: databaseFile);
+          try {
+            final candidate = ChatDatabaseRepository(database);
+            final media = candidate.mediaRepository;
+            publishedDraftFiles = await creationSource.copyToBackup(media);
+            cancelToken?.throwIfCancelled();
+            includeChats = await media.hasCreations;
+            if (includeChats) {
+              await candidate.validateIntegrity();
+              snapshotInfo = (
+                schemaVersion: AppDatabase.currentSchemaVersion,
+                conversationCount: 0,
+                messageCount: 0,
+              );
+              if (includeFiles) {
+                publishedCreationFiles = await media.referencedFiles();
+              }
+            }
+          } finally {
+            await database.close();
+          }
+          await ChatDatabaseRepository.normalizeSnapshotJournal(databaseFile);
+        } else {
+          snapshotInfo = await snapshotDatabase(databaseFile);
+          publishedDraftFiles = _publishedDraftFilesFrom(databaseFile);
+          final hasCreations = await _sanitizeBackupDatabase(
+            databaseFile,
+            scope: scope,
+          );
+          if (hasCreations && includeFiles) {
+            final database = AppDatabase.open(file: databaseFile);
+            try {
+              publishedCreationFiles = await MediaRepository(
+                database,
+              ).referencedFiles();
+            } finally {
+              await database.close();
+            }
+          }
+        }
       }
 
       if (!includeChats && includeFiles) {
@@ -859,7 +990,7 @@ class DataSync {
       };
       final manifestPath = manifestFile.path;
       final settingsPath = settingsFile.path;
-      final databasePath = databaseTmp?.path;
+      final databasePath = includeChats ? databaseTmp!.path : null;
 
       // --- Step 2: Run CPU-heavy ZIP packing in a separate isolate ---
       // Enumeration starts before the worker knows the byte total.
@@ -886,6 +1017,7 @@ class DataSync {
           scope: scope,
           assetRootPaths: assetRootPaths,
           publishedDraftFiles: publishedDraftFiles,
+          publishedCreationFiles: publishedCreationFiles,
         ),
         cancelToken: cancelToken,
         onProgress: onProgress,
@@ -977,13 +1109,6 @@ class DataSync {
     BackupProgressSink? onProgress,
     BackupCancelToken? cancelToken,
   }) async {
-    await DatabaseFamilyPreserver.validateSource(sourceDatabase);
-    if (!await sourceDatabase.exists()) {
-      throw FileSystemException(
-        'Database copy does not exist',
-        sourceDatabase.path,
-      );
-    }
     final stagingDirectory = await BackupStaging.createDirectory(
       'kelivo_adopt_${const Uuid().v4()}',
     );
@@ -991,20 +1116,8 @@ class DataSync {
       final working = File(
         p.join(stagingDirectory.path, AppDatabase.databaseFileName),
       );
-      // The whole family, not just the database: a copy taken while a write
-      // was in flight keeps its committed transactions in the journal, and
-      // opening the database without it silently discards them.
-      for (final suffix in const ['', '-wal', '-shm', '-journal']) {
-        final sidecar = File('${sourceDatabase.path}$suffix');
-        if (await FileSystemEntity.type(sidecar.path, followLinks: false) ==
-            FileSystemEntityType.file) {
-          await sidecar.copy('${working.path}$suffix');
-        }
-      }
-
-      // Replays the journal, brings an older schema forward, and validates
-      // what comes out -- the same preparation a restored backup goes through.
-      await ChatDatabaseRepository.prepareSnapshotForRestore(
+      await _prepareDatabaseFamily(
+        sourceDatabase,
         working,
         allowForwardCompatible: allowForwardCompatible,
       );
@@ -1036,6 +1149,31 @@ class DataSync {
       unregisterLiveTempPath(stagingDirectory.path);
       await _deleteDirectoryQuietly(stagingDirectory);
     }
+  }
+
+  static Future<ChatDatabaseSnapshotInfo> _prepareDatabaseFamily(
+    File source,
+    File working, {
+    bool allowForwardCompatible = false,
+  }) async {
+    await DatabaseFamilyPreserver.validateSource(source);
+    if (await FileSystemEntity.type(source.path, followLinks: false) !=
+        FileSystemEntityType.file) {
+      throw FileSystemException('Database copy does not exist', source.path);
+    }
+    // Copy committed WAL/journal content along with the database. Replay and
+    // any schema upgrade must only touch the private working copy.
+    for (final suffix in DatabaseFamilyPreserver.suffixes) {
+      final file = File('${source.path}$suffix');
+      if (await FileSystemEntity.type(file.path, followLinks: false) ==
+          FileSystemEntityType.file) {
+        await file.copy('${working.path}$suffix');
+      }
+    }
+    return ChatDatabaseRepository.prepareSnapshotForRestore(
+      working,
+      allowForwardCompatible: allowForwardCompatible,
+    );
   }
 
   static Future<void> cleanupTemporaryBackupFile(File? file) async {
@@ -1142,6 +1280,7 @@ class DataSync {
     scope: args.scope,
     assetRootPaths: args.assetRootPaths,
     publishedDraftFiles: args.publishedDraftFiles,
+    publishedCreationFiles: args.publishedCreationFiles,
     ctx: ctx,
   );
 
@@ -1201,6 +1340,7 @@ class DataSync {
     required BackupScope scope,
     required Map<String, String> assetRootPaths,
     Set<String> publishedDraftFiles = const {},
+    Set<String> publishedCreationFiles = const {},
     BackupIsolateContext? ctx,
   }) {
     if (includeChats != (databasePath != null && snapshotInfo != null)) {
@@ -1245,6 +1385,15 @@ class DataSync {
           onUnreadable: (path) => recordUnreadable(name, path),
           ctx: ctx,
         )) {
+          if (name == 'generations' &&
+              !publishedCreationFiles.contains(
+                KelivoFileUri.encodeFromAbsolute(
+                  file.path,
+                  root: p.dirname(root),
+                ),
+              )) {
+            continue;
+          }
           if (draftName.hasMatch(p.basename(file.path))) {
             final relative = p.relative(file.path, from: p.dirname(root));
             final uri =
@@ -1495,11 +1644,8 @@ class DataSync {
     return name.replaceAll('\\', '/').replaceAll(RegExp(r'^/+'), '');
   }
 
-  /// Decode a DOS date/time packed value (from ZIP entry's lastModTime) into
-  /// a [DateTime]. Returns null when the date portion is zero (unset).
-  static DateTime? _decodeDosDateTime(int packed) {
-    final dosDate = packed >> 16;
-    final dosTime = packed & 0xFFFF;
+  /// Decode a ZIP member's DOS date/time, or null for an unset date.
+  static DateTime? _decodeDosDateTime(int dosDate, int dosTime) {
     if (dosDate == 0) return null;
     final year = ((dosDate >> 9) & 0x7f) + 1980;
     final month = (dosDate >> 5) & 0x0f;
@@ -1559,151 +1705,146 @@ class DataSync {
   }) {
     final inputStream = InputFileStream(zipPath);
     try {
-      final rawEntryNames = <String>[];
-      final archive = ZipDecoder().decodeStream(
-        inputStream,
-        callback: (entry) => rawEntryNames.add(entry.name),
-      );
-      try {
-        if (rawEntryNames.length > BackupArchiveLimits.entries) {
-          throw const FormatException('zip_entry_count');
+      final archive = BackupZipDirectory.read(inputStream);
+      final manifestEntry = archive.files
+          .where((file) => file.filename == _manifestEntryName)
+          .firstOrNull;
+      if (manifestEntry != null) {
+        final manifestPath = p.join(extractDirPath, _manifestEntryName);
+        BackupArchiveLimits.addFile(
+          0,
+          _manifestEntryName,
+          manifestEntry.uncompressedSize,
+        );
+        final manifestOutput = _BoundedOutputFileStream(
+          manifestPath,
+          expectedBytes: manifestEntry.uncompressedSize,
+          expectedCrc32: manifestEntry.crc32,
+          maxEntryBytes: BackupArchiveLimits.manifestBytes,
+          budget: _ExtractionBudget(
+            maxTotalBytes: BackupArchiveLimits.manifestBytes,
+          ),
+        );
+        try {
+          writeZipFileStreaming(
+            manifestEntry,
+            manifestOutput,
+            checkCancelled: ctx?.throwIfCancelled,
+          );
+          manifestOutput.verifyComplete();
+        } finally {
+          manifestOutput.closeSync();
         }
-        final seenNames = <String>{};
-        for (final rawName in rawEntryNames) {
-          final canonical = _validatedZipEntryName(rawName);
-          if (!seenNames.add(canonical.toLowerCase())) {
-            throw FormatException('duplicate_zip_entry:$canonical');
-          }
-        }
+        archive.resolveGbkNames(File(manifestPath));
+      }
 
-        final archiveFiles = <String, ArchiveFile>{};
-        final allEntryNames = <String>[];
-        for (final entry in archive) {
-          if (entry.isSymbolicLink) {
-            throw FormatException('symbolic_link:${entry.name}');
-          }
-          final canonical = _validatedZipEntryName(entry.name);
-          allEntryNames.add(canonical);
-          if (entry.isFile) {
-            archiveFiles[canonical] = entry;
-          }
+      final seenNames = <String>{};
+      final directoriesInZip = <String>[];
+      final archiveFiles = <String, ZipFile>{};
+      var declaredTotalBytes = 0;
+      for (final file in archive.files) {
+        final name = _validatedZipEntryName(file.filename);
+        if (!seenNames.add(name.toLowerCase())) {
+          throw FormatException('duplicate_zip_entry:$name');
         }
-        _validateZipPathPrefixes(allEntryNames, archiveFiles.keys);
-
-        var declaredTotalBytes = 0;
-        for (final entry in archiveFiles.entries) {
+        if (file.filename.endsWith('/') || file.filename.endsWith('\\')) {
+          directoriesInZip.add(name);
+        } else {
+          archiveFiles[name] = file;
           declaredTotalBytes = BackupArchiveLimits.addFile(
             declaredTotalBytes,
-            entry.key,
-            entry.value.size,
+            name,
+            file.uncompressedSize,
           );
         }
+      }
+      _validateZipPathPrefixes(
+        directoriesInZip.followedBy(archiveFiles.keys),
+        archiveFiles.keys,
+      );
+      if (manifestEntry == null &&
+          archiveFiles.containsKey(_databaseEntryName)) {
+        throw const FormatException('database_manifest');
+      }
 
-        final manifestEntry = archiveFiles[_manifestEntryName];
-        if (manifestEntry != null) {
-          final manifestPath = p.join(extractDirPath, _manifestEntryName);
-          final manifestOutput = _BoundedOutputFileStream(
-            manifestPath,
-            expectedBytes: manifestEntry.size,
-            expectedCrc32: manifestEntry.crc32!,
-            maxEntryBytes: BackupArchiveLimits.manifestBytes,
-            budget: _ExtractionBudget(
-              maxTotalBytes: BackupArchiveLimits.manifestBytes,
-            ),
+      final extractionBudget = _ExtractionBudget(
+        maxTotalBytes: BackupArchiveLimits.totalBytes,
+      );
+      final manifestSize = manifestEntry?.uncompressedSize ?? 0;
+      extractionBudget.reserve(manifestSize);
+      final extractTotal = declaredTotalBytes - manifestSize;
+      final meter = BackupByteProgress(
+        onProgress: ctx?.reportProgress,
+        checkCancelled: ctx?.throwIfCancelled,
+        phase: BackupPhase.extracting,
+        total: extractTotal,
+      );
+      meter.report();
+      final directories = {extractDirPath};
+      void ensureDirectory(Directory directory) {
+        if (directories.add(directory.path)) {
+          directory.createSync(recursive: true);
+        }
+      }
+
+      for (final name in directoriesInZip) {
+        ensureDirectory(
+          Directory(p.joinAll([extractDirPath, ...name.split('/')])),
+        );
+      }
+      for (final member in archiveFiles.entries) {
+        final canonical = member.key;
+        if (canonical == _manifestEntryName) continue;
+        final entry = member.value;
+        final parts = canonical.split('/');
+        final outPath = p.joinAll([extractDirPath, ...parts]);
+        ensureDirectory(File(outPath).parent);
+        // Distinct ZIP names can refer to the same file on the target
+        // volume (for example NFC and NFD on APFS).
+        if (FileSystemEntity.typeSync(outPath, followLinks: false) !=
+            FileSystemEntityType.notFound) {
+          throw FormatException('duplicate_zip_entry:$canonical');
+        }
+        final output = _BoundedOutputFileStream(
+          outPath,
+          expectedBytes: entry.uncompressedSize,
+          expectedCrc32: entry.crc32,
+          maxEntryBytes: BackupArchiveLimits.entryBytes,
+          budget: extractionBudget,
+          meter: meter,
+          // Preparing the SQLite database changes it; its final bytes are
+          // hashed after normalization. Legacy JSON imports need no inventory.
+          hashContents:
+              extractedEntries != null &&
+              manifestEntry != null &&
+              canonical != _databaseEntryName,
+        );
+        try {
+          writeZipFileStreaming(
+            entry,
+            output,
+            checkCancelled: ctx?.throwIfCancelled,
           );
+          final metadata = output.verifyComplete();
+          if (metadata != null) extractedEntries![canonical] = metadata;
+        } finally {
+          output.closeSync();
+        }
+        final dt = _decodeDosDateTime(
+          entry.lastModFileDate,
+          entry.lastModFileTime,
+        );
+        if (dt != null) {
           try {
-            writeZipEntryStreaming(
-              manifestEntry,
-              manifestOutput,
-              checkCancelled: ctx?.throwIfCancelled,
-            );
-            manifestOutput.verifyComplete();
-          } finally {
-            manifestOutput.closeSync();
-          }
-        } else if (archiveFiles.containsKey(_databaseEntryName)) {
-          throw const FormatException('database_manifest');
+            File(outPath).setLastModifiedSync(dt);
+          } catch (_) {}
         }
-
-        final extractionBudget = _ExtractionBudget(
-          maxTotalBytes: BackupArchiveLimits.totalBytes,
-        );
-        if (manifestEntry != null) {
-          extractionBudget.reserve(manifestEntry.size);
-        }
-        final extractTotal = archiveFiles.entries
-            .where((entry) => entry.key != _manifestEntryName)
-            .fold<int>(0, (sum, entry) => sum + entry.value.size);
-        final meter = BackupByteProgress(
-          onProgress: ctx?.reportProgress,
-          checkCancelled: ctx?.throwIfCancelled,
-          phase: BackupPhase.extracting,
-          total: extractTotal,
-        );
+      }
+      if (extractTotal > 0 && meter.processed != extractTotal) {
+        meter.processed = extractTotal;
+      }
+      if (extractTotal > 0) {
         meter.report();
-        final directories = {extractDirPath};
-        void ensureDirectory(Directory directory) {
-          if (directories.add(directory.path)) {
-            directory.createSync(recursive: true);
-          }
-        }
-
-        for (final entry in archive) {
-          final canonical = _validatedZipEntryName(entry.name);
-          if (canonical == _manifestEntryName) continue;
-          final parts = canonical.split('/');
-          final outPath = p.joinAll([extractDirPath, ...parts]);
-          if (entry.isFile) {
-            ensureDirectory(File(outPath).parent);
-            // Distinct ZIP names can refer to the same file on the target
-            // volume (for example NFC and NFD on APFS).
-            if (FileSystemEntity.typeSync(outPath, followLinks: false) !=
-                FileSystemEntityType.notFound) {
-              throw FormatException('duplicate_zip_entry:$canonical');
-            }
-            final output = _BoundedOutputFileStream(
-              outPath,
-              expectedBytes: entry.size,
-              expectedCrc32: entry.crc32!,
-              maxEntryBytes: BackupArchiveLimits.entryBytes,
-              budget: extractionBudget,
-              meter: meter,
-              // Preparing the SQLite database changes it; its final bytes are
-              // hashed after normalization. Legacy JSON imports need no inventory.
-              hashContents:
-                  extractedEntries != null &&
-                  manifestEntry != null &&
-                  canonical != _databaseEntryName,
-            );
-            try {
-              writeZipEntryStreaming(
-                entry,
-                output,
-                checkCancelled: ctx?.throwIfCancelled,
-              );
-              final metadata = output.verifyComplete();
-              if (metadata != null) extractedEntries![canonical] = metadata;
-            } finally {
-              output.closeSync();
-            }
-            final dt = _decodeDosDateTime(entry.lastModTime);
-            if (dt != null) {
-              try {
-                File(outPath).setLastModifiedSync(dt);
-              } catch (_) {}
-            }
-          } else {
-            ensureDirectory(Directory(outPath));
-          }
-        }
-        if (extractTotal > 0 && meter.processed != extractTotal) {
-          meter.processed = extractTotal;
-        }
-        if (extractTotal > 0) {
-          meter.report();
-        }
-      } finally {
-        archive.clearSync();
       }
     } finally {
       inputStream.closeSync();
@@ -2203,9 +2344,14 @@ class DataSync {
   ) async {
     final req = http.Request('DELETE', item.href);
     req.headers.addAll({..._authHeaders(cfg), ..._extraHeaders(cfg)});
-    final res = await http.Client().send(req).then(http.Response.fromStream);
-    if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw Exception('Delete failed: ${res.statusCode}');
+    final client = http.Client();
+    try {
+      final res = await client.send(req).then(http.Response.fromStream);
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        throw Exception('Delete failed: ${res.statusCode}');
+      }
+    } finally {
+      client.close();
     }
   }
 
@@ -2467,7 +2613,10 @@ class DataSync {
           // Lets an older build decide whether it may restore this backup by
           // dropping what it does not know, instead of refusing outright.
           SchemaMigrations.minimumReadableManifestKey:
-              SchemaMigrations.minimumReadableSchemaVersion,
+              scope.includes(BackupCategory.creations) &&
+                  !scope.includes(BackupCategory.chats)
+              ? 6 // The first reader that distinguishes creation-only SQLite payloads.
+              : SchemaMigrations.minimumReadableSchemaVersion,
           'conversationCount': snapshotInfo.conversationCount,
           'messageCount': snapshotInfo.messageCount,
         },
@@ -2510,6 +2659,12 @@ class DataSync {
     final manifest = decoded.cast<String, dynamic>();
     if (manifest['format'] != _backupFormat ||
         !_acceptsArchiveFormat(manifest)) {
+      final version = manifest['formatVersion'];
+      if (manifest['format'] == _backupFormat &&
+          version is int &&
+          version > _backupFormatVersion) {
+        throw const BackupArchiveTooNew();
+      }
       throw const FormatException('manifest_version');
     }
     final payloadKind = manifest['payloadKind'];
@@ -2528,14 +2683,25 @@ class DataSync {
       final declaredScope = manifest['scope'];
       if (declaredScope is! Map ||
           BackupCategory.values.any(
-            (category) => declaredScope[category.name] is! bool,
+            (category) =>
+                declaredScope[category.name] is! bool &&
+                (category != BackupCategory.creations ||
+                    declaredScope.containsKey(category.name)),
           )) {
         throw const FormatException('manifest_scope');
       }
     }
-    final scope = manifest.containsKey('scope')
-        ? BackupScope.fromJson(manifest['scope'])
-        : const BackupScope(excluded: {BackupCategory.environmentVariables});
+    final declaration = manifest['scope'];
+    final scope =
+        (manifest.containsKey('scope')
+                ? BackupScope.fromJson(declaration)
+                : const BackupScope(
+                    excluded: {BackupCategory.environmentVariables},
+                  ))
+            .withCategory(
+              BackupCategory.creations,
+              declaration is Map && declaration['creations'] == true,
+            );
 
     // A user may edit the database or add/remove attachments before repacking.
     // ZIP extraction verifies the repacked bytes. Rebuild the manifest from
@@ -2830,23 +2996,120 @@ class DataSync {
         cancellable: true,
       ),
     );
-    final settings = _readSettingsJsonSync(path);
-    ctx.throwIfCancelled();
-    return settings;
+    return BackupSettingsValidator.readFile(
+      File(path),
+      checkCancelled: ctx.throwIfCancelled,
+    );
   }
 
-  static Map<String, dynamic> _readSettingsJsonSync(String path) {
-    final file = File(path);
-    if (!file.existsSync()) throw const FormatException('settings.json');
-    final length = file.lengthSync();
-    if (length <= 0 || length > BackupArchiveLimits.settingsBytes) {
-      throw const FormatException('settings_size');
+  Future<void> _restoreCreations(
+    Directory payload, {
+    required bool includeDatabase,
+    required bool overwrite,
+    required bool restoreFiles,
+    BackupMergeReport? chatMerge,
+  }) async {
+    final snapshot = includeDatabase
+        ? AppDatabase.open(file: File(p.join(payload.path, _databaseEntryName)))
+        : null;
+    try {
+      final incoming = snapshot == null ? null : MediaRepository(snapshot);
+      if (await incoming?.hasCreations != true &&
+          (!overwrite || !await _mediaRepository.hasCreations)) {
+        return;
+      }
+      await chatService.init();
+      final live = chatService.chatRepositoryOrNull!.mediaRepository;
+      final wanted = restoreFiles
+          ? await incoming?.referencedFiles() ?? const <String>{}
+          : const <String>{};
+      await AttachmentFileLock.synchronized(() async {
+        final previous = overwrite && restoreFiles
+            ? await live.referencedFiles()
+            : const <String>{};
+        final content = await AppDirectories.getContentDirectory();
+        final relocated = !overwrite && incoming != null
+            ? await live.existingPathsForMerge(incoming)
+            : <String, String>{};
+        final installed = <File>[];
+        final nonce = const Uuid().v4();
+        try {
+          for (final uri in wanted) {
+            final parts = _creationPathSegments(uri);
+            if (parts == null) continue;
+            final source = File(p.joinAll([payload.path, ...parts]));
+            if (!await source.exists()) continue;
+            final destination = relocated[uri] ?? uri;
+            final targetParts = _creationPathSegments(destination);
+            if (targetParts == null) {
+              throw const FormatException('creation_path');
+            }
+            var target = File(p.joinAll([content.path, ...targetParts]));
+            if (await FileSystemEntity.type(target.path, followLinks: false) !=
+                FileSystemEntityType.notFound) {
+              if (!overwrite) continue;
+              // Keep the old record's file readable until the new SQLite
+              // transaction is durable, even if both backups share a batch ID.
+              target = File(
+                p.join(
+                  target.parent.path,
+                  'restored-$nonce-${p.basename(target.path)}',
+                ),
+              );
+              relocated[uri] = KelivoFileUri.encodeFromAbsolute(
+                target.path,
+                root: content.path,
+              )!;
+            }
+            final partial = File('${target.path}.$nonce.part');
+            try {
+              await _copyRestoredFile(source, partial);
+              final output = await partial.open(mode: FileMode.append);
+              try {
+                await output.flush();
+              } finally {
+                await output.close();
+              }
+              installed.add(await partial.rename(target.path));
+            } finally {
+              await _deleteFileQuietly(partial);
+            }
+          }
+          await live.importFrom(
+            incoming,
+            overwrite: overwrite,
+            restoredPaths: relocated,
+            remappedConversations:
+                chatMerge?.remappedConversationIds ?? const {},
+            mergedMessages: chatMerge?.mergedMessageIds,
+          );
+        } catch (_) {
+          for (final file in installed) {
+            await _deleteFileQuietly(file);
+          }
+          rethrow;
+        }
+        for (final uri in previous) {
+          if (wanted.contains(uri) && !relocated.containsKey(uri)) continue;
+          final parts = _creationPathSegments(uri);
+          if (parts != null) {
+            await _deleteFileQuietly(File(p.joinAll([content.path, ...parts])));
+          }
+        }
+      });
+      // Restoring may relocate a published file to avoid replacing a live one.
+      // Resolve saved chat links after the media transaction and file lock.
+      await chatService.runAssetReferenceMaintenance();
+    } finally {
+      await snapshot?.close();
     }
-    final decoded = jsonDecode(file.readAsStringSync());
-    if (decoded is! Map || decoded.keys.any((key) => key is! String)) {
-      throw const FormatException('settings.json');
-    }
-    return decoded.cast<String, dynamic>();
+  }
+
+  static List<String>? _creationPathSegments(String uri) {
+    final parts = KelivoFileUri.decodeToSegments(uri);
+    return parts != null && parts.length >= 3 && parts.first == 'generations'
+        ? parts
+        : null;
   }
 
   Future<Directory> _liveAssetRoot(String name) async {
@@ -2913,30 +3176,51 @@ class DataSync {
         cancellable: true,
       ),
     );
+    final recordsDir = Directory(
+      args.stagingPath,
+    ).createTempSync('legacy_records_');
     final parsed = _sanitizeLegacyChatBackup(
-      await _parseChatBackup(File(args.chatsPath), ctx: ctx),
+      await _parseChatBackup(
+        File(args.chatsPath),
+        File(p.join(recordsDir.path, 'records')),
+        ctx,
+      ),
     );
     _validateBackupReferences(
       conversations: parsed.conversations,
-      messages: parsed.messages,
-      toolEvents: parsed.toolEvents,
-      geminiThoughtSigs: parsed.geminiThoughtSigs,
+      messages: parsed.headers,
+      artifactIds: parsed.toolEvents.keys.followedBy(
+        parsed.geminiThoughtSigs.keys,
+      ),
     );
+    // Only our private extraction copy is consumed. Release it before building
+    // the SQLite candidate so two representations of large histories do not linger.
+    await _deleteFileQuietly(File(args.chatsPath));
     if (args.buildOverwriteCandidate) {
       final candidatePath = p.join(args.stagingPath, 'candidate.sqlite');
       for (final suffix in const ['', '-wal', '-shm', '-journal']) {
         final file = File('$candidatePath$suffix');
         if (file.existsSync()) file.deleteSync();
       }
+      final reader = LegacyRecordReader(File(parsed.recordsPath));
       try {
         await _buildAndValidateOverwriteChatCandidate(
           candidatePath: candidatePath,
           conversations: parsed.conversations,
-          messages: parsed.messages,
-          toolEvents: parsed.toolEvents,
-          geminiThoughtSigs: parsed.geminiThoughtSigs,
+          messages: UnmodifiableListView(parsed.headers.map(reader.message)),
+          toolEvents: LegacyRecordMap(
+            parsed.toolEvents,
+            reader,
+            _legacyToolEvents,
+          ),
+          geminiThoughtSigs: LegacyRecordMap(
+            parsed.geminiThoughtSigs,
+            reader,
+            (v) => v as String,
+          ),
         );
       } finally {
+        reader.close();
         for (final suffix in const ['', '-wal', '-shm', '-journal']) {
           final file = File('$candidatePath$suffix');
           if (file.existsSync()) file.deleteSync();
@@ -2948,96 +3232,106 @@ class DataSync {
   }
 
   static Future<_ParsedChatBackup> _parseChatBackup(
-    File chatsFile, {
-    BackupIsolateContext? ctx,
-  }) async {
-    ctx?.throwIfCancelled();
-    final chats =
-        jsonDecode(await chatsFile.readAsString()) as Map<String, dynamic>;
-    final version = chats['version'];
-    if (version != null && version != 1) {
-      throw const FormatException('version');
-    }
-    if (chats['conversations'] is! List) {
-      throw const FormatException('conversations');
-    }
-    if (chats['messages'] is! List) {
-      throw const FormatException('messages');
-    }
-    final geminiThoughtSigs = <String, String>{};
-    final rawGeminiThoughtSigs =
-        (chats['geminiThoughtSigs'] as Map?) ?? const <String, dynamic>{};
-    for (final entry in rawGeminiThoughtSigs.entries) {
-      if (entry.value is! String) {
-        throw const FormatException('geminiThoughtSigs');
-      }
-      geminiThoughtSigs[entry.key.toString()] = entry.value as String;
-    }
-    final conversations = (chats['conversations'] as List).map((entry) {
-      final conversation = Conversation.fromJson(
-        (entry as Map).cast<String, dynamic>(),
+    File chatsFile,
+    File recordsFile,
+    BackupIsolateContext ctx,
+  ) async {
+    final sections = <String>{};
+    final conversations = <Conversation>[];
+    final headers = <String, LegacyChatMessageRef>{};
+    final tools = <String, LegacyRecordRange>{};
+    final signatures = <String, LegacyRecordRange>{};
+    final output = LegacyRecordWriter(recordsFile);
+    Object? version;
+    try {
+      await readLegacyChatJson(
+        chatsFile,
+        checkCancelled: ctx.throwIfCancelled,
+        startSection: (name) {
+          sections.add(name);
+          switch (name) {
+            case 'messages':
+              headers.clear();
+            case 'conversations':
+              conversations.clear();
+            case 'toolEvents':
+              tools.clear();
+            case 'geminiThoughtSigs':
+              signatures.clear();
+          }
+        },
+        record: (section, key, value) async {
+          switch (section) {
+            case 'version':
+              version = value;
+            case 'conversations':
+              final c = Conversation.fromJson(value as Map<String, dynamic>);
+              conversations.add(
+                c.copyWith(extras: ToolPermissionMode.withoutGrant(c.extras)),
+              );
+            case 'messages':
+              final raw = value as Map<String, dynamic>;
+              final original = ChatMessage.fromJson(raw);
+              var message = original;
+              if (message.isStreaming) {
+                message = message.copyWith(isStreaming: false);
+              }
+              if (raw['parts'] is! List &&
+                  (message.content.contains('[image:') ||
+                      message.content.contains('[file:'))) {
+                final decoded = await decodeLegacyContent(
+                  message.content,
+                  existingParts: message.parts,
+                );
+                if (decoded.converted > 0) {
+                  message = message.copyWith(parts: decoded.parts);
+                }
+              }
+              final normalized = _normalizeAttachmentPartUris(message.parts);
+              if (!identical(normalized, message.parts)) {
+                message = message.copyWith(parts: normalized);
+              }
+              message = sanitizeLegacyMessageFields(message);
+              headers.putIfAbsent(message.id, () {
+                final body = identical(message, original)
+                    ? raw
+                    : message.toJson();
+                if (body['parts'] is List) body.remove('content');
+                return LegacyChatMessageRef(
+                  id: original.id,
+                  conversationId: original.conversationId,
+                  groupId: original.groupId,
+                  version: original.version,
+                  body: output.write(body),
+                );
+              });
+            case 'toolEvents':
+              if (value is! List ||
+                  value.any((event) => event is! Map<String, dynamic>)) {
+                throw const FormatException('toolEvents');
+              }
+              tools[key!] = output.write(value);
+            case 'geminiThoughtSigs':
+              if (value is! String) {
+                throw const FormatException('geminiThoughtSigs');
+              }
+              signatures[key!] = output.write(value);
+          }
+        },
       );
-      return conversation.copyWith(
-        extras: ToolPermissionMode.withoutGrant(conversation.extras),
-      );
-    }).toList();
-
-    // Import boundary for legacy chats.json: promote marker-bearing content
-    // into structured parts only when the raw JSON lacks a `parts` list.
-    // New exports already carry `parts` (including literal marker-shaped text)
-    // and must round-trip without re-promotion.
-    var converted = 0;
-    var malformed = 0;
-    var missingFiles = 0;
-    final messages = <ChatMessage>[];
-    for (final entry in chats['messages'] as List) {
-      ctx?.throwIfCancelled();
-      final raw = (entry as Map).cast<String, dynamic>();
-      final hasPartsList = raw['parts'] is List;
-      var message = ChatMessage.fromJson(raw);
-      if (message.isStreaming) {
-        message = message.copyWith(isStreaming: false);
-      }
-      if (!hasPartsList) {
-        final decoded = await decodeLegacyContent(
-          message.content,
-          existingParts: message.parts,
-        );
-        converted += decoded.converted;
-        malformed += decoded.malformed;
-        missingFiles += decoded.missingFiles;
-        if (decoded.converted > 0) {
-          message = message.copyWith(parts: decoded.parts);
-        }
-      }
-      // Import boundary: persist managed local attachments as kelivo-file URIs.
-      final normalized = _normalizeAttachmentPartUris(message.parts);
-      if (!identical(normalized, message.parts)) {
-        message = message.copyWith(parts: normalized);
-      }
-      messages.add(message);
+    } finally {
+      output.close();
     }
-    if (converted > 0 || malformed > 0 || missingFiles > 0) {
-      debugPrint(
-        'legacy chats.json decode: converted=$converted '
-        'malformed=$malformed missingFiles=$missingFiles',
-      );
+    if (version != null && version != 1) throw const FormatException('version');
+    for (final required in ['conversations', 'messages']) {
+      if (!sections.contains(required)) throw FormatException(required);
     }
-
     return (
       conversations: conversations,
-      messages: messages,
-      toolEvents: ((chats['toolEvents'] as Map?) ?? const <String, dynamic>{})
-          .map(
-            (key, value) => MapEntry(
-              key.toString(),
-              (value as List)
-                  .cast<Map>()
-                  .map((entry) => entry.cast<String, dynamic>())
-                  .toList(),
-            ),
-          ),
-      geminiThoughtSigs: geminiThoughtSigs,
+      headers: headers.values.toList(),
+      recordsPath: recordsFile.path,
+      toolEvents: tools,
+      geminiThoughtSigs: signatures,
     );
   }
 
@@ -3064,18 +3358,12 @@ class DataSync {
       }
     }
 
-    final messagesById = <String, ChatMessage>{};
-    var duplicateMessages = 0;
-    for (final message in parsed.messages) {
-      if (messagesById.containsKey(message.id)) {
-        duplicateMessages++;
-      } else {
-        messagesById[message.id] = message;
-      }
-    }
+    final messagesById = {
+      for (final header in parsed.headers) header.id: header,
+    };
 
     final sanitizedConversations = <Conversation>[];
-    final sanitizedMessages = <ChatMessage>[];
+    final sanitizedMessages = <LegacyChatMessageRef>[];
     final referencedMessageIds = <String>{};
     var danglingReferences = 0;
     var duplicateReferences = 0;
@@ -3101,9 +3389,9 @@ class DataSync {
       final seenGroupVersions = <String>{};
       final maxGroupVersions = <String, int>{};
       final legacyGroupIds = <String?>[];
-      final versionsBySelectedGroup = <String, List<ChatMessage>>{
+      final versionsBySelectedGroup = <String, List<LegacyChatMessageRef>>{
         for (final groupId in conversation.versionSelections.keys)
-          groupId: <ChatMessage>[],
+          groupId: <LegacyChatMessageRef>[],
       };
       final repairedVersionsByMessageId = <String, int>{};
       for (final messageId in conversation.messageIds) {
@@ -3125,15 +3413,11 @@ class DataSync {
           rehomedMessages++;
           message = message.copyWith(conversationId: conversation.id);
         }
-        // Field-level repair (empty role, negative tokens/duration,
-        // out-of-range version, inverted reasoning timestamps) shares logic
-        // with the Hive migration; it must run before the version-conflict
-        // repair below because clamping version can introduce collisions
-        // that repair resolves.
-        final fieldSanitized = sanitizeLegacyMessageFields(message);
-        if (!identical(fieldSanitized, message)) {
+        // Body fields were repaired while reading. Preserve the original
+        // version for selection ordinals above and clamp before finding conflicts.
+        if (message.version < 0) {
           dirtyFieldRepairs++;
-          message = fieldSanitized;
+          message = message.copyWith(version: 0);
         }
         final explicitGroupId = message.groupId;
         if (explicitGroupId != null) {
@@ -3193,7 +3477,7 @@ class DataSync {
     final unreferencedMessages =
         messagesById.length - referencedMessageIds.length;
 
-    final toolEvents = <String, List<Map<String, dynamic>>>{};
+    final toolEvents = <String, LegacyRecordRange>{};
     var danglingArtifacts = 0;
     for (final entry in parsed.toolEvents.entries) {
       if (referencedMessageIds.contains(entry.key)) {
@@ -3202,7 +3486,7 @@ class DataSync {
         danglingArtifacts++;
       }
     }
-    final geminiThoughtSigs = <String, String>{};
+    final geminiThoughtSigs = <String, LegacyRecordRange>{};
     for (final entry in parsed.geminiThoughtSigs.entries) {
       if (referencedMessageIds.contains(entry.key)) {
         geminiThoughtSigs[entry.key] = entry.value;
@@ -3212,7 +3496,6 @@ class DataSync {
     }
     final pruned =
         duplicateConversations +
-        duplicateMessages +
         danglingReferences +
         duplicateReferences +
         rehomedMessages +
@@ -3225,7 +3508,6 @@ class DataSync {
       debugPrint(
         'Legacy backup sanitized: '
         'duplicateConversations=$duplicateConversations '
-        'duplicateMessages=$duplicateMessages '
         'danglingReferences=$danglingReferences '
         'duplicateReferences=$duplicateReferences '
         'rehomedMessages=$rehomedMessages '
@@ -3238,7 +3520,8 @@ class DataSync {
     }
     return (
       conversations: sanitizedConversations,
-      messages: sanitizedMessages,
+      headers: sanitizedMessages,
+      recordsPath: parsed.recordsPath,
       toolEvents: toolEvents,
       geminiThoughtSigs: geminiThoughtSigs,
     );
@@ -3246,9 +3529,8 @@ class DataSync {
 
   static void _validateBackupReferences({
     required List<Conversation> conversations,
-    required List<ChatMessage> messages,
-    required Map<String, List<Map<String, dynamic>>> toolEvents,
-    required Map<String, String> geminiThoughtSigs,
+    required List<LegacyChatMessageRef> messages,
+    required Iterable<String> artifactIds,
   }) {
     final conversationIds = conversations
         .map((conversation) => conversation.id)
@@ -3286,7 +3568,7 @@ class DataSync {
         }
       }
     }
-    for (final messageId in {...toolEvents.keys, ...geminiThoughtSigs.keys}) {
+    for (final messageId in artifactIds) {
       if (!messageIds.contains(messageId)) {
         throw StateError('artifact_message');
       }
@@ -3300,24 +3582,16 @@ class DataSync {
     required Map<String, List<Map<String, dynamic>>> toolEvents,
     required Map<String, String> geminiThoughtSigs,
   }) async {
-    final nextOrderByConversation = <String, int>{};
-    final orderedMessages = <({ChatMessage message, int messageOrder})>[];
-    for (final message in messages) {
-      final messageOrder = nextOrderByConversation.update(
-        message.conversationId,
-        (value) => value + 1,
-        ifAbsent: () => 0,
-      );
-      orderedMessages.add((message: message, messageOrder: messageOrder));
-    }
-
     final candidateFile = File(candidatePath);
-    final repository = ChatDatabaseRepository.open(file: candidateFile);
+    final repository = ChatDatabaseRepository(
+      AppDatabase.onRestoreWorker(candidateFile),
+      databaseFile: candidateFile,
+    );
     try {
       await repository.ensureReady();
       await repository.putMigrationBatch(
         conversations: conversations,
-        messages: orderedMessages,
+        messages: ChatDatabaseRepository.orderBackupMessages(messages),
         toolEventsByMessageId: toolEvents,
         geminiSignaturesByMessageId: geminiThoughtSigs,
       );
@@ -3328,12 +3602,15 @@ class DataSync {
       await repository.close();
     }
 
-    final reopenedRepository = ChatDatabaseRepository.open(file: candidateFile);
+    final reopenedRepository = ChatDatabaseRepository(
+      AppDatabase.onRestoreWorker(candidateFile),
+      databaseFile: candidateFile,
+    );
     try {
       await reopenedRepository.ensureReady();
       await reopenedRepository.validateIntegrity();
       final storedConversations = await reopenedRepository
-          .getAllConversations();
+          .getAllConversationSummaries();
       if (storedConversations.length != conversations.length) {
         throw StateError('conversation_count');
       }
@@ -3352,14 +3629,11 @@ class DataSync {
             jsonEncode(sourceConversation.mcpServerIds)) {
           throw StateError('conversation_mcp_server_ids');
         }
-        final storedMessages = await reopenedRepository.getMessagesRange(
+        final storedIds = await reopenedRepository.getMessageIds(
           sourceConversation.id,
-          start: 0,
-          limit: sourceConversation.messageIds.length,
         );
-        storedMessageCount += storedMessages.length;
-        if (jsonEncode(storedMessages.map((message) => message.id).toList()) !=
-            jsonEncode(sourceConversation.messageIds)) {
+        storedMessageCount += storedIds.length;
+        if (!listEquals(storedIds, sourceConversation.messageIds)) {
           throw StateError('conversation_message_order');
         }
       }
@@ -3409,20 +3683,32 @@ class DataSync {
     );
   }
 
-  static Future<void> _sanitizeBackupDatabase(
+  static Future<bool> _sanitizeBackupDatabase(
     File file, {
     BackupScope scope = const BackupScope(),
   }) async {
     final database = AppDatabase.open(file: file);
+    final bool hasCreations;
     try {
       await BackupPortability.sanitizeDatabase(database, scope: scope);
-      for (final sql in MessageTimelineIndex.discardStatements) {
-        await database.customStatement(sql);
-      }
+      hasCreations =
+          scope.includes(BackupCategory.creations) &&
+          await MediaRepository(database).hasCreations;
+      // sanitizeDatabase enabled secure_delete. ZIP compresses the cleared
+      // index pages without another VACUUM of the snapshot.
+      await database.transaction(() async {
+        for (final sql in const [
+          ...MessageTimelineIndex.discardStatements,
+          ...MessageSearchIndex.discardStatements,
+        ]) {
+          await database.customStatement(sql);
+        }
+      });
     } finally {
       await database.close();
     }
     await ChatDatabaseRepository.normalizeSnapshotJournal(file);
+    return hasCreations;
   }
 
   /// Reads a backup file's manifest and reports what restoring it would mean.
@@ -3489,6 +3775,7 @@ class DataSync {
     );
 
     Object? restoreError;
+    LegacyRecordReader? legacyReader;
     try {
       if (cancelToken?.isCancelled == true) {
         throw const BackupCancelledException();
@@ -3520,6 +3807,7 @@ class DataSync {
         versionedBackup?.scope ??
             BackupScope(
               excluded: {
+                BackupCategory.creations,
                 if (!settings.containsKey('environment_variables_v1'))
                   BackupCategory.environmentVariables,
               },
@@ -3562,6 +3850,10 @@ class DataSync {
         final restoreChats =
             scope.includes(BackupCategory.chats) && includeChats;
         final restoreFiles = selectedAssetRoots.isNotEmpty;
+        final restoreCreations = scope.includes(BackupCategory.creations);
+        final ordinaryAssetRoots = selectedAssetRoots.difference({
+          'generations',
+        });
         // Validate selected business data before changing any live files or chats.
         BusinessSettingsRouter.normalizeAndRoute(
           settings,
@@ -3577,8 +3869,16 @@ class DataSync {
               // skill/workspace directories together with their business rows.
               await _restoreAssetDirectories(
                 extractDir,
-                assetRoots: selectedAssetRoots,
+                assetRoots: ordinaryAssetRoots,
                 overwriteRoots: const {'skills', 'workspaces'},
+              );
+            }
+            if (restoreCreations) {
+              await _restoreCreations(
+                extractDir,
+                includeDatabase: includeChats,
+                overwrite: true,
+                restoreFiles: selectedAssetRoots.contains('generations'),
               );
             }
             await _runLiveBusinessRestore(
@@ -3645,7 +3945,15 @@ class DataSync {
           if (restoreFiles) {
             await _restoreAssetDirectories(
               extractDir,
-              assetRoots: selectedAssetRoots,
+              assetRoots: ordinaryAssetRoots,
+            );
+          }
+          if (restoreCreations) {
+            await _restoreCreations(
+              extractDir,
+              includeDatabase: includeChats,
+              overwrite: false,
+              restoreFiles: selectedAssetRoots.contains('generations'),
             );
           }
           await _runLiveBusinessRestore(pendingBusinessRestore);
@@ -3657,12 +3965,9 @@ class DataSync {
           scope.includes(BackupCategory.chats) &&
           await chatsFile.exists();
 
-      var conversations = const <Conversation>[];
-      var messages = const <ChatMessage>[];
-      var toolEvents = const <String, List<Map<String, dynamic>>>{};
-      var geminiThoughtSigs = const <String, String>{};
+      late final _ParsedChatBackup parsed;
       if (restoreChats) {
-        final parsed =
+        parsed =
             await runBackupIsolate<_ParsedChatBackup, _LegacyChatParseArgs>(
               body: _parseLegacyChatsInIsolate,
               payload: _LegacyChatParseArgs(
@@ -3673,18 +3978,6 @@ class DataSync {
               cancelToken: cancelToken,
               onProgress: onProgress,
             );
-        conversations = parsed.conversations;
-        // Worker isolate has no SandboxPathResolver docsDir. Encode managed
-        // attachments against the live root here (URI rewrite only, not a
-        // second chats.json parse).
-        messages = parsed.messages.map((message) {
-          final normalized = _normalizeAttachmentPartUris(message.parts);
-          return identical(normalized, message.parts)
-              ? message
-              : message.copyWith(parts: normalized);
-        }).toList();
-        toolEvents = parsed.toolEvents;
-        geminiThoughtSigs = parsed.geminiThoughtSigs;
       }
 
       if (versionedBackup == null) {
@@ -3738,75 +4031,83 @@ class DataSync {
           // Merge mode: Only copy non-existing files
           await _restoreAssetDirectories(
             restorePayloadDirectory,
-            assetRoots: selectedAssetRoots,
+            assetRoots: selectedAssetRoots.difference({'generations'}),
             remappedConversationIds:
                 _lastMergeReport?.remappedConversationIds ?? const {},
           );
         }
       }
-      // Legacy chats.json decodes before assets exist. After files land,
-      // directed-remap old absolute roots onto restored managed relatives,
-      // then refresh availability (no global generic canonicalize fallback).
-      if (restoreChats && restoreAttachments) {
-        if (SandboxPathResolver.docsDir == null) {
+      if (versionedBackup?.includeChats == true &&
+          scope.includes(BackupCategory.creations)) {
+        await _restoreCreations(
+          extractDir,
+          includeDatabase: true,
+          overwrite: false,
+          chatMerge: _lastMergeReport,
+          restoreFiles: selectedAssetRoots.contains('generations'),
+        );
+      }
+      if (restoreChats) {
+        if (restoreAttachments && SandboxPathResolver.docsDir == null) {
           await SandboxPathResolver.init();
         }
-        final refreshed = <ChatMessage>[];
-        for (final message in messages) {
-          final remapped = _remapRestoredAttachmentPartUris(message.parts);
-          final nextParts = recomputeAttachmentAvailability(remapped);
-          refreshed.add(
-            identical(nextParts, message.parts)
-                ? message
-                : message.copyWith(parts: nextParts),
-          );
+        final reader = legacyReader = LegacyRecordReader(
+          File(parsed.recordsPath),
+        );
+        ChatMessage loadMessage(LegacyChatMessageRef header) {
+          final message = reader.message(header);
+          if (!message.parts.any((p) => p is ImagePart || p is FilePart)) {
+            return message;
+          }
+          final normalized = _normalizeAttachmentPartUris(message.parts);
+          final refreshed = restoreAttachments
+              ? recomputeAttachmentAvailability(
+                  _remapRestoredAttachmentPartUris(normalized),
+                )
+              : recomputeAttachmentAvailability(
+                  normalized,
+                  fileExists: (_) => false,
+                );
+          return identical(refreshed, message.parts)
+              ? message
+              : message.copyWith(parts: refreshed);
         }
-        messages = refreshed;
-      } else if (restoreChats && !restoreAttachments) {
-        // Chats-only legacy import: local attachments unavailable by default.
-        final refreshed = <ChatMessage>[];
-        for (final message in messages) {
-          final nextParts = recomputeAttachmentAvailability(
-            message.parts,
-            fileExists: (_) => false,
-          );
-          refreshed.add(
-            identical(nextParts, message.parts)
-                ? message
-                : message.copyWith(parts: nextParts),
-          );
-        }
-        messages = refreshed;
-      }
 
-      // Restore chats
-      if (restoreChats) {
+        final conversations = parsed.conversations;
+        final toolEvents = LegacyRecordMap(
+          parsed.toolEvents,
+          reader,
+          _legacyToolEvents,
+        );
+        final geminiThoughtSigs = LegacyRecordMap(
+          parsed.geminiThoughtSigs,
+          reader,
+          (v) => v as String,
+        );
         beginNonCancellableCommit();
         try {
           if (mode == RestoreMode.overwrite) {
             await chatService.replaceAllDataFromBackup(
               conversations: conversations,
-              messages: messages,
+              messages: UnmodifiableListView(parsed.headers.map(loadMessage)),
               toolEventsByMessageId: toolEvents,
               geminiSignaturesByMessageId: geminiThoughtSigs,
             );
           } else {
             // Merge mode: Add only non-existing conversations and messages
-            final existingConvs = chatService.getAllCompleteConversations();
-            final existingConvIds = existingConvs.map((c) => c.id).toSet();
-
-            // Create a map of message IDs to avoid duplicates (ids only:
-            // full message loads would flush the LRU cache for no gain)
-            final existingMsgIds = <String>{};
-            for (final conv in existingConvs) {
-              existingMsgIds.addAll(await chatService.getMessageIds(conv.id));
-            }
+            final existingMsgIds = await chatService.existingBackupMessageIds(
+              parsed.headers.map((m) => m.id),
+            );
+            final existingConvIds = chatService
+                .getAllCompleteConversations()
+                .map((c) => c.id)
+                .toSet();
 
             // Group messages by conversation
-            final byConv = <String, List<ChatMessage>>{};
-            for (final m in messages) {
+            final byConv = <String, List<LegacyChatMessageRef>>{};
+            for (final m in parsed.headers) {
               if (!existingMsgIds.contains(m.id)) {
-                (byConv[m.conversationId] ??= <ChatMessage>[]).add(m);
+                (byConv[m.conversationId] ??= <LegacyChatMessageRef>[]).add(m);
               }
             }
 
@@ -3814,37 +4115,30 @@ class DataSync {
             final mergedConvIds = <String>[];
             for (final c in conversations) {
               if (!existingConvIds.contains(c.id)) {
-                final list = byConv[c.id] ?? const <ChatMessage>[];
-                await chatService.restoreConversation(c, list);
+                final list = byConv[c.id] ?? const <LegacyChatMessageRef>[];
+                await chatService.restoreConversation(
+                  c,
+                  UnmodifiableListView(list.map(loadMessage)),
+                );
                 mergedConvIds.add(c.id);
               } else if (byConv.containsKey(c.id)) {
                 // Conversation exists but has new messages
-                final newMessages = byConv[c.id]!;
-                for (final msg in newMessages) {
-                  await chatService.addMessageDirectly(c.id, msg);
-                }
+                await chatService.appendMessagesFromBackup(
+                  c.id,
+                  byConv[c.id]!.map(loadMessage),
+                );
                 mergedConvIds.add(c.id);
               }
             }
 
-            // Merge tool events
-            for (final entry in toolEvents.entries) {
-              final existing = chatService.getToolEvents(entry.key);
-              if (existing.isEmpty) {
-                await chatService.setToolEvents(entry.key, entry.value);
-              }
-            }
-            for (final entry in geminiThoughtSigs.entries) {
-              final existingSig = chatService.getGeminiThoughtSignature(
-                entry.key,
-              );
-              if (existingSig == null || existingSig.isEmpty) {
-                await chatService.setGeminiThoughtSignature(
-                  entry.key,
-                  entry.value,
-                );
-              }
-            }
+            await chatService.mergeBackupArtifacts(
+              toolEvents,
+              geminiThoughtSigs,
+            );
+            // The merged replies bring their usage into the statistics.
+            await (await chatService.usageLedger()).backfillFromMessages(
+              mergedConvIds,
+            );
             // §6.7: restored history must not re-trigger background extraction,
             // and injection hashes must clear so the next request self-heals.
             await businessRepository.applyPostMergeMemoryConversationState(
@@ -3865,7 +4159,14 @@ class DataSync {
       restoreError = error;
       rethrow;
     } finally {
-      await deleteTempDirectoryWhenIsolateSafe(extractDir, error: restoreError);
+      try {
+        legacyReader?.close();
+      } finally {
+        await deleteTempDirectoryWhenIsolateSafe(
+          extractDir,
+          error: restoreError,
+        );
+      }
     }
   }
 }
@@ -3910,7 +4211,7 @@ class _BoundedOutputFileStream extends OutputFileStream {
   final _DigestOutputSink? _digest;
   late final ByteConversionSink? _hash = _digest == null
       ? null
-      : sha256.startChunkedConversion(_digest);
+      : backupSha256.startChunkedConversion(_digest);
   int _entryBytes = 0;
   int _crc32 = 0;
 
@@ -4029,6 +4330,7 @@ class _BackupPackArgs {
     required this.scope,
     required this.assetRootPaths,
     this.publishedDraftFiles = const {},
+    this.publishedCreationFiles = const {},
   });
 
   final String outPath;
@@ -4044,6 +4346,7 @@ class _BackupPackArgs {
   final BackupScope scope;
   final Map<String, String> assetRootPaths;
   final Set<String> publishedDraftFiles;
+  final Set<String> publishedCreationFiles;
 }
 
 // Keep source failures distinct from ZIP destination failures (e.g. disk full).
@@ -4372,7 +4675,7 @@ class _StreamingZipWriter {
         ? compressedSink
         : ZLibCodec(raw: true).encoder.startChunkedConversion(compressedSink);
     final digestSink = _DigestOutputSink();
-    final hashSink = sha256.startChunkedConversion(digestSink);
+    final hashSink = backupSha256.startChunkedConversion(digestSink);
 
     final buffer = _buffer;
     var crc32 = 0;
@@ -4509,7 +4812,7 @@ class _NullDigestOutputStream extends OutputStream {
   final Uint8List _one = Uint8List(1);
   final Uint8List _backRefBuf = Uint8List(_backRefFlushSize);
   final _digestSink = _DigestOutputSink();
-  late final ByteConversionSink _hash = sha256.startChunkedConversion(
+  late final ByteConversionSink _hash = backupSha256.startChunkedConversion(
     _digestSink,
   );
   var _length = 0;

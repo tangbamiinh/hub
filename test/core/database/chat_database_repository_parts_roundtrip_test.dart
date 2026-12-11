@@ -8,6 +8,7 @@ import 'package:Kelivo/core/database/chat_database_repository.dart';
 import 'package:Kelivo/core/models/chat_message.dart';
 import 'package:Kelivo/core/models/conversation.dart';
 import 'package:Kelivo/core/models/message_part.dart';
+import 'package:Kelivo/core/models/token_usage.dart';
 
 void main() {
   late Directory root;
@@ -27,11 +28,89 @@ void main() {
   });
 
   test(
+    'a usage receipt survives restore without changing backup conversation identity',
+    () async {
+      final backup = File('${root.path}/backup.sqlite');
+      final source = ChatDatabaseRepository.open(file: backup);
+      const kind = 'context_usage_v1_test';
+      try {
+        await source.ensureReady();
+        await source.putConversation(Conversation(id: 'chat', title: 'Backup'));
+        await source.putMessage(
+          ChatMessage(
+            id: 'reply',
+            conversationId: 'chat',
+            role: 'assistant',
+            content: 'done',
+          ),
+        );
+        await source.setProviderArtifact('reply', kind, 'saved receipt');
+      } finally {
+        await source.close();
+      }
+      await repository.mergeBackupSnapshot(backup);
+      expect(
+        (await repository.mostRecentSelectedArtifact(['reply'], kind))?.payload,
+        'saved receipt',
+      );
+      await repository.setProviderArtifact('reply', kind, 'different receipt');
+      final repeated = await repository.mergeBackupSnapshot(backup);
+      expect(repeated.deduplicatedConversations, 1);
+      expect(repeated.remappedConversationIds, isEmpty);
+    },
+  );
+
+  test(
+    'artifact lookup stops at the latest selected reply and falls back in selection order',
+    () async {
+      await repository.putConversation(
+        Conversation(id: 'chat', title: 'Receipts'),
+      );
+      for (final id in ['measured', 'old', 'other-branch']) {
+        await repository.putMessage(
+          ChatMessage(
+            id: id,
+            conversationId: 'chat',
+            role: 'assistant',
+            content: 'text',
+          ),
+        );
+        await repository.setProviderArtifact(id, 'receipt', id);
+      }
+      Iterable<String> latestOnly() sync* {
+        yield 'measured';
+        fail('The latest reply already has a receipt');
+      }
+
+      expect(
+        (await repository.mostRecentSelectedArtifact(
+          latestOnly(),
+          'receipt',
+        ))?.payload,
+        'measured',
+      );
+      expect(
+        (await repository.mostRecentSelectedArtifact([
+          'unmeasured',
+          'measured',
+          'old',
+        ], 'receipt'))?.payload,
+        'measured',
+      );
+      expect(
+        await repository.mostRecentSelectedArtifact(['unmeasured'], 'receipt'),
+        isNull,
+      );
+    },
+  );
+
+  test(
     'tool response boundaries and reasoning metadata survive database reload',
     () async {
       final conversation = Conversation(id: 'rounds', title: 'Rounds');
       final message = ChatMessage(
         id: 'reply',
+        requestCount: 3,
         role: 'assistant',
         conversationId: conversation.id,
         parts: const [
@@ -68,6 +147,8 @@ void main() {
         restored.parts.map((part) => part.kind),
         message.parts.map((part) => part.kind),
       );
+      expect(restored.requestCount, 3);
+      expect(ChatMessage.fromJson(restored.toJson()).requestCount, 3);
       expect(restored.parts[0], message.parts[0]);
       expect(restored.parts[2], message.parts[2]);
       expect(restored.parts[4], message.parts[4]);
@@ -77,6 +158,41 @@ void main() {
         jsonDecode((restored.parts[1] as ToolCallPart).payloadJson)['content'],
         'updated',
       );
+    },
+  );
+
+  test(
+    'a new request can clear final usage while partial updates preserve it',
+    () async {
+      final conversation = Conversation(id: 'usage', title: 'Usage');
+      final message = ChatMessage(
+        id: 'reply',
+        role: 'assistant',
+        conversationId: conversation.id,
+        totalTokens: 150,
+        requestCount: 1,
+        finishUsage: const TokenUsage(totalTokens: 150),
+      );
+      await repository.putConversation(conversation);
+      await repository.putMessage(message);
+      await repository.updateMessageFields(message.id, reasoningTokens: 10);
+      expect(
+        (await repository.getMessage(message.id))!.finishUsage?.totalTokens,
+        150,
+      );
+      await repository.updateMessage(
+        ChatMessage(
+          id: message.id,
+          role: message.role,
+          conversationId: message.conversationId,
+          totalTokens: 150,
+          requestCount: 2,
+        ),
+      );
+      final restored = (await repository.getMessage(message.id))!;
+      expect(restored.requestCount, 2);
+      expect(restored.finishUsage, isNull);
+      expect(restored.totalTokens, 150);
     },
   );
 

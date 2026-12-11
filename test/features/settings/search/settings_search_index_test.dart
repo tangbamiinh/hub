@@ -8,6 +8,25 @@ void main() {
   final en = AppLocalizationsEn();
   final index = SettingsSearchIndex(en, platform: TargetPlatform.iOS);
 
+  test('model selector settings are searchable on mobile', () {
+    final desktop = SettingsSearchIndex(en, platform: TargetPlatform.macOS);
+    for (final query in ['模型选择器', '舒展双行', '右侧供应商滑动索引', '点按索引时展开']) {
+      expect(
+        index.search(query).first.destination,
+        SettingsSearchDestination.modelSelector,
+      );
+      expect(
+        desktop
+            .search(query)
+            .where(
+              (item) =>
+                  item.destination == SettingsSearchDestination.modelSelector,
+            ),
+        isEmpty,
+      );
+    }
+  });
+
   test('exact setting names rank first; all query words must match', () {
     expect(
       index.search(en.displaySettingsPageShowToolCardsTitle).first.id,
@@ -32,6 +51,10 @@ void main() {
       platform: TargetPlatform.iOS,
     );
     for (final candidate in [index, chinese, traditional]) {
+      expect(
+        candidate.search('上下文压缩').first.destination,
+        SettingsSearchDestination.compression,
+      );
       expect(
         candidate.search('language').map((e) => e.id),
         contains('displaySettingsPageLanguageTitle'),
@@ -68,6 +91,10 @@ void main() {
     final desktop = ids(TargetPlatform.macOS);
     for (final platform in TargetPlatform.values) {
       expect(
+        ids(platform).contains('desktopShowWindowPinButton'),
+        platform == TargetPlatform.windows || platform == TargetPlatform.macOS,
+      );
+      expect(
         ids(
           platform,
         ).contains('displaySettingsPageIosNativeSelectionMenuTitle'),
@@ -77,6 +104,10 @@ void main() {
         ids(platform).contains('linuxHideTitleBarTitle'),
         platform == TargetPlatform.linux,
         reason: 'The title bar setting is Linux-only.',
+      );
+      expect(
+        ids(platform).contains('macosDockIconFollowsAppearance'),
+        platform == TargetPlatform.macOS,
       );
     }
     expect(ios, contains('scheduledTasks'));
@@ -201,6 +232,21 @@ void main() {
         expect(
           result.targetLabel,
           en.displaySettingsPageUseLegacyCodeBlockStyleTitle,
+        );
+      }
+    }
+  });
+
+  test('legacy collapsible block style routes to rendering settings', () {
+    for (final platform in TargetPlatform.values) {
+      final candidate = SettingsSearchIndex(en, platform: platform);
+      for (final query in ['collapsible block', '折叠栏', '摺疊欄']) {
+        final result = candidate.search(query).first;
+        expect(result.id, 'displaySettingsPageUseLegacyDetailsBlockStyleTitle');
+        expect(result.destination, SettingsSearchDestination.rendering);
+        expect(
+          result.targetLabel,
+          en.displaySettingsPageUseLegacyDetailsBlockStyleTitle,
         );
       }
     }

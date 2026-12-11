@@ -31,6 +31,7 @@ import '../../../utils/mcp_structured_image.dart';
 import '../../../core/services/chat/prompt_transformer.dart';
 import '../../../core/services/logging/context_log_models.dart';
 import '../../../core/services/memory/memory_block_builder.dart';
+import '../../../core/services/memory/memory_profile_history.dart';
 import '../../../core/services/memory/memory_prompts.dart';
 import '../../../core/services/memory/memory_snapshot.dart';
 import '../../../core/models/skills_binding.dart';
@@ -235,9 +236,13 @@ class MessageBuilderService {
         : 64;
     final history = conversation == null
         ? <ChatMessage>[]
-        : await chatService.loadSelectedContextMessages(
-            conversation.id,
-            limit: limit,
+        : await profileAwareHistory(
+            await chatService.loadSelectedContextMessages(
+              conversation.id,
+              limit: limit,
+            ),
+            includeUserProfile: assistant.canUseUserProfile,
+            repository: _repo,
           );
     if (history.any((m) => m.isStreaming)) throw StateError('in_flight');
     final messages = <Map<String, dynamic>>[];
@@ -264,7 +269,7 @@ class MessageBuilderService {
     }
     messages.insertAll(0, [
       for (final summary in summaries)
-        {'role': 'user', 'content': summary.content},
+        {'role': 'user', 'content': summary.content, '_contextSummary': true},
     ]);
     if (conversation == null) {
       for (final message in assistant.presetMessages) {
@@ -743,7 +748,10 @@ class MessageBuilderService {
     final refs = <Map<String, dynamic>>[];
     for (final part in message.parts) {
       if (part is ImagePart) {
-        if (part.unavailable) continue;
+        if (part.unavailable ||
+            (part.generationItemId != null && message.role != 'user')) {
+          continue;
+        }
         final uri = part.uri.trim();
         if (uri.isEmpty) continue;
         refs.add(encodeInternalMediaRef(uri: uri, mime: part.mime));
@@ -813,10 +821,14 @@ class MessageBuilderService {
   /// Remove internal keys before provider requests.
   void stripInternalRevisionIds(List<Map<String, dynamic>> apiMessages) {
     for (final message in apiMessages) {
-      message.remove(internalRevisionIdKey);
-      message.remove('_contextSummary');
-      message.remove(kelivoContextSegmentsKey);
+      stripInternalRevisionTags(message);
     }
+  }
+
+  static void stripInternalRevisionTags(Map<String, dynamic> message) {
+    message.remove(internalRevisionIdKey);
+    message.remove('_contextSummary');
+    message.remove(kelivoContextSegmentsKey);
   }
 
   void _tagFrozenUserPrompt(
@@ -1131,6 +1143,7 @@ class MessageBuilderService {
         AppLocalizations.supportedLocales,
       ),
     );
+    final textLimitBytes = settings.textAttachmentLimitBytes;
     final bool ocrActive =
         settings.ocrEnabled &&
         settings.ocrModelProvider != null &&
@@ -1523,7 +1536,7 @@ class MessageBuilderService {
         if (previewOnly) continue;
         final DocumentText result;
         try {
-          result = await documentCache.read(d);
+          result = await documentCache.read(d, textLimitBytes: textLimitBytes);
         } on AttachmentReadError catch (error) {
           if (error.problem != AttachmentProblem.missing || i == lastUserIdx) {
             rethrow;
@@ -1977,10 +1990,9 @@ class MessageBuilderService {
 
     return readMemorySnapshot(
       repository: repo,
-      assistantId: assistant.id,
+      assistant: assistant,
       lang: lang,
       maxItems: maxItems,
-      fullInjectionTypes: assistant.memoryFullInjectionTypes,
     );
   }
 
@@ -2358,6 +2370,7 @@ class MessageBuilderService {
     // Historical summaries evaluate only their supplied range, without live
     // activation timers or an expansion back into the current conversation.
     bool restrictToSourceMessages = false,
+    bool? scanSummaries,
     bool persistActivation = true,
     void Function(String content)? deferAfterSystemPrompt,
     void Function(int before, int after)? onActivationPersisted,
@@ -2386,6 +2399,8 @@ class MessageBuilderService {
       final previous = !restrictToSourceMessages && rawState is Map
           ? Map<String, dynamic>.from(rawState)
           : <String, dynamic>{};
+      // With no active books there is only work if prior activation needs clearing.
+      if (books.isEmpty && (!persistActivation || previous.isEmpty)) return;
       bool isChatMessage(ChatMessage message) =>
           (message.role == 'user' || message.role == 'assistant') &&
           (!message.isStreaming ||
@@ -2440,25 +2455,33 @@ class MessageBuilderService {
           ...requestHistory.skip(lastRecorded + 1),
         ];
       }
-      final scanSummary = conversation == null
-          ? true
-          : (await chatService.compressionConfig(
-              conversation.id,
-              compressionDefaults,
-            )).summaryInWorldBookScan;
+      bool isSummary(Map<String, dynamic> message) {
+        final owner = message[imageContextOwnerKey];
+        // Carried originals have their own owner and remain eligible to match.
+        return owner is String
+            ? owner.startsWith(ContextOperation.summaryPrefix)
+            : message['_contextSummary'] == true;
+      }
+
+      var scanMessages = apiMessages;
+      if (apiMessages.any(isSummary)) {
+        final include =
+            scanSummaries ??
+            (conversation == null
+                ? compressionDefaults.summaryInWorldBookScan
+                : (await chatService.compressionConfig(
+                    conversation.id,
+                    compressionDefaults,
+                  )).summaryInWorldBookScan);
+        if (!include) {
+          scanMessages = apiMessages
+              .where((message) => !isSummary(message))
+              .toList();
+        }
+      }
       final result = WorldBookActivation.evaluate(
         books: books,
-        scanMessages: scanSummary
-            ? apiMessages
-            : apiMessages
-                  .where(
-                    (message) =>
-                        !(message[imageContextOwnerKey]?.toString().startsWith(
-                              ContextOperation.summaryPrefix,
-                            ) ??
-                            false),
-                  )
-                  .toList(),
+        scanMessages: scanMessages,
         history: historyMessages == null
             ? [
                 for (final message in apiMessages)

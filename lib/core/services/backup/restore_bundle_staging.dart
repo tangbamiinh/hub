@@ -12,6 +12,7 @@ import '../../database/app_database.dart';
 import '../../database/backup_content_filter.dart';
 import '../../models/backup_scope.dart';
 import '../../database/backup_portability.dart';
+import '../../database/media_repository.dart';
 import '../../database/extension_entity_store.dart';
 import '../../database/schema_migrations.dart';
 import '../../database/business_repository.dart';
@@ -98,22 +99,18 @@ final class RestoreBundleStaging {
     'skills',
     'workspaces',
     'sessions',
+    'generations',
+    // Legacy root: fork builds wrote generated media here before the rename to
+    // `generations`. Accepted on restore so their archives still cut over, but
+    // nothing writes it any more (see MediaToolExecutor and BackupScope).
     'media',
   ];
 
-  /// Roots a v1.3.0 backup could carry. `media` arrived with the in-chat media
-  /// lane, long after the v2 manifest was frozen, so a v2 candidate never
-  /// declares it — asserting it there would demand a directory the archive
-  /// cannot contain.
-  static const _legacyAssetRoots = [
-    'upload',
-    'images',
-    'avatars',
-    'fonts',
-    'skills',
-    'workspaces',
-    'sessions',
-  ];
+  /// Roots a v1.3.0 backup could carry. `generations` — and the legacy `media`
+  /// root — arrived long after the v2 manifest was frozen, so a v2 candidate
+  /// never declares them: asserting them there would demand a directory the
+  /// archive cannot contain.
+  static const _postV2AssetRoots = {'generations', 'media'};
   static const _databaseEntry = 'database/kelivo.db';
   // Settings contain structured preferences, never chat rows or binary assets.
   // Cap JSON before copying/parsing to bound UTF-8 and DOM amplification.
@@ -516,7 +513,12 @@ final class RestoreBundleStaging {
     // v1.3.0 staged all asset roots together. Interpret that exact schema in
     // memory without rewriting the manifest bound by the existing receipts.
     final rawAssetRoots = formatVersion == 2
-        ? (includeFiles ? _legacyAssetRoots : const <String>[])
+        ? [
+            if (includeFiles)
+              ..._assetRoots.where(
+                (root) => !_postV2AssetRoots.contains(root),
+              ),
+          ]
         : manifest['assetRoots'];
     if (rawAssetRoots is! List ||
         rawAssetRoots.any(
@@ -1003,19 +1005,12 @@ final class RestoreBundleStaging {
         cancellable: true,
       ),
     );
-    final file = File(path);
-    if (!file.existsSync()) {
-      throw const FormatException('restore_staging_settings');
-    }
-    final length = file.lengthSync();
-    if (length <= 0 || length > BackupArchiveLimits.settingsBytes) {
-      throw const FormatException('restore_staging_settings');
-    }
-    final decoded = jsonDecode(file.readAsStringSync());
-    if (decoded is! Map || decoded.keys.any((key) => key is! String)) {
-      throw const FormatException('restore_staging_settings');
-    }
-    final settings = decoded.cast<String, dynamic>();
+    final settings = BackupSettingsValidator.readFile(
+      File(path),
+      checkCancelled: ctx.throwIfCancelled,
+      invalid: 'restore_staging_settings',
+      sizeError: 'restore_staging_settings',
+    );
     BackupSettingsValidator.normalizeAndValidate(settings);
     ctx.throwIfCancelled();
     return settings;
@@ -1181,7 +1176,7 @@ final class RestoreBundleStaging {
             args.expectedDatabaseInfo.messageCount) {
       throw const FormatException('restore_staging_database');
     }
-    final database = AppDatabase.open(file: databaseFile);
+    final database = AppDatabase.onRestoreWorker(databaseFile);
     try {
       await BackupPortability.sanitizeDatabase(database);
       await BusinessRestoreService(BusinessRepository(database)).overwrite(
@@ -1190,10 +1185,21 @@ final class RestoreBundleStaging {
         preserveExplicitEmptyInstructionList:
             args.preserveExplicitEmptyInstructionList,
       );
+      if (!args.scope.includes(BackupCategory.creations)) {
+        await MediaRepository(database).clear();
+      }
+      // The source receipt describes a different installation. After cutover,
+      // recheck chat originals against the selected media files and catalog.
+      await MediaRepository(database).invalidateChatOriginals();
       final devicePath = args.deviceDatabasePath;
       if (devicePath != null && await File(devicePath).exists()) {
         final localDatabase = AppDatabase.open(file: File(devicePath));
         try {
+          if (!args.scope.includes(BackupCategory.creations)) {
+            await MediaRepository(
+              database,
+            ).importFrom(MediaRepository(localDatabase), overwrite: true);
+          }
           final local = await BusinessRepository(localDatabase).readSnapshot();
           await BusinessRepository(database).transformSnapshot(
             (incoming) => BackupPortability.preserveDeviceState(

@@ -16,6 +16,13 @@ import '../services/custom_request_merger.dart';
 import '../services/api/embedding/embedding_api_service.dart';
 import '../services/api/google_service_account_auth.dart';
 import '../models/model_spec.dart';
+import '../services/media/openrouter_media_catalog.dart';
+import '../services/media/fal_model_discovery.dart';
+import '../services/media/replicate_models.dart';
+import '../services/media/modelscope_models.dart';
+import '../services/media/gemini_media_models.dart';
+import '../services/media/adapters/gemini_images.dart';
+import '../services/media/adapters/veo_video.dart';
 import '../services/model_spec/model_list_metadata_cache.dart';
 import '../services/model_spec/model_spec_resolver.dart';
 import '../services/model_spec/ollama_model_service.dart';
@@ -26,10 +33,41 @@ abstract class BaseProvider {
 }
 
 class _Http {
+  static String modelsUrl(ProviderConfig cfg) =>
+      "${cfg.baseUrl.replaceFirst(RegExp(r'/+$'), '')}/models";
+
+  static HttpException listFailure(int status, String? reason, Uri uri) {
+    final detail = reason == null || reason.isEmpty ? '' : ' $reason';
+    return HttpException('HTTP $status$detail · GET ${uri.origin}${uri.path}');
+  }
+
   static Iterable<ModelListRow> modelRows(List data) sync* {
     for (final row in data.whereType<Map>()) {
       if (row['id'] case final String id) yield (id: id, json: row);
     }
+  }
+
+  static Iterable<ModelListRow> compatibleModelRows(Object? body, String host) {
+    if (body case {'data': final List data}) return modelRows(data);
+    if (body case {'models': final List models}) {
+      // System One catalogs use the model name as the request ID.
+      final decisionApi = host == 'api.typesafe.ai' || host == 'system-one.dev';
+      return [
+        for (final row in models.whereType<Map>())
+          if ((row['id'] ?? row['name']) case final String id
+              when id.trim().isNotEmpty)
+            (
+              id: id,
+              json: {
+                ...row,
+                if (decisionApi) 'type': 'decision',
+                if (row['displayName'] case final String label)
+                  'display_name': label,
+              },
+            ),
+      ];
+    }
+    throw const FormatException('Expected a model list in data or models.');
   }
 
   static Map<String, String> modelListHeaders(
@@ -55,13 +93,30 @@ class OpenAIProvider extends BaseProvider {
 
   @override
   Future<List<ModelSpec>> listModels(ProviderConfig cfg) async {
+    if (cfg.isFal) {
+      final client = providerHttpClient(
+        cfg,
+        logMode: HttpLogMode.media,
+        timeout: const Duration(seconds: 15),
+      );
+      try {
+        return await FalModelDiscovery.forProvider(client, cfg).listModels();
+      } finally {
+        client.close();
+      }
+    }
     final replaceMetadata = await _resolver.startModelListRefresh(cfg);
+    if (ReplicateMediaModel.isHost(Uri.tryParse(cfg.baseUrl)?.host)) {
+      await replaceMetadata(const []);
+      return [
+        for (final model in ReplicateMediaModel.values)
+          _resolver.spec(cfg, model.id),
+      ];
+    }
     final key = ProviderManager._effectiveApiKey(cfg);
     final client = providerHttpClient(cfg);
     try {
-      final uri = Uri.parse(
-        "${cfg.baseUrl.replaceFirst(RegExp(r'/+$'), '')}/models",
-      );
+      final uri = Uri.parse(_Http.modelsUrl(cfg));
       final headers = <String, String>{};
       if (key.isNotEmpty) headers['Authorization'] = 'Bearer $key';
       final mergedHeaders = _Http.modelListHeaders(cfg, headers);
@@ -70,18 +125,58 @@ class OpenAIProvider extends BaseProvider {
         await replaceMetadata(const []);
         return [for (final id in ollamaIds) _resolver.spec(cfg, id)];
       }
-      final res = await client.get(uri, headers: mergedHeaders);
+      // Keep video rows even when the supplementary video capability catalog is down.
+      final openRouter = OpenRouterMediaModel.isHost(uri.host);
+      final listUri = openRouter
+          ? uri.replace(
+              queryParameters: {
+                ...uri.queryParameters,
+                'output_modalities': 'text,video,decisions,embeddings',
+              },
+            )
+          : uri;
+      final res = await client.get(listUri, headers: mergedHeaders);
       if (res.statusCode >= 200 && res.statusCode < 300) {
-        final data = jsonDecode(res.body)['data'] as List?;
-        if (data == null) return [];
-        final rows = _Http.modelRows(data);
+        final catalogRows = _Http.compatibleModelRows(
+          jsonDecode(utf8.decode(res.bodyBytes)),
+          uri.host,
+        );
+        final keyed = {for (final row in catalogRows) row.id: row.json};
+        if (ModelScopeRegion.forHost(uri.host) case final region?) {
+          for (final id in region.creationModels) {
+            keyed.putIfAbsent(id, () => {'id': id});
+          }
+        }
+        if (openRouter) {
+          await mergeOpenRouterMediaCatalogs(
+            client,
+            Uri.parse(cfg.baseUrl),
+            mergedHeaders,
+            keyed,
+            cached: (mode) => _resolver.cachedOpenRouterMedia(cfg, mode),
+          );
+        }
+        final rows = keyed.entries.map(
+          (entry) => (id: entry.key, json: entry.value),
+        );
         await replaceMetadata(rows);
         return [
           for (final row in rows)
-            _resolver.spec(cfg, row.id, displayName: row.id),
+            _resolver.spec(
+              cfg,
+              row.id,
+              displayName: switch ((
+                row.json['display_name'],
+                row.json['name'],
+              )) {
+                (final String label, _) when label.trim().isNotEmpty => label,
+                (_, final String label) when label.trim().isNotEmpty => label,
+                _ => row.id,
+              },
+            ),
         ];
       }
-      return [];
+      throw _Http.listFailure(res.statusCode, res.reasonPhrase, uri);
     } finally {
       client.close();
     }
@@ -97,9 +192,7 @@ class ClaudeProvider extends BaseProvider {
     final key = ProviderManager._effectiveApiKey(cfg);
     final client = providerHttpClient(cfg);
     try {
-      final uri = Uri.parse(
-        "${cfg.baseUrl.replaceFirst(RegExp(r'/+$'), '')}/models",
-      );
+      final uri = Uri.parse(_Http.modelsUrl(cfg));
       final headers = <String, String>{'anthropic-version': anthropicVersion};
       if (key.isNotEmpty) headers['x-api-key'] = key;
       final res = await client.get(
@@ -109,7 +202,11 @@ class ClaudeProvider extends BaseProvider {
       if (res.statusCode >= 200 && res.statusCode < 300) {
         final obj = jsonDecode(res.body) as Map<String, dynamic>;
         final data = obj['data'] as List?;
-        if (data == null) return [];
+        if (data == null) {
+          throw const FormatException(
+            'Expected a model list in the data field.',
+          );
+        }
         final rows = _Http.modelRows(data);
         await replaceMetadata(rows);
         return [
@@ -124,7 +221,7 @@ class ClaudeProvider extends BaseProvider {
             ),
         ];
       }
-      return [];
+      throw _Http.listFailure(res.statusCode, res.reasonPhrase, uri);
     } finally {
       client.close();
     }
@@ -132,18 +229,21 @@ class ClaudeProvider extends BaseProvider {
 }
 
 class GoogleProvider extends BaseProvider {
-  String _buildUrl(ProviderConfig cfg) {
+  static String _buildUrl(ProviderConfig cfg) {
+    final host = Uri.tryParse(cfg.baseUrl)?.host ?? '';
+    final directGoogle =
+        host == 'generativelanguage.googleapis.com' ||
+        host == 'aiplatform.googleapis.com' ||
+        host.endsWith('-aiplatform.googleapis.com') ||
+        host.endsWith('.rep.googleapis.com');
     if (cfg.vertexAI == true &&
-        (cfg.location?.isNotEmpty == true) &&
-        (cfg.projectId?.isNotEmpty == true)) {
-      final loc = cfg.location!;
-      final proj = cfg.projectId!;
-      return 'https://aiplatform.googleapis.com/v1/projects/$proj/locations/$loc/publishers/google/models';
+        (directGoogle ||
+            (cfg.projectId ?? '').trim().isNotEmpty ||
+            (cfg.serviceAccountJson ?? '').trim().isNotEmpty)) {
+      final location = (cfg.location ?? '').trim();
+      return "${providerVertexOrigin(cfg, location.isEmpty ? 'us-central1' : location)}/v1beta1/publishers/google/models";
     }
-    final base = cfg.baseUrl.endsWith('/')
-        ? cfg.baseUrl.substring(0, cfg.baseUrl.length - 1)
-        : cfg.baseUrl;
-    return '$base/models';
+    return _Http.modelsUrl(cfg);
   }
 
   @override
@@ -179,45 +279,90 @@ class GoogleProvider extends BaseProvider {
         }
       }
       final out = <ModelSpec>[];
+      Object? failure;
       try {
-        final res = await client.get(
-          Uri.parse(url),
-          headers: _Http.modelListHeaders(cfg, headers),
-        );
-        if (res.statusCode >= 200 && res.statusCode < 300) {
-          final obj = jsonDecode(res.body) as Map<String, dynamic>;
-          final data = obj['models'] as List?;
-          if (data != null) {
-            final rows = <ModelListRow>[];
-            for (final row in data.whereType<Map>()) {
-              final name = row['name'];
-              if (name is! String) continue;
-              final id = name.startsWith('models/')
-                  ? name.substring('models/'.length)
-                  : name;
-              if (id.trim().isNotEmpty) rows.add((id: id, json: row));
+        final base = Uri.parse(url);
+        final rows = <String, ModelListRow>{};
+        final tokens = <String>{};
+        Uri page = base;
+        var complete = false;
+        while (true) {
+          final Map<String, dynamic> data;
+          try {
+            final res = await client.get(
+              page,
+              headers: _Http.modelListHeaders(cfg, headers),
+            );
+            if (res.statusCode < 200 || res.statusCode >= 300) {
+              throw _Http.listFailure(res.statusCode, res.reasonPhrase, page);
             }
-            await replaceMetadata(rows);
-            for (final row in rows) {
-              final methods = row.json['supportedGenerationMethods'];
-              if (methods != null &&
-                  (methods is! List ||
-                      !(methods.contains('generateContent') ||
-                          methods.contains('embedContent')))) {
-                continue;
-              }
-              final displayName = row.json['displayName'];
-              out.add(
-                resolver.spec(
-                  cfg,
-                  row.id,
-                  displayName: displayName is String ? displayName : row.id,
-                ),
-              );
-            }
+            data = jsonDecode(res.body) as Map<String, dynamic>;
+          } catch (error) {
+            failure = error;
+            break;
           }
+          final models = cfg.vertexAI == true
+              ? data['publisherModels'] ?? data['models']
+              : data['models'];
+          if (models is! List) {
+            failure = const FormatException(
+              'Expected a models array in the response.',
+            );
+            break;
+          }
+          for (final row in models.whereType<Map>()) {
+            final name = row['name'];
+            if (name is! String) continue;
+            final id = name.replaceFirst(
+              RegExp(r'^(?:publishers/google/)?models/'),
+              '',
+            );
+            if (id.trim().isNotEmpty) rows[id] = (id: id, json: row);
+          }
+          final next = data['nextPageToken'];
+          if (next == null || next == '') {
+            complete = true;
+            break;
+          }
+          if (next is! String || !tokens.add(next)) break;
+          page = base.replace(
+            queryParameters: {...base.queryParameters, 'pageToken': next},
+          );
         }
-      } catch (_) {}
+        if (complete) await replaceMetadata(rows.values);
+        for (final row in rows.values) {
+          if (cfg.vertexAI == true &&
+              (VeoVideoAdapter.retiredOnVertex(row.id) ||
+                  GeminiImagesAdapter.retiredOnVertex(row.id))) {
+            continue;
+          }
+          final methods = row.json['supportedGenerationMethods'];
+          final nativeMedia =
+              isGeminiOmniVideoModel(row.id) ||
+              cfg.vertexAI == true && row.id.startsWith('veo-') ||
+              base.host != 'generativelanguage.googleapis.com' &&
+                  GeminiImagesAdapter.isImagen(row.id) &&
+                  (cfg.vertexAI != true ||
+                      !GeminiImagesAdapter.retiredOnVertex(row.id));
+          if (!nativeMedia &&
+              methods != null &&
+              (methods is! List ||
+                  !(methods.contains('generateContent') ||
+                      methods.contains('embedContent')))) {
+            continue;
+          }
+          final name = row.json['displayName'];
+          out.add(
+            resolver.spec(
+              cfg,
+              row.id,
+              displayName: name is String ? name : row.id,
+            ),
+          );
+        }
+      } catch (error) {
+        failure = error;
+      }
 
       // Vertex listModels only returns Gemini under publishers/google.
       // Merge Anthropic ids from the models.dev Vertex Anthropic catalog.
@@ -238,6 +383,7 @@ class GoogleProvider extends BaseProvider {
           }
         }
       }
+      if (out.isEmpty && failure != null) throw failure;
       return out;
     } finally {
       client.close();
@@ -296,6 +442,25 @@ class ProviderManager {
       case ProviderKind.openai:
         return OpenAIProvider();
     }
+  }
+
+  /// A fixed HTTP path is only meaningful for providers with one list endpoint.
+  static String? modelListPath(ProviderConfig cfg) {
+    if (cfg.isOAuth ||
+        cfg.isFal ||
+        OllamaModelService.apiRoot(cfg) != null ||
+        ReplicateMediaModel.isHost(Uri.tryParse(cfg.baseUrl)?.host)) {
+      return null;
+    }
+    final kind = ProviderConfig.classify(
+      cfg.id,
+      explicitType: cfg.providerType,
+    );
+    return Uri.tryParse(
+      kind == ProviderKind.google
+          ? GoogleProvider._buildUrl(cfg)
+          : _Http.modelsUrl(cfg),
+    )?.path;
   }
 
   static Future<List<ModelSpec>> listModels(ProviderConfig cfg) {

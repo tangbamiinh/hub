@@ -1,10 +1,9 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-import 'package:markstream/markstream_core.dart';
+import '../../../shared/markdown/tool_result_images.dart';
 import '../../../core/services/tools/view_image_tool.dart';
 import '../../../core/models/media_provider.dart';
 import '../../../utils/mcp_structured_image.dart';
@@ -42,72 +41,6 @@ class PendingApprovalKey {
 
   @override
   int get hashCode => Object.hash(conversationId, toolCallId);
-}
-
-/// Extract markdown images from a tool result.
-///
-/// Only `![alt](url)` lines that occupy an entire line are treated as
-/// attachments. Images inside JSON strings, fenced code, or body paragraphs
-/// stay in the text. Destinations may contain spaces and parentheses.
-(String, List<String>) parseToolResultImages(
-  String? content, {
-  Map<String, dynamic>? metadata,
-}) {
-  if (content == null || content.isEmpty) {
-    final typed = readMcpResultMetadata(metadata);
-    if (typed != null) {
-      return ('', dedupeImageUrisFirstSeen(mcpResultImageUris(typed)));
-    }
-    return ('', const []);
-  }
-
-  final typed = readMcpResultMetadata(metadata);
-  if (typed != null) {
-    final images = dedupeImageUrisFirstSeen(mcpResultImageUris(typed));
-    return (_stripStandaloneToolImages(content), images);
-  }
-
-  final envelope = tryDecodeLegacyMcpToolResultEnvelope(content);
-  if (envelope != null) {
-    return (
-      (envelope.legacyBody ?? envelope.markdown).trim(),
-      dedupeImageUrisFirstSeen(envelope.imageUris),
-    );
-  }
-
-  final images = <String>[];
-  final seen = <String>{};
-  final kept = <String>[];
-
-  for (final entry in MarkdownStructure(content).lines) {
-    final line = entry.line.text;
-    // Old saved rows only. Typed ImageContent is never a private marker now.
-    final structured = decodeMcpStructuredImageLine(line);
-    if (structured != null) {
-      if (seen.add(structured)) images.add(structured);
-      continue;
-    }
-    if (_isIndentedCodeLine(line)) {
-      kept.add(line);
-      continue;
-    }
-    if (entry.code) {
-      kept.add(line);
-      continue;
-    }
-    final classified = _classifyStandaloneMarkdownImageLine(line.trim());
-    switch (classified.kind) {
-      case _ImageLineKind.image:
-        final path = classified.path;
-        if (path != null && seen.add(path)) images.add(path);
-        continue;
-      case _ImageLineKind.placeholder:
-        continue;
-      case _ImageLineKind.notImage:
-        kept.add(line);
-    }
-  }
-  return (kept.join('\n').trim(), images);
 }
 
 /// Decodes the JSON summary produced by `generate_image` / `generate_video` /
@@ -172,134 +105,6 @@ class PendingApprovalKey {
   );
 }
 
-String _stripStandaloneToolImages(String content) {
-  final kept = <String>[];
-  for (final entry in MarkdownStructure(content).lines) {
-    final line = entry.line.text;
-    if (_isIndentedCodeLine(line) || entry.code) {
-      kept.add(line);
-      continue;
-    }
-    final classified = _classifyStandaloneMarkdownImageLine(line.trim());
-    if (classified.kind == _ImageLineKind.notImage) {
-      kept.add(line);
-    }
-  }
-  return kept.join('\n').trim();
-}
-
-enum _ImageLineKind { notImage, placeholder, image }
-
-class _ClassifiedImageLine {
-  const _ClassifiedImageLine(this.kind, [this.path]);
-
-  final _ImageLineKind kind;
-  final String? path;
-}
-
-bool _isIndentedCodeLine(String line) => _leadingIndentColumns(line) >= 4;
-
-int _leadingIndentColumns(String line) {
-  var columns = 0;
-  for (var i = 0; i < line.length; i++) {
-    final unit = line.codeUnitAt(i);
-    if (unit == 0x20) {
-      columns += 1;
-    } else if (unit == 0x09) {
-      columns += 4 - (columns % 4);
-    } else {
-      break;
-    }
-  }
-  return columns;
-}
-
-@visibleForTesting
-({String? path, bool placeholder}) debugClassifyStandaloneImageLine(
-  String trimmedLine,
-) {
-  final classified = _classifyStandaloneMarkdownImageLine(trimmedLine);
-  return (
-    path: classified.path,
-    placeholder: classified.kind == _ImageLineKind.placeholder,
-  );
-}
-
-_ClassifiedImageLine _classifyStandaloneMarkdownImageLine(String trimmedLine) {
-  if (!trimmedLine.startsWith('![')) {
-    return const _ClassifiedImageLine(_ImageLineKind.notImage);
-  }
-  final altClose = trimmedLine.indexOf('](');
-  if (altClose == -1) {
-    return const _ClassifiedImageLine(_ImageLineKind.notImage);
-  }
-  final destStart = altClose + 2;
-  final parsed = _readMarkdownImageDestination(trimmedLine, destStart);
-  if (parsed == null) {
-    return const _ClassifiedImageLine(_ImageLineKind.notImage);
-  }
-  final raw = parsed.trim();
-  if (raw.isEmpty || raw == 'generated') {
-    return const _ClassifiedImageLine(_ImageLineKind.placeholder);
-  }
-  return _ClassifiedImageLine(
-    _ImageLineKind.image,
-    decodeMarkdownImageDestination(raw),
-  );
-}
-
-/// Returns the raw destination (including `<>` if used) when the destination
-/// occupies the rest of the line and closes at the final `)`.
-String? _readMarkdownImageDestination(String line, int destStart) {
-  if (destStart >= line.length) return null;
-  if (line.codeUnitAt(destStart) == 0x3C) {
-    var j = destStart + 1;
-    while (j < line.length) {
-      final ch = line.codeUnitAt(j);
-      if (ch == 0x5C && j + 1 < line.length) {
-        j += 2;
-        continue;
-      }
-      if (ch == 0x3E) {
-        if (j + 1 == line.length - 1 && line.codeUnitAt(j + 1) == 0x29) {
-          return line.substring(destStart, j + 1);
-        }
-        return null;
-      }
-      j += 1;
-    }
-    return null;
-  }
-  var depth = 1;
-  var j = destStart;
-  while (j < line.length && depth > 0) {
-    final ch = line.codeUnitAt(j);
-    if (ch == 0x28 && !_isEscapedByOddBackslashes(line, j)) {
-      depth += 1;
-    } else if (ch == 0x29 && !_isEscapedByOddBackslashes(line, j)) {
-      depth -= 1;
-      if (depth == 0) break;
-    }
-    j += 1;
-  }
-  if (depth != 0 || j != line.length - 1) return null;
-  return line.substring(destStart, j);
-}
-
-bool _isEscapedByOddBackslashes(String text, int index) {
-  var slashes = 0;
-  for (var i = index - 1; i >= 0 && text.codeUnitAt(i) == 0x5C; i--) {
-    slashes += 1;
-  }
-  return slashes.isOdd;
-}
-
-/// Unescape destinations using the shared Markdown / Windows path codec.
-@visibleForTesting
-String unescapeMarkdownDestination(String raw) {
-  return decodeMarkdownImageDestination(raw);
-}
-
 /// Whether [toolName] is allowed to occupy a chain-of-thought step.
 bool toolCreatesTimelineCard(String toolName) =>
     toolName != kBuiltinSearchToolName;
@@ -316,6 +121,7 @@ bool isTimelineToolVisible({
   required bool pendingApproval,
   bool filterBuiltinSearch = true,
 }) {
+  if (toolName == LocalToolNames.generateImage) return false;
   if (filterBuiltinSearch && !toolCreatesTimelineCard(toolName)) return false;
   if (showToolCards) return true;
   if (toolName == LocalToolNames.askUser) return true;
@@ -389,17 +195,46 @@ const Set<String> _workspaceToolNames = {
   'grep',
 };
 
-/// Second line under the workspace tool title (path / command / pattern).
-const double kEstimateWorkspaceSummaryLine = 16.0;
+/// Workspace tools that only look at files. Adjacent ones fold into a single
+/// "View files" row.
+const Set<String> _workspaceLookToolNames = {
+  'read_file',
+  'list_dir',
+  'glob',
+  'grep',
+};
 
-/// Gap plus [WorkspaceFileChip] row under a workspace tool header.
-const double kEstimateWorkspaceChipRow = 38.0;
+/// Whether a workspace step may fold into a "View files" row. Steps that need
+/// the user's eye stay on their own row: one waiting for approval, one that
+/// failed or was denied, and a read that returned an image thumbnail.
+bool isWorkspaceLookStep({
+  required String toolName,
+  required Map<String, dynamic>? metadata,
+  required bool pendingApproval,
+}) {
+  if (!_workspaceLookToolNames.contains(toolName) || pendingApproval) {
+    return false;
+  }
+  if (metadata == null) return true;
+  if (metadata[kMcpResultMetadataKey] != null) return false;
+  final status = _workspaceMetaString(metadata, 'status');
+  return status.isEmpty || status == 'ok';
+}
 
-/// One stdout/stderr tail line (12px / 1.4).
+/// One command line under a workspace step title (12px / 17).
+const double kEstimateWorkspaceSummaryLine = 17.0;
+
+/// One stdout/stderr tail line (12px / 17).
 const double kEstimateWorkspaceTailLine = 17.0;
 
+/// Gap above the output box plus its vertical padding.
+const double kEstimateWorkspaceOutputChrome = 18.0;
+
 /// Environment-not-ready notice plus install button.
-const double kEstimateWorkspaceEnvNotice = 36.0;
+const double kEstimateWorkspaceEnvNotice = 42.0;
+
+/// Gap plus the Deny / Allow row under a step waiting for approval.
+const double kEstimateApprovalActions = 42.0;
 
 /// Extra height under a collapsed tool header. Not gated on the normal
 /// four-line summary flag — ask-user, TTS, Screen Time, images, pending
@@ -412,6 +247,8 @@ double estimateToolExtraHeight({
   required bool showToolResultSummary,
   required bool hideToolResultImages,
   required bool pendingApproval,
+  bool loading = false,
+  bool inputStreaming = false,
   required double textWidth,
   required double imageMaxWidth,
   required Map<String, double>? imageAspects,
@@ -463,18 +300,28 @@ double estimateToolExtraHeight({
   var extra = 0.0;
   final isWorkspace = _workspaceToolNames.contains(toolName);
   if (isWorkspace) {
-    extra += _estimateWorkspaceToolCardExtra(
-      toolName: toolName,
-      arguments: arguments,
-      content: content,
-      metadata: metadata,
-    );
+    extra += pendingApproval
+        ? _estimateWorkspaceApprovalExtra(
+            toolName: toolName,
+            arguments: arguments,
+            textWidth: textWidth,
+            fontScale: fontScale,
+          )
+        : _estimateWorkspaceToolCardExtra(
+            toolName: toolName,
+            arguments: arguments,
+            content: content,
+            metadata: metadata,
+            loading: loading,
+            inputStreaming: inputStreaming,
+          );
   }
   final summaryFontSize = 12.0 * fontScale;
   final summaryLineHeight = summaryFontSize * 1.4;
   var hasSummary = false;
 
-  if (pendingApproval) {
+  if (pendingApproval && !isWorkspace) {
+    extra += kEstimateApprovalActions;
     extra += _estimatePendingApprovalExtra(
       arguments,
       showToolResultSummary: showToolResultSummary,
@@ -516,51 +363,113 @@ double estimateToolExtraHeight({
   return extra;
 }
 
-/// Height the workspace tool body adds beyond the 44px timeline-step shell.
+/// Height the workspace step body adds beyond the 44px timeline-step shell.
+///
+/// Mirrors `WorkspaceStepBody`: a step that succeeded or was stopped is one
+/// line; a command that failed or ran out of time keeps its command and a few
+/// lines of output; a command that is running keeps a two-line output box.
 double _estimateWorkspaceToolCardExtra({
   required String toolName,
   required Map<String, dynamic> arguments,
   required String? content,
   Map<String, dynamic>? metadata,
+  required bool loading,
+  required bool inputStreaming,
 }) {
-  final path = _workspaceEstimatePath(arguments, metadata);
-  final command = (arguments['command'] ?? '').toString().trim();
-  final pattern = (arguments['pattern'] ?? '').toString().trim();
-  final hasSummary = switch (toolName) {
-    'shell' => command.isNotEmpty,
-    'glob' || 'grep' => pattern.isNotEmpty || path.isNotEmpty,
-    _ => path.isNotEmpty,
-  };
-  var extra = hasSummary ? kEstimateWorkspaceSummaryLine : 0.0;
+  final isShell = toolName == 'shell';
+  final status = _workspaceMetaString(metadata, 'status');
+  final hasCommand =
+      isShell &&
+      ((arguments['command'] ?? '').toString().trim().isNotEmpty ||
+          _workspaceMetaString(metadata, 'command').isNotEmpty);
+  final commandLine = hasCommand ? kEstimateWorkspaceSummaryLine : 0.0;
+  // A command without a description keeps its command line in every state.
+  final quiet =
+      hasCommand && (arguments['description'] ?? '').toString().trim().isEmpty
+      ? kEstimateWorkspaceSummaryLine
+      : 0.0;
+  double output(int lines) => lines == 0
+      ? 0
+      : kEstimateWorkspaceOutputChrome + lines * kEstimateWorkspaceTailLine;
 
-  if (toolName == 'shell') {
-    final tail = _workspaceEstimateTailLineCount(content, metadata);
-    if (tail > 0) extra += tail * kEstimateWorkspaceTailLine;
-  } else {
-    final hasChips = switch (toolName) {
-      'read_file' || 'write_file' || 'edit_file' => path.isNotEmpty,
-      'list_dir' =>
-        path.isNotEmpty || _workspaceEstimateHasResultPaths(content, metadata),
-      'glob' || 'grep' => _workspaceEstimateHasResultPaths(content, metadata),
-      _ => false,
-    };
-    if (hasChips) extra += kEstimateWorkspaceChipRow;
+  if (status.isEmpty) {
+    if (!isShell || !loading) return 0;
+    // While the command is being typed it is one line; once it runs, the
+    // two-line output box sits under it.
+    return hasCommand && !inputStreaming
+        ? commandLine + output(2)
+        : kEstimateWorkspaceSummaryLine;
   }
+  if (status == 'denied') {
+    return kEstimateWorkspaceSummaryLine + (quiet > 0 ? quiet + 6 : 0);
+  }
+  final timedOut =
+      status == 'timeout' ||
+      status == 'interrupted' ||
+      _workspaceMetaFlag(metadata, 'timedOut') ||
+      _workspaceMetaFlag(metadata, 'interrupted');
+  if (timedOut) {
+    return hasCommand
+        ? commandLine +
+              output(_workspaceEstimateTailLineCount(content, metadata, 2))
+        : 0;
+  }
+  if (status == 'cancelled' || _workspaceMetaFlag(metadata, 'cancelled')) {
+    return quiet;
+  }
+  final exitCode = int.tryParse(_workspaceMetaString(metadata, 'exitCode'));
+  final failed = status == 'error' || (isShell && (exitCode ?? 0) != 0);
+  if (!failed) return quiet;
+  final tail = isShell
+      ? _workspaceEstimateTailLineCount(content, metadata, 3)
+      : 0;
+  var extra =
+      commandLine +
+      (tail > 0 ? output(tail) : kEstimateWorkspaceSummaryLine) +
+      (commandLine > 0 && tail == 0 ? 6 : 0);
   if (_workspaceEstimateEnvNotReady(metadata)) {
     extra += kEstimateWorkspaceEnvNotice;
   }
   return extra;
 }
 
-String _workspaceEstimatePath(
-  Map<String, dynamic> arguments,
-  Map<String, dynamic>? metadata,
-) {
-  final fromMeta = _workspaceMetaString(metadata, 'path');
-  if (fromMeta.isNotEmpty) return fromMeta;
-  final path = (arguments['path'] ?? '').toString().trim();
-  if (path.isNotEmpty) return path;
-  return (arguments['pattern'] ?? '').toString().trim();
+/// The command block and the Deny / Allow row of a step awaiting approval.
+double _estimateWorkspaceApprovalExtra({
+  required String toolName,
+  required Map<String, dynamic> arguments,
+  required double textWidth,
+  required double fontScale,
+}) {
+  final text =
+      (toolName == 'shell'
+              ? arguments['command']
+              : arguments['path'] ?? arguments['pattern'] ?? '')
+          .toString()
+          .trim();
+  var extra = kEstimateApprovalActions;
+  if (text.isEmpty) return extra;
+  // Timeline inset, card padding and the block's own padding.
+  final blockWidth = math.max(80.0, textWidth - 72);
+  final charsPerLine = math.max(8.0, blockWidth / (12.0 * fontScale * 0.6));
+  final lines = const LineSplitter().convert(text);
+  final folded = lines.length > 8;
+  final shown = folded
+      ? [...lines.take(5), ...lines.skip(lines.length - 2)]
+      : lines;
+  var rows = 0;
+  for (final line in shown) {
+    rows += math.max(1, (line.length / charsPerLine).ceil());
+  }
+  extra += rows * 18.0 * fontScale + (folded ? 36 + 30 : 18);
+  if (const {'list_dir', 'glob', 'grep'}.contains(toolName)) extra += 23;
+  return extra;
+}
+
+bool _workspaceMetaFlag(Map<String, dynamic>? metadata, String key) {
+  if (metadata == null) return false;
+  final nested = metadata['workspace'];
+  final map = nested is Map ? nested : metadata;
+  return map[key] == true;
 }
 
 String _workspaceMetaString(Map<String, dynamic>? metadata, String key) {
@@ -570,36 +479,21 @@ String _workspaceMetaString(Map<String, dynamic>? metadata, String key) {
   return (map[key] ?? '').toString().trim();
 }
 
-bool _workspaceEstimateHasResultPaths(
-  String? content,
-  Map<String, dynamic>? metadata,
-) {
-  final nested = metadata?['workspace'];
-  final map = nested is Map ? nested : metadata;
-  final files = map?['files'];
-  if (files is List && files.isNotEmpty) return true;
-  if (content == null || content.isEmpty) return false;
-  return const LineSplitter()
-      .convert(content)
-      .any((line) => line.isNotEmpty && !line.startsWith('...'));
-}
-
 int _workspaceEstimateTailLineCount(
   String? content,
   Map<String, dynamic>? metadata,
+  int max,
 ) {
-  final preview = _workspaceMetaString(metadata, 'stdoutPreview');
-  final stderr = _workspaceMetaString(metadata, 'stderrPreview');
-  final text = preview.isNotEmpty
-      ? preview
-      : (stderr.isNotEmpty ? stderr : (content ?? ''));
+  final text = [
+    _workspaceMetaString(metadata, 'stdoutPreview'),
+    _workspaceMetaString(metadata, 'stderrPreview'),
+  ].where((part) => part.isNotEmpty).join('\n');
   if (text.isEmpty) return 0;
   final lines = const LineSplitter()
       .convert(text)
-      .where((line) => line.isNotEmpty)
-      .toList();
-  if (lines.isEmpty) return 0;
-  return lines.length > 4 ? 4 : lines.length;
+      .where((line) => line.trim().isNotEmpty)
+      .length;
+  return math.min(lines, max);
 }
 
 bool _workspaceEstimateEnvNotReady(Map<String, dynamic>? metadata) {

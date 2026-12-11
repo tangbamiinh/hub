@@ -44,7 +44,7 @@ class PodcastToolExecutor {
   final PodcastScriptRunner runScript;
   final http.Client client;
 
-  /// Overrides the `<root>/media/podcast/<conversation>` directory.
+  /// Overrides the `<root>/generations/podcast/<conversation>` directory.
   /// Production passes `AppDirectories`; tests pass a temp dir.
   final Future<Directory> Function()? outputRoot;
   final Duration maxWait;
@@ -188,7 +188,7 @@ class PodcastToolExecutor {
           await (outputRoot?.call() ??
               Future<Directory>.value(Directory.systemTemp));
       final dir = Directory(
-        '${root.path}/media/podcast/${_safeSegment(conversationId)}',
+        '${root.path}/generations/podcast/${_safeSegment(conversationId)}',
       );
       await dir.create(recursive: true);
       final stamp = DateTime.now()

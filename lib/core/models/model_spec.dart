@@ -1,6 +1,16 @@
 import 'package:flutter/foundation.dart';
 
-enum ModelType { chat, embedding, image }
+enum ModelType {
+  chat,
+  embedding,
+  image,
+  video,
+  other,
+  decision;
+
+  bool get isMedia => this == image || this == video;
+  bool get hasFixedAbilities => this == embedding || this == decision;
+}
 
 enum Modality { text, image, audio, video, pdf }
 
@@ -77,7 +87,10 @@ List<Modality> _normalizeOutputModalities(
   Iterable<Modality> mods,
   ModelType type,
 ) {
+  if (type == ModelType.decision) return const [];
   if (type == ModelType.embedding) return const [Modality.text];
+  if (type == ModelType.image) return const [Modality.image];
+  if (type == ModelType.video) return const [Modality.video];
   final list = _uniqueSortedByIndex(mods.where(_outputModalities.contains));
   return list.isEmpty ? const [Modality.text] : list;
 }
@@ -86,7 +99,7 @@ List<ModelAbility> _normalizeAbilities(
   Iterable<ModelAbility> abilities,
   ModelType type,
 ) {
-  if (type == ModelType.embedding) return const <ModelAbility>[];
+  if (type.hasFixedAbilities) return const <ModelAbility>[];
   return _uniqueSortedByIndex(abilities);
 }
 
@@ -1028,6 +1041,8 @@ class ModelSpecOverride {
     if (s == 'embedding' || s == 'embeddings') return ModelType.embedding;
     if (s == 'chat') return ModelType.chat;
     if (s == 'image') return ModelType.image;
+    if (s == 'video') return ModelType.video;
+    if (s == 'decision' || s == 'decisions') return ModelType.decision;
     return null;
   }
 

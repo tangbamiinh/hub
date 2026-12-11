@@ -38,6 +38,15 @@ String nativeCompactionScope(ProviderConfig config) => sha256
     )
     .toString();
 
+/// Inherit server compaction only on connections that speak Responses. A
+/// conversation can explicitly opt a multi-protocol gateway into this route.
+bool inheritsNativeCompression(ProviderConfig config) =>
+    config.oauthProvider == OAuthProvider.chatgpt ||
+    (ProviderConfig.classify(config.id, explicitType: config.providerType) ==
+            ProviderKind.openai &&
+        (config.useResponseApi == true ||
+            Uri.tryParse(config.baseUrl)?.host == 'api.openai.com'));
+
 ProviderConfig nativeResponsesConfig(ProviderConfig config) => config.copyWith(
   providerType: ProviderKind.openai,
   useResponseApi: true,
@@ -88,13 +97,24 @@ class NativeCompactionUsage {
   const NativeCompactionUsage._(
     this.scope,
     this.identity,
-    this.counted,
+    this._counted,
     this.inputTokens,
   );
   final String scope;
   final String identity;
-  final int counted;
+  // The provider measurement belongs to this request immediately. A slower
+  // background count cannot replace a newer request's anchor.
+  final Future<int?> _counted;
   final int inputTokens;
+
+  static Future<int?> _count(Map<String, dynamic> body) async {
+    try {
+      return await estimateRequestInputAsync(body, ProviderKind.openai);
+    } catch (_) {
+      // An unmeasurable projection cannot calibrate an opaque window.
+      return null;
+    }
+  }
 
   static String? _identity(Map<String, dynamic> body) {
     final input = body['input'];
@@ -129,16 +149,16 @@ class NativeCompactionUsage {
     return NativeCompactionUsage._(
       scope,
       identity,
-      estimateRequestInput(body, ProviderKind.openai),
+      _count(body),
       usage.promptTokens,
     );
   }
 
-  int? estimate(Map<String, dynamic> body, String scope) {
+  Future<int?> estimate(Map<String, dynamic> body, String scope) async {
     if (this.scope != scope || identity != _identity(body)) return null;
-    return (inputTokens +
-            estimateRequestInput(body, ProviderKind.openai) -
-            counted)
-        .clamp(0, 1 << 31);
+    final current = await _count(body);
+    final counted = await _counted;
+    if (current == null || counted == null) return null;
+    return (inputTokens + current - counted).clamp(0, 1 << 31);
   }
 }
