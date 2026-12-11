@@ -505,8 +505,6 @@ class LocalToolsService {
         return _remindersCreateDefinition();
       case LocalToolNames.remindersComplete:
         return _remindersCompleteDefinition;
-      case LocalToolNames.generateImage:
-        return _generateImageDefinition;
       case LocalToolNames.generateVideo:
         return _generateVideoDefinition;
       case LocalToolNames.generateMusic:
@@ -1356,54 +1354,6 @@ class LocalToolsService {
   // (`succeeded` / `running` / `failed`), `kind`, `provider`, `model` and
   // `outputs` (files on disk). The card renders images/video/audio from that
   // same object, so a resumed chat shows exactly what the turn produced.
-
-  static const Map<String, dynamic> _generateImageDefinition = {
-    'type': 'function',
-    'function': {
-      'name': LocalToolNames.generateImage,
-      'description':
-          'Generate one or more images from a text prompt and show them inline in the chat. '
-          'Call this whenever the user asks you to draw, paint, illustrate or create a picture. '
-          'The result is JSON: check `status` before speaking about it. When `status` is not '
-          '`succeeded`, tell the user the real error instead of claiming the image exists. '
-          'Prefer this tool over any provider-native image tool you are also offered.',
-      'parameters': {
-        'type': 'object',
-        'properties': {
-          'prompt': {
-            'type': 'string',
-            'description':
-                'What to draw. Be concrete about subject, composition, style and light. '
-                'Write the prompt in English unless the user asked for text inside the image.',
-          },
-          'aspect_ratio': {
-            'type': 'string',
-            'enum': ['1:1', '16:9', '9:16', '4:3', '3:4', '3:2', '2:3'],
-            'description': 'Canvas shape. Defaults to the provider setting.',
-          },
-          'resolution': {
-            'type': 'string',
-            'description':
-                'Optional explicit pixel size such as 1024x1024. Leave empty to derive it '
-                'from aspect_ratio.',
-          },
-          'count': {
-            'type': 'integer',
-            'minimum': 1,
-            'maximum': 4,
-            'description': 'How many images to generate. Defaults to 1.',
-          },
-          'seed': {'type': 'integer', 'description': 'Optional seed.'},
-          'provider_id': {
-            'type': 'string',
-            'description':
-                'Optional configured provider id. Leave empty to use the default.',
-          },
-        },
-        'required': ['prompt'],
-      },
-    },
-  };
 
   static const Map<String, dynamic> _generateVideoDefinition = {
     'type': 'function',

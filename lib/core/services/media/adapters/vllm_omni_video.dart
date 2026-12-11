@@ -44,28 +44,24 @@ class VllmOmniVideoAdapter implements MediaAdapter {
     final model = apiModelId(context.provider, request.modelId);
     final canvas = _canvas(request);
     final steps = await _laneSteps(context, headers);
-    final payload = context.body(
-      request,
-      {
-        'model': model,
-        'prompt': request.prompt,
-        'fps': '$defaultFps',
-        'extra_params': jsonEncode({
-          'task': 't2va',
-          'aspect_ratio': request.aspectRatio == 'auto'
-              ? '16:9'
-              : request.aspectRatio,
-          if (request.durationSec case final seconds?) 'duration': seconds,
-        }),
-        if (canvas case (final width, final height)) ...{
-          'width': '$width',
-          'height': '$height',
-        },
-        if (request.parameters['seed'] case final int seed) 'seed': '$seed',
-        if (steps > 0) 'num_inference_steps': '$steps',
+    final payload = context.body(request, {
+      'model': model,
+      'prompt': request.prompt,
+      'fps': '$defaultFps',
+      'extra_params': jsonEncode({
+        'task': 't2va',
+        'aspect_ratio': request.aspectRatio == 'auto'
+            ? '16:9'
+            : request.aspectRatio,
+        if (request.durationSec case final seconds?) 'duration': seconds,
+      }),
+      if (canvas case (final width, final height)) ...{
+        'width': '$width',
+        'height': '$height',
       },
-      includeExtra: false,
-    );
+      if (request.parameters['seed'] case final int seed) 'seed': '$seed',
+      if (steps > 0) 'num_inference_steps': '$steps',
+    }, includeExtra: false);
     final submitted = http.MultipartRequest('POST', context.endpoint('videos'))
       ..headers.addAll(headers)
       ..headers.removeWhere((name, _) => name.toLowerCase() == 'content-type')
@@ -110,7 +106,9 @@ class VllmOmniVideoAdapter implements MediaAdapter {
             downloadHeaders: headers,
             width: canvas?.$1,
             height: canvas?.$2,
-            durationMs: videoDurationMs(data['duration'] ?? request.durationSec),
+            durationMs: videoDurationMs(
+              data['duration'] ?? request.durationSec,
+            ),
           ),
         ];
       },
@@ -146,9 +144,7 @@ class VllmOmniVideoAdapter implements MediaAdapter {
     final shortSide = int.tryParse(
       (request.resolution ?? '720p').replaceFirst(RegExp(r'[pP]$'), ''),
     );
-    final parts = (request.aspectRatio == 'auto'
-            ? '16:9'
-            : request.aspectRatio)
+    final parts = (request.aspectRatio == 'auto' ? '16:9' : request.aspectRatio)
         .split(':');
     final x = int.tryParse(parts.first);
     final y = parts.length == 2 ? int.tryParse(parts.last) : null;

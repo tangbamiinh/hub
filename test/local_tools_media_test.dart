@@ -48,9 +48,23 @@ void main() {
           .map((tool) => (tool['function'] as Map<String, dynamic>)['name'])
           .toList();
 
-      expect(names, contains(LocalToolNames.generateImage));
+      // `generate_image` belongs to upstream's creation stack and is only
+      // advertised once an image model (reference limit) is configured, so an
+      // assistant that merely enabled the toggle still gets music only.
+      expect(names, isNot(contains(LocalToolNames.generateImage)));
       expect(names, contains(LocalToolNames.generateMusic));
       expect(names, isNot(contains(LocalToolNames.generateVideo)));
+
+      final withImageModel = LocalToolsService.buildToolDefinitions(
+        assistant: _assistant,
+        supportsTools: true,
+        imageReferenceLimit: 4,
+      );
+      final withImageNames = withImageModel
+          .map((tool) => (tool['function'] as Map<String, dynamic>)['name'])
+          .toList();
+      expect(withImageNames, contains(LocalToolNames.generateImage));
+      expect(withImageNames, isNot(contains(LocalToolNames.generateVideo)));
     });
 
     test('a disabled assistant never reaches the media runner', () async {

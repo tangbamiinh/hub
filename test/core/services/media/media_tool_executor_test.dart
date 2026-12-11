@@ -52,26 +52,29 @@ void main() {
     maxWait: const {MediaKind.image: Duration(seconds: 5)},
   );
 
-  test('writes into generations/<kind>/<conversation> and returns JSON', () async {
-    final result = await build().run(
-      toolName: 'generate_image',
-      arguments: {'prompt': 'a lighthouse at dusk'},
-      conversationId: 'conv-42',
-    );
+  test(
+    'writes into generations/<kind>/<conversation> and returns JSON',
+    () async {
+      final result = await build().run(
+        toolName: 'generate_image',
+        arguments: {'prompt': 'a lighthouse at dusk'},
+        conversationId: 'conv-42',
+      );
 
-    expect(result.status, 'succeeded');
-    expect(result.kind, MediaKind.image);
-    final path = result.outputs.single.path;
-    expect(path, startsWith('${root.path}/generations/image/conv-42/'));
+      expect(result.status, 'succeeded');
+      expect(result.kind, MediaKind.image);
+      final path = result.outputs.single.path;
+      expect(path, startsWith('${root.path}/generations/image/conv-42/'));
 
-    final decoded = jsonDecode(result.toJsonString()) as Map<String, dynamic>;
-    expect(decoded['status'], 'succeeded');
-    expect(decoded['kind'], 'image');
-    expect(decoded['provider'], 'Local images');
-    expect((decoded['outputs'] as List), hasLength(1));
-    expect(decoded['outputs'][0]['path'], path);
-    expect(result.toJsonString(), isNot(contains('secret-key-value')));
-  });
+      final decoded = jsonDecode(result.toJsonString()) as Map<String, dynamic>;
+      expect(decoded['status'], 'succeeded');
+      expect(decoded['kind'], 'image');
+      expect(decoded['provider'], 'Local images');
+      expect((decoded['outputs'] as List), hasLength(1));
+      expect(decoded['outputs'][0]['path'], path);
+      expect(result.toJsonString(), isNot(contains('secret-key-value')));
+    },
+  );
 
   test('no configured provider is a failure the model can read', () async {
     final result = await build(providers: const []).run(

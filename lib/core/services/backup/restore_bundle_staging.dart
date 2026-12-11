@@ -515,9 +515,7 @@ final class RestoreBundleStaging {
     final rawAssetRoots = formatVersion == 2
         ? [
             if (includeFiles)
-              ..._assetRoots.where(
-                (root) => !_postV2AssetRoots.contains(root),
-              ),
+              ..._assetRoots.where((root) => !_postV2AssetRoots.contains(root)),
           ]
         : manifest['assetRoots'];
     if (rawAssetRoots is! List ||

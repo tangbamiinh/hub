@@ -4116,7 +4116,11 @@ void main() {
       for (final rootName in RestorePreviousAssetsPlan.rootNames) {
         final directory = Directory('${root.path}/$rootName');
         expect(await directory.exists(), isTrue, reason: rootName);
-        if (rootName == 'generations') {
+        if (rootName == 'generations' || rootName == 'media') {
+          // `generations` is the creations root and is preserved. `media` is
+          // the legacy fork root: this build no longer packs it (see
+          // BackupScope.assetRoots), so an archive that does not declare it
+          // must leave whatever is on disk untouched rather than wipe it.
           expect(await File('${directory.path}/old.bin').readAsBytes(), [
             1,
             2,
