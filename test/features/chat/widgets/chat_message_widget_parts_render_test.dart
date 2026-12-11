@@ -30,6 +30,7 @@ import 'package:Kelivo/features/home/controllers/stream_controller.dart';
 import 'package:Kelivo/features/home/services/ask_user_interaction_service.dart';
 import 'package:Kelivo/features/home/services/tool_approval_service.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:Kelivo/utils/safe_resize_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -1121,7 +1122,10 @@ void main() {
       );
       final image = tester.widget<Image>(find.byType(Image).first);
       expect(image.height, isNot(kTimelineImageBlockHeight));
-      expect(image.image, isA<ResizeImage>());
+      // The fork bounds decode size with its own provider instead of
+      // Flutter's ResizeImage, so the decoded pixels cannot exceed the
+      // device budget on large screenshots.
+      expect(image.image, isA<SafeResizeImage>());
       expect(find.byType(ImageViewerPage), findsNothing);
 
       await tester.tap(
