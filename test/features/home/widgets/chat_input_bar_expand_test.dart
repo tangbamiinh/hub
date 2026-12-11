@@ -45,9 +45,11 @@ void main() {
     List<ChatInputData>? submissions,
     ChatInputBarController? mediaController,
     Future<ChatInputSubmissionResult> Function(ChatInputData data)? onSend,
+    bool enterToSendOnMobile = false,
   }) async {
     final settings = SettingsProvider(createBusinessTestPreferences());
     await settings.loaded;
+    await settings.setEnterToSendOnMobile(enterToSendOnMobile);
     final expandedEvents = <bool>[];
     final focusNode = FocusNode();
     addTearDown(focusNode.dispose);
@@ -382,7 +384,16 @@ void main() {
     final controller = TextEditingController(text: source);
     addTearDown(controller.dispose);
     final submissions = <ChatInputData>[];
-    final events = await pumpBar(tester, controller, submissions: submissions);
+    // A mobile platform only sends on Enter when the preference is on; this
+    // test is about the send path not also mutating the draft, so turn it on
+    // rather than leaning on a layout breakpoint (see
+    // chat_input_bar_shortcuts_test for the preference-wins-on-mobile rule).
+    final events = await pumpBar(
+      tester,
+      controller,
+      submissions: submissions,
+      enterToSendOnMobile: true,
+    );
     expect(find.byType(CodeEditor), findsOneWidget);
     expect(find.byTooltip('Expand'), findsOneWidget);
     final collapsed = barHeight(tester);
