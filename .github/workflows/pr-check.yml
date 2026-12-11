@@ -5,7 +5,11 @@ env:
 
 on:
   pull_request:
-    branches: [master]
+    # `minh` is this fork's default branch and where all work lands; `master`
+    # is upstream's abandoned branch, kept so upstream-style PRs still gate.
+    branches: [master, minh]
+  # Allows running the checks on any branch without opening a PR.
+  workflow_dispatch:
 
 jobs:
   checks:
