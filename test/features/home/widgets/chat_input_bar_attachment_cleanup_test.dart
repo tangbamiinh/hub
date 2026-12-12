@@ -1,4 +1,5 @@
 import "../../../support/business_test_harness.dart";
+import '../../../support/process_state.dart';
 import '../../../support/windows_key_events.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -24,6 +25,7 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 // ignore: depend_on_referenced_packages, implementation_imports
 import 'package:super_native_extensions/src/native/context.dart';
 
@@ -1267,7 +1269,7 @@ void main() {
 
     controller.dispose();
     focusNode.dispose();
-  }, skip: !(Platform.isMacOS || Platform.isLinux));
+  }, skip: !(Platform.isMacOS || Platform.isLinux) || canBypassFilePermissions);
 
   testWidgets('压缩失败会记录日志且保留用户源文件', (tester) async {
     final logs = <String>[];

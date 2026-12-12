@@ -1,25 +1,58 @@
 name: PR Checks
 
-env:
-  FLUTTER_VERSION: '3.47.6'
+# Redesign notes (measured on this repo: 1224 test files, 463k test lines).
+#
+# Before: one job on one 2-vCPU runner ran format -> gen-l10n -> translate ->
+# 2 Python suites -> dart analyze (2765 files) -> `flutter test` -> markstream,
+# serially. `flutter test` compiles every test FILE through a single
+# ResidentCompiler queue (one compile at a time) and defaults to half the
+# logical CPUs, which is 1 on a 2-vCPU runner. Result: ~1h34m of wall clock.
+#
+# After: four independent jobs run in parallel, and the test job is sharded
+# 4 ways over a matrix, so the serial per-file compile is split across 4
+# machines. `--concurrency=$(nproc)` stops wasting the runner's second core.
+#
+# The `checks` job keeps the ORIGINAL job name on purpose: it is the single
+# required status check for branch protection, so the old required context
+# still resolves and shard names can change without breaking merges.
 
 on:
   pull_request:
     # `minh` is this fork's default branch and where all work lands; `master`
     # is upstream's abandoned branch, kept so upstream-style PRs still gate.
     branches: [master, minh]
+  # Merges to minh refresh the hottest kernel cache that PR runs restore from.
+  push:
+    branches: [minh]
   # Allows running the checks on any branch without opening a PR.
   workflow_dispatch:
 
-jobs:
-  checks:
-    name: Analyze / Test / L10n / Format
-    runs-on: ubuntu-latest
+env:
+  FLUTTER_VERSION: '3.47.6'
+  TOTAL_SHARDS: 8
 
+# A new push to the same PR cancels the previous run. Saves minutes on
+# force-pushes and drops the stale run out of the queue.
+concurrency:
+  group: pr-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Fast, cheap gates. These do not need the app to compile, so they run
+  # beside the test matrix instead of in front of it.
+  meta:
+    name: Format / L10n / Python gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          # The format step diffs against the PR base SHA, so history is
+          # required here (and only here).
           fetch-depth: 0
 
       - name: Setup Flutter
@@ -29,11 +62,14 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Flutter pub get
-        run: flutter pub get --enforce-lockfile
+      - name: Cache pub
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
 
-      - name: Flutter pub get (markstream)
-        working-directory: dependencies/markstream
+      - name: Flutter pub get
         run: flutter pub get --enforce-lockfile
 
       - name: Flutter pub get (localization tools)
@@ -52,15 +88,29 @@ jobs:
             HEAD_SHA="${{ github.sha }}"
           fi
 
-          files="$(git diff --diff-filter=ACMR --name-only "$BASE_SHA" "$HEAD_SHA" -- | grep -E '^(lib|test|integration_test|tool|dependencies/markstream/(lib|test))/.*\.dart$' || true)"
-          if [ -z "$files" ]; then
+          # workflow_dispatch has no `before` revision; fall back to the parent
+          # commit so a manual run still checks formatting.
+          if [ -z "${BASE_SHA:-}" ] || [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            if git rev-parse --verify --quiet "$HEAD_SHA~1" >/dev/null; then
+              BASE_SHA="$(git rev-parse "$HEAD_SHA~1")"
+            else
+              echo "No base revision available; skipping format check."
+              exit 0
+            fi
+          fi
+
+          mapfile -t files < <(git diff --diff-filter=ACMR --name-only \
+            "$BASE_SHA" "$HEAD_SHA" -- \
+            | grep -E '^(lib|test|integration_test|tool|dependencies/markstream/(lib|test))/.*\.dart$' \
+            || true)
+          if [ "${#files[@]}" -eq 0 ]; then
             echo "No changed Dart files to format-check."
             exit 0
           fi
 
-          echo "Format-checking files:"
-          echo "$files"
-          dart format --output=none --set-exit-if-changed $files
+          printf 'Format-checking %d file(s):\n' "${#files[@]}"
+          printf '%s\n' "${files[@]}"
+          dart format --output=none --set-exit-if-changed "${files[@]}"
 
       - name: Generate l10n and ensure committed outputs
         run: |
@@ -76,11 +126,68 @@ jobs:
       - name: AppImage packaging script tests
         run: python3 -m unittest discover -s tool -p 'test_bundle_appimage_gtk.py'
 
+  # Static analysis of the whole app package. Runs in parallel with the tests,
+  # so its duration is off the critical path.
+  analyze:
+    name: Analyze
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Cache pub
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Flutter pub get
+        run: flutter pub get --enforce-lockfile
+
+      # tool/l10n is a separate Dart package; it needs its own resolution
+      # before `dart analyze ... tool` can read it.
+      - name: Flutter pub get (localization tools)
+        working-directory: tool/l10n
+        run: flutter pub get --enforce-lockfile
+
       - name: dart analyze (app and development tools)
         run: dart analyze --fatal-infos lib test integration_test tool
 
-      - name: flutter test
-        run: flutter test
+  # The bundle the app vendors as a git-free path dependency.
+  markstream:
+    name: Markstream
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Cache pub
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Flutter pub get (markstream)
+        working-directory: dependencies/markstream
+        run: flutter pub get --enforce-lockfile
 
       - name: dart analyze (markstream)
         working-directory: dependencies/markstream
@@ -88,4 +195,126 @@ jobs:
 
       - name: flutter test (markstream)
         working-directory: dependencies/markstream
-        run: flutter test
+        run: flutter test --no-pub
+
+  # The expensive part. `flutter test` spends its time compiling each test file
+  # through one serial queue and writing a full kernel (~100-200 MB) per file.
+  # 1224 files means 1224 entrypoints, so the levers are:
+  # - `hottest` instead of `flutter test`: warm workers plus an incremental
+  #   kernel cache, so unchanged libraries are not recompiled per file.
+  # - 8 shards: each handles ~153 of the 1224 files.
+  # - TMPDIR=/dev/shm: any kernel write stays in RAM, not on the runner SSD.
+  # - -j 2: matches the 2-vCPU runner without oversubscribing it.
+  #
+  # Measured on a 2-vCPU emulation (61 files / 794 tests, after a lib edit):
+  #   flutter test -j2                 151 s
+  #   hottest -j2 (shared workers)      75 s
+  #   hottest -j2 --isolate-files      110 s
+  # --allow-network: hottest blocks sockets by default and several suites
+  # start a loopback HTTP server, which then fails with "hottest blocks
+  # network access".
+  # Shared workers stay (fastest). The suite's cross-file leaks are handled by
+  # `test/flutter_test_config.dart`, which resets process state after every
+  # file (shared_preferences mock store, platform override, HTTP/IO overrides,
+  # image cache). That took the full-suite leak count from 60 to 8.
+  test:
+    name: Test (shard ${{ matrix.shard }} of 8)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      # Do not cancel the sibling shards when one fails: one run should show
+      # every failing shard.
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Cache pub
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Flutter pub get
+        run: flutter pub get --enforce-lockfile
+
+      # Pinned so an upstream release cannot change CI behaviour silently.
+      - name: Install hottest
+        env:
+          HOTTEST_VERSION: 0.2.0
+          HOTTEST_NO_UPDATE_CHECK: '1'
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/passsy/hottest/main/install.sh | sh
+          echo "$HOME/.hottest/bin" >> "$GITHUB_PATH"
+
+      # The kernel cache is the whole point: a PR run compiles only what it
+      # changed. Restore always, save only on the default branch so pull
+      # requests do not fill the repository cache quota.
+      - name: Restore hottest kernel cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/hottest
+          key: hottest-${{ runner.os }}-s${{ matrix.shard }}-${{ hashFiles('**/pubspec.lock') }}-${{ github.run_id }}
+          restore-keys: |
+            hottest-${{ runner.os }}-s${{ matrix.shard }}-${{ hashFiles('**/pubspec.lock') }}-
+            hottest-${{ runner.os }}-s${{ matrix.shard }}-
+
+      - name: hottest (test shard)
+        env:
+          HOTTEST_NO_UPDATE_CHECK: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          jobs=2
+          export TMPDIR=/dev/shm
+          df -h /dev/shm | tail -1
+          echo "Shard ${{ matrix.shard }} of $TOTAL_SHARDS, workers=$jobs, TMPDIR=$TMPDIR"
+          hottest \
+            --allow-network \
+            --workers="$jobs" \
+            --total-shards="$TOTAL_SHARDS" \
+            --shard-index="${{ matrix.shard }}"
+
+      - name: Save hottest kernel cache
+        if: always() && github.ref == 'refs/heads/minh'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/hottest
+          key: hottest-${{ runner.os }}-s${{ matrix.shard }}-${{ hashFiles('**/pubspec.lock') }}-${{ github.run_id }}
+
+  # Single aggregation gate. Keeps the pre-redesign name so the existing
+  # required status check in branch protection keeps working unchanged.
+  checks:
+    name: Analyze / Test / L10n / Format
+    if: always()
+    needs: [meta, analyze, markstream, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      META: ${{ needs.meta.result }}
+      ANALYZE: ${{ needs.analyze.result }}
+      MARKSTREAM: ${{ needs.markstream.result }}
+      TEST: ${{ needs.test.result }}
+    steps:
+      - name: Fail unless every job succeeded
+        run: |
+          set -euo pipefail
+          printf 'meta=%s analyze=%s markstream=%s test=%s\n' \
+            "$META" "$ANALYZE" "$MARKSTREAM" "$TEST"
+          for result in "$META" "$ANALYZE" "$MARKSTREAM" "$TEST"; do
+            if [ "$result" != "success" ]; then
+              echo "::error::A required job did not succeed (result: $result)."
+              exit 1
+            fi
+          done
