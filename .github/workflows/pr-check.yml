@@ -21,6 +21,9 @@ on:
     # `minh` is this fork's default branch and where all work lands; `master`
     # is upstream's abandoned branch, kept so upstream-style PRs still gate.
     branches: [master, minh]
+  # Merges to minh refresh the hottest kernel cache that PR runs restore from.
+  push:
+    branches: [minh]
   # Allows running the checks on any branch without opening a PR.
   workflow_dispatch:
 
@@ -195,16 +198,18 @@ jobs:
         run: flutter test --no-pub
 
   # The expensive part. `flutter test` spends its time compiling each test file
-  # through one serial queue and writing a full kernel (~100-200 MB) per file,
-  # so the effective levers are more machines and less disk I/O:
-  # - 8 shards: each compiles ~153 of the 1224 files instead of all of them.
-  # - TMPDIR=/dev/shm: the per-file kernel lands in RAM, not on the runner SSD.
-  # - --concurrency=2: matches a 2-vCPU runner without oversubscribing it.
-  # - --no-pub: skips the implicit `pub get` (already done a step earlier).
+  # through one serial queue and writing a full kernel (~100-200 MB) per file.
+  # 1224 files means 1224 entrypoints, so the levers are:
+  # - `hottest` instead of `flutter test`: warm workers plus an incremental
+  #   kernel cache, so unchanged libraries are not recompiled per file.
+  # - 8 shards: each handles ~153 of the 1224 files.
+  # - TMPDIR=/dev/shm: any kernel write stays in RAM, not on the runner SSD.
+  # - -j 2: matches the 2-vCPU runner without oversubscribing it.
   #
-  # Measured on a 48-core box, 61 files / 794 tests: -j1 238 s, -j2 134 s,
-  # -j8 56 s. Per-file compile dominates, so >8 cores buys little without
-  # fewer entrypoints (`hottest` or bundled suites).
+  # Measured on a 2-vCPU emulation (61 files / 794 tests, after a lib edit):
+  #   flutter test -j2  151 s
+  #   hottest -j2        75 s
+  # On a 48-core box the same sample runs in 31 s (hottest) vs 68 s (-j8).
   test:
     name: Test (shard ${{ matrix.shard }} of 8)
     runs-on: ubuntu-latest
@@ -236,22 +241,49 @@ jobs:
       - name: Flutter pub get
         run: flutter pub get --enforce-lockfile
 
-      - name: flutter test
+      # Pinned so an upstream release cannot change CI behaviour silently.
+      - name: Install hottest
+        env:
+          HOTTEST_VERSION: 0.2.0
+          HOTTEST_NO_UPDATE_CHECK: '1'
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/passsy/hottest/main/install.sh | sh
+          echo "$HOME/.hottest/bin" >> "$GITHUB_PATH"
+
+      # The kernel cache is the whole point: a PR run compiles only what it
+      # changed. Restore always, save only on the default branch so pull
+      # requests do not fill the repository cache quota.
+      - name: Restore hottest kernel cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/hottest
+          key: hottest-${{ runner.os }}-s${{ matrix.shard }}-${{ hashFiles('**/pubspec.lock') }}-${{ github.run_id }}
+          restore-keys: |
+            hottest-${{ runner.os }}-s${{ matrix.shard }}-${{ hashFiles('**/pubspec.lock') }}-
+            hottest-${{ runner.os }}-s${{ matrix.shard }}-
+
+      - name: hottest (test shard)
+        env:
+          HOTTEST_NO_UPDATE_CHECK: '1'
         shell: bash
         run: |
           set -euo pipefail
-          # A runner has 2 vCPUs; more suites than that only adds contention.
           jobs=2
-          # Each test file writes a fresh kernel; /dev/shm keeps it off the
-          # runner's small SSD and cuts the per-file I/O. 1 GB is enough.
           export TMPDIR=/dev/shm
           df -h /dev/shm | tail -1
-          echo "Shard ${{ matrix.shard }} of $TOTAL_SHARDS, concurrency=$jobs, TMPDIR=$TMPDIR"
-          flutter test \
-            --no-pub \
-            --concurrency="$jobs" \
+          echo "Shard ${{ matrix.shard }} of $TOTAL_SHARDS, workers=$jobs, TMPDIR=$TMPDIR"
+          hottest \
+            --workers="$jobs" \
             --total-shards="$TOTAL_SHARDS" \
             --shard-index="${{ matrix.shard }}"
+
+      - name: Save hottest kernel cache
+        if: always() && github.ref == 'refs/heads/minh'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/hottest
+          key: hottest-${{ runner.os }}-s${{ matrix.shard }}-${{ hashFiles('**/pubspec.lock') }}-${{ github.run_id }}
 
   # Single aggregation gate. Keeps the pre-redesign name so the existing
   # required status check in branch protection keeps working unchanged.
