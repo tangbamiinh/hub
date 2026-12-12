@@ -1,0 +1,5 @@
+# Custom labels for the LIBKIPOS self-hosted runner, so actionlint accepts
+# `runs-on: [self-hosted, linux, x64, kelivo-android]`.
+self-hosted-runner:
+  labels:
+    - kelivo-android

@@ -1,0 +1,152 @@
+name: Dev APK
+
+# Instant installable build for the phone.
+#
+# Push to `dev` (or run this workflow by hand) and an arm64 release APK appears
+# in about two minutes. It runs on the LIBKIPOS self-hosted runner, which keeps
+# the Flutter SDK, the pub cache, the Gradle cache and the Android SDK on local
+# disk, so there is no 1 GB of setup downloads per run and no billed minutes.
+#
+# The APK is signed with the fork keystore, so `adb install -r` (or a tap on the
+# download link) upgrades the installed app and keeps its data.
+#
+# Stable download link, always the newest dev build:
+#   https://github.com/tangbamiinh/kelivo/releases/download/dev-latest/Hub-dev.apk
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+# A new push cancels the build still running for the old commit.
+concurrency:
+  group: dev-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  dev-apk:
+    name: Dev APK
+    # LIBKIPOS: 48 cores, warm caches. Never send pr-check here.
+    runs-on: [self-hosted, linux, x64, kelivo-android]
+    timeout-minutes: 30
+    env:
+      # Toolchain lives on the runner's disk; nothing is downloaded per run.
+      FLUTTER_ROOT: /home/ghrunner/flutter
+      PUB_CACHE: /home/ghrunner/.pub-cache
+      GRADLE_USER_HOME: /home/ghrunner/.gradle
+      ANDROID_SDK_ROOT: /opt/android-sdk
+      ANDROID_HOME: /opt/android-sdk
+      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Toolchain
+        run: |
+          set -euo pipefail
+          export PATH="$FLUTTER_ROOT/bin:$PATH"
+          flutter --version
+          java -version 2>&1 | head -1
+          df -h / | tail -1
+
+      - name: Dependencies
+        run: |
+          set -euo pipefail
+          export PATH="$FLUTTER_ROOT/bin:$PATH"
+          flutter pub get --enforce-lockfile
+          (cd dependencies/markstream && flutter pub get --enforce-lockfile)
+
+      # jniLibs are gitignored; the sandbox feature needs the pinned runtime.
+      - name: Restore PRoot runtime
+        run: ./tool/fetch_proot.sh
+
+      # Fail in seconds, not after a full build with an unsigned APK.
+      - name: Check signing secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=""
+          for name in KEYSTORE_B64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing"
+            exit 1
+          fi
+
+      - name: Write signing config
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > android/app/key.jks
+          {
+            echo "storeFile=key.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
+      - name: Build APK (arm64, release)
+        env:
+          GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx4g'
+        run: |
+          set -euo pipefail
+          export PATH="$FLUTTER_ROOT/bin:$PATH"
+          NAME="$(sed -n 's/^version:[[:space:]]*\([0-9][^+]*\).*/\1/p' pubspec.yaml | head -1)"
+          flutter build apk --release --target-platform android-arm64 \
+            --build-name "${NAME}-dev" \
+            --build-number "$(( 5000 + ${{ github.run_number }} ))"
+          df -h / | tail -1
+
+      - name: Rename and verify signature
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+          cd build/app/outputs/flutter-apk
+          mv app-release.apk Hub-dev.apk
+          "$BUILD_TOOLS/apksigner" verify --print-certs Hub-dev.apk | head -4
+          "$BUILD_TOOLS/apksigner" verify Hub-dev.apk
+          ls -lh Hub-dev.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hub-dev-apk
+          path: build/app/outputs/flutter-apk/Hub-dev.apk
+          retention-days: 14
+          if-no-files-found: error
+
+      # One stable tag, overwritten each run, so the phone can keep a single
+      # bookmark: .../releases/download/dev-latest/Hub-dev.apk
+      - name: Publish rolling dev release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: dev-latest
+          name: Dev build (latest)
+          prerelease: true
+          make_latest: false
+          files: build/app/outputs/flutter-apk/Hub-dev.apk
+          body: |
+            Newest `dev` build. Signed with the fork key, so it installs over the
+            previous dev build and keeps app data.
+
+            - commit: `${{ github.sha }}`
+            - branch: `${{ github.ref_name }}`
+            - run: ${{ github.run_number }}
+
+            Direct link:
+            https://github.com/${{ github.repository }}/releases/download/dev-latest/Hub-dev.apk
