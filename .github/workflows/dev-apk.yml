@@ -42,10 +42,15 @@ jobs:
       JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
 
     steps:
+      # clean: false keeps build/ and .dart_tool in the workspace between runs.
+      # That is what makes a rebuild ~1 min instead of ~7 min: Gradle and the
+      # Dart AOT step find their previous output still on disk. The workspace
+      # belongs to the dev job alone, so nothing else depends on it being clean.
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          clean: false
 
       - name: Toolchain
         run: |
@@ -54,22 +59,6 @@ jobs:
           flutter --version
           java -version 2>&1 | head -1
           df -h / | tail -1
-
-      # Incremental build state lives outside the workspace, because checkout
-      # wipes untracked files. A cold release build takes ~14 min on this box;
-      # with build/ restored it takes ~30 s.
-      - name: Restore build cache
-        run: |
-          set -euo pipefail
-          CACHE=/home/ghrunner/dev-build-cache
-          mkdir -p "$CACHE"
-          for dir in build .dart_tool; do
-            if [ -d "${CACHE:?}/$dir" ]; then
-              cp -a "${CACHE:?}/$dir" "./$dir"
-              echo "restored $dir"
-            fi
-          done
-          du -sh build .dart_tool 2>/dev/null || true
 
       - name: Dependencies
         run: |
@@ -138,20 +127,6 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --print-certs Hub-dev.apk | head -4
           "$BUILD_TOOLS/apksigner" verify Hub-dev.apk
           ls -lh Hub-dev.apk
-
-      - name: Save build cache
-        if: always()
-        run: |
-          set -euo pipefail
-          CACHE=/home/ghrunner/dev-build-cache
-          mkdir -p "$CACHE"
-          for dir in build .dart_tool; do
-            if [ -d "./$dir" ]; then
-              rm -rf "${CACHE:?}/$dir"
-              cp -a "./$dir" "${CACHE:?}/$dir"
-            fi
-          done
-          du -sh "${CACHE:?}" 2>/dev/null || true
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
