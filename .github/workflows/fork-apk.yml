@@ -35,8 +35,13 @@ concurrency:
 jobs:
   apk:
     name: Signed release APK
-    runs-on: ubuntu-latest
+    # Self-hosted runner on LIBKIPOS (48 cores, no billed minutes). Keep pr-check
+    # on GitHub-hosted; never give that runner this job.
+    runs-on: [self-hosted, linux, x64, kelivo-android]
     timeout-minutes: 45
+    env:
+      ANDROID_SDK_ROOT: /opt/android-sdk
+      ANDROID_HOME: /opt/android-sdk
 
     steps:
       - name: Checkout
@@ -44,10 +49,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      # The runner image ships ~14 GB free. A Flutter release build with NDK 28
-      # and three ABI splits fills it, and the runner then dies with
-      # "No space left on device" instead of reporting a build error.
+      # GitHub-hosted only: the image ships ~14 GB free and a release build with
+      # NDK 28 fills it, killing the runner with "No space left on device".
+      # The self-hosted user ghrunner has no passwordless sudo.
       - name: Free disk space
+        if: runner.environment == 'github-hosted'
         run: |
           set -euo pipefail
           df -h /
@@ -188,3 +194,12 @@ jobs:
           name: Hub-apk-${{ steps.version.outputs.build }}
           path: build/app/outputs/flutter-apk/Hub_android_*.apk
           retention-days: 30
+
+      # Self-hosted only: the workspace and build/ persist between runs, and the
+      # box root filesystem is at ~88%. Keep it flat.
+      - name: Clean workspace
+        if: always() && runner.environment == 'self-hosted'
+        run: |
+          flutter clean || true
+          rm -rf build
+          df -h /
