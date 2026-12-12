@@ -26,7 +26,7 @@ on:
 
 env:
   FLUTTER_VERSION: '3.47.6'
-  TOTAL_SHARDS: 4
+  TOTAL_SHARDS: 8
 
 # A new push to the same PR cancels the previous run. Saves minutes on
 # force-pushes and drops the stale run out of the queue.
@@ -195,21 +195,26 @@ jobs:
         run: flutter test --no-pub
 
   # The expensive part. `flutter test` spends its time compiling each test file
-  # through one serial queue, so the only effective lever is more machines:
-  # each shard compiles ~306 of the 1224 files instead of all of them.
+  # through one serial queue and writing a full kernel (~100-200 MB) per file,
+  # so the effective levers are more machines and less disk I/O:
+  # - 8 shards: each compiles ~153 of the 1224 files instead of all of them.
+  # - TMPDIR=/dev/shm: the per-file kernel lands in RAM, not on the runner SSD.
+  # - --concurrency=2: matches a 2-vCPU runner without oversubscribing it.
+  # - --no-pub: skips the implicit `pub get` (already done a step earlier).
   #
-  # `--concurrency=$(nproc)` overrides the default of half the CPU count.
-  # `--no-pub` skips the implicit `pub get` (already done a step earlier).
+  # Measured on a 48-core box, 61 files / 794 tests: -j1 238 s, -j2 134 s,
+  # -j8 56 s. Per-file compile dominates, so >8 cores buys little without
+  # fewer entrypoints (`hottest` or bundled suites).
   test:
-    name: Test (shard ${{ matrix.shard }} of 4)
+    name: Test (shard ${{ matrix.shard }} of 8)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       # Do not cancel the sibling shards when one fails: one run should show
       # every failing shard.
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -235,8 +240,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          jobs="$(nproc)"
-          echo "Shard ${{ matrix.shard }} of $TOTAL_SHARDS, concurrency=$jobs"
+          # A runner has 2 vCPUs; more suites than that only adds contention.
+          jobs=2
+          # Each test file writes a fresh kernel; /dev/shm keeps it off the
+          # runner's small SSD and cuts the per-file I/O. 1 GB is enough.
+          export TMPDIR=/dev/shm
+          df -h /dev/shm | tail -1
+          echo "Shard ${{ matrix.shard }} of $TOTAL_SHARDS, concurrency=$jobs, TMPDIR=$TMPDIR"
           flutter test \
             --no-pub \
             --concurrency="$jobs" \
