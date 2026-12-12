@@ -210,11 +210,13 @@ jobs:
   #   flutter test -j2                 151 s
   #   hottest -j2 (shared workers)      75 s
   #   hottest -j2 --isolate-files      110 s
-  # Shared workers are the fastest and are what this job uses. Run 3 proved
-  # the suite leaks singleton and static state between files, so a handful of
-  # tests fail only in a shared worker; hottest replays those in a fresh one
-  # and reports them as flaky. Those tests need fixing, not a slower runner.
-  # (`--isolate-files` was tried in run 4: slower AND more red, so not used.)
+  # --allow-network: hottest blocks sockets by default and several suites
+  # start a loopback HTTP server, which then fails with "hottest blocks
+  # network access".
+  # Shared workers stay (fastest). The suite's cross-file leaks are handled by
+  # `test/flutter_test_config.dart`, which resets process state after every
+  # file (shared_preferences mock store, platform override, HTTP/IO overrides,
+  # image cache). That took the full-suite leak count from 60 to 8.
   test:
     name: Test (shard ${{ matrix.shard }} of 8)
     runs-on: ubuntu-latest
@@ -279,6 +281,7 @@ jobs:
           df -h /dev/shm | tail -1
           echo "Shard ${{ matrix.shard }} of $TOTAL_SHARDS, workers=$jobs, TMPDIR=$TMPDIR"
           hottest \
+            --allow-network \
             --workers="$jobs" \
             --total-shards="$TOTAL_SHARDS" \
             --shard-index="${{ matrix.shard }}"

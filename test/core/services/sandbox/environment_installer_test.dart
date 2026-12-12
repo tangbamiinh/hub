@@ -18,6 +18,7 @@ import 'package:Kelivo/core/services/sandbox/rootfs_source.dart';
 import 'package:Kelivo/core/services/sandbox/workspace_channel.dart';
 
 import '../../../support/business_test_harness.dart';
+import '../../../support/process_state.dart';
 
 const _officialBase =
     'https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release';
@@ -662,7 +663,7 @@ void main() {
         );
       }
     },
-    skip: Platform.isWindows,
+    skip: Platform.isWindows || canBypassFilePermissions,
   );
 
   test(
@@ -689,7 +690,7 @@ void main() {
         await unlockDirectory(locked);
       }
     },
-    skip: Platform.isWindows,
+    skip: Platform.isWindows || canBypassFilePermissions,
   );
 
   test(
@@ -730,7 +731,7 @@ void main() {
         await unlockDirectory(previousLocked);
       }
     },
-    skip: Platform.isWindows,
+    skip: Platform.isWindows || canBypassFilePermissions,
   );
 
   for (final backupFailure in [true, false]) {
@@ -794,7 +795,7 @@ void main() {
           );
         }
       },
-      skip: Platform.isWindows,
+      skip: Platform.isWindows || canBypassFilePermissions,
     );
   }
 
@@ -838,7 +839,7 @@ void main() {
     await installer.reset();
     expect(await previous.exists(), isFalse);
     expect(env.state.phase, EnvironmentPhase.notInstalled);
-  }, skip: Platform.isWindows);
+  }, skip: Platform.isWindows || canBypassFilePermissions);
 
   test('unexpected setup errors are not labeled extract_failed', () async {
     workspace.rejectKeepScreenOn = true;
