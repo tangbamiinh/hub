@@ -140,7 +140,14 @@ Contract: the tool result is a JSON **string** stored in the existing tool part 
 `{"status","kind","provider","provider_type","model","job_id","progress","stage",
 "outputs":[{"path","mime","kind","width","height","duration_ms"}],"error"}` — so a
 reopened chat renders exactly what a live one did. Files land in
-`<content dir>/media/<kind>/<conversationId>/`.
+`<content dir>/generations/<kind>/<conversationId>/` (`MediaToolExecutor`); the store
+default is `AppDirectories.getGenerationsDirectory()`.
+
+The `generations` root is the only writer target. `media` remains a **legacy reader
+root**: archives written before the rename still import from it, but nothing writes
+there and `BackupScope` no longer packs it. Generated media ships through
+`BackupCategory.creations`, and a restore relocates files then runs
+`runAssetReferenceMaintenance()` to repoint saved chat links.
 
 Behaviour worth knowing:
 
@@ -176,9 +183,8 @@ test/features/chat/widgets/media_tool_content_test.dart`.
 A live pass is `integration_test/media_e2e_test.dart` (skipped unless
 `--dart-define=MEDIA_BASE_URL/MEDIA_API_KEY` are supplied).
 
-Not covered: iOS/macOS rendering of the media card (no device in this loop), backup of
-files under `media/` (tool results store absolute paths; a restore on another device
-leaves them dangling), and video jobs longer than the 20-minute budget.
+Not covered: iOS/macOS rendering of the media card (no device in this loop) and video
+jobs longer than the 20-minute budget.
 
 ## Moving the app to a new package id (what `dev.minh.kelivo` → `com.tangbamiinh.hub` took)
 
