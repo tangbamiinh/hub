@@ -1,6 +1,9 @@
 # Kelivo — personal fork
 
-Base: upstream `v1.3.7+89` (`e0832d2`). Branch `minh` holds the rebrand.
+Base: upstream `master` at `7ec5edd7` — v1.3.9 plus nine commits. It was merged into
+`minh` on 2026-12-12 as `a790c3ec`, so the whole upstream history is an ancestor of
+`minh`. `pubspec.yaml` reads `1.3.9+92`; the build number stays the fork's own.
+Branch `minh` holds the rebrand.
 
 Remotes: `origin` → `git@github.com:tangbamiinh/kelivo.git` (**private**, default branch `minh`),
 `upstream` → `https://github.com/chevey339/kelivo.git` (fetch only). The clone was originally shallow, so
@@ -56,10 +59,25 @@ Termux PRoot runtime from `dependencies/termux/*.tar.xz` — no network needed.
 
 ## Pulling upstream later
 
+Merge, never rebase or squash. A squash or a rebase rewrites upstream commit SHAs,
+and the next pull then has to replay the whole history.
+
 ```bash
 git fetch https://github.com/chevey339/kelivo.git master
-git rebase FETCH_HEAD     # branch minh
+git switch -c up-merge origin/minh
+git merge FETCH_HEAD            # resolve conflicts, commit
+# gate locally: dart analyze --fatal-infos lib test integration_test tool
+#               flutter test
+git push -u origin up-merge
+gh pr create --base minh --head up-merge
+gh pr checks <n> --watch
+gh pr merge <n> --merge         # merge commit
 ```
+
+Finish every conflict before you commit: `git diff --name-only --diff-filter=U`
+must print nothing. Keep upstream's structure in a conflict, then re-apply the fork
+rules from this file. Expect inherited test failures; check each one against both
+parents before you treat it as yours.
 
 ## Migrating chat history from another app
 
@@ -120,15 +138,18 @@ adb install -r build/app/outputs/flutter-apk/app-release.apk                # ba
 
 ## In-chat media generation (ported from the RikkaHub fork)
 
-One provider-agnostic lane, three local tools. Nothing here uses provider-native
-`image_generation`: the tools are ordinary `LocalToolNames` entries, so per-assistant
-gating, approval, transcript persistence and the tool JSON contract are the ones the
-rest of the app already has.
+One provider-agnostic lane. The tools are ordinary `LocalToolNames` entries, so
+per-assistant gating, approval, transcript persistence and the tool JSON contract are
+the ones the rest of the app already has. Nothing uses provider-native
+`image_generation`.
+
+Since the v1.3.9 merge the lane advertises **`generate_image` and `generate_music`
+only**. `generate_video` is parse-compat, not a live tool.
 
 | Feature | Old app | Here |
 |---|---|---|
-| `generate_image` | RikkaHub `e35d7bc`, `636d779` | `lib/core/services/media/openai_image_provider.dart` (OpenAI-compatible `/images/generations`, `b64_json` or `url`) and `aliyun_image_provider.dart` (DashScope multimodal) |
-| `generate_video` | `3675d90` | `vllmomni_video_provider.dart` (multipart `POST /videos`, `task=t2va`, poll `GET /videos/{id}`, download `/videos/{id}/content`) |
+| `generate_image` | RikkaHub `e35d7bc`, `636d779` | Schema comes from upstream's `GenerateImageTool` (creation stack), including its reference limits. Execution runs through the fork lane: `lib/core/services/media/openai_image_provider.dart` (OpenAI-compatible `/images/generations`, `b64_json` or `url`) and `aliyun_image_provider.dart` (DashScope multimodal) |
+| `generate_video` | `3675d90` | **Not advertised.** Absent from `LocalToolNames.all`; the constant, its definition and its `mediaGeneration` entry stay so results written by older builds still parse. `vllmomni_video_provider.dart` (multipart `POST /videos`, `task=t2va`, poll `GET /videos/{id}`, download `/videos/{id}/content`) remains wired to the lane. Upstream's creation stack owns video, with `adapters/vllm_omni_video.dart` for a self-hosted vLLM-Omni server |
 | MiniMax cloud video | — | `minimax_video_provider.dart` (`POST /video_generation` + `GET /query/video_generation/{id}`); a separate type because cross-calling the two returns `404 {"detail":"Not Found"}` |
 | `generate_music` | `7e40a68`, `4c50b1e` | `yue2_music_provider.dart` (`POST /music` job → `/music/{id}/content?format=mp3`) |
 | Inline card | `0ce01ce`, `0b8f2ff` | `lib/features/chat/widgets/media_tool_content.dart`, wired into `_ChainOfThoughtToolStep` (the live timeline) and `_ToolCallItem` (recovered tool messages) |
