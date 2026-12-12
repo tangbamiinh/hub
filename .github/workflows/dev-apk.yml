@@ -122,10 +122,11 @@ jobs:
         run: |
           set -euo pipefail
           export PATH="$FLUTTER_ROOT/bin:$PATH"
-          NAME="$(sed -n 's/^version:[[:space:]]*\([0-9][^+]*\).*/\1/p' pubspec.yaml | head -1)"
-          flutter build apk --release --target-platform android-arm64 \
-            --build-name "${NAME}-dev" \
-            --build-number "$(( 5000 + ${{ github.run_number }} ))"
+          # No --build-name/--build-number override on purpose: both values are
+          # part of Flutter's build-cache hash, so changing them per run throws
+          # away the cached AOT output and the build takes ~7 min instead of ~1.
+          # A stable versionCode also keeps the APK installable over the last one.
+          flutter build apk --release --target-platform android-arm64
           df -h / | tail -1
 
       - name: Rename and verify signature
