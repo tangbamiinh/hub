@@ -55,6 +55,22 @@ jobs:
           java -version 2>&1 | head -1
           df -h / | tail -1
 
+      # Incremental build state lives outside the workspace, because checkout
+      # wipes untracked files. A cold release build takes ~14 min on this box;
+      # with build/ restored it takes ~30 s.
+      - name: Restore build cache
+        run: |
+          set -euo pipefail
+          CACHE=/home/ghrunner/dev-build-cache
+          mkdir -p "$CACHE"
+          for dir in build .dart_tool; do
+            if [ -d "${CACHE:?}/$dir" ]; then
+              cp -a "${CACHE:?}/$dir" "./$dir"
+              echo "restored $dir"
+            fi
+          done
+          du -sh build .dart_tool 2>/dev/null || true
+
       - name: Dependencies
         run: |
           set -euo pipefail
@@ -121,6 +137,20 @@ jobs:
           "$BUILD_TOOLS/apksigner" verify --print-certs Hub-dev.apk | head -4
           "$BUILD_TOOLS/apksigner" verify Hub-dev.apk
           ls -lh Hub-dev.apk
+
+      - name: Save build cache
+        if: always()
+        run: |
+          set -euo pipefail
+          CACHE=/home/ghrunner/dev-build-cache
+          mkdir -p "$CACHE"
+          for dir in build .dart_tool; do
+            if [ -d "./$dir" ]; then
+              rm -rf "${CACHE:?}/$dir"
+              cp -a "./$dir" "${CACHE:?}/$dir"
+            fi
+          done
+          du -sh "${CACHE:?}" 2>/dev/null || true
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
