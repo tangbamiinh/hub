@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../../core/models/assistant.dart';
 import '../../../core/models/health_data_type.dart';
 import '../../../core/services/browser/browser_tools_service.dart';
+import '../../../core/services/tools/generate_image_tool.dart';
 import 'calculator_service.dart';
 
 typedef TextToSpeechStarter = Future<void> Function(String text);
@@ -18,6 +19,7 @@ typedef MediaToolRunner =
 class LocalToolNames {
   const LocalToolNames._();
 
+  static const String generateImage = GenerateImageTool.name;
   static const String timeInfo = 'get_time_info';
   static const String clipboard = 'clipboard_tool';
   static const String textToSpeech = 'text_to_speech';
@@ -34,11 +36,15 @@ class LocalToolNames {
   static const String remindersQuery = 'reminders_query';
   static const String remindersCreate = 'reminders_create';
   static const String remindersComplete = 'reminders_complete';
-  static const String generateImage = 'generate_image';
+  // Image generation is upstream's GenerateImageTool (creation stack); the
+  // fork's media lane keeps only music. `generateVideo` is retained for parse
+  // compatibility with rows written before the creation stack owned video, but
+  // it is no longer advertised to models.
   static const String generateVideo = 'generate_video';
   static const String generateMusic = 'generate_music';
 
   static const List<String> all = [
+    generateImage,
     timeInfo,
     clipboard,
     textToSpeech,
@@ -55,8 +61,6 @@ class LocalToolNames {
     remindersQuery,
     remindersCreate,
     remindersComplete,
-    generateImage,
-    generateVideo,
     generateMusic,
   ];
 
@@ -67,6 +71,10 @@ class LocalToolNames {
   ];
 
   /// Tools handled by the media lane instead of the ordinary local-tool switch.
+  ///
+  /// `generateVideo` stays listed so results written by builds that still
+  /// offered it keep parsing; only image (upstream's tool) and music are
+  /// advertised now.
   static const List<String> mediaGeneration = [
     generateImage,
     generateVideo,
@@ -463,6 +471,8 @@ class LocalToolsService {
 
   static Map<String, dynamic> definitionFor(String name) {
     switch (name) {
+      case LocalToolNames.generateImage:
+        return GenerateImageTool.definition(allowReferences: true);
       case LocalToolNames.browser:
         return BrowserToolsService.getToolDefinition();
       case LocalToolNames.phoneControl:
@@ -495,8 +505,6 @@ class LocalToolsService {
         return _remindersCreateDefinition();
       case LocalToolNames.remindersComplete:
         return _remindersCompleteDefinition;
-      case LocalToolNames.generateImage:
-        return _generateImageDefinition;
       case LocalToolNames.generateVideo:
         return _generateVideoDefinition;
       case LocalToolNames.generateMusic:
@@ -509,6 +517,8 @@ class LocalToolsService {
   static List<Map<String, dynamic>> buildToolDefinitions({
     required Assistant? assistant,
     required bool supportsTools,
+    int? imageReferenceLimit,
+    int minimumImageReferences = 0,
   }) {
     if (!supportsTools || assistant == null) {
       return const <Map<String, dynamic>>[];
@@ -522,7 +532,17 @@ class LocalToolsService {
     for (final id in LocalToolNames.all) {
       if (!assistant.localToolIds.contains(id)) continue;
       if (!isAvailableOnThisPlatform(id)) continue;
-      if (id == LocalToolNames.healthSummary) {
+      if (id == LocalToolNames.generateImage) {
+        if (imageReferenceLimit != null) {
+          tools.add(
+            GenerateImageTool.definition(
+              allowReferences: imageReferenceLimit > 0,
+              minReferences: minimumImageReferences,
+              maxReferences: imageReferenceLimit,
+            ),
+          );
+        }
+      } else if (id == LocalToolNames.healthSummary) {
         tools.add(
           _healthSummaryDefinition(
             HealthDataTypeIds.intersectAvailable(
@@ -1334,54 +1354,6 @@ class LocalToolsService {
   // (`succeeded` / `running` / `failed`), `kind`, `provider`, `model` and
   // `outputs` (files on disk). The card renders images/video/audio from that
   // same object, so a resumed chat shows exactly what the turn produced.
-
-  static const Map<String, dynamic> _generateImageDefinition = {
-    'type': 'function',
-    'function': {
-      'name': LocalToolNames.generateImage,
-      'description':
-          'Generate one or more images from a text prompt and show them inline in the chat. '
-          'Call this whenever the user asks you to draw, paint, illustrate or create a picture. '
-          'The result is JSON: check `status` before speaking about it. When `status` is not '
-          '`succeeded`, tell the user the real error instead of claiming the image exists. '
-          'Prefer this tool over any provider-native image tool you are also offered.',
-      'parameters': {
-        'type': 'object',
-        'properties': {
-          'prompt': {
-            'type': 'string',
-            'description':
-                'What to draw. Be concrete about subject, composition, style and light. '
-                'Write the prompt in English unless the user asked for text inside the image.',
-          },
-          'aspect_ratio': {
-            'type': 'string',
-            'enum': ['1:1', '16:9', '9:16', '4:3', '3:4', '3:2', '2:3'],
-            'description': 'Canvas shape. Defaults to the provider setting.',
-          },
-          'resolution': {
-            'type': 'string',
-            'description':
-                'Optional explicit pixel size such as 1024x1024. Leave empty to derive it '
-                'from aspect_ratio.',
-          },
-          'count': {
-            'type': 'integer',
-            'minimum': 1,
-            'maximum': 4,
-            'description': 'How many images to generate. Defaults to 1.',
-          },
-          'seed': {'type': 'integer', 'description': 'Optional seed.'},
-          'provider_id': {
-            'type': 'string',
-            'description':
-                'Optional configured provider id. Leave empty to use the default.',
-          },
-        },
-        'required': ['prompt'],
-      },
-    },
-  };
 
   static const Map<String, dynamic> _generateVideoDefinition = {
     'type': 'function',

@@ -135,8 +135,19 @@ void main() {
               reason: 'The inline code preference must not restyle <kbd>.',
             );
             if (enabled) {
+              expect(capsule(code).style.fontSize, 13);
               expect(updated.inlineCode.text.height, 1.4);
-              expect(updated.inlineCode.borderColor.a, greaterThan(0));
+              expect(updated.inlineCode.alignToLineMiddle, isTrue);
+              expect(
+                capsule(code).padding,
+                const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+              );
+              expect(
+                capsule(code).borderColor,
+                Theme.of(
+                  tester.element(view),
+                ).colorScheme.outlineVariant.withValues(alpha: .22),
+              );
               expect(
                 capsule(code).backgroundColor,
                 dark ? Colors.white12 : const Color(0x66F1F3F5),
@@ -371,6 +382,14 @@ void main() {
     );
     expect(normalizeMathTex(r'{a,b}'), r'\{a,b\}');
     expect(normalizeMathTex(r'\frac{a,b}{c}'), r'\frac{a,b}{c}');
+    expect(
+      normalizeMathTex(r'\fcolorbox{#a1b}{#abcdef}{#}'),
+      r'\fcolorbox{#a1b}{#abcdef}{\#}',
+    );
+    expect(
+      normalizeMathTex(r'\textcolor{#12345}{x} #abc \{#123\}'),
+      r'\textcolor{\#12345}{x} \#abc \{\#123\}',
+    );
     expect(normalizeMathTex(r'\|x\|'), r'\lVert x \rVert');
   });
   test('image providers support local files with spaces and data URLs', () {

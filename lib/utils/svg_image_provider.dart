@@ -119,7 +119,14 @@ const _svgAttributes = {
 
 /// A bounded native SVG subset: no scripts, animation, foreign content or
 /// external resources. Local fragment references retain gradients and clipping.
-String sanitizeSvgImage(String source) {
+String sanitizeSvgImage(String source, {bool requireSupportedContent = false}) {
+  bool supported(bool allowed) {
+    if (!allowed && requireSupportedContent) {
+      throw const FormatException('SVG contains unsupported content');
+    }
+    return allowed;
+  }
+
   if (source.length > _maxSvgBytes) {
     throw const FormatException('SVG too large');
   }
@@ -163,9 +170,15 @@ String sanitizeSvgImage(String source) {
     final element = pending.removeLast();
     for (final child in element.children.toList()) {
       if (child is XmlElement) {
-        if (!_svgElements.contains(child.name.local) ||
-            (child.namespaceUri != null &&
-                child.namespaceUri != 'http://www.w3.org/2000/svg')) {
+        if (child.name.local == 'metadata') {
+          element.children.remove(child);
+          continue;
+        }
+        if (!supported(
+          _svgElements.contains(child.name.local) &&
+              (child.namespaceUri == null ||
+                  child.namespaceUri == 'http://www.w3.org/2000/svg'),
+        )) {
           element.children.remove(child);
         } else {
           pending.add(child);
@@ -174,13 +187,26 @@ String sanitizeSvgImage(String source) {
         element.children.remove(child);
       }
     }
-    element.attributes.removeWhere(
-      (attribute) =>
-          attribute.name.prefix != 'xmlns' &&
-          attribute.name.qualified != 'xmlns' &&
-          (!_svgAttributes.contains(attribute.name.local) ||
-              !safeValue(attribute.name.local, attribute.value)),
-    );
+    element.attributes.removeWhere((attribute) {
+      final name = attribute.name;
+      if (name.prefix == 'xmlns' || name.qualified == 'xmlns') return false;
+      // Exporters commonly include SVG version and accessibility metadata.
+      // Dropping these from a raster copy does not discard painted content.
+      if (const {
+            'version',
+            'role',
+            'tabindex',
+            'focusable',
+          }.contains(name.qualified) ||
+          name.qualified.startsWith('aria-') ||
+          name.qualified.startsWith('data-')) {
+        return true;
+      }
+      return !supported(
+        _svgAttributes.contains(name.local) &&
+            safeValue(name.local, attribute.value),
+      );
+    });
     final style = element.getAttribute('style');
     if (style != null) {
       element.setAttribute(
@@ -188,13 +214,16 @@ String sanitizeSvgImage(String source) {
         style
             .split(';')
             .where((rule) {
+              if (rule.trim().isEmpty) return false;
               final colon = rule.indexOf(':');
-              return colon > 0 &&
-                  _svgAttributes.contains(rule.substring(0, colon).trim()) &&
-                  safeValue(
-                    rule.substring(0, colon).trim(),
-                    rule.substring(colon + 1),
-                  );
+              return supported(
+                colon > 0 &&
+                    _svgAttributes.contains(rule.substring(0, colon).trim()) &&
+                    safeValue(
+                      rule.substring(0, colon).trim(),
+                      rule.substring(colon + 1),
+                    ),
+              );
             })
             .join(';'),
       );
@@ -203,6 +232,9 @@ String sanitizeSvgImage(String source) {
   root.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   return root.toXmlString();
 }
+
+String _requireSupportedSvg(String source) =>
+    sanitizeSvgImage(source, requireSupportedContent: true);
 
 /// Uses Flutter's image cache and decode sizing for Markdown, the image viewer
 /// and screenshot export. Raster output also works with the existing save/copy UI.
@@ -284,48 +316,70 @@ class SvgImageProvider extends ImageProvider<SvgImageProvider> {
     }
   }
 
-  Future<Uint8List> pngBytes() async {
-    final safe = await compute(sanitizeSvgImage, utf8.decode(await _read()));
+  /// Loads the bounded, sanitized vector. The caller owns the returned picture.
+  Future<PictureInfo> loadPicture({
+    bool requireSupportedContent = false,
+  }) async {
+    final safe = await compute(
+      requireSupportedContent ? _requireSupportedSvg : sanitizeSvgImage,
+      utf8.decode(await _read()),
+    );
     final picture = await vg.loadPicture(
       SvgStringLoader(safe, theme: SvgTheme(currentColor: currentColor)),
       null,
     );
+    if (!picture.size.width.isFinite ||
+        !picture.size.height.isFinite ||
+        picture.size.isEmpty) {
+      picture.picture.dispose();
+      throw const FormatException('Invalid SVG dimensions');
+    }
+    return picture;
+  }
+
+  Future<Uint8List> pngBytes({
+    double scale = 2,
+    bool requireSupportedContent = false,
+  }) async {
+    final picture = await loadPicture(
+      requireSupportedContent: requireSupportedContent,
+    );
     try {
-      if (!picture.size.width.isFinite ||
-          !picture.size.height.isFinite ||
-          picture.size.isEmpty) {
-        throw const FormatException('Invalid SVG dimensions');
-      }
-      final size = clampDecodedPixelSize(
-        width: picture.size.width * 2,
-        height: picture.size.height * 2,
-        maxEdge: 4096,
-        maxPixels: 4 * 1024 * 1024,
-      );
-      final recorder = ui.PictureRecorder();
-      final canvas = Canvas(recorder)
-        ..scale(
-          size.width / picture.size.width,
-          size.height / picture.size.height,
-        );
-      canvas.drawPicture(picture.picture);
-      final scaled = recorder.endRecording();
-      try {
-        final image = await scaled.toImage(size.width, size.height);
-        try {
-          final data = await image.toByteData(format: ui.ImageByteFormat.png);
-          return data!.buffer.asUint8List(
-            data.offsetInBytes,
-            data.lengthInBytes,
-          );
-        } finally {
-          image.dispose();
-        }
-      } finally {
-        scaled.dispose();
-      }
+      return await picturePng(picture, scale: scale);
     } finally {
       picture.picture.dispose();
+    }
+  }
+
+  static Future<Uint8List> picturePng(
+    PictureInfo picture, {
+    int maxEdge = 4096,
+    double scale = 1,
+  }) async {
+    final size = clampDecodedPixelSize(
+      width: picture.size.width * scale,
+      height: picture.size.height * scale,
+      maxEdge: maxEdge,
+      maxPixels: 4 * 1024 * 1024,
+    );
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)
+      ..scale(
+        size.width / picture.size.width,
+        size.height / picture.size.height,
+      );
+    canvas.drawPicture(picture.picture);
+    final scaled = recorder.endRecording();
+    try {
+      final image = await scaled.toImage(size.width, size.height);
+      try {
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        return data!.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      } finally {
+        image.dispose();
+      }
+    } finally {
+      scaled.dispose();
     }
   }
 

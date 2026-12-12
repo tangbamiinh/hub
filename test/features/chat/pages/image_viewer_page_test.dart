@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:Kelivo/features/chat/pages/image_viewer_page.dart';
+import 'package:Kelivo/utils/clipboard_image_data.dart';
 import 'package:Kelivo/utils/safe_resize_image.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
 import 'package:Kelivo/shared/widgets/snackbar.dart';
@@ -139,6 +140,7 @@ Widget _viewerApp({
 Widget _viewerRouteApp({
   required List<String> images,
   int initialIndex = 0,
+  bool dismissOnTap = false,
   Map<String, ImageProvider> imageProviders = const <String, ImageProvider>{},
   Size size = _mobileSize,
 }) {
@@ -158,6 +160,7 @@ Widget _viewerRouteApp({
                   MaterialPageRoute<void>(
                     builder: (_) => ImageViewerPage(
                       images: images,
+                      dismissOnTap: dismissOnTap,
                       initialIndex: initialIndex,
                       imageProviders: imageProviders,
                     ),
@@ -177,6 +180,7 @@ Future<void> _pumpViewerRoute(
   WidgetTester tester, {
   required List<String> images,
   int initialIndex = 0,
+  bool dismissOnTap = false,
   Map<String, ImageProvider> imageProviders = const <String, ImageProvider>{},
   Size size = _mobileSize,
 }) async {
@@ -184,6 +188,7 @@ Future<void> _pumpViewerRoute(
     _viewerRouteApp(
       images: images,
       initialIndex: initialIndex,
+      dismissOnTap: dismissOnTap,
       imageProviders: imageProviders,
       size: size,
     ),
@@ -202,6 +207,20 @@ class _ViewerSavePathProvider extends PathProviderPlatform {
 }
 
 void main() {
+  testWidgets('generated chat attachment preview closes with a single tap', (
+    tester,
+  ) async {
+    await _pumpViewerRoute(
+      tester,
+      images: [_widePngDataUrl],
+      dismissOnTap: true,
+    );
+    final viewer = find.byType(InteractiveViewer);
+    await tester.tapAt(tester.getCenter(viewer));
+    await tester.pumpAndSettle();
+    expect(viewer, findsNothing);
+  });
+
   group('saving original images to the gallery', () {
     late Directory temporaryDirectory;
     late PathProviderPlatform previousPaths;

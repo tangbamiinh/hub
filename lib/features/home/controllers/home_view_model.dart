@@ -1,3 +1,4 @@
+import '../../../core/models/usage_event.dart';
 import '../../../core/models/native_compaction.dart';
 import '../../../core/models/provider_oauth.dart';
 import '../../../core/models/carried_original.dart';
@@ -52,30 +53,25 @@ class BatchDeleteGroupPlan {
     required this.groupId,
     required this.versionsBefore,
     required this.deletedMessageIds,
-    required this.nextVersionSelection,
   });
 
   final String groupId;
   final List<ChatMessage> versionsBefore;
   final Set<String> deletedMessageIds;
-  final int? nextVersionSelection;
 }
 
 class BatchDeletePlan {
   const BatchDeletePlan({
     required this.groups,
-    required this.nextVersionSelections,
     required this.clearedVersionSelectionGroupIds,
   });
 
   static const empty = BatchDeletePlan(
     groups: <String, BatchDeleteGroupPlan>{},
-    nextVersionSelections: <String, int>{},
     clearedVersionSelectionGroupIds: <String>{},
   );
 
   final Map<String, BatchDeleteGroupPlan> groups;
-  final Map<String, int> nextVersionSelections;
   final Set<String> clearedVersionSelectionGroupIds;
 
   bool get isEmpty => groups.isEmpty;
@@ -159,6 +155,9 @@ class HomeViewModel extends ChangeNotifier {
     _chatService.contextCompression.estimateCandidate =
         _estimateCompressedContext;
     _chatService.contextCompression.addListener(_onCompressionChanged);
+    _removedImageSubscription = _chatService.removedImageRevisions.listen(
+      _refreshRemovedImage,
+    );
     _chatService.contextCompression.onContextChangeFinished = (id, applied) {
       if (!applied && _queuedInputs.containsKey(id)) {
         if (_pausedQueuedInputs.add(id)) {
@@ -292,8 +291,50 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  late final StreamSubscription<Set<String>> _removedImageSubscription;
+  bool _disposed = false;
+
+  Future<void> _refreshRemovedImage(Set<String> changed) async {
+    final visible = {
+      for (final message in _chatController.messages)
+        if (changed.contains(message.id)) message.id: message,
+    };
+    if (visible.isEmpty) return;
+    try {
+      final loaded = await _chatService.loadMessagesByIds(
+        visible.keys.toList(),
+      );
+      if (_disposed) return;
+      final updated = {for (final message in loaded) message.id: message};
+      var replaced = false;
+      for (final (index, old) in _chatController.messages.indexed) {
+        final next = updated[old.id];
+        if (next == null || !identical(visible[old.id], old)) continue;
+        _chatController.messages[index] = next;
+        if (next.role == 'assistant') {
+          _streamController.restoreToolParts(
+            next.id,
+            (_) => _chatService.getToolEventsForMessage(next),
+          );
+        }
+        replaced = true;
+      }
+      if (replaced) {
+        _chatController.invalidateCache();
+        notifyListeners();
+      }
+    } catch (error) {
+      FlutterLogger.log(
+        'Could not refresh deleted image: ${error.runtimeType}',
+        tag: 'StorageAttachments',
+      );
+    }
+  }
+
   @override
   void dispose() {
+    _disposed = true;
+    _removedImageSubscription.cancel();
     _chatService.contextCompression.removeListener(_onCompressionChanged);
     _chatService.contextCompression.isConversationBusy = null;
     _chatService.contextCompression.isInputPaused = null;
@@ -411,8 +452,15 @@ class HomeViewModel extends ChangeNotifier {
   void _onContentUpdated(String messageId, String content, int totalTokens) {
     final index = messages.indexWhere((m) => m.id == messageId);
     if (index != -1) {
+      final message = messages[index];
+      final sameText =
+          message.parts.whereType<TextPart>().singleOrNull?.text == content;
+      if (sameText && message.totalTokens == totalTokens) return;
       _chatController.replaceMessageSnapshot(
-        messages[index].copyWith(content: content, totalTokens: totalTokens),
+        message.copyWith(
+          content: sameText ? null : content,
+          totalTokens: totalTokens,
+        ),
       );
       // NOTE: Do NOT call notifyListeners() here!
       // Streaming content updates are now handled by StreamingContentNotifier
@@ -439,10 +487,16 @@ class HomeViewModel extends ChangeNotifier {
     onError?.call(error);
   }
 
-  void _onMaybeGenerateTitle(String conversationId) {
+  final _pendingAutoTitles = <String>{};
+
+  void _onMaybeGenerateTitle(String conversationId, {String? firstUserText}) {
+    if (!_pendingAutoTitles.add(conversationId)) return;
     _runBackgroundTask(
       BackgroundTaskKind.title,
-      _maybeGenerateTitleFor(conversationId),
+      _maybeGenerateTitleFor(
+        conversationId,
+        firstUserText: firstUserText,
+      ).whenComplete(() => _pendingAutoTitles.remove(conversationId)),
     );
   }
 
@@ -694,7 +748,6 @@ class HomeViewModel extends ChangeNotifier {
       quotes: input.quotes,
       imagePaths: List<String>.of(input.imagePaths),
       documents: List<DocumentAttachment>.of(input.documents),
-      allowImagesApiRouting: input.allowImagesApiRouting,
       uiContext: input.uiContext,
       draftSubmission: input.draftSubmission,
     );
@@ -746,7 +799,6 @@ class HomeViewModel extends ChangeNotifier {
   Future<bool> regenerateAtMessage(
     ChatMessage message, {
     bool assistantAsNewReply = false,
-    bool allowImagesApiRouting = true,
     bool omitImages = false,
     String? expectedContextState,
   }) async {
@@ -773,7 +825,6 @@ class HomeViewModel extends ChangeNotifier {
       conversation: conversation,
       assistantOverride: assistant,
       assistantAsNewReply: assistantAsNewReply,
-      allowImagesApiRouting: allowImagesApiRouting,
     );
 
     if (!result.success) {
@@ -791,9 +842,8 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   Future<bool> continueAssistantMessageAfterToolAnswer(
-    ChatMessage message, {
-    bool allowImagesApiRouting = true,
-  }) async {
+    ChatMessage message,
+  ) async {
     final conversation = currentConversation;
     if (conversation == null) {
       return false;
@@ -805,7 +855,6 @@ class HomeViewModel extends ChangeNotifier {
     final result = await _chatActions.continueAssistantMessageAfterToolAnswer(
       message: message,
       conversation: conversation,
-      allowImagesApiRouting: allowImagesApiRouting,
     );
 
     if (!result.success) {
@@ -835,43 +884,9 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   @visibleForTesting
-  static int? computeNextVersionSelection({
-    required List<ChatMessage> versionsBefore,
-    required Set<String> deletedMessageIds,
-    required int? oldSelection,
-  }) {
-    final sorted = List<ChatMessage>.of(versionsBefore)
-      ..sort((a, b) => a.version.compareTo(b.version));
-    if (sorted.isEmpty) return null;
-
-    final remainingVersions =
-        sorted
-            .where((message) => !deletedMessageIds.contains(message.id))
-            .map((message) => message.version)
-            .toSet()
-            .toList()
-          ..sort();
-    if (remainingVersions.isEmpty) return null;
-
-    final newSelection = oldSelection ?? sorted.last.version;
-    final selectedVersionWasDeleted = sorted.any(
-      (message) =>
-          deletedMessageIds.contains(message.id) &&
-          message.version == newSelection,
-    );
-    if (!selectedVersionWasDeleted) return newSelection;
-
-    for (final version in remainingVersions.reversed) {
-      if (version < newSelection) return version;
-    }
-    return remainingVersions.first;
-  }
-
-  @visibleForTesting
   static BatchDeletePlan buildBatchDeletePlan({
     required List<ChatMessage> messages,
     required Set<String> selectedMessageIds,
-    required Map<String, int> versionSelections,
     bool deleteAllVersions = false,
   }) {
     if (selectedMessageIds.isEmpty || messages.isEmpty) {
@@ -894,7 +909,6 @@ class HomeViewModel extends ChangeNotifier {
     if (deletedByGroup.isEmpty) return BatchDeletePlan.empty;
 
     final groups = <String, BatchDeleteGroupPlan>{};
-    final nextVersionSelections = <String, int>{};
     final clearedVersionSelectionGroupIds = <String>{};
 
     for (final entry in deletedByGroup.entries) {
@@ -905,77 +919,45 @@ class HomeViewModel extends ChangeNotifier {
       final deletedMessageIds = deleteAllVersions
           ? versionsBefore.map((message) => message.id).toSet()
           : Set<String>.of(entry.value);
-      final oldSelection =
-          versionSelections[groupId] ??
-          (versionsBefore.isNotEmpty ? versionsBefore.last.version : 0);
-      final nextVersionSelection = computeNextVersionSelection(
-        versionsBefore: versionsBefore,
-        deletedMessageIds: deletedMessageIds,
-        oldSelection: oldSelection,
-      );
-
       groups[groupId] = BatchDeleteGroupPlan(
         groupId: groupId,
         versionsBefore: versionsBefore,
         deletedMessageIds: deletedMessageIds,
-        nextVersionSelection: nextVersionSelection,
       );
 
-      if (nextVersionSelection == null) {
+      if (deletedMessageIds.length == versionsBefore.length) {
         clearedVersionSelectionGroupIds.add(groupId);
-      } else {
-        nextVersionSelections[groupId] = nextVersionSelection;
       }
     }
 
     return BatchDeletePlan(
       groups: groups,
-      nextVersionSelections: nextVersionSelections,
       clearedVersionSelectionGroupIds: clearedVersionSelectionGroupIds,
     );
   }
 
-  Future<void> deleteMessages({
+  Future<BatchDeletePlan> planMessageDeletion({
+    required String conversationId,
     required Set<String> messageIds,
-    bool deleteAllVersions = false,
-    String? expectedContextState,
+    required bool deleteAllVersions,
   }) async {
-    if (messageIds.isEmpty) return;
-
-    // Only the selected groups matter for the plan; resolve their group ids
-    // from the selected revisions, then load just those groups' versions.
-    final selected = await _chatService.loadMessagesByIds(
-      messageIds.toList(growable: false),
-    );
-    if (selected.isEmpty) return;
-    // The confirmation dialog and the projection loads run before this, so
-    // the user may have switched conversations since selecting. The loaded
-    // revisions know which conversation they belong to; deleting against the
-    // current one would silently no-op.
-    final conversationId = selected.first.conversationId;
-    bool isCurrentConversation() => currentConversation?.id == conversationId;
-    final groupIds = selected
-        .map((message) => message.groupId ?? message.id)
-        .toSet();
-    final scopedMessages = await _chatService.loadMessagesForGroups(
+    final versions = await _chatService.loadVersionHeadersForRevisions(
       conversationId,
-      groupIds,
+      messageIds,
     );
-    Map<String, int> selections = const <String, int>{};
-    if (isCurrentConversation()) {
-      selections = _chatController.versionSelections;
-    } else {
-      try {
-        selections = _chatService.getVersionSelections(conversationId);
-      } catch (_) {}
-    }
-    final plan = buildBatchDeletePlan(
-      messages: scopedMessages,
+    return buildBatchDeletePlan(
+      messages: versions,
       selectedMessageIds: messageIds,
-      versionSelections: selections,
       deleteAllVersions: deleteAllVersions,
     );
-    if (plan.isEmpty) return;
+  }
+
+  Future<Set<String>> deleteMessages({
+    required String conversationId,
+    required BatchDeletePlan plan,
+    String? expectedContextState,
+  }) async {
+    if (plan.isEmpty) return const {};
 
     // Deleting the row an active generation checkpoints into would make the
     // next streaming write hit a foreign key on deleted messages; stop the
@@ -994,38 +976,34 @@ class HomeViewModel extends ChangeNotifier {
       expectedContextState: expectedContextState,
       conversationId: conversationId,
       messageIds: plan.deletedMessageIds,
-      versionSelectionChanges: {
-        for (final groupId in plan.clearedVersionSelectionGroupIds)
-          groupId: null,
-        ...plan.nextVersionSelections,
+      expectedGroupRevisionIds: {
+        for (final group in plan.groups.values)
+          for (final version in group.versionsBefore) version.id,
       },
+      versionSelectionChanges: null,
     );
+    if (deletedMessageIds.isEmpty) return deletedMessageIds;
     for (final id in deletedMessageIds) {
       _streamController.clearMessageState(id);
     }
-    if (isCurrentConversation()) {
-      _chatController.loadVersionSelections();
+    if (currentConversation?.id == conversationId) {
       _chatController.updateCurrentConversation(
         _chatService.getConversation(conversationId),
       );
-
-      // scopedMessages holds every pre-deletion version of every affected
-      // group, so the per-group survivors are complete.
-      final survivingVersionsByGroup = <String, List<ChatMessage>>{};
-      for (final message in scopedMessages) {
-        final groupId = message.groupId ?? message.id;
-        final survivors = survivingVersionsByGroup.putIfAbsent(
-          groupId,
-          () => <ChatMessage>[],
-        );
-        if (!deletedMessageIds.contains(message.id)) survivors.add(message);
-      }
+      _chatController.loadVersionSelections();
       await _chatController.refreshTimelineAfterMutation(
         removedRevisionIds: deletedMessageIds,
-        survivingVersionsByGroup: survivingVersionsByGroup,
+        survivingVersionsByGroup: {
+          for (final group in plan.groups.values)
+            group.groupId: [
+              for (final version in group.versionsBefore)
+                if (!deletedMessageIds.contains(version.id)) version,
+            ],
+        },
       );
     }
     notifyListeners();
+    return deletedMessageIds;
   }
 
   /// Applies the exact revisions confirmed for one message group.
@@ -1039,9 +1017,6 @@ class HomeViewModel extends ChangeNotifier {
     final conversationId = message.conversationId;
     bool isCurrentConversation() => currentConversation?.id == conversationId;
     final keepingCurrent = !deletedMessageIds.contains(message.id);
-    final selections = isCurrentConversation()
-        ? versionSelections
-        : _chatService.getVersionSelections(conversationId);
     final streamingId = _chatActions.activeStreamingMessageId(conversationId);
     if (streamingId != null && deletedMessageIds.contains(streamingId)) {
       if (keepingCurrent &&
@@ -1061,14 +1036,7 @@ class HomeViewModel extends ChangeNotifier {
     final removedIds = await _chatService.deleteMessages(
       conversationId: conversationId,
       messageIds: deletedMessageIds,
-      versionSelectionChanges: {
-        if (!keepingCurrent)
-          gid: computeNextVersionSelection(
-            versionsBefore: versionsBefore,
-            deletedMessageIds: deletedMessageIds,
-            oldSelection: selections[gid],
-          ),
-      },
+      versionSelectionChanges: keepingCurrent ? const {} : null,
       retainedMessageId: keepingCurrent ? message.id : null,
       expectedContextState: expectedContextState,
     );
@@ -1185,6 +1153,9 @@ class HomeViewModel extends ChangeNotifier {
 
   void _commitConversationSwitch(PreparedConversationSwitch prepared) {
     final id = prepared.conversation.id;
+    // Capture the outgoing reply while its window is still installed. The
+    // target is ready to show even if the checkpoint writer is busy.
+    _chatActions.saveProgressOnNavigation(currentConversation);
     _chatService.setCurrentConversation(id);
     _syncContextUsageConversation(id);
     _chatController.commitConversationWindow(
@@ -1225,7 +1196,10 @@ class HomeViewModel extends ChangeNotifier {
 
   /// Returns this request's new or reused entry even if navigation changes
   /// while its preset messages are being persisted.
-  Future<Conversation?> createNewConversation({String? assistantId}) async {
+  Future<Conversation?> createNewConversation({
+    String? assistantId,
+    bool fresh = false,
+  }) async {
     // Flush current conversation progress before creating new
     await _chatActions.flushConversationProgress(currentConversation);
     if (!_contextProvider.mounted) return null;
@@ -1247,11 +1221,19 @@ class HomeViewModel extends ChangeNotifier {
     final existingEntryId = _chatService.composerDrafts
         ?.newEntry(targetAssistantId)
         ?.id;
-    final conversation = await _chatService.createDraftConversation(
-      title: getTitleForLocale(_contextProvider),
-      assistantId: targetAssistantId,
-      reuseNewEntry: true,
-    );
+    final title = getTitleForLocale(_contextProvider);
+    // A safe launch owns a new history entry, so both its draft and the
+    // assistant's previous unsent draft remain reachable.
+    final conversation = fresh
+        ? await _chatService.createConversation(
+            title: title,
+            assistantId: targetAssistantId,
+          )
+        : await _chatService.createDraftConversation(
+            title: title,
+            assistantId: targetAssistantId,
+            reuseNewEntry: true,
+          );
 
     final restoringEntry = existingEntryId == conversation.id;
     if (restoringEntry) {
@@ -1267,7 +1249,7 @@ class HomeViewModel extends ChangeNotifier {
     );
     notifyListeners();
 
-    if (restoringEntry) return conversation;
+    if (restoringEntry || fresh) return conversation;
 
     // Inject assistant preset messages into new conversation (ordered)
     try {
@@ -1416,7 +1398,7 @@ class HomeViewModel extends ChangeNotifier {
       await _chatService.contextCompression.start(conversationId, request);
       return null;
     } catch (error) {
-      return error.toString();
+      return compressionErrorText(error);
     }
   }
 
@@ -1431,6 +1413,7 @@ class HomeViewModel extends ChangeNotifier {
     Future<bool> Function(ContextOperation)? acceptCandidate,
     CompressionConfig? configOverride,
     int? carryBudgetTokens,
+    int? summaryTokenBudget,
     stream_ctrl.GenerationContext? activeGeneration,
   }) async {
     final conversation = _chatService.getConversation(conversationId);
@@ -1441,11 +1424,13 @@ class HomeViewModel extends ChangeNotifier {
       _contextProvider,
     )!.selectionQuoteMarker;
     // A running turn keeps its assistant and chat model across tool calls.
+    final assistants = _contextProvider.read<AssistantProvider>();
     final Assistant? assistant = activeGeneration == null
-        ? _contextProvider
-              .read<AssistantProvider>()
-              .resolveConversationAssistant(conversation.assistantId)
+        ? assistants.resolveConversationAssistant(conversation.assistantId)
         : activeGeneration.assistant;
+    bool canUseUserProfile() =>
+        assistant != null &&
+        (assistants.getById(assistant.id)?.canUseUserProfile ?? false);
     final chatModel = activeGeneration == null
         ? _messageGenerationService.getModelConfig(
             settings,
@@ -1458,9 +1443,11 @@ class HomeViewModel extends ChangeNotifier {
           );
     final preferences =
         configOverride ??
-        await _chatService.compressionConfig(
+        (await _chatService.compressionConfig(
           conversationId,
           settings.compressionDefaults,
+        )).withOverrides(
+          CompressionConfig.conversationValues(options.settingsOverrides),
         );
     if (options.native) {
       final provider = chatModel.providerKey;
@@ -1499,6 +1486,7 @@ class HomeViewModel extends ChangeNotifier {
             imageContext: prepared.imageContext,
           );
         },
+        canUseUserProfile: canUseUserProfile,
         automatic: automatic,
         ownsContinuation: ownsContinuation,
         acceptCandidate: acceptCandidate,
@@ -1565,9 +1553,32 @@ class HomeViewModel extends ChangeNotifier {
     final referenceTime = DateTime.now();
 
     final spec = ModelSpecResolver.instance.spec(config, modelId);
+    CompressionGenerate generate(ReasoningRequest choice) =>
+        (prompt, requestId, maxTokens, onUsage) =>
+            ChatApiService.generateMessage(
+              attribution: UsageAttribution(
+                UsagePurpose.compression,
+                conversationId: conversationId,
+                assistantId: assistant?.id,
+              ),
+              conversationId: conversationId,
+              requestId: requestId,
+              config: config,
+              modelId: modelId,
+              reasoning: choice,
+              textOnly: true,
+              maxTokens: maxTokens,
+              retryOverride: const AutoRetryOptions.defaults(),
+              requestTimeout: preferences.requestTimeout,
+              onUsage: (update) => onUsage(update.usage),
+              messages: [
+                {'role': 'user', 'content': prompt},
+              ],
+            );
     return CompressionRequest(
       options: options,
       carryBudgetTokens: carryBudgetTokens,
+      canUseUserProfile: canUseUserProfile,
       carryProviderKind: chatModel.providerKey == null
           ? ProviderKind.openai
           : ProviderConfig.classify(
@@ -1604,39 +1615,44 @@ class HomeViewModel extends ChangeNotifier {
                   messages: selection.input,
                   includeInstructionInjections:
                       preferences.includeInstructionInjections,
+                  summaryInWorldBookScan: preferences.summaryInWorldBookScan,
                 ),
-      generate: (prompt, requestId, maxTokens, onUsage) =>
-          ChatApiService.generateMessage(
-            conversationId: conversationId,
-            requestId: requestId,
-            config: config,
-            modelId: modelId,
-            reasoning: reasoning,
-            textOnly: true,
-            maxTokens: maxTokens,
-            retryOverride: const AutoRetryOptions.defaults(),
-            requestTimeout: preferences.requestTimeout,
-            onUsage: (update) => onUsage(update.usage),
-            messages: [
-              {'role': 'user', 'content': prompt},
-            ],
-          ),
+      generate: generate(reasoning),
+      generateWithoutThinking:
+          reasoning == ReasoningRequest.off || !spec.reasoning.canDisable
+          ? null
+          : generate(ReasoningRequest.off),
+      onWindowReported: (value) =>
+          settings.rememberContextWindow(provider, config, modelId, value),
+      modelRoute: config.contextWindowRoute(modelId),
+      summaryTokenBudget: summaryTokenBudget,
+      confirmMultipleRequests: automatic && preferences.confirmMultipleRequests,
     );
   }
 
-  Future<void> compressAndRetryContext(
+  Future<bool> compressAndRetryContext(
     ChatMessage failed, {
     required List<MessagePart> originalParts,
   }) async {
     final id = failed.conversationId;
+    final service = _chatService.contextCompression;
+    final notice = service.noticeFor(id);
+    void clearOriginalNotice() {
+      if (notice?.failedMessage?.id == failed.id &&
+          identical(service.noticeFor(id), notice)) {
+        service.clearNotice(id);
+      }
+    }
+
     try {
       if (_isConversationBusy(id) || currentConversation?.id != id) {
         throw StateError('context_changed');
       }
       final snapshot = await _chatService.loadContextSnapshot(id);
-      if (!_contextProvider.mounted) return;
+      if (!_contextProvider.mounted) return false;
       if (snapshot.messages.lastOrNull?.id != failed.id ||
           !listEquals(snapshot.messages.last.parts, failed.parts)) {
+        clearOriginalNotice();
         throw StateError('context_changed');
       }
       final user = snapshot.messages.where(isCompressionUserMessage).lastOrNull;
@@ -1660,7 +1676,7 @@ class HomeViewModel extends ChangeNotifier {
           _chatService.contextCompression.refreshInputStatus();
         }
         onError?.call(task.error ?? 'compression_incomplete');
-        return;
+        return false;
       }
       final current = await _chatService.loadContextSnapshot(id);
       if (current.messages.lastOrNull?.id != failed.id ||
@@ -1668,18 +1684,21 @@ class HomeViewModel extends ChangeNotifier {
           currentConversation?.id != id) {
         throw StateError('context_changed');
       }
-      // The error bubble is presentation, not assistant output. Restore the
-      // captured protocol parts before resuming the same response.
-      await _chatService.updateMessage(failed.id, parts: originalParts);
+      // Keep the rejected message retryable until its continuation owns the write.
       final result = await _chatActions.continueAssistantMessageAfterToolAnswer(
-        message: current.messages.last.copyWith(parts: originalParts),
+        message: current.messages.last,
         conversation: _chatService.getConversation(id)!,
+        overflowParts: originalParts,
       );
       if (!result.success) {
         onError?.call(result.errorMessage ?? 'context_changed');
+      } else {
+        clearOriginalNotice();
       }
+      return result.success;
     } catch (error) {
       onError?.call(error.toString());
+      return false;
     }
   }
 
@@ -1702,6 +1721,7 @@ class HomeViewModel extends ChangeNotifier {
     final messages = await _chatService.messagesForCompression(
       selection.input,
       includeAttachmentsAndTools: options.includeAttachmentsAndTools,
+      includeUserProfile: request.canUseUserProfile?.call() ?? true,
       quoteMarker: request.quoteMarker,
     );
     final background = await request.loadReference?.call(selection) ?? '';
@@ -1845,12 +1865,14 @@ class HomeViewModel extends ChangeNotifier {
   Future<void> _maybeGenerateTitleFor(
     String conversationId, {
     bool force = false,
+    String? firstUserText,
   }) async {
     final convo = _chatService.getConversation(conversationId);
     if (convo == null) return;
+    final originalTitle = convo.title;
     if (!force &&
-        convo.title.isNotEmpty &&
-        convo.title != getTitleForLocale(_contextProvider)) {
+        originalTitle.isNotEmpty &&
+        originalTitle != getTitleForLocale(_contextProvider)) {
       return;
     }
 
@@ -1875,9 +1897,10 @@ class HomeViewModel extends ChangeNotifier {
     final reasoning = settings.titleGenerationReasoningFor(assistant);
     final locale = Localizations.localeOf(_contextProvider).toLanguageTag();
 
-    // Build content from messages (shared with the side drawer title path;
-    // both cache and paging paths collect the same ~3000-char tail window)
-    final content = await _chatService.generateTitleSource(convo.id);
+    final content = await _chatService.generateTitleSource(
+      convo.id,
+      firstUserText: firstUserText,
+    );
 
     String prompt = settings.titlePrompt
         .replaceAll('{locale}', locale)
@@ -1885,6 +1908,11 @@ class HomeViewModel extends ChangeNotifier {
 
     try {
       final title = (await ChatApiService.generateText(
+        attribution: UsageAttribution(
+          UsagePurpose.title,
+          conversationId: convo.id,
+          assistantId: convo.assistantId,
+        ),
         conversationId: convo.id,
         config: cfg,
         modelId: mdlId,
@@ -1893,8 +1921,12 @@ class HomeViewModel extends ChangeNotifier {
         skipImageParsing: true,
       )).trim();
       if (title.isNotEmpty) {
-        await _chatService.renameConversation(convo.id, title);
-        if (currentConversation?.id == convo.id) {
+        await _chatService.renameConversation(
+          convo.id,
+          title,
+          expectedTitle: force ? null : originalTitle,
+        );
+        if (!_disposed && currentConversation?.id == convo.id) {
           _chatController.updateCurrentConversation(
             _chatService.getConversation(convo.id),
           );
@@ -1999,6 +2031,11 @@ class HomeViewModel extends ChangeNotifier {
 
     try {
       final summary = (await ChatApiService.generateText(
+        attribution: UsageAttribution(
+          UsagePurpose.summary,
+          conversationId: convo.id,
+          assistantId: convo.assistantId,
+        ),
         conversationId: convo.id,
         config: cfg,
         modelId: mdlId,

@@ -13,15 +13,19 @@ const _assistant = Assistant(
 
 void main() {
   group('media local tools', () {
-    test('all three are in the registry with function schemas', () {
+    test('image and music are in the registry; video is no longer offered', () {
+      // Video moved to the upstream creation stack (vllm_omni video adapter),
+      // so the fork's chat tool is gone from the advertised set. Results
+      // written by older builds still parse because `mediaGeneration` keeps
+      // the name.
       expect(
         LocalToolNames.all,
         containsAll(<String>[
           LocalToolNames.generateImage,
-          LocalToolNames.generateVideo,
           LocalToolNames.generateMusic,
         ]),
       );
+      expect(LocalToolNames.all, isNot(contains(LocalToolNames.generateVideo)));
 
       for (final name in LocalToolNames.mediaGeneration) {
         final definition = LocalToolsService.definitionFor(name);
@@ -44,9 +48,23 @@ void main() {
           .map((tool) => (tool['function'] as Map<String, dynamic>)['name'])
           .toList();
 
-      expect(names, contains(LocalToolNames.generateImage));
+      // `generate_image` belongs to upstream's creation stack and is only
+      // advertised once an image model (reference limit) is configured, so an
+      // assistant that merely enabled the toggle still gets music only.
+      expect(names, isNot(contains(LocalToolNames.generateImage)));
       expect(names, contains(LocalToolNames.generateMusic));
       expect(names, isNot(contains(LocalToolNames.generateVideo)));
+
+      final withImageModel = LocalToolsService.buildToolDefinitions(
+        assistant: _assistant,
+        supportsTools: true,
+        imageReferenceLimit: 4,
+      );
+      final withImageNames = withImageModel
+          .map((tool) => (tool['function'] as Map<String, dynamic>)['name'])
+          .toList();
+      expect(withImageNames, contains(LocalToolNames.generateImage));
+      expect(withImageNames, isNot(contains(LocalToolNames.generateVideo)));
     });
 
     test('a disabled assistant never reaches the media runner', () async {

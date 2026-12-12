@@ -1,3 +1,4 @@
+import 'package:Kelivo/features/safe_launch/safe_launch.dart';
 import 'package:Kelivo/core/models/chat_input_data.dart';
 import 'package:Kelivo/core/models/composer_draft.dart';
 import 'dart:convert';
@@ -6,8 +7,11 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:archive/archive_io.dart';
+import 'package:chinese_codec/chinese_codec.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/testing.dart';
+import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
 // ignore: depend_on_referenced_packages
@@ -33,6 +37,7 @@ import 'package:Kelivo/utils/sandbox_path_resolver.dart';
 import 'package:Kelivo/core/providers/backup_provider.dart';
 import 'package:Kelivo/core/providers/s3_backup_provider.dart';
 import 'package:Kelivo/core/services/backup/backup_encryption.dart';
+import 'package:Kelivo/core/models/backup_encryption_algorithm.dart';
 import 'package:Kelivo/core/services/backup/backup_archive_limits.dart';
 import 'package:Kelivo/core/services/backup/backup_file_export.dart';
 import 'package:Kelivo/core/services/backup/backup_cancel_token.dart';
@@ -58,6 +63,18 @@ const _withoutAssets = WebDavConfig(
     },
   ),
 );
+
+class _ClosingClient extends MockClient {
+  _ClosingClient(super.handler);
+
+  bool closed = false;
+
+  @override
+  void close() {
+    closed = true;
+    super.close();
+  }
+}
 
 const _withoutChatsOrAssets = WebDavConfig(
   scope: BackupScope(
@@ -165,6 +182,7 @@ class _PausedSnapshotChatService extends ChatService {
     File destinationFile, {
     BackupProgressSink? onProgress,
     BackupCancelToken? cancelToken,
+    bool recovery = false,
     Duration timeout = const Duration(minutes: 10),
   }) async {
     if (!snapshotStarted.isCompleted) snapshotStarted.complete();
@@ -172,6 +190,7 @@ class _PausedSnapshotChatService extends ChatService {
     if (snapshotFailure case final error?) throw error;
     return super.createBackupDatabaseSnapshot(
       destinationFile,
+      recovery: recovery,
       onProgress: onProgress,
       cancelToken: cancelToken,
       timeout: timeout,
@@ -217,7 +236,7 @@ class _RecordingClearChatService extends ChatService {
   }) async {
     replaced = true;
     replacedConversations = conversations;
-    replacedMessages = messages;
+    replacedMessages = messages.toList();
   }
 
   @override
@@ -260,6 +279,8 @@ Future<File> _repackBackupFixture(
   File source, {
   Map<String, List<int>> replacements = const {},
   Set<String> removed = const {},
+  Encoding filenameEncoding = utf8,
+  List<String> directories = const [],
 }) async {
   final original = ZipDecoder().decodeBytes(await source.readAsBytes());
   final repacked = Archive();
@@ -274,9 +295,12 @@ Future<File> _repackBackupFixture(
     for (final entry in replacements.entries) {
       repacked.add(ArchiveFile.bytes(entry.key, entry.value));
     }
-    return await File(
-      '${source.path}.edited.zip',
-    ).writeAsBytes(ZipEncoder().encode(repacked));
+    for (final directory in directories) {
+      repacked.add(ArchiveFile.directory(directory));
+    }
+    return await File('${source.path}.edited.zip').writeAsBytes(
+      ZipEncoder(filenameEncoding: filenameEncoding).encode(repacked),
+    );
   } finally {
     original.clearSync();
     repacked.clearSync();
@@ -312,19 +336,39 @@ _expectedPackedEntriesFromManifest(File zipFile) async {
   }
 }
 
-Future<String> _readSnapshotMessageContent(String snapshotPath) async {
-  final repository = ChatDatabaseRepository.open(file: File(snapshotPath));
+Future<void> _verifyArchivedChat(File snapshotFile) async {
+  final archived = sqlite.sqlite3.open(
+    snapshotFile.path,
+    mode: sqlite.OpenMode.readOnly,
+  );
+  try {
+    expect(
+      archived.select(
+        "SELECT name FROM sqlite_schema WHERE name GLOB 'message_search_*'",
+      ),
+      isEmpty,
+    );
+  } finally {
+    archived.close();
+  }
+  await ChatDatabaseRepository.prepareSnapshotForRestore(snapshotFile);
+  final repository = ChatDatabaseRepository.open(file: snapshotFile);
   try {
     await repository.ensureReady();
     await repository.validateIntegrity();
-    if (await repository.getConversation('snapshot-conversation') == null) {
-      throw StateError('snapshot-conversation');
-    }
-    return (await repository.getMessagesRange(
+    expect(
+      await repository.getConversation('snapshot-conversation'),
+      isNotNull,
+    );
+    final messages = await repository.getMessagesRange(
       'snapshot-conversation',
       start: 0,
       limit: 1,
-    )).single.content;
+    );
+    expect(messages.single.content, 'snapshot content');
+    await repository.messageSearch.catchUp();
+    final hits = await repository.searchMessages(tokens: const ['snapshot']);
+    expect(hits.single.messageId, messages.single.id);
   } finally {
     await repository.close();
   }
@@ -556,6 +600,117 @@ void main() {
       }
     });
 
+    test(
+      'safe launch can list, back up and delete without initializing chat',
+      () async {
+        final file = File(p.join(root.path, 'business_test.sqlite'));
+        final repository = ChatDatabaseRepository(
+          businessDatabase,
+          databaseFile: file,
+        );
+        final chat = ChatService(existingRepository: repository);
+        final preferences = BusinessPreferences(businessRepository);
+        final safe = SafeLaunchData(chat, businessRepository, preferences);
+        await businessDatabase.customStatement(
+          'INSERT INTO assistant_rows (id,sort_order,payload,updated_at) VALUES (?,?,?,?)',
+          [
+            'a',
+            0,
+            jsonEncode({'name': 'Assistant A', 'prompt': 'x' * 10000}),
+            0,
+          ],
+        );
+        final title = 'a' * 400;
+        for (final id in ['keep', 'remove']) {
+          await repository.putConversation(Conversation(id: id, title: title));
+          await repository.putMessage(
+            ChatMessage(
+              id: 'image-$id',
+              role: 'assistant',
+              conversationId: id,
+              content: '![image](data:image/png;base64,AAAA)',
+            ),
+          );
+        }
+        final rows = await repository.safeLaunchEntries(
+          assistants: false,
+          offset: 0,
+          limit: 1,
+        );
+        expect(rows.single.title, 'a' * 160);
+        expect(rows.single.updatedAt, isNotNull);
+        expect(
+          (await repository.safeLaunchEntries(
+            assistants: true,
+            offset: 0,
+            limit: 10,
+          )).single.title,
+          'Assistant A',
+        );
+        expect(preferences.isLoaded, isFalse);
+        final upload = Directory(p.join(root.path, 'upload'))
+          ..createSync(recursive: true);
+        await File(p.join(upload.path, 'original.png')).writeAsBytes([1, 2, 3]);
+        final sync = DataSync(
+          chatService: chat,
+          businessRepository: businessRepository,
+          businessPreferences: preferences,
+        );
+        await preferences.load();
+        await preferences.setBool('backup_encryption_enabled_v1', true);
+        await expectLater(
+          sync.prepareBackupFile(const WebDavConfig()),
+          throwsFormatException,
+        );
+        final backup = await sync.prepareBackupFile(
+          const WebDavConfig(),
+          recovery: true,
+          password: 'recovery-password',
+        );
+        addTearDown(() => DataSync.cleanupTemporaryBackupFile(backup));
+        final zip = File(p.join(root.path, 'reopened.zip'));
+        await BackupEncryption.decryptFile(
+          source: backup,
+          destination: zip,
+          password: 'recovery-password',
+        );
+        final archive = ZipDecoder().decodeBytes(await zip.readAsBytes());
+        try {
+          expect(archive.findFile('upload/original.png')!.readBytes(), [
+            1,
+            2,
+            3,
+          ]);
+          final copy = File(p.join(root.path, 'reopened.sqlite'));
+          await copy.writeAsBytes(
+            archive.findFile('database/kelivo.db')!.readBytes()!,
+          );
+          final archived = ChatDatabaseRepository.open(file: copy);
+          try {
+            expect(
+              (await archived.getMessagesByIds(['image-keep', 'image-remove'])),
+              hasLength(2),
+            );
+          } finally {
+            await archived.close();
+          }
+        } finally {
+          archive.clearSync();
+        }
+        await safe.deleteConversation('remove');
+        expect(await repository.getConversation('remove'), isNull);
+        expect(await repository.getConversation('keep'), isNotNull);
+        expect(
+          (await repository.getMessagesByIds([
+            'image-keep',
+            'image-remove',
+          ])).single.id,
+          'image-keep',
+        );
+        expect(chat.initialized, isFalse);
+      },
+    );
+
     for (final crossVolume in [false, true]) {
       test(
         'publishes a complete desktop file, crossVolume=$crossVolume',
@@ -639,6 +794,49 @@ void main() {
         expect(out.listSync().map((entity) => entity.path), [dest.path]);
       },
     );
+
+    for (final delete in [false, true]) {
+      for (final status in [200, 204, 500, null]) {
+        test(
+          'WebDAV ${delete ? 'delete' : 'test'} closes client for $status',
+          () async {
+            final chat = ChatService();
+            addTearDown(chat.dispose);
+            final sync = DataSync(
+              businessRepository: businessRepository,
+              chatService: chat,
+            );
+            final client = _ClosingClient((request) async {
+              expect(request.method, delete ? 'DELETE' : 'PROPFIND');
+              if (status == null) throw http.ClientException('offline');
+              return http.Response('', status);
+            });
+            final result = http.runWithClient(
+              () => delete
+                  ? sync.deleteWebDavBackupFile(
+                      const WebDavConfig(),
+                      BackupFileItem(
+                        href: Uri.parse('https://example.com/backup.zip'),
+                        displayName: 'backup.zip',
+                        size: 0,
+                        lastModified: null,
+                      ),
+                    )
+                  : sync.testWebdav(
+                      const WebDavConfig(url: 'https://example.com'),
+                    ),
+              () => client,
+            );
+            if (status == null || status >= 300) {
+              await expectLater(result, throwsException);
+            } else {
+              await result;
+            }
+            expect(client.closed, isTrue);
+          },
+        );
+      }
+    }
 
     test(
       'database export strips device state from both archive payloads',
@@ -2487,8 +2685,14 @@ void main() {
         await service.overwrite({'global_proxy_password_v1': 'backup-secret'});
         final chat = ChatService();
         addTearDown(chat.dispose);
+        final preferences = BusinessPreferences(businessRepository);
+        await preferences.setString(
+          BackupEncryptionAlgorithm.preferenceKey,
+          'ChaCha20-Poly1305',
+        );
         final sync = DataSync(
           businessRepository: businessRepository,
+          businessPreferences: preferences,
           chatService: chat,
         );
         final backup = await sync.exportToFile(
@@ -2503,6 +2707,11 @@ void main() {
           [p.basename(backup.path)],
         );
         final original = await backup.readAsBytes();
+        expect(original[8], 4);
+        await preferences.setString(
+          BackupEncryptionAlgorithm.preferenceKey,
+          'AES-256-GCM',
+        );
         expect(
           _containsContiguousBytes(original, utf8.encode('backup-secret')),
           isFalse,
@@ -2772,6 +2981,10 @@ void main() {
           addTearDown(chat.dispose);
           final preferences = BusinessPreferences(businessRepository);
           final endpoint = 'http://${server.address.address}:${server.port}';
+          await preferences.setString(
+            BackupEncryptionAlgorithm.preferenceKey,
+            'ChaCha20-Poly1305',
+          );
           final davConfig = WebDavConfig(
             url: endpoint,
             scope: _withoutChatsOrAssets.scope,
@@ -2810,6 +3023,7 @@ void main() {
             'KELIVENC',
           );
           expect(mimeTypes[archivePath], 'application/octet-stream');
+          expect(objects[archivePath]![8], 4);
           expect(await stagingDirectory.list().toList(), isEmpty);
           final items = useS3
               ? await s3.listRemote(s3Config)
@@ -3234,11 +3448,16 @@ void main() {
         ],
       );
 
+      await chatService.catchUpSearchIndex();
       final backupFile = await DataSync(
         businessRepository: businessRepository,
         chatService: chatService,
       ).prepareBackupFile(_withoutAssets);
       addTearDown(() => DataSync.cleanupTemporaryBackupFile(backupFile));
+      final liveHits = await chatService.searchMessages(
+        tokens: const ['snapshot'],
+      );
+      expect(liveHits.single.messageId, 'snapshot-message');
 
       final input = InputFileStream(backupFile.path);
       Archive? archive;
@@ -3254,9 +3473,7 @@ void main() {
         final snapshotFile = File('${root.path}/archived.sqlite');
         await snapshotFile.writeAsBytes(databaseEntry!.readBytes()!);
         final archivedHash = await _fileSha256(snapshotFile);
-        final snapshotPath = snapshotFile.path;
-        final archivedContent = await _readSnapshotMessageContent(snapshotPath);
-        expect(archivedContent, 'snapshot content');
+        await _verifyArchivedChat(snapshotFile);
 
         final manifest =
             jsonDecode(utf8.decode(manifestEntry!.readBytes()!))
@@ -3867,7 +4084,7 @@ void main() {
           : false,
     );
 
-    test('empty versioned asset roots clear old files on startup', () async {
+    test('legacy empty roots preserve creations', () async {
       for (final rootName in RestorePreviousAssetsPlan.rootNames) {
         final directory = Directory('${root.path}/$rootName');
         await directory.create(recursive: true);
@@ -3899,7 +4116,19 @@ void main() {
       for (final rootName in RestorePreviousAssetsPlan.rootNames) {
         final directory = Directory('${root.path}/$rootName');
         expect(await directory.exists(), isTrue, reason: rootName);
-        expect(await directory.list().toList(), isEmpty, reason: rootName);
+        if (rootName == 'generations' || rootName == 'media') {
+          // `generations` is the creations root and is preserved. `media` is
+          // the legacy fork root: this build no longer packs it (see
+          // BackupScope.assetRoots), so an archive that does not declare it
+          // must leave whatever is on disk untouched rather than wipe it.
+          expect(await File('${directory.path}/old.bin').readAsBytes(), [
+            1,
+            2,
+            3,
+          ]);
+        } else {
+          expect(await directory.list().toList(), isEmpty, reason: rootName);
+        }
       }
     });
 
@@ -4299,6 +4528,52 @@ void main() {
         );
       },
     );
+
+    test('restores GBK workspace paths from a manually repacked ZIP', () async {
+      const folder = 'workspaces/ws1/files/月记';
+      // The GBK spelling of 乗 ends in 0x5c, also the ASCII backslash.
+      const note = '$folder/笔记.md';
+      const extensionless = '$folder/乗';
+      const added = '$folder/新建.md';
+      const ambiguousLeaf = '$folder/猫.txt'; // 猫 alone is also valid UTF-8.
+      final backup = await _createSqliteBackupFixture(
+        root: root,
+        prefix: 'gbk_workspace',
+        settings: const {},
+        includeFiles: true,
+        extraEntries: const {note: 'old', extensionless: 'keep'},
+      );
+      final edited = await _repackBackupFixture(
+        backup,
+        filenameEncoding: gbk,
+        directories: const ['$folder/'],
+        replacements: {
+          note: utf8.encode('修改后的正文'),
+          added: utf8.encode('new'),
+          ambiguousLeaf: utf8.encode('cat'),
+        },
+      );
+      await DataSync(
+        businessRepository: businessRepository,
+        chatService: ChatService(),
+      ).restoreFromLocalFile(edited, const WebDavConfig());
+      final receipt = await _recoverAcrossColdRestart(appDataDirectory: root);
+      expect(receipt?.state, RestoreReceiptState.committed);
+      expect(await File(p.join(root.path, note)).readAsString(), '修改后的正文');
+      expect(
+        await File(p.join(root.path, extensionless)).readAsString(),
+        'keep',
+      );
+      expect(await File(p.join(root.path, added)).readAsString(), 'new');
+      expect(
+        await File(p.join(root.path, ambiguousLeaf)).readAsString(),
+        'cat',
+      );
+      final folders = Directory(
+        p.join(root.path, 'workspaces/ws1/files'),
+      ).listSync();
+      expect(folders.map((entry) => p.basename(entry.path)), ['月记']);
+    });
 
     test('retains every selected SQLite and asset component', () async {
       final zipFile = await _createSqliteBackupFixture(
@@ -5640,6 +5915,148 @@ void main() {
         expect(chatService.replaceCalls, 1);
       },
     );
+
+    test(
+      'legacy merge only fills missing tool results and signatures',
+      () async {
+        final chat = ChatService();
+        await chat.init();
+        addTearDown(chat.close);
+        final local = await chat.createConversation();
+        ChatMessage reply(String id, String conversationId, {String? result}) =>
+            ChatMessage(
+              id: id,
+              conversationId: conversationId,
+              role: 'assistant',
+              parts: [
+                const TextPart('answer'),
+                if (result != null)
+                  ToolCallPart(jsonEncode({'id': 'tool', 'result': result})),
+              ],
+            );
+        final existing = reply('existing', local.id, result: 'local');
+        await chat.addMessageDirectly(local.id, existing);
+        final repository = chat.chatRepositoryOrNull!;
+        await repository.setProviderArtifact(
+          existing.id,
+          'gemini_thought_signature',
+          'local signature',
+        );
+        final imported = Conversation(
+          id: 'imported',
+          title: 'Imported',
+          messageIds: const ['embedded', 'missing'],
+        );
+        final messages = [
+          existing,
+          reply('embedded', imported.id, result: 'embedded'),
+          reply('missing', imported.id),
+        ];
+        final chatsFile = File('${root.path}/artifact_merge.json');
+        await chatsFile.writeAsString(
+          jsonEncode({
+            'conversations': [
+              local.copyWith(messageIds: [existing.id]).toJson(),
+              imported.toJson(),
+            ],
+            'messages': messages.map((m) => m.toJson()).toList(),
+            'toolEvents': {
+              for (final m in messages)
+                m.id: [
+                  {'id': 'tool', 'result': 'backup'},
+                ],
+            },
+            'geminiThoughtSigs': {
+              for (final m in messages) m.id: 'backup signature',
+            },
+          }),
+        );
+        final zipFile = File('${root.path}/legacy_artifacts.zip');
+        final encoder = ZipFileEncoder();
+        encoder.create(zipFile.path);
+        encoder.addFileSync(validSettingsFile, 'settings.json');
+        encoder.addFileSync(chatsFile, 'chats.json');
+        encoder.closeSync();
+
+        await DataSync(
+          businessRepository: businessRepository,
+          chatService: chat,
+        ).restoreFromLocalFile(
+          zipFile,
+          _withoutAssets,
+          mode: RestoreMode.merge,
+        );
+
+        for (final entry in {
+          'existing': 'local',
+          'embedded': 'embedded',
+          'missing': 'backup',
+        }.entries) {
+          expect(
+            (await repository.getToolEvents(entry.key)).single['result'],
+            entry.value,
+          );
+        }
+        expect(
+          await repository.getGeminiThoughtSignature(existing.id),
+          'local signature',
+        );
+        expect(
+          await repository.getGeminiThoughtSignature('missing'),
+          'backup signature',
+        );
+        expect(chat.getToolEvents('missing'), isEmpty);
+        expect(chat.getGeminiThoughtSignature('missing'), isNull);
+        await chat.loadMessages(imported.id);
+        expect(chat.getToolEvents('missing').single['result'], 'backup');
+        expect(chat.getGeminiThoughtSignature('embedded'), 'backup signature');
+      },
+    );
+
+    test('a legacy merge restore brings the usage of its replies', () async {
+      final chatsFile = File('${root.path}/usage_chats.json');
+      await chatsFile.writeAsString(
+        jsonEncode({
+          'conversations': [
+            Conversation(
+              id: 'legacy-usage',
+              title: 'Legacy',
+              messageIds: const ['legacy-reply'],
+            ).toJson(),
+          ],
+          'messages': [
+            ChatMessage(
+              id: 'legacy-reply',
+              role: 'assistant',
+              content: 'hi',
+              conversationId: 'legacy-usage',
+              providerId: 'p',
+              modelId: 'm',
+              totalTokens: 120,
+            ).toJson(),
+          ],
+        }),
+      );
+      final zipFile = File('${root.path}/legacy_usage_restore.zip');
+      final encoder = ZipFileEncoder();
+      encoder.create(zipFile.path);
+      encoder.addFileSync(validSettingsFile, 'settings.json');
+      encoder.addFileSync(chatsFile, 'chats.json');
+      encoder.closeSync();
+      final chatService = ChatService();
+      await chatService.init();
+      addTearDown(chatService.close);
+
+      await DataSync(
+        businessRepository: businessRepository,
+        chatService: chatService,
+      ).restoreFromLocalFile(zipFile, _withoutAssets, mode: RestoreMode.merge);
+
+      final ledger = await chatService.usageLedger();
+      final requests = await ledger.queryRequests(dayStart: null, dayEnd: null);
+      expect(requests.single.inputTokens, 120);
+      expect(requests.single.backfilled, isTrue);
+    });
 
     test(
       'reports an invalid settings backup instead of returning success',

@@ -1,3 +1,4 @@
+import '../models/usage_event.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -115,7 +116,12 @@ class ScheduledTaskTextExecutor implements ScheduledTaskPreparation {
               if (conversation == null)
                 'newConversationExtras': chat.newConversationExtras?.call(
                   assistant.id,
-                ),
+                )
+              else
+                'scanSummaries': (await chat.compressionConfig(
+                  conversation.id,
+                  settings.compressionDefaults,
+                )).summaryInWorldBookScan,
               'prompts': await promptConfiguration(assistant.id),
             }),
           ),
@@ -170,6 +176,13 @@ class ScheduledTaskTextExecutor implements ScheduledTaskPreparation {
     cancellation.check();
     final config = settings.getProviderConfig(model.providerKey);
     final response = await ChatApiService.generateMessage(
+      attribution: UsageAttribution(
+        UsagePurpose.scheduled,
+        conversationId: conversation?.id,
+        assistantId: assistant.id,
+        // The published reply, so an import does not count it again.
+        messageId: '${run.id}:result',
+      ),
       config: config,
       modelId: model.modelId,
       messages: messages,

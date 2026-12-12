@@ -18,9 +18,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import '../../../core/providers/message_favorites_provider.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
 import '../../../core/models/chat_message.dart';
+import '../../../core/providers/settings_provider.dart'
+    show TokenFooterPlacement, TokenFooterItem;
 import '../../../core/models/message_part.dart';
 import '../../../core/models/assistant.dart';
 import '../../../core/models/assistant_regex.dart';
@@ -29,6 +32,7 @@ import '../../../shared/widgets/ios_checkbox.dart';
 import '../../../shared/widgets/selection_scroll_container.dart';
 import '../../chat/widgets/chat_message_widget.dart';
 import '../../chat/widgets/timeline_projection.dart';
+import '../../chat/widgets/chat_creation_images.dart';
 import '../../chat/widgets/timeline_visibility.dart';
 import '../../chat/utils/thinking_tag_parser.dart';
 import '../../chat/widgets/message_more_sheet.dart';
@@ -131,7 +135,7 @@ class MessageListView extends StatefulWidget {
     this.streamingContentNotifier,
     this.conversationFind,
     this.spotlightMessageId,
-    this.spotlightToken = 0,
+    this.spotlightOpacity = const AlwaysStoppedAnimation(0),
     this.removingSlotIds = const <String>{},
     this.onVersionChange,
     this.onRegenerateMessage,
@@ -142,6 +146,7 @@ class MessageListView extends StatefulWidget {
     this.onEditMessage,
     this.onDeleteMessage,
     this.onForkConversation,
+    this.onToggleFavorite,
     this.onSelectMessages,
     this.onSpeakMessage,
     this.suggestions = const <String>[],
@@ -163,6 +168,7 @@ class MessageListView extends StatefulWidget {
     this.collapseThinkingSteps = false,
     this.showThinkingCards = true,
     this.showToolCards = true,
+    this.inlineChatImages = false,
     this.showProducedFiles = true,
     this.showToolResultSummary = false,
     this.hideToolResultImages = false,
@@ -172,6 +178,7 @@ class MessageListView extends StatefulWidget {
     this.showModelIcon = true,
     this.showUserAvatar = true,
     this.showTokenStats = false,
+    this.tokenFooterSettings,
     this.assistant,
   });
 
@@ -229,9 +236,8 @@ class MessageListView extends StatefulWidget {
   final String? spotlightMessageId;
   final ConversationFindController? conversationFind;
 
-  /// Incremented each time a new spotlight is triggered. Used as an animation key
-  /// so re-selecting the same message re-triggers the pulse.
-  final int spotlightToken;
+  /// Progress belongs to the jump, so remounting a row resumes the same fade.
+  final Animation<double> spotlightOpacity;
 
   /// Slots currently fading out ahead of their deletion. The slot data stays
   /// in [messages] until the removal animation completes.
@@ -247,6 +253,9 @@ class MessageListView extends StatefulWidget {
   final OnEditMessage? onEditMessage;
   final OnDeleteMessage? onDeleteMessage;
   final OnForkConversation? onForkConversation;
+
+  /// Stars or unstars an assistant reply; null when replies cannot be.
+  final ValueChanged<ChatMessage>? onToggleFavorite;
   final OnSelectMessages? onSelectMessages;
   final OnSpeakMessage? onSpeakMessage;
   final List<String> suggestions;
@@ -286,6 +295,7 @@ class MessageListView extends StatefulWidget {
 
   /// Whether tool-use cards render in chat.
   final bool showToolCards;
+  final bool inlineChatImages;
 
   /// Whether the file summary below a reply occupies height.
   final bool showProducedFiles;
@@ -307,6 +317,9 @@ class MessageListView extends StatefulWidget {
   final bool showModelIcon;
   final bool showUserAvatar;
   final bool showTokenStats;
+
+  /// Offscreen replies may wrap differently after changing these preferences.
+  final (TokenFooterPlacement, Set<TokenFooterItem>, bool)? tokenFooterSettings;
   final Assistant? assistant;
 
   @visibleForTesting
@@ -620,6 +633,7 @@ class _MessageListViewState extends State<MessageListView> {
     collapseThinkingSteps: false,
     showThinkingCards: true,
     showToolCards: true,
+    inlineChatImages: false,
     showToolResultSummary: false,
     hideToolResultImages: false,
     showBrowserPageCards: true,
@@ -948,6 +962,7 @@ class _MessageListViewState extends State<MessageListView> {
           content: toolParts[i].content,
           metadata: toolParts[i].metadata,
           loading: toolParts[i].loading,
+          inputStreaming: toolParts[i].inputStreaming,
           memoToken: identityHashCode(toolParts[i]),
         ),
     ];
@@ -1015,13 +1030,26 @@ class _MessageListViewState extends State<MessageListView> {
     final lineHeight = fontSize * 1.5;
     final codeFontSize = _estimateCodeFontSize * fontScale;
     final codeCharsPerLine = math.max(1.0, textWidth / (codeFontSize * 0.6));
+    final generated = parts.whereType<ImagePart>().where(
+      (part) => part.generationItemId != null,
+    );
+    final placement = settings.inlineChatImages
+        ? ChatImagePlacement.resolve(
+            context,
+            message.id,
+            generated.toList(),
+            projected,
+            listen: false,
+          )
+        : null;
     for (final block in visibleAssistantTimeline(
       projected,
+      imageCallOrdinals: placement?.atCall.keys.toSet() ?? const {},
       showThinkingCards: settings.showThinkingCards,
       showToolCards: settings.showToolCards,
       isPendingApproval: isPending,
     )) {
-      if (block.isImage) {
+      if (block.isImage || block.imageCallOrdinal != null) {
         addVisible(
           estimateTimelineImageHeight(
             maxWidth: textWidth,
@@ -1050,10 +1078,7 @@ class _MessageListViewState extends State<MessageListView> {
       }
       if (!block.isThinking) continue;
       final collapsed = collapseTimelineSteps(
-        groupBrowserTimelineSteps(
-          block.thinkingSteps,
-          isPendingApproval: isPending,
-        ),
+        groupTimelineSteps(block.thinkingSteps, isPendingApproval: isPending),
         collapseThinkingSteps: settings.collapseThinkingSteps,
       );
       addVisible(
@@ -1068,6 +1093,11 @@ class _MessageListViewState extends State<MessageListView> {
           toolImageAspects: toolImageAspects,
           fontScale: fontScale,
         ),
+      );
+    }
+    if (placement?.footer.isNotEmpty ?? generated.isNotEmpty) {
+      addVisible(
+        estimateTimelineImageHeight(maxWidth: textWidth, aspectRatio: null),
       );
     }
     return (extent: extent, fromParts: projected.fromParts);
@@ -1097,6 +1127,8 @@ class _MessageListViewState extends State<MessageListView> {
             (settings.showBrowserPageCards
                 ? estimateBrowserGroupBodyHeight(lite: step.browserLite)
                 : 0);
+      } else if (step.workspaceTools != null) {
+        extent += _estimateCollapsedCard;
       } else {
         final tool = step.tool!;
         extent += _estimateCollapsedCard;
@@ -1105,6 +1137,8 @@ class _MessageListViewState extends State<MessageListView> {
           arguments: tool.arguments,
           content: tool.content,
           metadata: tool.metadata,
+          loading: tool.loading,
+          inputStreaming: tool.inputStreaming,
           showToolResultSummary: settings.showToolResultSummary,
           hideToolResultImages: settings.hideToolResultImages,
           pendingApproval: _isPendingApproval(
@@ -1400,10 +1434,12 @@ class _MessageListViewState extends State<MessageListView> {
         oldWidget.showModelIcon != widget.showModelIcon ||
         oldWidget.showUserAvatar != widget.showUserAvatar ||
         oldWidget.showTokenStats != widget.showTokenStats ||
+        oldWidget.tokenFooterSettings != widget.tokenFooterSettings ||
         oldWidget.collapseThinking != widget.collapseThinking ||
         oldWidget.collapseThinkingSteps != widget.collapseThinkingSteps ||
         oldWidget.showThinkingCards != widget.showThinkingCards ||
         oldWidget.showToolCards != widget.showToolCards ||
+        oldWidget.inlineChatImages != widget.inlineChatImages ||
         oldWidget.showProducedFiles != widget.showProducedFiles ||
         oldWidget.showToolResultSummary != widget.showToolResultSummary ||
         oldWidget.hideToolResultImages != widget.hideToolResultImages ||
@@ -1710,6 +1746,7 @@ class _MessageListViewState extends State<MessageListView> {
         old.completionTokens != current.completionTokens ||
         old.cachedTokens != current.cachedTokens ||
         old.durationMs != current.durationMs ||
+        old.requestCount != current.requestCount ||
         old.firstResponseMs != current.firstResponseMs ||
         old.firstTokenMs != current.firstTokenMs ||
         _partsIdentityChanged(old.parts, current.parts);
@@ -1809,6 +1846,7 @@ class _MessageListViewState extends State<MessageListView> {
       collapseThinkingSteps: widget.collapseThinkingSteps,
       showThinkingCards: widget.showThinkingCards,
       showToolCards: widget.showToolCards,
+      inlineChatImages: widget.inlineChatImages,
       showToolResultSummary: widget.showToolResultSummary,
       hideToolResultImages: widget.hideToolResultImages,
       showBrowserPageCards: widget.showBrowserPageCards,
@@ -2444,17 +2482,12 @@ class _MessageListViewState extends State<MessageListView> {
           if (widget.spotlightMessageId == message.id)
             Positioned.fill(
               child: IgnorePointer(
-                child: TweenAnimationBuilder<double>(
-                  key: ValueKey('spotlight-${widget.spotlightToken}'),
-                  tween: Tween<double>(begin: 1, end: 0),
-                  duration: const Duration(milliseconds: 1200),
-                  curve: Curves.easeOut,
-                  builder: (context, opacity, _) => DecoratedBox(
+                child: FadeTransition(
+                  opacity: widget.spotlightOpacity,
+                  child: const DecoratedBox(
                     decoration: BoxDecoration(
-                      color: const Color(
-                        0xFFFFA726,
-                      ).withValues(alpha: opacity * .30),
-                      borderRadius: BorderRadius.circular(4),
+                      color: Color(0x4DFFA726),
+                      borderRadius: BorderRadius.all(Radius.circular(4)),
                     ),
                   ),
                 ),
@@ -2596,6 +2629,11 @@ class _MessageListViewState extends State<MessageListView> {
     RetryStatus? retryStatus,
   }) {
     final currentIdx = availableVersions.indexOf(selectedVersion);
+    // A reply still being written has no settled version to return to.
+    final canFavorite =
+        widget.onToggleFavorite != null &&
+        message.role == 'assistant' &&
+        !message.isStreaming;
     return ChatMessageWidget(
       timelineStorage: _timelineStorage.putIfAbsent(
         message.id,
@@ -2689,6 +2727,9 @@ class _MessageListViewState extends State<MessageListView> {
               MessageVersionDeleteScope.current,
             )
           : null,
+      onToggleFavorite: canFavorite
+          ? () => widget.onToggleFavorite!(message)
+          : null,
       onMore: () async {
         final start = ContextHistory.fixedStart(widget.contextOperations);
         final action = await showMessageMoreSheet(
@@ -2699,8 +2740,16 @@ class _MessageListViewState extends State<MessageListView> {
           canSetContextStart:
               widget.onSetContextStart != null && !message.isStreaming,
           isContextStart: start?.anchorGroupId == ContextHistory.group(message),
+          favorite: canFavorite
+              ? context.read<MessageFavoritesProvider?>()?.isFavorite(
+                      message.id,
+                    ) ??
+                    false
+              : null,
         );
-        if (action == MessageMoreAction.setContextStart) {
+        if (action == MessageMoreAction.toggleFavorite) {
+          widget.onToggleFavorite?.call(message);
+        } else if (action == MessageMoreAction.setContextStart) {
           widget.onSetContextStart?.call(message);
         } else if (action == MessageMoreAction.cancelContextStart) {
           if (start != null) widget.onUndoContextOperation?.call(start);
@@ -2819,6 +2868,7 @@ final class _EstimateSettings {
     required this.collapseThinkingSteps,
     required this.showThinkingCards,
     required this.showToolCards,
+    required this.inlineChatImages,
     required this.showToolResultSummary,
     required this.hideToolResultImages,
     required this.showBrowserPageCards,
@@ -2839,6 +2889,7 @@ final class _EstimateSettings {
 
   /// Whether tool-use cards contribute to estimated height.
   final bool showToolCards;
+  final bool inlineChatImages;
 
   /// Whether collapsed tool cards also show a short result summary.
   final bool showToolResultSummary;
@@ -2869,6 +2920,7 @@ final class _EstimateSettings {
       other.collapseThinkingSteps == collapseThinkingSteps &&
       other.showThinkingCards == showThinkingCards &&
       other.showToolCards == showToolCards &&
+      other.inlineChatImages == inlineChatImages &&
       other.showToolResultSummary == showToolResultSummary &&
       other.hideToolResultImages == hideToolResultImages &&
       other.showBrowserPageCards == showBrowserPageCards &&
@@ -2883,6 +2935,7 @@ final class _EstimateSettings {
     collapseThinkingSteps,
     showThinkingCards,
     showToolCards,
+    inlineChatImages,
     showToolResultSummary,
     hideToolResultImages,
     showBrowserPageCards,

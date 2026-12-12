@@ -14,13 +14,24 @@ import 'network_tts.dart';
 class TtsReplayCache {
   final _pending = <String, _PendingAudio>{};
 
-  static Future<String> serviceKey(TtsServiceOptions service) => compute(
-    _hashSettings,
-    service.toJson()
+  static Future<String> serviceKey(TtsServiceOptions service) {
+    final settings = service.toJson()
       ..remove('id')
       ..remove('name')
-      ..remove('enabled'),
-  );
+      ..remove('enabled');
+    // HTTP Speech still produces the audio stored under the original key.
+    if (service is OpenAiTtsOptions) settings['kind'] = 'openai';
+    // mp3 is the historical response_format default, so dropping it keeps
+    // cache entries written before the field existed findable after upgrade.
+    // wav keeps its own key: replaying an mp3 file for a wav request would be
+    // a decode mismatch, which is what the field was added to fix.
+    if (settings['format'] == OpenAiTtsOptions.formatMp3) {
+      settings.remove('format');
+    }
+    // Earlier Gemini cache files lost the source format and PCM sample rate.
+    if (service is GeminiTtsOptions) settings['audioDecoderVersion'] = 2;
+    return compute(_hashSettings, settings);
+  }
 
   // A voice-cloning profile can contain up to 10 MB of reference audio.
   static String _hashSettings(Map<String, dynamic> settings) =>

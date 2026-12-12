@@ -13,6 +13,8 @@ import '../../providers/settings_provider.dart';
 import '../../../utils/app_directories.dart';
 import '../network/dio_http_client.dart';
 import 'catalog_entry.dart';
+import 'media_price_catalog.dart';
+import '../../models/media_pricing.dart';
 import 'model_catalog_trim.dart';
 
 const String kModelCatalogAssetPath = 'assets/model_catalog/models_dev.json';
@@ -140,6 +142,7 @@ class ModelCatalogService extends ChangeNotifier {
   int _version = 0;
   bool _refreshing = false;
   String? _lastError;
+  String? _mediaPriceError;
   bool _isBundled = true;
   bool _autoUpdate = true;
   bool _prefsLoaded = false;
@@ -154,6 +157,7 @@ class ModelCatalogService extends ChangeNotifier {
   int get version => _version;
   bool get refreshing => _refreshing;
   String? get lastError => _lastError;
+  String? get mediaPriceError => _mediaPriceError;
   DateTime? get generatedAt => _data?.generatedAt;
   bool get isBundled => _isBundled;
   bool get autoUpdate => _autoUpdate;
@@ -407,6 +411,37 @@ class ModelCatalogService extends ChangeNotifier {
     );
   }
 
+  MediaPricing? mediaPrice(ProviderConfig config, String upstreamId) {
+    final data = _data;
+    if (data == null) {
+      unawaited(ensureLoaded());
+      return null;
+    }
+    return data.mediaPrices.lookup(
+      catalogProviderIdsFor(config),
+      upstreamId,
+      canonical: lookup(config, upstreamId)?.model.canonical,
+    );
+  }
+
+  CatalogModel? listPrice(String modelId) {
+    if (_data == null) {
+      unawaited(ensureLoaded());
+      return null;
+    }
+    final prices = _ensureIndex().listPrices;
+    var id = _bareCatalogModelId(modelId);
+    while (id.isNotEmpty) {
+      final folded = _foldCatalogModelId(id);
+      if (_catalogRouteNames.contains(folded)) return null;
+      final model =
+          prices[folded] ?? prices[folded.replaceFirst(_requestVariant, '')];
+      if (model != null) return model;
+      id = _windowMarker(id)?.id ?? _stripChannelTag(id) ?? '';
+    }
+    return null;
+  }
+
   @visibleForTesting
   void debugSetData(ModelCatalogData data, {bool bundled = false}) {
     _replaceData(data, bundled: bundled);
@@ -483,40 +518,67 @@ class ModelCatalogService extends ChangeNotifier {
 
   Future<bool> _refresh({required bool force}) async {
     try {
-      await _ensurePrefsLoaded();
+      await ensureLoaded();
       if (!force && !isStale) {
         return false;
       }
 
       _setRefreshing(true);
-      final body = await _downloadRemote();
       final generatedAt = _now().toUtc();
-      final result = await Isolate.run(
-        () => _trimAndParseRemote(body, generatedAt),
-      );
-      if (!_isValidCatalog(result.data)) {
-        throw const FormatException('catalog has no providers or models');
+      final (models, mediaPrices) = await (
+        _downloadCatalog(
+          _remoteUri,
+          (body) => _parseRemoteModels(body, generatedAt),
+          (error) => _lastError = error,
+        ),
+        _downloadCatalog(
+          Uri.parse(mediaPriceCatalogUrl),
+          _parseRemoteMediaPrices,
+          (error) => _mediaPriceError = error,
+        ),
+      ).wait;
+      final base = models ?? _data;
+      if (base == null || (models == null && mediaPrices == null)) {
+        _setRefreshing(false);
+        return false;
       }
-      await _writeCacheAtomically(result.json);
-      _lastError = null;
+      final data = ModelCatalogData(
+        schemaVersion: base.schemaVersion,
+        generatedAt: base.generatedAt,
+        providers: base.providers,
+        mediaPrices:
+            mediaPrices ?? _data?.mediaPrices ?? MediaPriceCatalog.empty,
+      );
+      await _writeCacheAtomically(await _encodeCatalog(data));
       _refreshing = false;
-      _replaceData(result.data, bundled: false);
-      return true;
+      _replaceData(data, bundled: models == null && _isBundled);
+      return models != null;
     } catch (error) {
-      _lastError = error.toString();
+      _mediaPriceError = _lastError = error.toString();
       _setRefreshing(false);
       return false;
     }
   }
 
-  Future<String> _downloadRemote() async {
+  Future<T?> _downloadCatalog<T>(
+    Uri uri,
+    Future<T> Function(String) parse,
+    void Function(String?) setError,
+  ) async {
     final client = _clientFactory();
     try {
-      final response = await client.get(_remoteUri);
+      final response = await client
+          .get(uri)
+          .timeout(kModelCatalogRefreshTimeout);
       if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw HttpException('HTTP ${response.statusCode}', uri: _remoteUri);
+        throw HttpException('HTTP ${response.statusCode}', uri: uri);
       }
-      return response.body;
+      final data = await parse(response.body);
+      setError(null);
+      return data;
+    } catch (error) {
+      setError(error.toString());
+      return null;
     } finally {
       client.close();
     }
@@ -629,6 +691,85 @@ class _CatalogIndex {
       normalizedByProvider[provider.id] = normalized;
       foldedByProvider[provider.id] = folded;
     }
+    _indexListPrices();
+  }
+
+  void _indexListPrices() {
+    final labs = <(int, CatalogProvider)>[];
+    for (final provider in providers.values) {
+      final own = provider.models.values.where(
+        (model) => sellsOwnModel(provider.id, model.canonical),
+      );
+      if (own.isEmpty) continue;
+      final prefix = '${provider.id.toLowerCase()}/';
+      final regional = own.every(
+        (model) => !model.canonical!.toLowerCase().startsWith(prefix),
+      );
+      labs.add((regional ? 1 : 0, provider));
+    }
+    labs.sort((a, b) {
+      final byRegion = a.$1.compareTo(b.$1);
+      return byRegion != 0 ? byRegion : a.$2.id.compareTo(b.$2.id);
+    });
+
+    final renamed = <String, CatalogModel>{};
+    for (final (_, provider) in labs) {
+      final aliases = <String, CatalogModel?>{};
+      for (final model in provider.models.values) {
+        if (!_hasPrice(model)) continue;
+        final canonical = model.canonical;
+        if (canonical != null && !sellsOwnModel(provider.id, canonical)) {
+          continue;
+        }
+        listPrices.putIfAbsent(
+          _foldCatalogModelId(_bareCatalogModelId(model.id)),
+          () => model,
+        );
+        if (canonical == null) continue;
+        final name = _foldCatalogModelId(_bareCatalogModelId(canonical));
+        for (final alias in {name, name.replaceFirst(_releaseDate, '')}) {
+          if (!aliases.containsKey(alias)) {
+            aliases[alias] = model;
+          } else if (aliases[alias] case final seen?
+              when !_samePrice(seen, model)) {
+            aliases[alias] = null;
+          }
+        }
+      }
+      for (final entry in aliases.entries) {
+        if (entry.value case final model?) {
+          renamed.putIfAbsent(entry.key, () => model);
+        }
+      }
+    }
+    for (final entry in renamed.entries) {
+      listPrices.putIfAbsent(entry.key, () => entry.value);
+    }
+
+    final offers = <String, Map<(double?, double?), (int, CatalogModel)>>{};
+    for (final provider in foldedByProvider.entries) {
+      if (provider.key.contains('-plan')) continue;
+      for (final entry in provider.value.entries) {
+        final model = entry.value;
+        if (listPrices.containsKey(entry.key) || !_hasPrice(model)) continue;
+        offers
+            .putIfAbsent(entry.key, () => {})
+            .update(
+              (model.costInput, model.costOutput),
+              (offer) => (offer.$1 + 1, offer.$2),
+              ifAbsent: () => (1, model),
+            );
+      }
+    }
+    for (final entry in offers.entries) {
+      var total = 0;
+      var top = entry.value.values.first;
+      for (final offer in entry.value.values) {
+        total += offer.$1;
+        if (offer.$1 > top.$1) top = offer;
+      }
+      if (top.$1 >= 3 && top.$1 * 2 > total) listPrices[entry.key] = top.$2;
+    }
   }
 
   final int version;
@@ -646,23 +787,48 @@ class _CatalogIndex {
       <String, List<_IndexedModel>>{};
   final Map<String, List<_IndexedModel>> globalByFolded =
       <String, List<_IndexedModel>>{};
+  final Map<String, CatalogModel> listPrices = <String, CatalogModel>{};
 }
 
-class _RemoteCatalogResult {
-  const _RemoteCatalogResult({required this.json, required this.data});
+bool _hasPrice(CatalogModel model) =>
+    (model.costInput ?? 0) > 0 || (model.costOutput ?? 0) > 0;
 
-  final String json;
-  final ModelCatalogData data;
-}
+bool _samePrice(CatalogModel a, CatalogModel b) =>
+    a.costInput == b.costInput &&
+    a.costOutput == b.costOutput &&
+    a.costCacheRead == b.costCacheRead &&
+    a.costCacheWrite == b.costCacheWrite;
 
-_RemoteCatalogResult _trimAndParseRemote(String body, DateTime generatedAt) {
+Future<String> _encodeCatalog(ModelCatalogData data) =>
+    Isolate.run(() => jsonEncode(data.toJson()));
+
+Future<ModelCatalogData> _parseRemoteModels(
+  String body,
+  DateTime generatedAt,
+) => Isolate.run(() {
   final decoded = jsonDecode(body);
   if (decoded is! Map<String, dynamic>) {
     throw const FormatException('models.dev payload is not an object');
   }
   final data = parseModelsDevCatalog(decoded, generatedAt: generatedAt);
-  return _RemoteCatalogResult(json: jsonEncode(data.toJson()), data: data);
-}
+  if (!_isValidCatalog(data)) {
+    throw const FormatException('catalog has no providers or models');
+  }
+  return data;
+});
+
+Future<MediaPriceCatalog> _parseRemoteMediaPrices(String body) =>
+    Isolate.run(() {
+      final media = jsonDecode(body);
+      if (media is! Map) {
+        throw const FormatException('invalid media price catalog');
+      }
+      final prices = MediaPriceCatalog.fromUpstream(media);
+      if (prices.length == 0) {
+        throw const FormatException('media catalog has no prices');
+      }
+      return prices;
+    });
 
 Future<ModelCatalogData> _parseTrimmedInIsolate(String json) {
   return Isolate.run(() {
@@ -778,6 +944,11 @@ final _snapshotSuffix = RegExp(
   r'[-@](?:20\d{6}|(?:2[3-9]|3\d)(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))$',
 );
 
+final _releaseDate = RegExp(r'-(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])$');
+final _requestVariant = RegExp(
+  r'-(?:thinking|nothinking|minimal|low|medium|high|xhigh|latest)$',
+);
+
 String _foldCatalogModelId(String bareId) => normalizeCatalogModelId(bareId)
     .replaceAll(_modelGaps, '-')
     .replaceAll(_edgeDashes, '')
@@ -873,6 +1044,6 @@ Future<Directory> _defaultCacheDirectory() async {
 http.Client _defaultClientFactory() {
   return DioHttpClient(
     timeout: kModelCatalogRefreshTimeout,
-    logRequests: false,
+    logMode: HttpLogMode.disabled,
   );
 }

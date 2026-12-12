@@ -163,6 +163,9 @@ final class RestorePreviousAssetsPlan {
     'skills',
     'workspaces',
     'sessions',
+    'generations',
+    // Legacy fork root, kept so a rollback of an archive taken before the
+    // rename can still restore its media directory.
     'media',
   ];
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../assistant/pages/assistant_settings_page.dart';
 import '../../backup/pages/backup_page.dart';
+import '../../chat/widgets/compression_settings_page.dart';
 import '../../instruction_injection/pages/instruction_injection_page.dart';
 import '../../mcp/pages/mcp_page.dart';
 import '../../model/pages/default_model_page.dart';
@@ -16,6 +17,7 @@ import '../../world_book/pages/world_book_page.dart';
 import '../pages/about_page.dart';
 import '../pages/auto_retry_page.dart';
 import '../pages/display_settings_page.dart';
+import '../pages/token_usage_display_page.dart';
 import '../pages/image_settings_page.dart';
 import '../pages/log_viewer_page.dart';
 import '../pages/memory_settings_page.dart';
@@ -43,10 +45,13 @@ Future<void> openMobileSettingsSearchResult(
       const ThemeAdvancedSettingsPage(),
     SettingsSearchDestination.chatDisplay =>
       const ChatItemDisplaySettingsPage(),
+    SettingsSearchDestination.tokenUsage => const TokenUsageDisplayPage(),
     SettingsSearchDestination.rendering => const RenderingSettingsPage(),
     SettingsSearchDestination.behavior => const BehaviorStartupSettingsPage(),
     SettingsSearchDestination.image => const ImageSettingsPage(),
     SettingsSearchDestination.messageStyle => const MessageStyleSettingsPage(),
+    SettingsSearchDestination.modelSelector =>
+      const ModelSelectorSettingsPage(),
     SettingsSearchDestination.autoRetry => const AutoRetryPage(),
     SettingsSearchDestination.haptics => const HapticsSettingsPage(),
     SettingsSearchDestination.background =>
@@ -55,6 +60,7 @@ Future<void> openMobileSettingsSearchResult(
     SettingsSearchDestination.phoneControl => const PhoneControlSettingsPage(),
     SettingsSearchDestination.providers => const ProvidersPage(),
     SettingsSearchDestination.defaultModel => const DefaultModelPage(),
+    SettingsSearchDestination.compression => const CompressionSettingsPage(),
     SettingsSearchDestination.search => const SearchServicesPage(),
     SettingsSearchDestination.tts => const TtsServicesPage(),
     SettingsSearchDestination.mcp => const McpPage(),

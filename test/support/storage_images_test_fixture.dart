@@ -31,9 +31,19 @@ class StorageImagesFixture {
     SandboxPathResolver.debugSetDirs(docsDir: root.path, supportDir: root.path);
     final databaseRoot = await AppDirectories.getAppDataDirectory();
     await databaseRoot.create(recursive: true);
+    // Mirror the pragmas the app applies when it opens the database. Without
+    // WAL and a busy timeout, a second connection (the settings loader, the
+    // storage scan) fails its COMMIT with SQLITE_BUSY, which surfaces as a
+    // spurious "database is locked".
     final database = AppDatabase(
       NativeDatabase(
         File('${databaseRoot.path}/${AppDatabase.databaseFileName}'),
+        setup: (db) {
+          db.execute('PRAGMA journal_mode = WAL;');
+          db.execute('PRAGMA foreign_keys = ON;');
+          db.execute('PRAGMA busy_timeout = ${AppDatabase.busyTimeoutMillis};');
+          db.execute('PRAGMA synchronous = NORMAL;');
+        },
       ),
     );
     final fixture = StorageImagesFixture._(root, database, previousPaths);

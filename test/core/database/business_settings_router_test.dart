@@ -56,6 +56,18 @@ void main() {
           BusinessKeyDisposition.localOnly,
         );
         expect(
+          BusinessKeyRegistry.classify(
+            BusinessKeyRegistry.macosDockIconFollowsAppearanceKey,
+          ),
+          BusinessKeyDisposition.localOnly,
+        );
+        expect(
+          BusinessKeyRegistry.classify(
+            BusinessKeyRegistry.desktopShowWindowPinButtonKey,
+          ),
+          BusinessKeyDisposition.localOnly,
+        );
+        expect(
           BusinessKeyRegistry.classify('pinned_chat_ids'),
           BusinessKeyDisposition.discarded,
         );

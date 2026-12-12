@@ -9,6 +9,11 @@ void main() {
       const allowed = <String>{
         'lib/core/database/business_migration_engine.dart',
         'lib/core/providers/hotkey_provider.dart',
+        // Added upstream with the in-app update flow and the desktop window
+        // controller; the gate is a tripwire for new access, so recording them
+        // here is the intended way to extend it.
+        'lib/core/providers/update_provider.dart',
+        'lib/desktop/desktop_window_controller.dart',
         'lib/core/providers/settings_provider.dart',
         'lib/core/services/auth/codex_client_version.dart',
         'lib/core/services/model_catalog/model_catalog_service.dart',

@@ -20,7 +20,9 @@ import 'package:Kelivo/features/home/controllers/generation_controller.dart';
 import 'package:Kelivo/features/home/controllers/home_view_model.dart';
 import 'package:Kelivo/features/home/controllers/stream_controller.dart';
 import 'package:Kelivo/features/home/services/message_builder_service.dart';
+import 'package:Kelivo/features/home/services/ask_user_interaction_service.dart';
 import 'package:Kelivo/features/home/services/message_generation_service.dart';
+import 'package:Kelivo/features/home/services/tool_approval_service.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -225,38 +227,35 @@ void main() {
         ),
       );
       addTearDown(actions.streamController.dispose);
-      final state =
-          StreamingState(
-              GenerationContext(
-                assistantMessage: ChatMessage(
-                  id: 'empty-reasoning',
-                  role: 'assistant',
-                  conversationId: 'conversation-1',
-                  isStreaming: true,
-                ),
-                apiMessages: const [],
-                userImagePaths: const [],
-                allowImagesApiRouting: false,
-                providerKey: 'test',
-                modelId: 'test',
-                assistant: null,
-                settings: settings,
-                config: ProviderConfig(
-                  id: 'test',
-                  enabled: true,
-                  name: 'test',
-                  apiKey: '',
-                  baseUrl: '',
-                ),
-                toolDefs: const [],
-                supportsReasoning: true,
-                enableReasoning: true,
-                streamOutput: true,
-                generateTitleOnFinish: false,
-              ),
-            )
-            ..requestStartedAt = DateTime.now()
-            ..requestDispatched = terminal != 'cancel before request';
+      final state = StreamingState(
+        GenerationContext(
+          assistantMessage: ChatMessage(
+            id: 'empty-reasoning',
+            role: 'assistant',
+            conversationId: 'conversation-1',
+            isStreaming: true,
+          ),
+          apiMessages: const [],
+          userImagePaths: const [],
+          providerKey: 'test',
+          modelId: 'test',
+          assistant: null,
+          settings: settings,
+          config: ProviderConfig(
+            id: 'test',
+            enabled: true,
+            name: 'test',
+            apiKey: '',
+            baseUrl: '',
+          ),
+          toolDefs: const [],
+          supportsReasoning: true,
+          enableReasoning: true,
+          streamOutput: true,
+          generateTitleOnFinish: false,
+        ),
+      )..requestStartedAt = DateTime.now();
+      if (terminal != 'cancel before request') state.recordRequestDispatch();
       actions.streamController.markStreamingStarted(state.messageId);
       // Exercise multiple open items so terminal cleanup cannot leave an older
       // item active just because the last one was closed.
@@ -311,9 +310,15 @@ void main() {
     });
   }
 
-  for (final fail in [false, true]) {
+  for (final (terminal, finalUsageReported) in [
+    ('finish', true),
+    ('error', true),
+    ('finish', false),
+    ('error', false),
+    ('cancel', false),
+  ]) {
     testWidgets(
-      'terminal persistence keeps usage and request timing (fail=$fail)',
+      'terminal persistence keeps usage and timing ($terminal, reported=$finalUsageReported)',
       (tester) async {
         final service = _ThrowingFinalizeChatService(failCompletion: false);
         final settings = SettingsProvider(createBusinessTestPreferences());
@@ -352,13 +357,14 @@ void main() {
               conversationId: 'conversation-1',
               isStreaming: true,
               // A tool answer can resume a message that already incurred usage.
+              requestCount: 1,
+              finishUsage: const TokenUsage(totalTokens: 60),
               totalTokens: 60,
               promptTokens: 50,
               completionTokens: 10,
             ),
             apiMessages: const [],
             userImagePaths: const [],
-            allowImagesApiRouting: false,
             providerKey: 'test',
             modelId: 'test',
             assistant: null,
@@ -377,6 +383,7 @@ void main() {
             generateTitleOnFinish: false,
           ),
         );
+        state.recordRequestDispatch();
         state.requestStartedAt = DateTime.now().subtract(
           const Duration(seconds: 30),
         );
@@ -403,38 +410,157 @@ void main() {
           ),
           state,
         );
-        await actions.debugHandleStreamChunk(
-          const Usage(
-            TokenUsage(promptTokens: 200, completionTokens: 30),
-            startsRequest: true,
-          ),
-          state,
-        );
-        if (fail) {
-          await actions.debugHandleStreamError(
-            StateError('failed after usage'),
+        state.recordRequestDispatch();
+        if (finalUsageReported || terminal == 'finish') {
+          await actions.debugHandleStreamChunk(
+            Usage(
+              finalUsageReported
+                  ? const TokenUsage(promptTokens: 200, completionTokens: 30)
+                  : const TokenUsage(),
+              startsRequest: true,
+            ),
             state,
           );
-        } else {
-          await actions.debugFinishStreaming(state);
+        }
+        switch (terminal) {
+          case 'finish':
+            await actions.debugFinishStreaming(state);
+          case 'error':
+            await actions.debugHandleStreamError(
+              StateError('request failed'),
+              state,
+            );
+          case 'cancel':
+            actions.debugTrackActiveMessage(
+              state.ctx.assistantMessage,
+              state: state,
+            );
+            await actions.cancelStreamingById(
+              state.conversationId,
+              userRequested: true,
+            );
         }
         final saved = service.lastMessage!;
-        expect(saved.totalTokens, 410);
-        expect(saved.promptTokens, 350);
-        expect(saved.completionTokens, 60);
+        expect(saved.requestCount, 3);
+        expect(saved.totalTokens, finalUsageReported ? 410 : 180);
+        expect(saved.promptTokens, finalUsageReported ? 350 : 150);
+        expect(saved.completionTokens, finalUsageReported ? 60 : 30);
         expect(saved.reasoningTokens, 5);
         expect(saved.cacheWriteTokens, 30);
-        expect(saved.finishUsage!.totalTokens, 230);
-        expect(saved.finishUsage!.reasoningTokens, 0);
+        expect(saved.finishUsage?.totalTokens, finalUsageReported ? 230 : null);
+        expect(
+          saved.finishUsage?.reasoningTokens,
+          finalUsageReported ? 0 : null,
+        );
         expect(saved.isStreaming, isFalse);
         expect(saved.firstResponseMs, firstTokenMs);
         expect(saved.firstTokenMs, firstTokenMs);
         expect(saved.durationMs, inInclusiveRange(30000, 31000));
         expect(state.durationMs, saved.durationMs);
-        expect(state.usage!.totalTokens, 230);
+        expect(state.usage?.totalTokens, finalUsageReported ? 230 : null);
       },
     );
   }
+
+  testWidgets('a failed reply withdraws the approvals it was waiting for', (
+    tester,
+  ) async {
+    final service = _ThrowingFinalizeChatService(failCompletion: false);
+    final settings = SettingsProvider(createBusinessTestPreferences());
+    final background = MobileBackgroundCoordinator(
+      platform: TargetPlatform.linux,
+    );
+    final approvals = ToolApprovalService();
+    final questions = AskUserInteractionService();
+    addTearDown(background.dispose);
+    addTearDown(settings.dispose);
+    late ChatActions actions;
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<SettingsProvider>.value(value: settings),
+          ChangeNotifierProvider<ChatService>.value(value: service),
+          ChangeNotifierProvider<ToolApprovalService>.value(value: approvals),
+          ChangeNotifierProvider<AskUserInteractionService>.value(
+            value: questions,
+          ),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) {
+              actions = _actionsFor(
+                context,
+                service,
+                settings,
+                background,
+              ).actions;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ),
+    );
+    final state = StreamingState(
+      GenerationContext(
+        assistantMessage: ChatMessage(
+          id: 'assistant-1',
+          role: 'assistant',
+          content: '',
+          conversationId: 'conversation-1',
+          isStreaming: true,
+        ),
+        apiMessages: const [],
+        userImagePaths: const [],
+        providerKey: 'test',
+        modelId: 'test',
+        assistant: null,
+        settings: settings,
+        config: ProviderConfig(
+          id: 'test',
+          enabled: true,
+          name: 'Test',
+          apiKey: '',
+          baseUrl: '',
+        ),
+        toolDefs: const [],
+        supportsReasoning: false,
+        enableReasoning: false,
+        streamOutput: true,
+      ),
+    );
+    // A write of this reply is waiting for the user, and so is one of a
+    // reply in another conversation.
+    Future<ToolApprovalResult> ask(String conversationId) =>
+        approvals.requestApproval(
+          toolCallId: 'write-1',
+          toolName: 'write_file',
+          arguments: const {'path': 'notes.txt'},
+          conversationId: conversationId,
+        );
+    final mine = ask('conversation-1');
+    final other = ask('conversation-2');
+    var otherAnswered = false;
+    unawaited(other.then((_) => otherAnswered = true));
+
+    await actions.debugHandleStreamError(StateError('server failed'), state);
+
+    // Nothing would carry the write's result back, so Allow must be gone.
+    expect(
+      approvals.isPending('write-1', conversationId: 'conversation-1'),
+      isFalse,
+    );
+    final result = await mine;
+    expect(result.approved, isFalse);
+    expect(result.denyReason, 'cancelled');
+    expect(
+      approvals.isPending('write-1', conversationId: 'conversation-2'),
+      isTrue,
+    );
+    expect(otherAnswered, isFalse);
+    approvals.deny('write-1', conversationId: 'conversation-2');
+  });
 
   testWidgets('OAuth 失效保留部分回复并持久化恢复入口，不触发普通错误提示', (tester) async {
     final service = _ThrowingFinalizeChatService(failCompletion: false);
@@ -482,7 +608,6 @@ void main() {
         ),
         apiMessages: const [],
         userImagePaths: const [],
-        allowImagesApiRouting: false,
         providerKey: 'account',
         modelId: 'test',
         assistant: null,
@@ -584,7 +709,6 @@ void main() {
         apiMessages: const [],
         imageContext: images,
         userImagePaths: const [],
-        allowImagesApiRouting: false,
         providerKey: 'account',
         modelId: 'test',
         assistant: null,
@@ -721,7 +845,6 @@ void main() {
         ),
         apiMessages: const [],
         userImagePaths: const [],
-        allowImagesApiRouting: false,
         providerKey: 'test',
         modelId: 'test-model',
         assistant: null,
@@ -871,7 +994,6 @@ void main() {
           ),
           apiMessages: const [],
           userImagePaths: const [],
-          allowImagesApiRouting: false,
           providerKey: 'test',
           modelId: 'test-model',
           assistant: null,

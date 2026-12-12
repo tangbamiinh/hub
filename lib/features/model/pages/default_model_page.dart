@@ -1,4 +1,7 @@
-import '../../chat/widgets/compression_template_library.dart';
+import '../../../core/models/media_creation.dart';
+import '../widgets/creation_default_models.dart';
+import '../widgets/title_generation_timing.dart';
+import '../../chat/widgets/compression_settings_page.dart';
 import '../../home/widgets/model_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -190,7 +193,12 @@ class DefaultModelPage extends StatelessWidget {
                 await settings.setCompressModel(sel.providerKey, sel.modelId);
               }
             },
-            configAction: () => _showCompressPromptSheet(context),
+            configTooltip: l10n.compressionSettingsTitle,
+            configAction: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => const CompressionSettingsPage(),
+              ),
+            ),
             footer: const _ThinkingSwitchRow(
               task: _BackgroundModelTask.compress,
             ),
@@ -253,8 +261,36 @@ class DefaultModelPage extends StatelessWidget {
             },
             configAction: () => showOcrPromptSheet(context),
           ),
+          for (final slot in CreationModelSlot.values) ...[
+            const SizedBox(height: 16),
+            _buildCreationCard(context, settings, slot),
+          ],
         ],
       ),
+    );
+  }
+
+  Widget _buildCreationCard(
+    BuildContext context,
+    SettingsProvider settings,
+    CreationModelSlot slot,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final labels = creationDefaultModelLabels(l10n, slot);
+    final selected = settings.creationModel(slot);
+    return _ModelCard(
+      icon: labels.icon,
+      title: labels.title,
+      subtitle: labels.subtitle,
+      modelProvider: selected?.providerKey,
+      modelId: selected?.modelId,
+      disabledWhenUnset: true,
+      onPick: () => pickCreationDefaultModel(context, slot),
+      resetTooltip: l10n.defaultModelPageResetDefault,
+      onReset: () => settings.setCreationModel(slot, null),
+      configAction: slot == CreationModelSlot.promptEnhance
+          ? () => editCreationEnhancePrompt(context, desktop: false)
+          : null,
     );
   }
 
@@ -282,91 +318,96 @@ class DefaultModelPage extends StatelessWidget {
                   top: 12,
                   bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: cs.onSurface.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    _ThinkingSwitchRow(task: _BackgroundModelTask.title),
-                    const SizedBox(height: 18),
-                    Text(
-                      l10n.defaultModelPagePromptLabel,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: AppFontWeights.semibold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: controller,
-                      maxLines: 6,
-                      decoration: InputDecoration(
-                        hintText: l10n.defaultModelPageTitlePromptHint,
-                        filled: true,
-                        fillColor: ctx.appColors.surfaceFill,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
-                            color: cs.outlineVariant.withValues(alpha: 0.4),
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
-                            color: cs.outlineVariant.withValues(alpha: 0.4),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
-                            color: cs.primary.withValues(alpha: 0.5),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: cs.onSurface.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(999),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      l10n.defaultModelPageTitleVars('{content}', '{locale}'),
-                      style: TextStyle(
-                        color: cs.onSurface.withValues(alpha: 0.6),
-                        fontSize: 12,
+                      const SizedBox(height: 14),
+                      _ThinkingSwitchRow(task: _BackgroundModelTask.title),
+                      const SizedBox(height: 18),
+                      const TitleGenerationTiming(),
+                      const SizedBox(height: 16),
+                      Text(
+                        l10n.defaultModelPagePromptLabel,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: AppFontWeights.semibold,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        TextButton(
-                          onPressed: () async {
-                            await settings.resetTitlePrompt();
-                            await settings
-                                .resetTitleGenerationThinkingEnabled();
-                            controller.text = settings.titlePrompt;
-                          },
-                          child: Text(l10n.defaultModelPageResetDefault),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: controller,
+                        maxLines: 6,
+                        decoration: InputDecoration(
+                          hintText: l10n.defaultModelPageTitlePromptHint,
+                          filled: true,
+                          fillColor: ctx.appColors.surfaceFill,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: cs.outlineVariant.withValues(alpha: 0.4),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: cs.outlineVariant.withValues(alpha: 0.4),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: cs.primary.withValues(alpha: 0.5),
+                            ),
+                          ),
                         ),
-                        const Spacer(),
-                        FilledButton(
-                          onPressed: () async {
-                            await settings.setTitlePrompt(
-                              controller.text.trim(),
-                            );
-                            if (ctx.mounted) Navigator.of(ctx).pop();
-                          },
-                          child: Text(l10n.defaultModelPageSave),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.defaultModelPageTitleVars('{content}', '{locale}'),
+                        style: TextStyle(
+                          color: cs.onSurface.withValues(alpha: 0.6),
+                          fontSize: 12,
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          TextButton(
+                            onPressed: () async {
+                              await settings.resetTitlePrompt();
+                              await settings
+                                  .resetTitleGenerationThinkingEnabled();
+                              await settings.setTitleOnFirstMessage(true);
+                              controller.text = settings.titlePrompt;
+                            },
+                            child: Text(l10n.defaultModelPageResetDefault),
+                          ),
+                          const Spacer(),
+                          FilledButton(
+                            onPressed: () async {
+                              await settings.setTitlePrompt(
+                                controller.text.trim(),
+                              );
+                              if (ctx.mounted) Navigator.of(ctx).pop();
+                            },
+                            child: Text(l10n.defaultModelPageSave),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
@@ -607,10 +648,6 @@ class DefaultModelPage extends StatelessWidget {
     );
   }
 
-  Future<void> _showCompressPromptSheet(BuildContext context) async {
-    await showCompressionTemplateLibrary(context);
-  }
-
   Future<void> _showSuggestionPromptSheet(BuildContext context) async {
     final cs = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
@@ -742,6 +779,7 @@ class _ModelCard extends StatelessWidget {
     this.resetTooltip,
     this.onDisable,
     this.configAction,
+    this.configTooltip,
     this.footer,
   });
 
@@ -759,6 +797,7 @@ class _ModelCard extends StatelessWidget {
   final VoidCallback? onReset;
   final VoidCallback? onDisable;
   final VoidCallback? configAction;
+  final String? configTooltip;
   final Widget? footer;
 
   @override
@@ -852,11 +891,14 @@ class _ModelCard extends StatelessWidget {
                     ),
                   ),
                 if (configAction != null)
-                  _TactileIconButton(
-                    icon: Lucide.Settings,
-                    color: cs.onSurface,
-                    size: 20,
-                    onTap: configAction!,
+                  Tooltip(
+                    message: configTooltip ?? l10n.settingsPageTitle,
+                    child: _TactileIconButton(
+                      icon: Lucide.Settings,
+                      color: cs.onSurface,
+                      size: 20,
+                      onTap: configAction!,
+                    ),
                   ),
               ],
             ),

@@ -75,7 +75,7 @@ void main() {
             ),
           ],
         },
-        {'role': 'user', 'content': 'hello'},
+        {'role': 'user', 'content': '你好hello'},
       ],
       conversationId: 'c1',
       assistantName: 'Kelivo',
@@ -107,6 +107,58 @@ void main() {
       snapshot.messages.first.segments.last.source,
       ContextSource.memoryRules,
     );
-    expect(snapshot.totalTokens, greaterThan(0));
+    expect(snapshot.messages.last.segments.single.tokens, 3);
+    expect(snapshot.totalTokens, 6);
   });
+
+  test(
+    'queued logs preserve their original text, tags and write order',
+    () async {
+      final text = 'long conversation ' * 10000 + '最后一条';
+      final part = {'text': text};
+      final tag = ContextSegmentTags.item(
+        source: ContextSource.workspace,
+        length: text.length,
+      );
+      final user = <String, dynamic>{
+        'role': 'user',
+        'content': [part],
+        kelivoContextSegmentsKey: [tag],
+      };
+      void log(String id) => ContextLogger.logPrepared(
+        apiMessages: [user],
+        conversationId: id,
+        assistantName: 'A',
+        provider: 'p',
+        model: 'm',
+      );
+      await ContextLogger.setEnabled(true);
+      log('before');
+      final draining = ContextLogger.setEnabled(false);
+      log('disabled');
+      part['text'] = 'next';
+      tag['source'] = ContextSource.chatHistory.wireName;
+      user.remove(kelivoContextSegmentsKey);
+      await ContextLogger.setEnabled(true);
+      log('after');
+      await draining;
+      await ContextLogger.setEnabled(false);
+      final logFile = File(
+        '${tempDir.path}/logs/${ContextLogger.activeFileName}',
+      );
+      final snapshots = (await logFile.readAsLines())
+          .map(
+            (line) => ContextLogSnapshot.fromJson(
+              jsonDecode(line) as Map<String, dynamic>,
+            ),
+          )
+          .toList();
+      expect(snapshots.map((s) => s.conversationId), ['before', 'after']);
+      final before = snapshots.first.messages.single.segments.single;
+      expect(before.text, text);
+      expect(before.source, ContextSource.workspace);
+      expect(before.tokens, greaterThan(snapshots.last.totalTokens));
+      expect(snapshots.last.messages.single.segments.single.text, 'next');
+    },
+  );
 }

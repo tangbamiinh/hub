@@ -1,3 +1,4 @@
+import '../../../utils/kelivo_file_uri.dart';
 import '../../models/carried_original.dart';
 import '../../models/native_compaction.dart';
 import 'request_history_context.dart';
@@ -20,7 +21,9 @@ import '../../utils/multimodal_input_utils.dart';
 import '../../utils/chat_image_result.dart';
 import '../../../utils/mcp_structured_image.dart';
 import '../../../utils/sandbox_path_resolver.dart';
+import '../../../utils/svg_image_provider.dart';
 import '../mcp/mcp_image_snapshot.dart';
+import '../tool_image.dart';
 import '../tools/view_image_tool.dart';
 import 'chat_api_helpers.dart';
 
@@ -85,6 +88,27 @@ class ChatContextImage {
   final String? materializationKey;
   final String? sourceContextKey;
   final int? partOrdinal;
+  // Structured user attachments, generated parts and the built-in reader can
+  // refer to an original. A Markdown link or ordinary tool URI grants no access.
+  late final String _canonicalUri = uri.startsWith('data:')
+      ? uri
+      : SandboxPathResolver.canonicalize(uri);
+  late final String? _pathItemId = KelivoFileUri.generationImageItemId(
+    _canonicalUri,
+  );
+  late final String? creationItemId = switch (source) {
+    ContextImageSource.user when identity.slot.startsWith('part:') =>
+      _pathItemId,
+    ContextImageSource.assistant when identity.slot.startsWith('creation:') =>
+      identity.slot.substring('creation:'.length),
+    ContextImageSource.tool when workspaceSnapshot => creationItemFromSourceKey(
+      materializationKey,
+    ),
+    _ => null,
+  };
+  late final bool invalidCreationOrigin = creationItemId != _pathItemId;
+  String? get creationUri =>
+      creationItemId == null || invalidCreationOrigin ? null : _canonicalUri;
   String get key => identity.key;
   String get handle => identity.handle;
   late final String exclusionKey = chatImageExclusionKey(key, uri);
@@ -128,17 +152,20 @@ class RequestImageContext {
     this.latestUserId,
     this.targetMessageId = '',
     this.budget = const RequestBudget(),
-    this.historyBudget = const RequestBudget(),
     bool canRecall = true,
+    bool canGenerateImages = false,
     this.canImageInput = true,
     this.loader,
+    this.ownsCreationImage,
     this.inlineRemoteUsers = false,
     this.allowsRemoteUserImages = true,
     Map<String, String?> userTurns = const {},
     this.omitUserImages = false,
     this.omitImages = false,
     this.viewImageUris = const {},
-  }) : canRecall =
+  }) : canViewNewOutput =
+           canGenerateImages && canRecall && canImageInput && !omitImages,
+       canRecall =
            canRecall && canImageInput && settings.allowRecall && !omitImages,
        images = List.of(images),
        _userTurns = Map.of(userTurns) {
@@ -157,10 +184,14 @@ class RequestImageContext {
   final String? latestUserId;
   String targetMessageId;
   final RequestBudget budget;
-  // Automatic retention stays conservative when users raise sending limits.
-  // Lower sending limits also constrain retention, so old images can be trimmed.
-  final RequestBudget historyBudget;
   final bool canRecall;
+  final bool canViewNewOutput;
+  final _newOutputHandles = <String>{};
+  bool _freshOutput(ChatContextImage image) =>
+      canViewNewOutput &&
+      image.identity.messageId == targetMessageId &&
+      _newOutputHandles.contains(image.handle);
+
   bool get hasRecallableImages => canRecall && images.any(_isRecallable);
   final bool canImageInput;
   final bool inlineRemoteUsers;
@@ -172,10 +203,18 @@ class RequestImageContext {
   /// within this generation; original attachments and settings are untouched.
   final bool omitImages;
   int lastRequestImageCount = 0;
+  Set<String> lastIncludedImageSources = const {};
+  final Map<String, String> _localImageVersions = {};
+  Map<String, String> get localImageVersions =>
+      Map.unmodifiable(_localImageVersions);
+  String? localImageVersion(ChatContextImage image) =>
+      _localImageVersions[image.exclusionKey];
   final Set<String> viewImageUris;
   final activeHandles = <String>{};
+  final _generatedReferencesInRequest = <String>{};
   final compressedOwners = <String>{};
   final Future<String?> Function(ChatContextImage)? loader;
+  final Future<bool> Function(String uri)? ownsCreationImage;
   final _byHandle = <String, ChatContextImage>{};
   final _loads = <String, Future<String?>>{};
   final _sizes = <String, Future<int?>>{};
@@ -184,10 +223,22 @@ class RequestImageContext {
   final _unavailableSources = <String>{};
   final _legacyImageOrigins = <String, String?>{};
   final _parsedText = Expando<String>();
+  final _unannotatedUploads = Expando<Map<String, dynamic>>();
+
+  // A native compaction may replay or fork its input verbatim. Attachment IDs
+  // belong to this conversation and are recalculated when a carried turn is sent.
+  Map<String, dynamic> nativeCompactionMessage(Map<String, dynamic> message) {
+    final original = _unannotatedUploads[message];
+    return original == null ? message : {...message, ...original};
+  }
 
   bool _isUnavailable(ChatContextImage image) =>
       image.unavailable ||
+      image.invalidCreationOrigin ||
       _unavailableSources.contains(image.materializationKey ?? image.key);
+
+  bool isGeneratedHandle(String handle) =>
+      _byHandle[handle]?.identity.slot.startsWith('creation:') == true;
 
   String? _exclusionSourceKey(ChatContextImage image) {
     final sourceKey = image.storedExclusionSourceKey;
@@ -262,6 +313,10 @@ class RequestImageContext {
     controller.onCancel = () => requestZone.run(subscription.cancel);
   });
 
+  static final _nonEmptyToolImageList = RegExp(
+    r'"imageUris"\s*:\s*\[\s*[^\s\]]',
+  );
+
   static List<ChatContextImage> collect(List<ChatMessage> messages) {
     final out = <ChatContextImage>[];
     for (final message in messages) {
@@ -269,17 +324,24 @@ class RequestImageContext {
         final part = message.parts[ordinal];
         if (part is ImagePart || part is FilePart) {
           final uri = part is ImagePart ? part.uri : (part as FilePart).uri;
-          final mime = part is ImagePart ? part.mime : (part as FilePart).mime;
-          if (part is FilePart &&
-              !isImageMime(mime ?? inferMediaMimeFromSource(uri))) {
-            continue;
-          }
+          final mime = resolveMediaAttachmentMime(
+            explicitMime:
+                (part is ImagePart ? part.mime : (part as FilePart).mime) ?? '',
+            fileName: part is FilePart ? part.name : '',
+            path: uri,
+          );
+          if (part is FilePart && !isImageMime(mime)) continue;
           out.add(
             ChatContextImage(
-              identity: ContextImageIdentity(message.id, 'part:$ordinal'),
+              identity: _attachmentIdentity(
+                message.id,
+                part,
+                ordinal,
+                user: message.role == 'user',
+              ),
               partOrdinal: ordinal,
               uri: uri,
-              mime: mime ?? '',
+              mime: mime,
               source: message.role == 'user'
                   ? ContextImageSource.user
                   : ContextImageSource.assistant,
@@ -295,8 +357,15 @@ class RequestImageContext {
             ),
           );
         } else if (part is ToolCallPart) {
+          // Most tool results are text. Avoid decoding the entire payload just
+          // to find a missing or empty image list. Imported JSON can escape keys.
+          final payload = part.payloadJson;
+          if (!_nonEmptyToolImageList.hasMatch(payload) &&
+              !payload.contains(r'\u')) {
+            continue;
+          }
           try {
-            final event = jsonDecode(part.payloadJson);
+            final event = jsonDecode(payload);
             if (event is! Map) continue;
             final rawMetadata = event['metadata'];
             final metadata = rawMetadata is Map
@@ -325,6 +394,7 @@ class RequestImageContext {
                   identity: ContextImageIdentity(message.id, 'tool:$call', i),
                   partOrdinal: ordinal,
                   uri: uris[i],
+                  unavailable: uris[i] == ImagePart.deleted.uri,
                   source: ContextImageSource.tool,
                   label: '$name · ${i + 1}',
                   toolCallId: call,
@@ -358,7 +428,12 @@ class RequestImageContext {
       for (final (ordinal, part) in message.parts.indexed) {
         if (part is! ImagePart && part is! FilePart) continue;
         if (!excluded.contains(
-          ContextImageIdentity(message.id, 'part:$ordinal').key,
+          _attachmentIdentity(
+            message.id,
+            part,
+            ordinal,
+            user: message.role == 'user',
+          ).key,
         )) {
           continue;
         }
@@ -371,6 +446,65 @@ class RequestImageContext {
     }).toList();
     return (messages: filtered, affectedRevisions: affectedRevisions);
   }
+
+  static ContextImageIdentity _attachmentIdentity(
+    String messageId,
+    MessagePart part,
+    int ordinal, {
+    bool user = false,
+  }) => switch (part) {
+    ImagePart(generationItemId: final itemId?) when !user =>
+      ContextImageIdentity(messageId, 'creation:$itemId'),
+    _ => ContextImageIdentity(messageId, 'part:$ordinal'),
+  };
+
+  String registerGeneratedImage(ImagePart part) {
+    final image = _add(
+      ChatContextImage(
+        identity: _attachmentIdentity(targetMessageId, part, 0),
+        uri: part.uri,
+        source: ContextImageSource.assistant,
+        label: 'Generated image',
+        mime: part.mime ?? '',
+      ),
+    );
+    _newOutputHandles.add(image.handle);
+    return image.handle;
+  }
+
+  ChatContextImage? generationReference(
+    String handle, {
+    required Set<String> allowedMessages,
+    required ImageContextSettings currentSettings,
+  }) {
+    final image = _byHandle[handle];
+    if (omitImages ||
+        image == null ||
+        !allowedMessages.contains(image.identity.messageId) ||
+        !_isRecallable(image) ||
+        _isExcluded(image, currentSettings.excluded)) {
+      return null;
+    }
+    final latestAttachment =
+        image.source == ContextImageSource.user &&
+        image.identity.messageId == latestUserId &&
+        activeHandles.contains(handle);
+    if (!currentSettings.allowRecall &&
+        !_isGeneratedImageInRequest(image) &&
+        !latestAttachment) {
+      return null;
+    }
+    return image;
+  }
+
+  // An edit uses the image produced by the conversation's own tool. Only
+  // outputs in the selected request window qualify without history recall.
+  bool _isGeneratedImageInRequest(ChatContextImage image) =>
+      image.source == ContextImageSource.assistant &&
+      image.identity.slot.startsWith('creation:') &&
+      (image.identity.messageId == targetMessageId ||
+          (_generatedReferencesInRequest.contains(image.handle) &&
+              !compressedOwners.contains(image.identity.messageId)));
 
   static Future<void> omitExcludedMarkdownImages(
     List<Map<String, dynamic>> messages,
@@ -542,29 +676,45 @@ class RequestImageContext {
     return image;
   }
 
+  bool _preferForSending(
+    ChatContextImage candidate,
+    ChatContextImage? previous,
+  ) {
+    if (previous == null) return true;
+    if (!_isRecallable(candidate)) return false;
+    return !_isRecallable(previous) ||
+        (settings.pinned.contains(candidate.key) &&
+            !settings.pinned.contains(previous.key));
+  }
+
   ChatContextImage _userImage(
     String owner,
     String uri,
     String mime,
     ContextImageSource source,
   ) {
+    final prepared = _byHandle[referenceHandle(uri)];
+    if (prepared != null &&
+        prepared.identity.messageId == owner &&
+        prepared.source == source) {
+      activeHandles.add(prepared.handle);
+      return prepared;
+    }
     final normalized = SandboxPathResolver.dedupeKey(uri);
-    ChatContextImage? firstMatch;
+    ChatContextImage? selected;
     for (final image in images) {
       if (image.identity.messageId == owner &&
           image.source == source &&
           SandboxPathResolver.dedupeKey(image.uri) == normalized) {
-        firstMatch ??= image;
-        // Providers deduplicate copies of the same URI within one message.
-        // Use a remaining occurrence if the user excluded one of the copies.
-        if (!_isExcluded(image)) {
-          firstMatch = image;
+        if (_preferForSending(image, selected)) selected = image;
+        if (_isRecallable(image) &&
+            (settings.pinned.isEmpty || settings.pinned.contains(image.key))) {
           break;
         }
       }
     }
     final added =
-        firstMatch ??
+        selected ??
         _add(
           ChatContextImage(
             identity: ContextImageIdentity.markdown(owner, normalized),
@@ -578,6 +728,101 @@ class RequestImageContext {
     return added;
   }
 
+  // Keep both attachment and creation IDs with the message that owns them.
+  // Later attachments can then extend the prompt without rewriting its tools.
+  void _identifyGenerationReferences(
+    List<Map<String, dynamic>> messages, {
+    required bool allowRemoteImages,
+  }) {
+    final byOwner = <String, Map<String, ChatContextImage>>{};
+    for (final image in images) {
+      final include = switch (image.source) {
+        // OCR removes historical upload pixels from the prepared messages.
+        // Their IDs still belong to those turns for image editing.
+        ContextImageSource.user =>
+          activeHandles.contains(image.handle) ||
+              (omitUserImages &&
+                  image.identity.slot.startsWith('part:') &&
+                  (allowRemoteImages || !isRemoteHttpUrl(image.uri))),
+        ContextImageSource.assistant => image.identity.slot.startsWith(
+          'creation:',
+        ),
+        ContextImageSource.tool => false,
+      };
+      if (include && _isRecallable(image)) {
+        final owned = byOwner[image.identity.messageId] ??= {};
+        final key = image.source == ContextImageSource.user
+            ? SandboxPathResolver.dedupeKey(image.uri)
+            : image.handle;
+        if (_preferForSending(image, owned[key])) owned[key] = image;
+      }
+    }
+    for (final message in messages.reversed) {
+      if (byOwner.isEmpty) break;
+      final role = message['role'];
+      if (role != 'assistant' && role != 'user') continue;
+      final owned = byOwner.remove(message[imageContextOwnerKey]);
+      if (owned == null) continue;
+      final ids = owned.values.map((image) => image.handle);
+      if (role == 'assistant') {
+        _generatedReferencesInRequest.addAll(ids);
+        if (message.containsKey('tool_calls')) continue;
+      }
+      _writeGenerationIds(message, ids);
+    }
+  }
+
+  void _writeGenerationIds(Map<String, dynamic> message, Iterable<String> ids) {
+    if (ids.isEmpty) return;
+    final upload = message['role'] == 'user';
+    if (upload) {
+      _unannotatedUploads[message] ??= {
+        'content': message['content'],
+        if (message.containsKey(carriedWireKey))
+          carriedWireKey: message[carriedWireKey],
+      };
+    }
+    final label = upload ? 'Attached image IDs' : 'Generated image IDs';
+    final hint = '[$label: ${ids.join(', ')}]';
+    String append(String text) {
+      if (text.isEmpty) return hint;
+      if (text == hint || text.endsWith('\n$hint')) return text;
+      return '$text\n\n$hint';
+    }
+
+    Object? annotate(Object? content, String textType) {
+      if (content is String) return append(content);
+      if (content is! List) return content;
+      final index = content.lastIndexWhere(
+        (p) => p is Map && p['text'] is String,
+      );
+      if (index < 0) {
+        return [
+          ...content,
+          {'type': textType, 'text': hint},
+        ];
+      }
+      final part = content[index] as Map;
+      return [
+        ...content.take(index),
+        {...part, 'text': append(part['text'] as String)},
+        ...content.skip(index + 1),
+      ];
+    }
+
+    message['content'] = annotate(message['content'], 'text');
+    if (_parsedText[message] case final parsed?) {
+      _parsedText[message] = append(parsed);
+    }
+    // Responses replays the frozen wire instead of the carried message's text.
+    if (message[carriedWireKey] case final Map wire) {
+      message[carriedWireKey] = {
+        ...wire,
+        'content': annotate(wire['content'], 'input_text'),
+      };
+    }
+  }
+
   /// Runs after OCR and attachment descriptions, before any local inlining.
   /// The existing parser preserves code/literal blocks; no image regex rewrites
   /// user text. Metadata and side-channel paths resolve to the same occurrence.
@@ -586,7 +831,10 @@ class RequestImageContext {
     List<String> userPaths, {
     required bool parseMarkdownImages,
     required bool allowRemoteImages,
+    bool includeGeneratedReferences = false,
   }) async {
+    activeHandles.clear();
+    _generatedReferencesInRequest.clear();
     for (final message in messages) {
       if (message['role'] == 'tool') {
         final metadata = (message['metadata'] as Map?)?.cast<String, dynamic>();
@@ -620,7 +868,7 @@ class RequestImageContext {
             (message[carriedImageHandlesKey] as List?)?.whereType<String>() ??
             const <String>[];
         final sourceId = carriedSourceId(owner);
-        final refs = <Map<String, dynamic>>[];
+        final selected = <String, ChatContextImage>{};
         for (final handle in handles) {
           final image = _byHandle[handle];
           if (image == null ||
@@ -632,10 +880,21 @@ class RequestImageContext {
               (!allowRemoteImages && isRemoteHttpUrl(image.uri))) {
             continue;
           }
-          activeHandles.add(handle);
+          final uri = SandboxPathResolver.dedupeKey(image.uri);
+          if (_preferForSending(image, selected[uri])) selected[uri] = image;
+        }
+        final refs = <Map<String, dynamic>>[];
+        for (final image in selected.values) {
+          activeHandles.add(image.handle);
           refs.add({'uri': image.reference, 'mime': image.mediaType});
         }
         message[multimodalInternalMediaPathsKey] = refs;
+        if (includeGeneratedReferences && !omitImages) {
+          _writeGenerationIds(
+            message,
+            selected.values.where(_isRecallable).map((image) => image.handle),
+          );
+        }
         continue;
       }
       final raw = message['content'];
@@ -672,7 +931,14 @@ class RequestImageContext {
         ];
       }
     }
-    return preparePaths(userPaths, allowRemoteImages: allowRemoteImages);
+    final paths = preparePaths(userPaths, allowRemoteImages: allowRemoteImages);
+    if (includeGeneratedReferences && !omitImages) {
+      _identifyGenerationReferences(
+        messages,
+        allowRemoteImages: allowRemoteImages,
+      );
+    }
+    return paths;
   }
 
   /// The composer has a separate media channel. Resolve it to the same
@@ -683,9 +949,16 @@ class RequestImageContext {
   }) => [
     for (final uri in paths)
       (() {
-        if (referenceHandle(uri) != null ||
-            latestUserId == null ||
+        if (latestUserId == null ||
             (!allowRemoteImages && isRemoteHttpUrl(uri))) {
+          return uri;
+        }
+        if (referenceHandle(uri) case final handle?) {
+          final image = _byHandle[handle];
+          if (image?.source == ContextImageSource.user &&
+              image?.identity.messageId == latestUserId) {
+            activeHandles.add(handle);
+          }
           return uri;
         }
         final knownImage = images.any(
@@ -751,13 +1024,15 @@ class RequestImageContext {
     Set<String>? allowedMessages,
     Set<String> excluded = const {},
     int offset = 0,
+    bool allowHistory = true,
   }) {
-    if (!canRecall) {
+    if (!(canRecall && allowHistory) && !canViewNewOutput) {
       return const ClientToolResult(
         'Image recall is disabled for this request. Ask the user to attach the image again if needed.',
       );
     }
     bool available(ChatContextImage image) =>
+        (canRecall && allowHistory || _freshOutput(image)) &&
         _isRecallable(image) &&
         !_isExcluded(image, excluded) &&
         (allowedMessages == null ||
@@ -791,10 +1066,19 @@ class RequestImageContext {
     return ClientToolResult(
       'Image $handle',
       metadata: {
-        kMcpResultMetadataKey: mcpResultMetadata([source.uri]),
+        kMcpResultMetadataKey: mcpResultMetadata([
+          source.creationUri ?? source.uri,
+        ]),
         'chatImage': {
           'version': 1,
-          'sourceKey': source.materializationKey ?? source.key,
+          'sourceKey':
+              source.materializationKey ??
+              (source.creationItemId == null
+                  ? source.key
+                  : ContextImageIdentity(
+                      source.identity.messageId,
+                      'creation:${source.creationItemId}',
+                    ).key),
           'contextKey': _exclusionSourceKey(source) ?? source.exclusionKey,
           'directAsset':
               source.source != ContextImageSource.tool ||
@@ -833,18 +1117,42 @@ class RequestImageContext {
     return '[Image $handle omitted. $instruction]';
   }
 
-  Future<String?> _load(ChatContextImage image) =>
-      _loads.putIfAbsent(image.key, () async {
-        final data = await _readPixels(image);
-        if (data == null) {
-          _unavailableSources.add(image.materializationKey ?? image.key);
-        }
-        return data;
-      });
+  Future<String?> _load(ChatContextImage image) async {
+    if (_isUnavailable(image)) return null;
+    // Deletion can happen between tool rounds while encoded pixels are cached.
+    final original = image.creationItemId == null
+        ? null
+        : await _localAssetFile(image);
+    if (image.creationItemId != null && original == null) {
+      _loads.remove(image.key);
+      _unavailableSources.add(image.materializationKey ?? image.key);
+      return null;
+    }
+    return _loads.putIfAbsent(image.key, () async {
+      final data = await _readPixels(image, original);
+      if (data == null) {
+        _unavailableSources.add(image.materializationKey ?? image.key);
+      }
+      return data;
+    });
+  }
 
-  Future<String?> _readPixels(ChatContextImage source) async {
-    if (_isUnavailable(source)) return null;
+  Future<String?> _readPixels(ChatContextImage source, File? original) async {
     if (loader != null) return loader!(source);
+    if (original != null) {
+      if (isSvgImageSource(original.path)) {
+        try {
+          final png = await SvgImageProvider(original.path).pngBytes(scale: 1);
+          return 'data:image/png;base64,${await Isolate.run(() => base64Encode(png))}';
+        } catch (_) {
+          return null;
+        }
+      }
+      return tryEncodeBase64DataUrl(
+        original.path,
+        explicitMime: source.mediaType,
+      );
+    }
     if (source.source == ContextImageSource.tool) {
       if (source.workspaceSnapshot) {
         if (source.uri.startsWith('data:')) return source.uri;
@@ -877,6 +1185,13 @@ class RequestImageContext {
   }
 
   Future<File?> _localAssetFile(ChatContextImage image) async {
+    if (image.invalidCreationOrigin) return null;
+    if (image.creationUri case final uri?) {
+      if (ownsCreationImage case final check? when !await check(uri)) {
+        return null;
+      }
+      return SandboxPathResolver.managedFile(uri);
+    }
     final path = SandboxPathResolver.resolveForIo(image.uri);
     if (path == null) return null;
     if (image.source == ContextImageSource.tool && !image.workspaceSnapshot) {
@@ -885,28 +1200,54 @@ class RequestImageContext {
     return File(path);
   }
 
-  Future<int?> estimatedBytes(
-    ChatContextImage image,
-  ) => _sizes.putIfAbsent(image.key, () async {
+  Future<int?> estimatedBytes(ChatContextImage image) =>
+      _sizes.putIfAbsent(image.key, () => _estimateBytes(image));
+
+  /// Confirm the bytes that a verbatim user attachment can contribute before
+  /// rejecting a request. A cached preview size can outlive a changed file.
+  Future<int> _readableUserImageBytes(ChatContextImage image) async {
+    if (_isUnavailable(image)) return 0;
+    final cached = _loads[image.key];
+    if (cached != null) return wireImageBytes(await cached ?? '');
+    if (image.uri.startsWith('data:')) return wireImageBytes(image.uri);
+    final file = await _localAssetFile(image);
+    if (file == null) return 0;
+    try {
+      final handle = await file.open();
+      try {
+        return ImageContextPlanner.base64Bytes(await handle.length());
+      } finally {
+        await handle.close();
+      }
+    } on FileSystemException {
+      return 0;
+    }
+  }
+
+  Future<int?> _estimateBytes(ChatContextImage image) async {
     if (_isUnavailable(image)) return null;
     if (image.uri.startsWith('data:')) return wireImageBytes(image.uri);
     if (isRemoteHttpUrl(image.uri)) {
-      // Reserve a stable upper bound for inline URLs, including cold previews.
+      // Remote snapshots are resized before inlining. Cold previews need no fetch.
       return image.source == ContextImageSource.tool || inlineRemoteUsers
-          ? math.min(budget.singleImageBytes, historyBudget.singleImageBytes)
+          ? math.min(
+              budget.singleImageBytes,
+              ImageContextPlanner.base64Bytes(ToolImage.maxEncodedBytes),
+            )
           : 0;
     }
     final file = await _localAssetFile(image);
     if (file == null) return null;
     final stat = await file.stat();
-    return stat.type == FileSystemEntityType.file
-        ? ImageContextPlanner.base64Bytes(stat.size)
-        : null;
-  });
+    if (stat.type != FileSystemEntityType.file) return null;
+    _localImageVersions[image.exclusionKey] =
+        '${stat.size}:${stat.modified.microsecondsSinceEpoch}:${stat.changed.microsecondsSinceEpoch}';
+    return ImageContextPlanner.base64Bytes(stat.size);
+  }
 
   /// Native compaction can retain encoded pixels without their local reference.
-  /// Only compare local candidates of matching size. If any readable image is
-  /// definitely absent, recall is still needed and no content hashing is needed.
+  /// Only compare local candidates of matching size. Token accounting can
+  /// reuse measured usage when the retained image sources match the preview.
   Future<void> _includeInlineImageSources(
     Set<String> externalUrls,
     Set<String> included,
@@ -1039,11 +1380,7 @@ class RequestImageContext {
         retained.add(item);
         continue;
       }
-      final field =
-          item['type'] == 'function_call_output' ||
-              item['type'] == 'custom_tool_call_output'
-          ? 'output'
-          : 'content';
+      final field = nativeCompactionPartsField(item);
       final parts = item[field];
       if (parts is! List) {
         retained.add(item);
@@ -1100,9 +1437,22 @@ class RequestImageContext {
         if (_isExcluded(image)) image.key,
     };
     if (!settings.automatic) return excluded;
-    final candidates = <ImageContextCandidate>[];
+    // The adapters merge duplicate attachments within one message. Tool
+    // results and later messages still own independent image occurrences.
+    final groups =
+        <(String, ContextImageSource, String), List<ChatContextImage>>{};
     for (final image in images) {
-      if (excluded.contains(image.key)) continue;
+      if (excluded.contains(image.key) ||
+          image.unavailable ||
+          image.invalidCreationOrigin) {
+        continue;
+      }
+      // Chat generation outputs are replayed as IDs. An explicit view_image
+      // result or reattachment has its own pixel-bearing occurrence.
+      if (image.source == ContextImageSource.assistant &&
+          image.creationItemId != null) {
+        continue;
+      }
       if (image.source != ContextImageSource.tool &&
           isRemoteHttpUrl(image.uri) &&
           !allowsRemoteUserImages) {
@@ -1113,34 +1463,43 @@ class RequestImageContext {
           !activeHandles.contains(image.handle)) {
         continue;
       }
+      final ref = image.source == ContextImageSource.tool
+          ? image.key
+          : SandboxPathResolver.dedupeKey(image.uri);
+      (groups[(image.identity.messageId, image.source, ref)] ??= []).add(image);
+    }
+    final candidates = <ImageContextCandidate>[];
+    for (final group in groups.values) {
+      final image = group.first;
+      final bytes = await estimatedBytes(image);
+      if (bytes == null) continue;
       candidates.add(
         ImageContextCandidate(
           key: image.key,
           source: image.source,
-          encodedBytes: await estimatedBytes(image) ?? 0,
+          encodedBytes: bytes,
           userMessageId: image.source == ContextImageSource.user
               ? image.identity.messageId
               : null,
           userTurnId: _userTurns[image.identity.messageId],
-          protected: settings.pinned.contains(image.key),
+          protected: group.any((item) => settings.pinned.contains(item.key)),
         ),
       );
     }
-    return excluded..addAll(
-      ImageContextPlanner.historyOmissions(
-        candidates,
-        maxBytes: math.min(
-          budget.totalImageBytes,
-          historyBudget.totalImageBytes,
-        ),
-        maxSingleBytes: math.min(
-          budget.singleImageBytes,
-          historyBudget.singleImageBytes,
-        ),
-        maxImages: math.min(budget.imageCount, historyBudget.imageCount),
-        latestUserId: latestUserId,
-      ),
+    final omitted = ImageContextPlanner.historyOmissions(
+      candidates,
+      maxBytes: budget.totalImageBytes,
+      maxSingleBytes: budget.singleImageBytes,
+      maxImages: budget.imageCount,
+      historyImageLimit: settings.historyImageLimit,
+      latestUserId: latestUserId,
     );
+    return {
+      ...excluded,
+      for (final group in groups.values)
+        if (omitted.contains(group.first.key))
+          for (final image in group) image.key,
+    };
   }
 
   /// Match a deferred occurrence from an earlier carried turn to the frozen
@@ -1348,6 +1707,7 @@ class RequestImageContext {
     bool preserveSources = false,
   }) async {
     if (omitImages) {
+      lastIncludedImageSources = const {};
       lastRequestImageCount = 0;
       final projected = _projectTools(
         _mapBody(
@@ -1381,7 +1741,7 @@ class RequestImageContext {
         handles.add(handle);
         wireKeys.add(_byHandle[handle]!.key);
         occurrences.update(handle, (n) => n + 1, ifAbsent: () => 1);
-      } else {
+      } else if (handle == null) {
         addExternal(url);
       }
       return part;
@@ -1396,7 +1756,7 @@ class RequestImageContext {
                 ...handles.whereType<String>(),
     };
     final omittedByCount = {
-      ...await historyOmissions(),
+      if (handles.isNotEmpty) ...await historyOmissions(),
       for (final image in images)
         if ((compressedOwners.contains(image.identity.messageId) ||
                 excludedOwners.contains(image.identity.messageId)) &&
@@ -1424,35 +1784,48 @@ class RequestImageContext {
       );
     }
 
-    final neededKeys = {
-      for (final image in images)
+    final neededImages = [
+      for (final image in _byHandle.values)
         if (handles.contains(image.handle) &&
             !omittedByCount.contains(image.key))
-          image.key,
-    };
+          image,
+    ];
+    final neededKeys = {for (final image in neededImages) image.key};
     _loads.removeWhere((key, _) => !neededKeys.contains(key));
     // Reject impossible pinned/current selections using file sizes before
     // allocating their Base64 strings. Remote pixels are checked after fetch.
     final estimates = <ImageContextCandidate>[];
-    for (final entry in images) {
-      if (!neededKeys.contains(entry.key)) continue;
-      final size = isRemoteHttpUrl(entry.uri)
-          ? 0
-          : await estimatedBytes(entry) ?? 0;
+    final originalUserImages = <ChatContextImage>[];
+    var estimatedUserBytes = 0;
+    for (final entry in neededImages) {
+      final remote = isRemoteHttpUrl(entry.uri);
+      final size = remote ? 0 : await estimatedBytes(entry) ?? 0;
       checkSingle(size, entry.key);
+      final bytes = size * occurrences[entry.handle]!;
+      // Ordinary local user attachments are inlined verbatim. Remote and
+      // converted images only count toward the body once their bytes are known.
+      if (!remote &&
+          loader == null &&
+          entry.source == ContextImageSource.user &&
+          entry.creationItemId == null) {
+        originalUserImages.add(entry);
+        estimatedUserBytes += bytes;
+      }
       estimates.add(
         ImageContextCandidate(
           key: entry.key,
           source: entry.source,
-          encodedBytes: size * (occurrences[entry.handle] ?? 1),
+          encodedBytes: bytes,
           // References may be unreadable. Count only resolved pixels below.
           count: 0,
         ),
       );
     }
+    var externalBytes = 0;
     for (final entry in external.entries) {
       final size = wireImageBytes(entry.value);
       checkSingle(size, entry.key);
+      externalBytes += size;
       estimates.add(
         ImageContextCandidate(
           key: entry.key,
@@ -1461,12 +1834,22 @@ class RequestImageContext {
         ),
       );
     }
+    final totalImageLimit = budget.totalImageBytes;
     ImageContextPlanner.validateBudget(
       estimates,
-      maxBytes: budget.totalImageBytes,
+      maxBytes: totalImageLimit,
       maxImages: budget.imageCount,
       minimum: true,
     );
+    validateBodyBytes(externalBytes, minimum: true);
+    if (estimatedUserBytes + externalBytes > budget.bodyBytes) {
+      var confirmedBytes = externalBytes;
+      for (final entry in originalUserImages) {
+        confirmedBytes +=
+            await _readableUserImageBytes(entry) * occurrences[entry.handle]!;
+      }
+      validateBodyBytes(confirmedBytes, minimum: true);
+    }
     final urls = <String, String?>{};
     final candidates = <ImageContextCandidate>[
       for (final item in external.entries)
@@ -1477,17 +1860,10 @@ class RequestImageContext {
           protected: true,
         ),
     ];
-    var resolvedBytes = candidates.fold<int>(
-      0,
-      (sum, image) => sum + image.encodedBytes,
-    );
+    var resolvedBytes = externalBytes;
     var resolvedCount = candidates.length;
     final oversize = <String>{};
-    for (final entry in images) {
-      if (!handles.contains(entry.handle) ||
-          omittedByCount.contains(entry.key)) {
-        continue;
-      }
+    for (final entry in neededImages) {
       final url = urls[entry.handle] = await _load(entry);
       if (url == null) continue;
       final singleBytes = wireImageBytes(url);
@@ -1495,10 +1871,7 @@ class RequestImageContext {
           settings.pinned.contains(entry.key) ||
           (entry.source == ContextImageSource.user &&
               entry.identity.messageId == latestUserId);
-      final limit = protected || !settings.automatic
-          ? budget.singleImageBytes
-          : math.min(budget.singleImageBytes, historyBudget.singleImageBytes);
-      if (singleBytes > limit) {
+      if (singleBytes > budget.singleImageBytes) {
         if (protected || !settings.automatic) {
           checkSingle(singleBytes, entry.key);
         }
@@ -1517,17 +1890,18 @@ class RequestImageContext {
       );
       resolvedBytes += singleBytes * count;
       resolvedCount += count;
-      if (resolvedBytes > budget.totalImageBytes ||
+      if ((totalImageLimit != null && resolvedBytes > totalImageLimit) ||
           resolvedCount > budget.imageCount) {
         // Stop before reading more images. The diagnostic explicitly reports
         // a measured lower bound rather than pretending this is the full size.
         ImageContextPlanner.validateBudget(
           candidates,
-          maxBytes: budget.totalImageBytes,
+          maxBytes: totalImageLimit,
           maxImages: budget.imageCount,
           minimum: true,
         );
       }
+      validateBodyBytes(resolvedBytes, minimum: true);
     }
     final omitted = {...omittedByCount, ...oversize};
     // The deterministic history replay owns eviction. The final wire check is
@@ -1643,11 +2017,8 @@ class RequestImageContext {
         )) {
       await _includeInlineImageSources(externalUrls, includedImageSources);
     }
-    final projectedTools = _projectTools(
-      projected,
-      this,
-      includedImageSources: includedImageSources,
-    );
+    lastIncludedImageSources = includedImageSources;
+    final projectedTools = _projectTools(projected, this);
     return _validateProjectedBody(
       projectedTools,
       preserveSources: preserveSources,
@@ -1672,12 +2043,13 @@ class RequestImageContext {
   }
 
   /// Also checked after OAuth adapters add their final protocol fields.
-  void validateBodyBytes(int bytes) {
+  void validateBodyBytes(int bytes, {bool minimum = false}) {
     if (bytes <= budget.bodyBytes) return;
     throw ImageContextBudgetException(
       kind: ImageContextBudgetKind.requestBody,
       actual: bytes,
       limit: budget.bodyBytes,
+      minimum: minimum,
     );
   }
 
@@ -1717,21 +2089,14 @@ class RequestImageContext {
       })(),
   ];
 
-  /// Keep the candidates intact: a tool can return the first image after the
-  /// initial request. Preview and every HTTP round use this same projection.
+  /// Keep the schema stable across tool rounds. Actual image access is
+  /// checked by readImage, including the scope of newly generated outputs.
   static List<Map<String, dynamic>> toolsForRequest(
     List<Map<String, dynamic>> tools, {
     required RequestImageContext? imageContext,
-    Set<String> includedImageSources = const {},
   }) {
-    if (imageContext?.canRecall == true &&
-        imageContext!.images.any(
-          (image) =>
-              imageContext._isRecallable(image) &&
-              !includedImageSources.contains(
-                image.materializationKey ?? image.key,
-              ),
-        )) {
+    if (imageContext != null &&
+        (imageContext.canRecall || imageContext.canViewNewOutput)) {
       return tools;
     }
     return [
@@ -1781,15 +2146,13 @@ class RequestImageContext {
 
   static Map<String, dynamic> _projectTools(
     Map<String, dynamic> body,
-    RequestImageContext? imageContext, {
-    Set<String> includedImageSources = const {},
-  }) {
+    RequestImageContext? imageContext,
+  ) {
     final candidates = body['tools'];
     if (candidates is! List) return body;
     final tools = toolsForRequest(
       candidates.cast<Map<String, dynamic>>(),
       imageContext: imageContext,
-      includedImageSources: includedImageSources,
     );
     if (tools.length == candidates.length &&
         Iterable<int>.generate(

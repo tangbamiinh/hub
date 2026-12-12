@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'package:Kelivo/core/models/chat_message.dart';
 import 'package:Kelivo/core/services/workspace/tool_run_registry.dart';
 import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
 import 'package:Kelivo/core/services/workspace/workspace_tool_metadata.dart';
@@ -13,12 +14,15 @@ import 'package:Kelivo/features/settings/widgets/custom_theme_widgets.dart';
 import 'package:Kelivo/features/workspace/workspace_layout.dart';
 import 'package:Kelivo/icons/lucide_adapter.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:Kelivo/shared/widgets/app_selection_area.dart';
 import 'package:Kelivo/shared/widgets/custom_bottom_sheet.dart';
 import 'package:Kelivo/shared/widgets/ios_tactile.dart';
 import 'package:Kelivo/shared/widgets/ios_tile_button.dart';
 import 'package:Kelivo/shared/widgets/snackbar.dart';
 import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:Kelivo/theme/app_semantic_colors.dart';
 
+import 'quote_interaction_scope.dart';
 import 'tool_detail_text_section.dart';
 import 'unified_diff_view.dart';
 import 'workspace_tool_ui.dart';
@@ -30,10 +34,25 @@ const ValueKey<String> kWorkspaceToolDetailDesktopKey = ValueKey<String>(
 Future<void> showWorkspaceToolDetail(
   BuildContext context,
   WorkspaceToolPart part, {
-  String? conversationId,
+  required ChatMessage message,
 }) {
   final l10n = AppLocalizations.of(context)!;
-  final title = workspaceToolTitle(l10n, part.toolName);
+  final title = workspaceStepTitle(l10n, part.toolName, part.arguments);
+  final quotes = part.toolName == 'shell'
+      ? QuoteInteractionScope.maybeOf(context)
+      : null;
+
+  Widget body([ScrollController? scrollController]) {
+    final detail = WorkspaceToolDetailBody(
+      part: part,
+      message: message,
+      scrollController: scrollController,
+    );
+    return quotes == null
+        ? detail
+        : QuoteInteractionScope(controller: quotes, child: detail);
+  }
+
   if (useDesktopWorkspaceLayout(context)) {
     final height = MediaQuery.sizeOf(context).height * 0.8;
     return showAppDialog<void>(
@@ -48,15 +67,13 @@ Future<void> showWorkspaceToolDetail(
             AppDialogHeader(
               title: title,
               actions: [
-                _HeaderCopyButton(part: part, conversationId: conversationId),
+                _HeaderCopyButton(
+                  part: part,
+                  conversationId: message.conversationId,
+                ),
               ],
             ),
-            Expanded(
-              child: WorkspaceToolDetailBody(
-                part: part,
-                conversationId: conversationId,
-              ),
-            ),
+            Expanded(child: body()),
           ],
         ),
       ),
@@ -66,21 +83,16 @@ Future<void> showWorkspaceToolDetail(
   return showCustomBottomSheet<void>(
     context: context,
     title: title,
+    headerPadding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
     closeSemanticLabel: l10n.workspaceToolClose,
-    builder: (sheetContext, scrollController) {
-      return WorkspaceToolDetailBody(
-        part: part,
-        scrollController: scrollController,
-        conversationId: conversationId,
-      );
-    },
+    builder: (_, scrollController) => body(scrollController),
   );
 }
 
 class _HeaderCopyButton extends StatelessWidget {
-  const _HeaderCopyButton({required this.part, this.conversationId});
+  const _HeaderCopyButton({required this.part, required this.conversationId});
 
-  final String? conversationId;
+  final String conversationId;
 
   final WorkspaceToolPart part;
 
@@ -112,7 +124,7 @@ class _HeaderCopyButton extends StatelessWidget {
 String _detailCopyText(
   BuildContext context,
   WorkspaceToolPart part,
-  String? conversationId,
+  String conversationId,
 ) {
   ToolRun? run;
   try {
@@ -152,13 +164,13 @@ class WorkspaceToolDetailBody extends StatelessWidget {
   const WorkspaceToolDetailBody({
     super.key,
     required this.part,
+    required this.message,
     this.scrollController,
-    this.conversationId,
   });
 
   final WorkspaceToolPart part;
+  final ChatMessage message;
   final ScrollController? scrollController;
-  final String? conversationId;
 
   @override
   Widget build(BuildContext context) {
@@ -168,13 +180,13 @@ class WorkspaceToolDetailBody extends StatelessWidget {
     } on ProviderNotFoundException {
       registry = null;
     }
-    final run = registry?.of(part.id, conversationId: conversationId);
+    final run = registry?.of(part.id, conversationId: message.conversationId);
     final body = run == null
         ? _UnifiedDetail(
             part: part,
             run: run,
             scrollController: scrollController,
-            conversationId: conversationId,
+            message: message,
           )
         : ListenableBuilder(
             listenable: run,
@@ -182,7 +194,7 @@ class WorkspaceToolDetailBody extends StatelessWidget {
               part: part,
               run: run,
               scrollController: scrollController,
-              conversationId: conversationId,
+              message: message,
             ),
           );
     return Padding(
@@ -223,6 +235,72 @@ class _CopyIcon extends StatelessWidget {
   }
 }
 
+/// How a command ended and how long it ran, e.g. "Done · 2.1 s".
+class _OutcomeLine extends StatelessWidget {
+  const _OutcomeLine({required this.view});
+
+  final WorkspaceStepView view;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    final colors = context.appColors;
+    final code = view.exitCode;
+    final (label, color) = switch (view.phase) {
+      WorkspaceStepPhase.preparing ||
+      WorkspaceStepPhase.running => (l10n.workspaceToolRunning, cs.primary),
+      WorkspaceStepPhase.awaitingApproval => (
+        l10n.workspaceToolAwaitingApproval,
+        cs.primary,
+      ),
+      WorkspaceStepPhase.done => (l10n.workspaceToolCompleted, colors.success),
+      WorkspaceStepPhase.failed => (
+        code == null
+            ? l10n.workspaceToolSectionError
+            : l10n.workspaceToolExitCode(code),
+        cs.error,
+      ),
+      WorkspaceStepPhase.timedOut => (
+        l10n.workspaceToolTimeout,
+        colors.warning,
+      ),
+      WorkspaceStepPhase.stopped => (
+        l10n.workspaceToolCancelled,
+        cs.onSurface.withValues(alpha: 0.7),
+      ),
+      WorkspaceStepPhase.interrupted => (
+        l10n.workspaceToolInterrupted,
+        colors.warning,
+      ),
+      WorkspaceStepPhase.denied => (l10n.workspaceToolDenied, cs.error),
+    };
+    final duration = view.busy
+        ? ''
+        : formatWorkspaceDuration(
+            l10n,
+            workspaceDurationMs(view.meta, view.run),
+          );
+    return Text.rich(
+      key: const ValueKey<String>('workspace-tool-detail-outcome'),
+      TextSpan(
+        children: [
+          TextSpan(
+            text: label,
+            style: TextStyle(color: color, fontWeight: AppFontWeights.semibold),
+          ),
+          if (duration.isNotEmpty) TextSpan(text: ' · $duration'),
+        ],
+      ),
+      style: TextStyle(
+        fontSize: 12.5,
+        color: cs.onSurface.withValues(alpha: 0.6),
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    );
+  }
+}
+
 class _MutedSectionLabel extends StatelessWidget {
   const _MutedSectionLabel({required this.label});
 
@@ -247,14 +325,14 @@ class _UnifiedDetail extends StatefulWidget {
   const _UnifiedDetail({
     required this.part,
     required this.run,
+    required this.message,
     this.scrollController,
-    this.conversationId,
   });
 
   final WorkspaceToolPart part;
   final ToolRun? run;
+  final ChatMessage message;
   final ScrollController? scrollController;
-  final String? conversationId;
 
   @override
   State<_UnifiedDetail> createState() => _UnifiedDetailState();
@@ -402,13 +480,26 @@ class _UnifiedDetailState extends State<_UnifiedDetail> {
     final outputDisplay = output.isEmpty ? l10n.workspaceToolNoOutput : output;
 
     final slivers = <Widget>[];
-    var hasSection = false;
+    if (isShell) {
+      slivers.add(
+        SliverToBoxAdapter(
+          child: _OutcomeLine(
+            view: WorkspaceStepView(
+              part: widget.part,
+              conversationId: widget.message.conversationId,
+              run: widget.run,
+            ),
+          ),
+        ),
+      );
+    }
 
+    var sectionGap = 8.0;
     void addGap() {
-      if (hasSection) {
-        slivers.add(const SliverToBoxAdapter(child: SizedBox(height: 12)));
+      if (slivers.isNotEmpty) {
+        slivers.add(SliverToBoxAdapter(child: SizedBox(height: sectionGap)));
       }
-      hasSection = true;
+      sectionGap = 12;
     }
 
     if (command.isNotEmpty) {
@@ -469,7 +560,7 @@ class _UnifiedDetailState extends State<_UnifiedDetail> {
               path: log.path,
               displayName: l10n.workspaceToolSavedOutput,
               link: log.link,
-              conversationId: widget.conversationId,
+              conversationId: widget.message.conversationId,
             ),
           ),
         );
@@ -497,7 +588,7 @@ class _UnifiedDetailState extends State<_UnifiedDetail> {
                   path: file.path,
                   link: file.link,
                   isDirectory: file.isDirectory,
-                  conversationId: widget.conversationId,
+                  conversationId: widget.message.conversationId,
                 ),
             ],
           ),
@@ -570,16 +661,21 @@ class _UnifiedDetailState extends State<_UnifiedDetail> {
       );
     }
 
-    final scrollView = SelectionArea(
-      child: CustomScrollView(
-        controller: _scroll,
-        slivers: [SliverMainAxisGroup(slivers: slivers)],
-      ),
+    final scrollView = CustomScrollView(
+      controller: _scroll,
+      slivers: [SliverMainAxisGroup(slivers: slivers)],
     );
-
+    final selection = isShell
+        ? AppSelectionArea(
+            message: widget.message,
+            quoteTextOnly: true,
+            onQuoteSelected: () => Navigator.of(context).pop(),
+            child: scrollView,
+          )
+        : SelectionArea(child: scrollView);
     final scrolling = _ownedController != null
-        ? Scrollbar(controller: _ownedController, child: scrollView)
-        : scrollView;
+        ? Scrollbar(controller: _ownedController, child: selection)
+        : selection;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -1,4 +1,5 @@
 import '../../../support/business_test_harness.dart';
+import 'package:Kelivo/desktop/setting/default_model_pane.dart';
 import 'package:Kelivo/core/models/conversation.dart';
 import 'package:Kelivo/core/providers/assistant_provider.dart';
 import 'package:Kelivo/core/providers/settings_provider.dart';
@@ -38,10 +39,7 @@ class _FakeChatService extends ChatService {
 
 bool _providerTabSelected(WidgetTester tester, String providerKey) {
   final semantics = tester.widget<Semantics>(
-    find.descendant(
-      of: find.byKey(ValueKey('model-selector-provider-tab-$providerKey')),
-      matching: find.byType(Semantics),
-    ),
+    find.byKey(ValueKey('model-selector-provider-tab-$providerKey')),
   );
   return semantics.properties.selected ?? false;
 }
@@ -75,7 +73,8 @@ void main() {
     expect(find.text('Title Summary Model'), findsOneWidget);
     expect(
       find.text(
-        'Summarizes conversation titles using the current chat model by default, or a selected model.',
+        'Summarizes conversation titles using the current chat model by default, or a selected model. '
+        'Creation also uses it to name topics automatically.',
       ),
       findsOneWidget,
     );
@@ -90,6 +89,38 @@ void main() {
     expect(find.text('Not enabled'), findsWidgets);
     expect(find.byTooltip('Use current chat model'), findsWidgets);
   });
+
+  for (final desktop in [false, true]) {
+    testWidgets(
+      'title settings change and reset auto timing, desktop=$desktop',
+      (tester) async {
+        final settings = SettingsProvider(createBusinessTestPreferences());
+        await settings.loaded;
+        addTearDown(settings.dispose);
+        await tester.pumpWidget(
+          ChangeNotifierProvider<SettingsProvider>.value(
+            value: settings,
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: desktop
+                  ? const Scaffold(body: DesktopDefaultModelPane())
+                  : const DefaultModelPage(),
+            ),
+          ),
+        );
+        await tester.tap(find.byTooltip('Settings').first);
+        await tester.pumpAndSettle();
+        expect(find.text('When to generate titles'), findsOneWidget);
+        await tester.tap(find.text('After first reply'));
+        await tester.pumpAndSettle();
+        expect(settings.titleOnFirstMessage, isFalse);
+        await tester.tap(find.text('Reset to default'));
+        await tester.pumpAndSettle();
+        expect(settings.titleOnFirstMessage, isTrue);
+      },
+    );
+  }
 
   testWidgets('follow-current title picker opens on the conversation model', (
     tester,

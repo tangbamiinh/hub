@@ -74,6 +74,80 @@ void main() {
     },
   );
 
+  test('model selector folds survive reload and follow provider IDs', () async {
+    const id = 'favorites'; // A provider may have the same name as the section.
+    final settings = SettingsProvider(BusinessPreferences(repository));
+    addTearDown(settings.dispose);
+    await settings.loaded;
+    await settings.setProviderConfig(id, ProviderConfig.defaultsFor(id));
+    expect(settings.collapsedModelSelectorGroups, isEmpty);
+
+    var notifications = 0;
+    settings.addListener(() => notifications++);
+    await Future.wait([
+      settings.setModelSelectorGroupsCollapsed([id, null], collapsed: true),
+      settings.setModelSelectorGroupsCollapsed([id], collapsed: false),
+      settings.setModelSelectorGroupsCollapsed(['OpenAI'], collapsed: true),
+    ]);
+    expect(notifications, 0);
+    final reloaded = SettingsProvider(BusinessPreferences(repository));
+    addTearDown(reloaded.dispose);
+    await reloaded.loaded;
+    expect(reloaded.collapsedModelSelectorGroups, {null, 'OpenAI'});
+
+    await reloaded.setModelSelectorGroupsCollapsed([id], collapsed: true);
+    await reloaded.setProviderConfig(
+      id,
+      reloaded.getProviderConfig(id).copyWith(name: 'Renamed', enabled: false),
+    );
+    expect(reloaded.collapsedModelSelectorGroups, contains(id));
+    await reloaded.removeProviderConfig(id);
+    await reloaded.setProviderConfig(id, ProviderConfig.defaultsFor(id));
+    final fresh = SettingsProvider(BusinessPreferences(repository));
+    addTearDown(fresh.dispose);
+    await fresh.loaded;
+    expect(fresh.collapsedModelSelectorGroups, {null, 'OpenAI'});
+  });
+
+  test(
+    'stale fold IDs cannot attach to a provider created after restore',
+    () async {
+      const key = BusinessKeyRegistry.modelSelectorCollapsedGroupsKey;
+      const id = 'missing-provider';
+      final prefs = BusinessPreferences(repository);
+      await prefs.setStringList(key, [id, 'OpenAI', '']);
+      final settings = SettingsProvider(prefs);
+      addTearDown(settings.dispose);
+      await settings.loaded;
+      expect(await repository.getPreference(key), ['OpenAI', '']);
+      await settings.setProviderConfig(id, ProviderConfig.defaultsFor(id));
+      final fresh = SettingsProvider(BusinessPreferences(repository));
+      addTearDown(fresh.dispose);
+      await fresh.loaded;
+      expect(fresh.collapsedModelSelectorGroups, {'OpenAI', null});
+    },
+  );
+
+  test('a repeated explicit fold retries an interrupted save', () async {
+    const key = BusinessKeyRegistry.modelSelectorCollapsedGroupsKey;
+    final prefs = BusinessPreferences(repository);
+    final settings = SettingsProvider(prefs);
+    addTearDown(settings.dispose);
+    await settings.loaded;
+    await expectLater(
+      prefs.runWithRestoreWriteFence(() async {
+        await settings.setModelSelectorGroupsCollapsed([
+          'OpenAI',
+        ], collapsed: true);
+        expect(await repository.getPreference(key), isNull);
+        throw StateError('cancel test restore');
+      }),
+      throwsStateError,
+    );
+    await settings.setModelSelectorGroupsCollapsed(['OpenAI'], collapsed: true);
+    expect(await repository.getPreference(key), ['OpenAI']);
+  });
+
   test('fresh built-in provider reordering survives a cold reload', () async {
     final settings = SettingsProvider(BusinessPreferences(repository));
     await settings.loaded;
@@ -88,6 +162,78 @@ void main() {
 
     expect(reloaded.providersOrder.take(2), <String>['Gemini', 'OpenAI']);
   });
+
+  test('fresh installations offer Sean AI without selecting a model', () async {
+    final settings = SettingsProvider(BusinessPreferences(repository));
+    addTearDown(settings.dispose);
+    await settings.loaded;
+
+    expect(settings.currentModelKey, isNull);
+    expect(settings.providerConfigs['Sean AI']?.enabled, isTrue);
+    expect(settings.providerConfigs['Sean AI']?.enabledModels, hasLength(4));
+    expect(
+      settings.providersOrder.skipWhile((key) => key != 'AIhubmix').take(3),
+      ['AIhubmix', 'x6.ai', '随想AI中转站'],
+    );
+
+    final reloaded = SettingsProvider(BusinessPreferences(repository));
+    addTearDown(reloaded.dispose);
+    await reloaded.loaded;
+
+    expect(reloaded.currentModelKey, isNull);
+  });
+
+  test(
+    'adds missing sponsors in place and preserves existing choices',
+    () async {
+      final openai = ProviderConfig.defaultsFor(
+        'OpenAI',
+      ).copyWith(models: ['gpt-4o']);
+      await repository.replaceSnapshot(
+        BusinessSettingsRouter.normalizeAndRoute({
+          'provider_configs_v1': jsonEncode({'OpenAI': openai.toJson()}),
+          'providers_order_v1': [
+            'AIhubmix',
+            '随想AI中转站',
+            'OpenAI',
+            '10dian-API',
+            'Gemini',
+          ],
+          'selected_model_v1': 'OpenAI::gpt-4o',
+        }),
+      );
+      final settings = SettingsProvider(BusinessPreferences(repository));
+      addTearDown(settings.dispose);
+      await settings.loaded;
+
+      const sponsorOrder = [
+        'AIhubmix',
+        'x6.ai',
+        '随想AI中转站',
+        'Mumu API',
+        '芯云',
+        'OpenAI',
+        '10dian-API',
+        'Sean AI',
+        'Gemini',
+      ];
+      expect(settings.providersOrder.take(sponsorOrder.length), sponsorOrder);
+      expect(settings.currentModelKey, 'OpenAI::gpt-4o');
+      expect(settings.providerConfigs['Sean AI']?.enabledModels.length, 4);
+
+      final sean = settings
+          .getProviderConfig('Sean AI')
+          .copyWith(enabled: false);
+      await settings.setProviderConfig('Sean AI', sean);
+      final reloaded = SettingsProvider(BusinessPreferences(repository));
+      addTearDown(reloaded.dispose);
+      await reloaded.loaded;
+
+      expect(reloaded.providersOrder.take(sponsorOrder.length), sponsorOrder);
+      expect(reloaded.currentModelKey, 'OpenAI::gpt-4o');
+      expect(reloaded.providerConfigs['Sean AI']?.enabled, isFalse);
+    },
+  );
 
   test(
     'replaces retired KelivoIN settings and persists the new provider',
@@ -187,6 +333,34 @@ void main() {
   );
 
   test(
+    'creation adapters show only fal by default and retain customized providers on reload',
+    () async {
+      const former = ['Replicate', 'ModelScope', 'BytePlus'];
+      expect(former.where(SettingsProvider.isBuiltInProvider), isEmpty);
+      expect(SettingsProvider.isBuiltInProvider('fal'), isTrue);
+      final custom = ProviderConfig.defaultsFor(
+        'ModelScope',
+      ).copyWith(models: ['my-model']);
+      final settings = SettingsProvider(BusinessPreferences(repository));
+      await settings.loaded;
+      expect(settings.providersOrder, isNot(contains('Replicate')));
+      await settings.setProviderConfig(
+        'Replicate',
+        ProviderConfig.defaultsFor('Replicate'),
+      );
+      await settings.setProviderConfig('ModelScope', custom);
+      final loaded = SettingsProvider(BusinessPreferences(repository));
+      await loaded.loaded;
+      expect(loaded.providerConfigs.containsKey('Replicate'), isFalse);
+      expect(loaded.providersOrder, contains('ModelScope'));
+      expect(loaded.getProviderConfig('ModelScope').models, ['my-model']);
+      expect(loaded.providersOrder, isNot(contains('BytePlus')));
+      settings.dispose();
+      loaded.dispose();
+    },
+  );
+
+  test(
     'migrated order-only provider state survives startup seeding and reload',
     () async {
       const legacyOrder = <String>[
@@ -204,15 +378,19 @@ void main() {
         'Grok',
         'ByteDance',
       ];
-      const migratedOrder = <String>[
+      final migratedOrder = <String>[
         ...legacyOrder,
         'STA1N API',
         '10dian-API',
+        'Sean AI',
         '随想AI中转站',
+        'Mumu API',
+        '芯云',
         'MaruCode',
         '砂糖酒馆',
         'Vercel',
-      ];
+        'fal',
+      ]..insert(legacyOrder.indexOf('AIhubmix') + 1, 'x6.ai');
       await repository.replaceSnapshot(
         BusinessSettingsRouter.normalizeAndRoute({
           'providers_order_v1': legacyOrder,
@@ -231,6 +409,12 @@ void main() {
       expect(vercel.balanceEnabled, isFalse);
       expect(vercel.balanceApiPath, '/credits');
       expect(vercel.balanceResultPath, 'balance');
+
+      final x6 = settings.getProviderConfig('x6.ai');
+      expect(x6.enabled, isFalse);
+      expect(x6.apiKey, isEmpty);
+      expect(x6.providerType, ProviderKind.openai);
+      expect(x6.baseUrl, 'https://api.x6.ai/v1');
 
       final suixiang = settings.getProviderConfig('随想AI中转站');
       expect(suixiang.enabled, isFalse);
