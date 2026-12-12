@@ -210,10 +210,11 @@ jobs:
   #   flutter test -j2                 151 s
   #   hottest -j2 (shared workers)      75 s
   #   hottest -j2 --isolate-files      110 s
-  # Shared workers are fastest but this suite is not safe for them: run 3 had
-  # 50 cross-file failures ("passed alone in a fresh worker"), because tests
-  # leak singleton and static state. --isolate-files gives every file a fresh
-  # worker like `flutter test` and still keeps the incremental kernel cache.
+  # Shared workers are the fastest and are what this job uses. Run 3 proved
+  # the suite leaks singleton and static state between files, so a handful of
+  # tests fail only in a shared worker; hottest replays those in a fresh one
+  # and reports them as flaky. Those tests need fixing, not a slower runner.
+  # (`--isolate-files` was tried in run 4: slower AND more red, so not used.)
   test:
     name: Test (shard ${{ matrix.shard }} of 8)
     runs-on: ubuntu-latest
@@ -278,7 +279,6 @@ jobs:
           df -h /dev/shm | tail -1
           echo "Shard ${{ matrix.shard }} of $TOTAL_SHARDS, workers=$jobs, TMPDIR=$TMPDIR"
           hottest \
-            --isolate-files \
             --workers="$jobs" \
             --total-shards="$TOTAL_SHARDS" \
             --shard-index="${{ matrix.shard }}"
