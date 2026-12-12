@@ -44,6 +44,18 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The runner image ships ~14 GB free. A Flutter release build with NDK 28
+      # and three ABI splits fills it, and the runner then dies with
+      # "No space left on device" instead of reporting a build error.
+      - name: Free disk space
+        run: |
+          set -euo pipefail
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/share/boost /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/lib/android/sdk/ndk/2[0-7]* || true
+          sudo docker image prune -af || true
+          df -h /
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -123,11 +135,16 @@ jobs:
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
           echo "Building $NAME ($BUILD)"
 
+      # arm64 only: this APK goes to one phone. Three ABI splits triple the
+      # build output and are what filled the runner disk on the first attempt.
       - name: Build APK
+        env:
+          GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx4g'
         run: |
-          flutter build apk --release --split-per-abi \
+          flutter build apk --release --target-platform android-arm64 \
             --build-name "${{ steps.version.outputs.name }}" \
             --build-number "${{ steps.version.outputs.build }}"
+          df -h /
 
       - name: Rename and verify signature
         run: |
@@ -136,18 +153,13 @@ jobs:
           APK_SIGNER="$BUILD_TOOLS/apksigner"
           export APK_SIGNER
           cd build/app/outputs/flutter-apk
-          for file in app-*-release.apk; do
-            abi="$(echo "$file" | sed -E 's/app-(.*)-release\.apk/\1/')"
-            out="Hub_android_${{ steps.version.outputs.name }}+${{ steps.version.outputs.build }}_${abi}.apk"
-            mv "$file" "$out"
-            printf '%s\n' "--- $out ---"
-            "$APK_SIGNER" verify --print-certs "$out" | head -5
-            if ! "$APK_SIGNER" verify "$out"; then
-              echo "::error::$out is not signed correctly"
-              exit 1
-            fi
-          done
+          out="Hub_android_${{ steps.version.outputs.name }}+${{ steps.version.outputs.build }}_arm64-v8a.apk"
+          mv app-release.apk "$out"
           ls -lh
+          printf '%s\n' "--- apksigner ---"
+          "$APK_SIGNER" verify --print-certs "$out"
+          echo "--- arm64 libs present ---"
+          unzip -l "$out" | grep -c 'lib/arm64-v8a/' | sed 's/^/  arm64 entries: /'
 
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/') || inputs.publish_release
