@@ -2,21 +2,33 @@ name: Dev APK
 
 # Instant installable build for the phone.
 #
-# Push to `dev` (or run this workflow by hand) and an arm64 release APK appears
-# in about two minutes. It runs on the LIBKIPOS self-hosted runner, which keeps
-# the Flutter SDK, the pub cache, the Gradle cache and the Android SDK on local
-# disk, so there is no 1 GB of setup downloads per run and no billed minutes.
+# Push to `dev`, or run this workflow by hand and pick a mode:
+#   release  AOT + R8, what the store build does. ~5.5 min after a code change.
+#   profile  AOT, no R8. Near-release speed, about half the build time.
+#   debug    JIT, fastest to build, slowest to run.
 #
-# The APK is signed with the fork keystore, so `adb install -r` (or a tap on the
-# download link) upgrades the installed app and keeps its data.
+# It runs on the LIBKIPOS self-hosted runner, which keeps the Flutter SDK, the
+# pub cache, the Gradle cache and the Android SDK on local disk, so there is no
+# 1 GB of setup downloads per run and no billed minutes.
 #
-# Stable download link, always the newest dev build:
-#   https://github.com/tangbamiinh/kelivo/releases/download/dev-latest/Hub-dev.apk
+# Every mode is signed with the fork keystore, so it installs over the current
+# app and keeps its data.
+#
+# Stable download links (tag per mode, rewritten each run):
+#   .../releases/download/dev-latest/Hub-dev.apk
+#   .../releases/download/dev-profile/Hub-dev-profile.apk
+#   .../releases/download/dev-debug/Hub-dev-debug.apk
 
 on:
   push:
     branches: [dev]
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Build mode"
+        type: choice
+        options: [release, profile, debug]
+        default: release
 
 # A new push cancels the build still running for the old commit.
 concurrency:
@@ -28,7 +40,7 @@ permissions:
 
 jobs:
   dev-apk:
-    name: Dev APK
+    name: Dev APK (${{ inputs.mode || 'release' }})
     # LIBKIPOS: 48 cores, warm caches. Never send pr-check here.
     runs-on: [self-hosted, linux, x64, kelivo-android]
     timeout-minutes: 30
@@ -40,12 +52,13 @@ jobs:
       ANDROID_SDK_ROOT: /opt/android-sdk
       ANDROID_HOME: /opt/android-sdk
       JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+      BUILD_MODE: ${{ inputs.mode || 'release' }}
 
     steps:
       # clean: false keeps build/ and .dart_tool in the workspace between runs.
-      # That is what makes a rebuild ~1 min instead of ~7 min: Gradle and the
-      # Dart AOT step find their previous output still on disk. The workspace
-      # belongs to the dev job alone, so nothing else depends on it being clean.
+      # That is what makes a rebuild fast: Gradle and the Dart AOT step find
+      # their previous output on disk. The workspace belongs to the dev job
+      # alone, so nothing else depends on it being clean.
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -58,7 +71,14 @@ jobs:
           export PATH="$FLUTTER_ROOT/bin:$PATH"
           flutter --version
           java -version 2>&1 | head -1
-          df -h / | tail -1
+          # A full disk is the one failure this box hits: the build needs ~2 GB
+          # of scratch space and the volume is shared with other services.
+          free_gb=$(df -BG --output=avail / | tail -1 | tr -dc '0-9')
+          echo "free space: ${free_gb} GB"
+          if [ "$free_gb" -lt 3 ]; then
+            echo "::error::Only ${free_gb} GB free on the runner; a build needs ~3 GB."
+            exit 1
+          fi
 
       - name: Dependencies
         run: |
@@ -105,7 +125,7 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > android/key.properties
 
-      - name: Build APK (arm64, release)
+      - name: Build APK (${{ inputs.mode || 'release' }}, arm64)
         env:
           GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx4g'
         run: |
@@ -113,9 +133,9 @@ jobs:
           export PATH="$FLUTTER_ROOT/bin:$PATH"
           # No --build-name/--build-number override on purpose: both values are
           # part of Flutter's build-cache hash, so changing them per run throws
-          # away the cached AOT output and the build takes ~7 min instead of ~1.
-          # A stable versionCode also keeps the APK installable over the last one.
-          flutter build apk --release --target-platform android-arm64
+          # away the cached output. A stable versionCode also keeps the APK
+          # installable over the last one.
+          flutter build apk "--$BUILD_MODE" --target-platform android-arm64
           df -h / | tail -1
 
       - name: Rename and verify signature
@@ -123,36 +143,44 @@ jobs:
           set -euo pipefail
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           cd build/app/outputs/flutter-apk
-          mv app-release.apk Hub-dev.apk
-          "$BUILD_TOOLS/apksigner" verify --print-certs Hub-dev.apk | head -4
-          "$BUILD_TOOLS/apksigner" verify Hub-dev.apk
-          ls -lh Hub-dev.apk
+          case "$BUILD_MODE" in
+            release) src=app-release.apk; out=Hub-dev.apk ;;
+            *)       src="app-$BUILD_MODE.apk"; out="Hub-dev-$BUILD_MODE.apk" ;;
+          esac
+          if [ ! -f "$src" ]; then
+            echo "::error::Expected $src, found:"
+            ls -la
+            exit 1
+          fi
+          mv "$src" "$out"
+          # Same signer as the installed app, or the APK cannot update it.
+          "$BUILD_TOOLS/apksigner" verify --print-certs "$out" | head -4
+          "$BUILD_TOOLS/apksigner" verify "$out"
+          ls -lh "$out"
+          echo "OUT=$out" >> "$GITHUB_ENV"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Hub-dev-apk
-          path: build/app/outputs/flutter-apk/Hub-dev.apk
+          name: Hub-dev-${{ inputs.mode || 'release' }}-apk
+          path: build/app/outputs/flutter-apk/${{ env.OUT }}
           retention-days: 14
           if-no-files-found: error
 
-      # One stable tag, overwritten each run, so the phone can keep a single
-      # bookmark: .../releases/download/dev-latest/Hub-dev.apk
+      # One stable tag per mode, overwritten each run, so the phone can keep a
+      # bookmark per mode.
       - name: Publish rolling dev release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: dev-latest
-          name: Dev build (latest)
+          tag_name: ${{ env.BUILD_MODE == 'release' && 'dev-latest' || format('dev-{0}', env.BUILD_MODE) }}
+          name: ${{ env.BUILD_MODE == 'release' && 'Dev build (latest)' || format('Dev build ({0})', env.BUILD_MODE) }}
           prerelease: true
           make_latest: false
-          files: build/app/outputs/flutter-apk/Hub-dev.apk
+          files: build/app/outputs/flutter-apk/${{ env.OUT }}
           body: |
-            Newest `dev` build. Signed with the fork key, so it installs over the
-            previous dev build and keeps app data.
+            Newest `dev` build (${{ env.BUILD_MODE }} mode). Signed with
+            the fork key, so it installs over the previous build and keeps app data.
 
             - commit: `${{ github.sha }}`
             - branch: `${{ github.ref_name }}`
             - run: ${{ github.run_number }}
-
-            Direct link:
-            https://github.com/${{ github.repository }}/releases/download/dev-latest/Hub-dev.apk
