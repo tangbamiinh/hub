@@ -3952,9 +3952,17 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String defaultModelPageSuggestionVars(String contentVar, String localeVar) {
-    return 'Переменные: чат: $contentVar, язык: $localeVar';
+  String defaultModelPageSuggestionVars(
+    String contentVar,
+    String localeVar,
+    String memoryVar,
+  ) {
+    return 'Переменные: чат: $contentVar, язык: $localeVar, память пользователя: $memoryVar';
   }
+
+  @override
+  String get defaultModelPageSuggestionMemory =>
+      'Учитывать память в подсказках';
 
   @override
   String get defaultModelPageCompressModelTitle => 'Модель сжатия';

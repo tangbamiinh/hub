@@ -111,6 +111,19 @@ void main() {
       );
     });
 
+    test('trailer names what was left out, inside the budget', () async {
+      await write('a.txt', 'kept\n');
+      await write('b.txt', 'line\n' * 2000);
+
+      final pack = await const WorkspacePacker(maxTotalTokens: 1200).pack(tmp);
+
+      expect(pack.budgetExhausted, isTrue);
+      expect(pack.text, contains('# not packed'));
+      expect(pack.text, contains('budget exhausted: 1'));
+      expect(pack.text, contains('b.txt'));
+      expect(pack.estimatedTokens, lessThanOrEqualTo(1200));
+    });
+
     test('decodes malformed UTF-8 instead of throwing', () async {
       final file = File('${tmp.path}/broken.txt');
       await file.writeAsBytes(<int>[0x61, 0xff, 0xfe, 0x62]);

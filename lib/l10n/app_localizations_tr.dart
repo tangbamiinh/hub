@@ -3929,9 +3929,16 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String defaultModelPageSuggestionVars(String contentVar, String localeVar) {
-    return 'Değişkenler: sohbet: $contentVar, dil: $localeVar';
+  String defaultModelPageSuggestionVars(
+    String contentVar,
+    String localeVar,
+    String memoryVar,
+  ) {
+    return 'Değişkenler: sohbet: $contentVar, dil: $localeVar, kullanıcı belleği: $memoryVar';
   }
+
+  @override
+  String get defaultModelPageSuggestionMemory => 'Önerilerde belleği kullan';
 
   @override
   String get defaultModelPageCompressModelTitle => 'Sıkıştırma Modeli';

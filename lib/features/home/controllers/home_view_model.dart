@@ -30,6 +30,7 @@ import '../../../core/services/logging/flutter_logger.dart';
 import '../../../core/services/model_spec/model_spec_resolver.dart';
 import '../../../core/services/memory/memory_pipeline.dart';
 import '../../../core/services/memory/memory_trace.dart';
+import '../../../core/services/memory/suggestion_memory_block.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../chat/widgets/chat_message_widget.dart' show ToolUIPart;
 import '../services/context_usage_service.dart';
@@ -2169,9 +2170,34 @@ class HomeViewModel extends ChangeNotifier {
           truncateIndex: truncateIndex,
         );
 
+    // Memory is optional context: a failed read must not cost the user the
+    // suggestions they would otherwise get.
+    Future<String> loadMemoryBlock() async {
+      if (!settings.suggestionGroundInMemory) return '';
+      final repository = _chatService.chatRepositoryOrNull;
+      final resolved = assistant;
+      if (repository == null || resolved == null) return '';
+      try {
+        return await readSuggestionMemoryBlock(
+          repository: repository,
+          assistant: resolved,
+          lang: settings.resolvedMemoryPromptLang,
+          fallbackMaxItems: settings.memoryInjectionMaxItems,
+        );
+      } catch (e) {
+        FlutterLogger.log(
+          '[SuggestionGen] Memory read failed: $e',
+          tag: 'HomeViewModel',
+        );
+        return '';
+      }
+    }
+
     try {
       final source = await loadSource();
       if (!isCurrent() || source == null) return;
+      final memory = await loadMemoryBlock();
+      if (!isCurrent()) return;
       await _chatService.clearConversationSuggestions(conversationId);
       if (!isCurrent()) return;
       final suggestions = await _suggestionService.generate(
@@ -2181,6 +2207,7 @@ class HomeViewModel extends ChangeNotifier {
         modelId: mdlId,
         content: source.content,
         locale: locale,
+        memory: memory,
         reasoning: reasoning,
       );
       // An empty array is a valid decision to offer no suggestions.

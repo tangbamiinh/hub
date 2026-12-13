@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:isolate';
 import '../../providers/settings_provider.dart';
+import '../../utils/image_token_estimator.dart';
 import '../../utils/token_estimator.dart';
 import 'request_history_context.dart';
 

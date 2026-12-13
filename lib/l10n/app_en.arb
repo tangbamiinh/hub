@@ -1966,7 +1966,7 @@
     },
     "description": "Hint listing template variables for the summary prompt; {previousSummaryVar} and {userMessagesVar} are literal tokens like {previous_summary}."
   },
-  "defaultModelPageSuggestionVars": "Variables: conversation: {contentVar}, language: {localeVar}",
+  "defaultModelPageSuggestionVars": "Variables: conversation: {contentVar}, language: {localeVar}, memory: {memoryVar}",
   "@defaultModelPageSuggestionVars": {
     "placeholders": {
       "contentVar": {
@@ -1974,9 +1974,16 @@
       },
       "localeVar": {
         "type": "String"
+      },
+      "memoryVar": {
+        "type": "String"
       }
     },
-    "description": "Hint listing template variables for the suggestions prompt; {contentVar} and {localeVar} are literal tokens like {content}."
+    "description": "Hint listing template variables for the suggestions prompt; {contentVar}, {localeVar} and {memoryVar} are literal tokens like {content}."
+  },
+  "defaultModelPageSuggestionMemory": "Ground suggestions in memory",
+  "@defaultModelPageSuggestionMemory": {
+    "description": "Switch in the suggestions prompt sheet: lets the suggestion model read the user's saved memory when drafting next-message chips."
   },
   "defaultModelPageCompressModelTitle": "Compress Model",
   "defaultModelPageCompressModelSubtitle": "The model used to summarize long chats. A fast model is usually enough.",

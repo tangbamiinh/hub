@@ -95,6 +95,12 @@ class PackedWorkspace {
 /// and oversized files are dropped with a reason, and long text keeps its head
 /// and tail. No model is involved, so the same tree always packs to the same
 /// bytes.
+///
+/// When anything is left out, the text ends with a `# not packed` trailer
+/// naming each reason, its file count and the first few paths — otherwise a
+/// reader of the packed text cannot tell a complete project from a truncated
+/// one. The trailer is charged against [maxTotalTokens] and degrades to the
+/// counts alone (or nothing) when the budget leaves no room for it.
 class WorkspacePacker {
   const WorkspacePacker({
     this.maxFileBytes = 256 * 1024,
@@ -104,6 +110,9 @@ class WorkspacePacker {
     this.elideTail = 8 * 1024,
     this.ignoredDirectories = kPackedWorkspaceIgnoredDirectories,
   });
+
+  /// Paths listed per skip reason in the trailer.
+  static const int trailerPathsPerReason = 40;
 
   /// Files larger than this are skipped instead of elided.
   final int maxFileBytes;
@@ -218,12 +227,53 @@ class WorkspacePacker {
       );
     }
 
+    final skipped = files.where((f) => !f.included).toList(growable: false);
+    if (skipped.isNotEmpty) {
+      buffer.write(_trailer(skipped, maxTotalTokens - usedTokens));
+    }
+
     return PackedWorkspace(
       rootName: p.basename(root.path),
       text: buffer.toString(),
       files: files,
       budgetExhausted: exhausted,
     );
+  }
+
+  /// What was left out, as lines that fit in [remainingTokens].
+  ///
+  /// Counts come first so a tight budget still explains the truncation; the
+  /// path lists are dropped line by line once the space runs out.
+  String _trailer(List<PackedFile> skipped, int remainingTokens) {
+    final lines = <String>[];
+    var used = 0;
+    void addLine(String line) {
+      final cost = estimateTokens('$line\n');
+      if (used + cost > remainingTokens) return;
+      used += cost;
+      lines.add(line);
+    }
+
+    final byReason = <String, List<String>>{};
+    for (final file in skipped) {
+      (byReason[file.skipReason ?? 'skipped'] ??= <String>[]).add(file.path);
+    }
+    final reasons = byReason.keys.toList()..sort();
+
+    addLine('# not packed');
+    for (final reason in reasons) {
+      addLine('$reason: ${byReason[reason]!.length}');
+    }
+    for (final reason in reasons) {
+      final paths = byReason[reason]!;
+      final shown = paths.take(trailerPathsPerReason).toList();
+      final more = paths.length - shown.length;
+      addLine(
+        '$reason paths: ${shown.join(', ')}${more > 0 ? ', +$more more' : ''}',
+      );
+    }
+
+    return lines.isEmpty ? '' : '\n${lines.join('\n')}\n';
   }
 
   bool _isIgnored(String relativePath) {

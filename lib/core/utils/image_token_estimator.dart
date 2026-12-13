@@ -1,0 +1,69 @@
+import 'dart:math' as math;
+
+import '../providers/settings_provider.dart' show ProviderKind;
+
+/// Image token pricing per provider family.
+///
+/// Split out of `token_estimator.dart` so that file stays Flutter-free:
+/// `ProviderKind` lives in the settings provider, and importing it from the
+/// shared estimator made `dart run tool/pack_workspace.dart` unbuildable
+/// (the CFE tries to compile Flutter's own sources without an engine).
+const int _unknownImageTokens = 1000;
+
+int estimateImageTokens(ProviderKind kind, {int? width, int? height}) {
+  if (width == null || height == null || width <= 0 || height <= 0) {
+    return _unknownImageTokens;
+  }
+  return switch (kind) {
+    // OpenAI high-detail: fit 2048×2048, shortest side → 768, 170/512px tile + 85.
+    // https://platform.openai.com/docs/guides/images-vision
+    ProviderKind.openai => _openaiHighDetailImageTokens(width, height),
+    // Claude: (w×h)/750 after long-edge ≤ 1568, cap ~1600 visual tokens.
+    // https://docs.anthropic.com/en/docs/build-with-claude/vision
+    ProviderKind.claude => _claudeImageTokens(width, height),
+    // Gemini: 258 if both sides ≤ 384px; else 258 per 768×768 tile after crop.
+    // https://ai.google.dev/gemini-api/docs/image-understanding
+    ProviderKind.google => _geminiImageTokens(width, height),
+  };
+}
+
+int _openaiHighDetailImageTokens(int width, int height) {
+  var w = width;
+  var h = height;
+  final longSide = math.max(w, h);
+  if (longSide > 2048) {
+    final scale = 2048 / longSide;
+    w = (w * scale).round();
+    h = (h * scale).round();
+  }
+  final shortSide = math.min(w, h);
+  if (shortSide > 768) {
+    final scale = 768 / shortSide;
+    w = (w * scale).round();
+    h = (h * scale).round();
+  }
+  final tiles = (w / 512).ceil() * (h / 512).ceil();
+  return 170 * tiles + 85;
+}
+
+int _claudeImageTokens(int width, int height) {
+  var w = width;
+  var h = height;
+  final longSide = math.max(w, h);
+  if (longSide > 1568) {
+    final scale = 1568 / longSide;
+    w = (w * scale).round();
+    h = (h * scale).round();
+  }
+  final tokens = ((w * h) / 750).round();
+  return tokens > 1600 ? 1600 : tokens;
+}
+
+int _geminiImageTokens(int width, int height) {
+  if (width <= 384 && height <= 384) return 258;
+  var crop = (math.min(width, height) / 1.5).floor();
+  if (crop < 256) crop = 256;
+  if (crop > 768) crop = 768;
+  final tiles = (width / crop).ceil() * (height / crop).ceil();
+  return tiles * 258;
+}

@@ -686,7 +686,9 @@ class DefaultModelPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 _ThinkingSwitchRow(task: _BackgroundModelTask.suggestion),
-                const SizedBox(height: 18),
+                const SizedBox(height: 4),
+                const _MemorySwitchRow(),
+                const SizedBox(height: 14),
                 Text(
                   l10n.defaultModelPagePromptLabel,
                   style: TextStyle(
@@ -748,7 +750,11 @@ class DefaultModelPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  l10n.defaultModelPageSuggestionVars('{content}', '{locale}'),
+                  l10n.defaultModelPageSuggestionVars(
+                    '{content}',
+                    '{locale}',
+                    '{memory}',
+                  ),
                   style: TextStyle(
                     color: cs.onSurface.withValues(alpha: 0.6),
                     fontSize: 12,
@@ -1089,6 +1095,56 @@ class _ThinkingSwitchRow extends StatelessWidget {
                     value: value,
                     semanticLabel: l10n.titleModelThinkingTitle,
                     onChanged: setValue,
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _MemorySwitchRow extends StatelessWidget {
+  const _MemorySwitchRow();
+
+  /// Memory is a different axis from reasoning: it decides what the suggestion
+  /// model is allowed to know, not how hard it thinks.
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    return Consumer<SettingsProvider>(
+      builder: (context, settings, _) {
+        return _TactileRow(
+          onTap: () => settings.setSuggestionGroundInMemory(
+            !settings.suggestionGroundInMemory,
+          ),
+          builder: (_) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.defaultModelPageSuggestionMemory,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: AppFontWeights.medium,
+                        color: cs.onSurface.withValues(alpha: 0.92),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  IosSwitch(
+                    value: settings.suggestionGroundInMemory,
+                    semanticLabel: l10n.defaultModelPageSuggestionMemory,
+                    onChanged: (value) =>
+                        settings.setSuggestionGroundInMemory(value),
                   ),
                 ],
               ),

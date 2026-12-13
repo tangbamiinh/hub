@@ -63,9 +63,24 @@ Policy, all deterministic and reported:
 | Oversized files | skipped above 256 KiB, with the reason recorded |
 | Long text | keeps head 16 KiB and tail 8 KiB, with an explicit char count for the gap |
 | Budget | stops at 3.8M tokens and marks the rest `budget exhausted` |
+| Leftovers | ends with a `# not packed` trailer: per-reason counts plus the first 40 paths of each, charged against the budget |
 
 `dart run tool/pack_workspace.dart <dir>` prints files packed, files skipped, bytes on
 disk, bytes packed, chars elided and the estimated token count.
+
+Measured on the Hub tree itself (M-series Mac, warm page cache; `estimateTokens` is
+UTF-8 bytes / 4, which a real tokenizer confirmed to within 1% on 200 KB of this source):
+
+| tree | budget | files packed | skipped | packed size | est. tokens | wall |
+|---|---|---|---|---|---|---|
+| `lib` | 3.8M | 1,533 | 18 (> 256 KiB) | 14.0 MB | 3,508,304 | 447 ms |
+| `lib` | 1M | 438 | 1,113 | 4.0 MB | 999,712 | 213 ms |
+| `lib` | 200K | 87 | 1,464 | 783 KB | 196,144 | 177 ms |
+| `lib/core/services` | 3.8M | 437 | 0 | 3.8 MB | 948,699 | 155 ms |
+
+The same tree packs to the same bytes every run, so a repeated request hits the provider's
+prompt prefix cache. What a packed prompt cannot carry — the 18 files above 256 KiB, the
+1,464 files that fell past a 200K budget — is named in the trailer instead of vanishing.
 
 ## Build
 
