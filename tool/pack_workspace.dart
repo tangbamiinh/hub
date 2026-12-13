@@ -7,7 +7,7 @@ import 'package:Kelivo/core/services/workspace/workspace_packer.dart';
 /// Packs a directory into one prompt-ready text file.
 ///
 /// Usage:
-///   dart run tool/pack_workspace.dart <directory> [--max-tokens=N] [--out=file]
+///   dart run tool/pack_workspace.dart `<directory>` [--max-tokens=N] [--out=file]
 ///
 /// The same file is always produced for the same tree, so a repeated request
 /// hits the provider's prefix cache.
