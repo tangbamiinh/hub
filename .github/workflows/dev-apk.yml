@@ -2,10 +2,14 @@ name: Dev APK
 
 # Instant installable build for the phone.
 #
-# Push to `dev`, or run this workflow by hand and pick a mode:
-#   release  AOT + R8, what the store build does. ~5.5 min after a code change.
-#   profile  AOT, no R8. Near-release speed, about half the build time.
-#   debug    JIT, fastest to build, slowest to run.
+# Push to `dev`, or run this workflow by hand and pick a mode. Measured on the
+# runner with warm caches, one-line code change / no change:
+#   release  AOT + R8, same as the store build.      5m28s / 1m20s
+#   profile  AOT, no R8, profiler-friendly.           5m37s / 1m35s
+#   debug    JIT, slowest to run, fastest to rebuild. 3m22s / --
+# Profile does not help here: R8 is not the bottleneck, the Dart AOT step is.
+# For a quick look at a change on the phone use `debug`; it is signed with the
+# fork key too, so it installs over the release app and keeps its data.
 #
 # It runs on the LIBKIPOS self-hosted runner, which keeps the Flutter SDK, the
 # pub cache, the Gradle cache and the Android SDK on local disk, so there is no
