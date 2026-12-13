@@ -3806,9 +3806,16 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String defaultModelPageSuggestionVars(String contentVar, String localeVar) {
-    return '변수: 대화 내용: $contentVar, 언어: $localeVar';
+  String defaultModelPageSuggestionVars(
+    String contentVar,
+    String localeVar,
+    String memoryVar,
+  ) {
+    return '변수: 대화 내용: $contentVar, 언어: $localeVar, 사용자 메모리: $memoryVar';
   }
+
+  @override
+  String get defaultModelPageSuggestionMemory => '메모리를 반영한 제안';
 
   @override
   String get defaultModelPageCompressModelTitle => '압축 모델';

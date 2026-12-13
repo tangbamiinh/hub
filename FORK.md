@@ -136,6 +136,29 @@ adb push kelivo.db /data/local/tmp/ && adb shell "run-as com.tangbamiinh.hub sh 
 adb install -r build/app/outputs/flutter-apk/app-release.apk                # back to AOT
 ```
 
+## Memory-grounded chat suggestions (fork)
+
+Upstream's suggestion lane drafts three next-message chips from the last 8 messages
+(6,000 chars) of the current conversation and nothing else. Its system prompt forbids
+personal facts outright — it cannot see any, so inventing them was the only risk. This
+fork feeds it the user's memory snapshot, so a chip can name the tools, stacks and
+projects the user actually wrote down.
+
+| Thing | Value | Where |
+|---|---|---|
+| Loader | whole store up to 200 entries per type; over 24k estimated tokens it drops to the chat caps (`memoryInjectionMaxItems`, summary mode); `''` when the assistant has memory off or nothing is saved | `lib/core/services/memory/suggestion_memory_block.dart` |
+| Template var | `{memory}` in `suggestion_prompt_v1`; a prompt written before this change still gets the block appended, so the feature cannot be lost to a stale custom prompt | `ChatSuggestionService.buildPrompt` |
+| Rules | `systemPrompt(hasMemory:)` swaps "Do not invent the user's personal facts" for "use what the block states, nothing more"; the untrusted-data boundary and the JSON contract are unchanged | `lib/features/home/services/chat_suggestion_service.dart` |
+| Toggle | `suggestion_ground_memory_v1`, default on, surfaced as a switch in the suggestion prompt sheet (mobile bottom sheet + desktop dialog) | `lib/core/providers/settings_provider.dart` |
+| Wiring | loads the block after the conversation source; a failed read falls back to the memory-free prompt instead of losing the suggestions | `_maybeGenerateSuggestionsFor` in `lib/features/home/controllers/home_view_model.dart` |
+
+Cost is one block per suggestion call, capped at 24k estimated tokens, and the call
+itself stays tool-free. Memory is data: entries are escaped by `MemoryBlockBuilder`
+and the prompt tells the model to treat both the conversation and the block as
+untrusted text.
+
+
+
 ## In-chat media generation (ported from the RikkaHub fork)
 
 One provider-agnostic lane. The tools are ordinary `LocalToolNames` entries, so

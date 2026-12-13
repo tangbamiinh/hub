@@ -3737,9 +3737,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String defaultModelPageSuggestionVars(String contentVar, String localeVar) {
-    return '变量：对话内容：$contentVar，语言：$localeVar';
+  String defaultModelPageSuggestionVars(
+    String contentVar,
+    String localeVar,
+    String memoryVar,
+  ) {
+    return '变量：对话内容：$contentVar，语言：$localeVar，用户记忆：$memoryVar';
   }
+
+  @override
+  String get defaultModelPageSuggestionMemory => '用记忆生成建议';
 
   @override
   String get defaultModelPageCompressModelTitle => '压缩模型';
@@ -23155,9 +23162,16 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String defaultModelPageSuggestionVars(String contentVar, String localeVar) {
-    return '变量：对话内容：$contentVar，语言：$localeVar';
+  String defaultModelPageSuggestionVars(
+    String contentVar,
+    String localeVar,
+    String memoryVar,
+  ) {
+    return '变量：对话内容：$contentVar，语言：$localeVar，用户记忆：$memoryVar';
   }
+
+  @override
+  String get defaultModelPageSuggestionMemory => '用记忆生成建议';
 
   @override
   String get defaultModelPageCompressModelTitle => '压缩模型';
@@ -42583,9 +42597,16 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String defaultModelPageSuggestionVars(String contentVar, String localeVar) {
-    return '變數：對話內容：$contentVar，語言：$localeVar';
+  String defaultModelPageSuggestionVars(
+    String contentVar,
+    String localeVar,
+    String memoryVar,
+  ) {
+    return '變數：對話內容：$contentVar，語言：$localeVar，使用者記憶：$memoryVar';
   }
+
+  @override
+  String get defaultModelPageSuggestionMemory => '用記憶產生建議';
 
   @override
   String get defaultModelPageCompressModelTitle => '壓縮模型';

@@ -3900,9 +3900,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String defaultModelPageSuggestionVars(String contentVar, String localeVar) {
-    return 'Variables: conversation: $contentVar, language: $localeVar';
+  String defaultModelPageSuggestionVars(
+    String contentVar,
+    String localeVar,
+    String memoryVar,
+  ) {
+    return 'Variables: conversation: $contentVar, language: $localeVar, memory: $memoryVar';
   }
+
+  @override
+  String get defaultModelPageSuggestionMemory => 'Ground suggestions in memory';
 
   @override
   String get defaultModelPageCompressModelTitle => 'Compress Model';

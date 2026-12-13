@@ -767,6 +767,8 @@ class DesktopDefaultModelPane extends StatelessWidget {
                     task: _BackgroundModelTask.suggestion,
                     trailing: SizedBox.shrink(),
                   ),
+                  const SizedBox(height: 6),
+                  const _SuggestionMemorySwitchRow(),
                   const SizedBox(height: 12),
                   Row(
                     children: [
@@ -821,6 +823,7 @@ class DesktopDefaultModelPane extends StatelessWidget {
                     l10n.defaultModelPageSuggestionVars(
                       '{content}',
                       '{locale}',
+                      '{memory}',
                     ),
                     style: TextStyle(
                       color: cs.onSurface.withValues(alpha: 0.6),
@@ -1128,6 +1131,50 @@ enum _BackgroundModelTask {
   compress,
   translate,
   ocr,
+}
+
+class _SuggestionMemorySwitchRow extends StatelessWidget {
+  const _SuggestionMemorySwitchRow();
+
+  /// Memory is a different axis from reasoning: it decides what the suggestion
+  /// model is allowed to know, not how hard it thinks.
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    return Consumer<SettingsProvider>(
+      builder: (context, settings, _) {
+        final value = settings.suggestionGroundInMemory;
+        return Row(
+          children: [
+            Expanded(
+              child: MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => settings.setSuggestionGroundInMemory(!value),
+                  child: Text(
+                    l10n.defaultModelPageSuggestionMemory,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: AppFontWeights.emphasis,
+                      color: cs.onSurface.withValues(alpha: 0.92),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            IosSwitch(
+              value: value,
+              semanticLabel: l10n.defaultModelPageSuggestionMemory,
+              onChanged: (next) => settings.setSuggestionGroundInMemory(next),
+            ),
+          ],
+        );
+      },
+    );
+  }
 }
 
 class _ThinkingSwitchRow extends StatelessWidget {

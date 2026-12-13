@@ -7099,11 +7099,21 @@ abstract class AppLocalizations {
     String userMessagesVar,
   );
 
-  /// Hint listing template variables for the suggestions prompt; {contentVar} and {localeVar} are literal tokens like {content}.
+  /// Hint listing template variables for the suggestions prompt; {contentVar}, {localeVar} and {memoryVar} are literal tokens like {content}.
   ///
   /// In en, this message translates to:
-  /// **'Variables: conversation: {contentVar}, language: {localeVar}'**
-  String defaultModelPageSuggestionVars(String contentVar, String localeVar);
+  /// **'Variables: conversation: {contentVar}, language: {localeVar}, memory: {memoryVar}'**
+  String defaultModelPageSuggestionVars(
+    String contentVar,
+    String localeVar,
+    String memoryVar,
+  );
+
+  /// Switch in the suggestions prompt sheet: lets the suggestion model read the user's saved memory when drafting next-message chips.
+  ///
+  /// In en, this message translates to:
+  /// **'Ground suggestions in memory'**
+  String get defaultModelPageSuggestionMemory;
 
   /// Title of the model card for the context-compression model on the default models settings page.
   ///
