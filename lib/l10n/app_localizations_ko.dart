@@ -18926,6 +18926,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get creationSelectDefaultImage => '기본 이미지 모델 선택';
 
   @override
+  String get creationAddVideoProvider => '미디어 생성에서 영상 제공자를 추가하세요.';
+
+  @override
   String get creationConfigureImageProvider => '먼저 공급자에서 이미지 모델을 추가하거나 활성화하세요.';
 
   @override

@@ -25314,6 +25314,10 @@
   "@creationSelectDefaultImage": {
     "description": "Action in the chat tools panel and assistant settings that opens the default image model picker."
   },
+  "creationAddVideoProvider": "Add a video provider in Media generation.",
+  "@creationAddVideoProvider": {
+    "description": "Hint under the generate_video tool in the chat tools panel and assistant settings when no video media provider is configured."
+  },
   "creationConfigureImageProvider": "Add or enable an image model in Providers first.",
   "@creationConfigureImageProvider": {
     "description": "Notification when configuring the chat image tool and there are no eligible image models in any provider."

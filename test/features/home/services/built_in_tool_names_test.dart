@@ -24,6 +24,7 @@ void main() {
     );
     expect(LocalToolNames.all, [
       LocalToolNames.generateImage,
+      LocalToolNames.generateVideo,
       LocalToolNames.timeInfo,
       LocalToolNames.clipboard,
       LocalToolNames.textToSpeech,

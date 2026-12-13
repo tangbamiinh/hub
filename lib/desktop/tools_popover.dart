@@ -285,8 +285,10 @@ class _ToolsContent extends StatelessWidget {
         ? availableLocalToolIds()
         : const <String>[];
     final hasImageModel = watchHasDefaultImageModel(context);
+    final hasVideoModel = watchHasVideoProvider(context);
     final enabledLocalTools = a.localToolIds.toSet();
     if (!hasImageModel) enabledLocalTools.remove(LocalToolNames.generateImage);
+    if (!hasVideoModel) enabledLocalTools.remove(LocalToolNames.generateVideo);
 
     final rows = <WidgetBuilder>[];
     if (localToolIds.isNotEmpty) {
@@ -297,6 +299,8 @@ class _ToolsContent extends StatelessWidget {
         final isEnabled = enabledLocalTools.contains(id);
         final needsImageModel =
             id == LocalToolNames.generateImage && !hasImageModel;
+        final needsVideoModel =
+            id == LocalToolNames.generateVideo && !hasVideoModel;
         rows.add(
           (context) => _RowItem(
             leading: Icon(
@@ -305,7 +309,11 @@ class _ToolsContent extends StatelessWidget {
               color: isEnabled ? cs.primary : cs.onSurface,
             ),
             label: localToolTitle(l10n, id),
-            subtitle: needsImageModel ? l10n.creationSelectDefaultImage : null,
+            subtitle: needsImageModel
+                ? l10n.creationSelectDefaultImage
+                : needsVideoModel
+                ? l10n.creationAddVideoProvider
+                : null,
             selected: isEnabled,
             onTap: () async {
               final host = Navigator.of(

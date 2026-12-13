@@ -34001,6 +34001,12 @@ abstract class AppLocalizations {
   /// **'Choose a default image model'**
   String get creationSelectDefaultImage;
 
+  /// Hint under the generate_video tool in the chat tools panel and assistant settings when no video media provider is configured.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a video provider in Media generation.'**
+  String get creationAddVideoProvider;
+
   /// Notification when configuring the chat image tool and there are no eligible image models in any provider.
   ///
   /// In en, this message translates to:

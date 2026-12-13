@@ -143,15 +143,25 @@ per-assistant gating, approval, transcript persistence and the tool JSON contrac
 the ones the rest of the app already has. Nothing uses provider-native
 `image_generation`.
 
-Since the v1.3.9 merge the lane advertises **`generate_image` and `generate_music`
-only**. `generate_video` is parse-compat, not a live tool.
+The lane advertises **all three** tools: `generate_image`, `generate_video` and
+`generate_music`. `generate_video` was dropped from `LocalToolNames.all` by the
+v1.3.9 merge (`1c89d4e90`, repair `1b40cb2ef` kept the parse path only) and is
+back as a live tool — nothing else had to change, the adapter, dispatch, 20-minute
+wait budget and inline `.mp4` renderer all survived the merge.
+
+Gating matches the image tool: a media tool is advertised but disabled until a
+provider of its kind is configured. The chat lane reads `media_providers_v1`
+(a `MediaProviderOptions` list), **not** the Creation model slots — so the gate is
+`watchHasVideoProvider` (any enabled `MediaKind.video` provider) and the hint
+(`creationAddVideoProvider`) opens Settings → Media generation instead of an
+empty model picker.
 
 | Feature | Old app | Here |
 |---|---|---|
 | `generate_image` | RikkaHub `e35d7bc`, `636d779` | Schema comes from upstream's `GenerateImageTool` (creation stack), including its reference limits. Execution runs through the fork lane: `lib/core/services/media/openai_image_provider.dart` (OpenAI-compatible `/images/generations`, `b64_json` or `url`) and `aliyun_image_provider.dart` (DashScope multimodal) |
-| `generate_video` | `3675d90` | **Not advertised.** Absent from `LocalToolNames.all`; the constant, its definition and its `mediaGeneration` entry stay so results written by older builds still parse. `vllmomni_video_provider.dart` (multipart `POST /videos`, `task=t2va`, poll `GET /videos/{id}`, download `/videos/{id}/content`) remains wired to the lane. Upstream's creation stack owns video, with `adapters/vllm_omni_video.dart` for a self-hosted vLLM-Omni server |
+| `generate_video` | `3675d90` | Restored after the 1.3.9 merge: `vllmomni_video_provider.dart` (multipart `POST /videos`, `task=t2va`, poll `GET /videos/{id}`, download `/videos/{id}/content`) for the self-hosted lane (`minimax-h3` on the A100) and `minimax_video_provider.dart` for MiniMax cloud. Contract `aspect_ratio` 16:9/9:16/1:1, `duration_seconds` 4–15, `resolution` 480P/720P/1080P; 20-minute wait budget. Upstream's creation stack still owns video in the studio, with `adapters/vllm_omni_video.dart` for the same server |
 | MiniMax cloud video | — | `minimax_video_provider.dart` (`POST /video_generation` + `GET /query/video_generation/{id}`); a separate type because cross-calling the two returns `404 {"detail":"Not Found"}` |
-| `generate_music` | `7e40a68`, `4c50b1e` | `yue2_music_provider.dart` (`POST /music` job → `/music/{id}/content?format=mp3`) |
+| `generate_music` | `7e40a68`, `4c50b1e` | `yue2_music_provider.dart` (`POST /music` job → `/music/{id}/content?format=mp3`). Label fixed with the video restore: `local_tool_labels.dart` had no `generate_music` case, so the drawer and the assistant's Local-tools tab showed the raw id with a wrench icon instead of *Generate music* / `Lucide.AudioLines` |
 | Inline card | `0ce01ce`, `0b8f2ff` | `lib/features/chat/widgets/media_tool_content.dart`, wired into `_ChainOfThoughtToolStep` (the live timeline) and `_ToolCallItem` (recovered tool messages) |
 | Provider settings | — | `lib/features/settings/pages/media_generation_page.dart`, persisted as `media_providers_v1` |
 | Dispatch | — | `lib/core/services/media/media_tool_executor.dart` |

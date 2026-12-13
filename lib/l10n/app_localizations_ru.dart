@@ -19898,6 +19898,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выбрать модель генерации изображений по умолчанию';
 
   @override
+  String get creationAddVideoProvider =>
+      'Добавьте видеопровайдера в разделе «Медиагенерация».';
+
+  @override
   String get creationConfigureImageProvider =>
       'Сначала добавьте или включите модель изображений в разделе «Провайдеры».';
 

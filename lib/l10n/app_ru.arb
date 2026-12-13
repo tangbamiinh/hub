@@ -5644,6 +5644,7 @@
   "creationLocalToolHelp": "Позволяет ассистенту рисовать или редактировать изображения в чате с помощью модели генерации изображений по умолчанию.",
   "creationStorageFileCount": "{count, plural, one{{count} файл} few{{count} файла} many{{count} файлов} other{{count} файла}}",
   "creationSelectDefaultImage": "Выбрать модель генерации изображений по умолчанию",
+  "creationAddVideoProvider": "Добавьте видеопровайдера в разделе «Медиагенерация».",
   "creationConfigureImageProvider": "Сначала добавьте или включите модель изображений в разделе «Провайдеры».",
   "displayChatImagesAtToolCall": "Показывать созданные изображения у вызова инструмента",
   "displayChatImageInfo": "Показывать сведения об изображениях",

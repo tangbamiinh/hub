@@ -19633,6 +19633,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get creationSelectDefaultImage => 'Varsayılan bir görsel modeli seçin';
 
   @override
+  String get creationAddVideoProvider =>
+      'Medya oluşturma bölümünde bir video sağlayıcı ekleyin.';
+
+  @override
   String get creationConfigureImageProvider =>
       'Önce Sağlayıcılar bölümünde bir görsel modeli ekleyin veya etkinleştirin.';
 

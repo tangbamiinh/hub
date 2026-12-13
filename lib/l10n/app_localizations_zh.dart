@@ -18397,6 +18397,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get creationSelectDefaultImage => '选择默认生图模型';
 
   @override
+  String get creationAddVideoProvider => '请先在「媒体生成」中添加视频服务。';
+
+  @override
   String get creationConfigureImageProvider => '请先在供应商设置中添加或启用一个生图模型。';
 
   @override
@@ -37813,6 +37816,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get creationSelectDefaultImage => '选择默认生图模型';
+
+  @override
+  String get creationAddVideoProvider => '请先在「媒体生成」中添加视频服务。';
 
   @override
   String get creationConfigureImageProvider => '请先在供应商设置中添加或启用一个生图模型。';
@@ -57320,6 +57326,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get creationSelectDefaultImage => '選擇預設生圖模型';
+
+  @override
+  String get creationAddVideoProvider => '請先在「媒體生成」中新增影片服務。';
 
   @override
   String get creationConfigureImageProvider => '請先在供應商設定中新增或啟用一個生圖模型。';

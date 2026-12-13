@@ -5644,6 +5644,7 @@
   "creationLocalToolHelp": "讓助手在對話裡畫圖或改圖，使用「預設模型」裡的生圖模型。",
   "creationStorageFileCount": "{count, plural, other{{count} 個檔案}}",
   "creationSelectDefaultImage": "選擇預設生圖模型",
+  "creationAddVideoProvider": "請先在「媒體生成」中新增影片服務。",
   "creationConfigureImageProvider": "請先在供應商設定中新增或啟用一個生圖模型。",
   "displayChatImagesAtToolCall": "在工具呼叫處顯示生成圖片",
   "displayChatImageInfo": "顯示生圖資訊",
