@@ -16,6 +16,10 @@ IconData localToolIcon(String id) {
   switch (id) {
     case LocalToolNames.generateImage:
       return Lucide.Palette;
+    case LocalToolNames.generateVideo:
+      return Lucide.Video;
+    case LocalToolNames.generateMusic:
+      return Lucide.AudioLines;
     case LocalToolNames.timeInfo:
       return Lucide.clock;
     case LocalToolNames.clipboard:
@@ -57,6 +61,10 @@ String localToolTitle(AppLocalizations l10n, String id) {
   switch (id) {
     case LocalToolNames.generateImage:
       return l10n.creationLocalToolTitle;
+    case LocalToolNames.generateVideo:
+      return l10n.assistantMediaVideoTool;
+    case LocalToolNames.generateMusic:
+      return l10n.assistantMediaMusicTool;
     case LocalToolNames.timeInfo:
       return l10n.assistantEditLocalToolTimeInfoTitle;
     case LocalToolNames.clipboard:

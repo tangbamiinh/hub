@@ -15,6 +15,10 @@ class _LocalToolsTab extends StatelessWidget {
     final imageModel = resolveDefaultImageModel(
       context.watch<SettingsProvider>(),
     );
+    final videoEnabled = assistant.localToolIds.contains(
+      LocalToolNames.generateVideo,
+    );
+    final hasVideoProvider = watchHasVideoProvider(context);
     final timeEnabled = assistant.localToolIds.contains(
       LocalToolNames.timeInfo,
     );
@@ -84,6 +88,20 @@ class _LocalToolsTab extends StatelessWidget {
               settingsLabel: l10n.creationSelectDefaultImage,
               onChanged: (value) =>
                   toggleTool(LocalToolNames.generateImage, value),
+            ),
+            _iosDivider(context),
+            _LocalToolRow(
+              icon: Lucide.Video,
+              title: l10n.assistantMediaVideoTool,
+              subtitle: l10n.assistantMediaVideoToolSubtitle,
+              warning: hasVideoProvider ? null : l10n.creationAddVideoProvider,
+              enabled: videoEnabled && hasVideoProvider,
+              onOpenSettings: () => Navigator.of(context).push<void>(
+                MaterialPageRoute(builder: (_) => const MediaGenerationPage()),
+              ),
+              settingsLabel: l10n.mediaGenerationTitle,
+              onChanged: (value) =>
+                  toggleTool(LocalToolNames.generateVideo, value),
             ),
             _iosDivider(context),
             if (LocalToolsService.isAvailableOnThisPlatform(

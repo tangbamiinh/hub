@@ -10,6 +10,7 @@ import 'package:Kelivo/l10n/app_localizations.dart';
 import 'package:Kelivo/shared/widgets/snackbar.dart';
 
 import '../../../core/models/media_creation.dart';
+import '../../../core/models/media_provider.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/services/media/media_models.dart';
 import '../../../desktop/desktop_settings_navigation_bus.dart';
@@ -19,10 +20,23 @@ import '../../provider/pages/providers_page.dart';
 import 'health_data_selection.dart';
 import 'local_tools_service.dart';
 import '../../settings/pages/phone_control_settings_page.dart';
+import '../../settings/pages/media_generation_page.dart';
 
 bool watchHasDefaultImageModel(BuildContext context) =>
     context.select<SettingsProvider, bool>(
       (settings) => resolveDefaultImageModel(settings) != null,
+    );
+
+/// Whether a video provider is configured for the chat `generate_video` tool.
+///
+/// The chat media lane reads `media_providers_v1` (a `MediaProviderOptions` list),
+/// not the Creation model slots the image tool uses — a video provider of kind
+/// [MediaKind.video] is what makes the tool able to render.
+bool watchHasVideoProvider(BuildContext context) =>
+    context.select<SettingsProvider, bool>(
+      (settings) => settings.mediaProviders.any(
+        (provider) => provider.enabled && provider.kind == MediaKind.video,
+      ),
     );
 
 Future<bool> configureChatImageModel(BuildContext context) async {
@@ -93,6 +107,25 @@ Future<void> setLocalToolEnabled(
           resolveDefaultImageModel(settings) == null) {
         return;
       }
+    }
+  }
+
+  if (toolId == LocalToolNames.generateVideo) {
+    bool hasProvider() => context.read<SettingsProvider>().mediaProviders.any(
+      (provider) => provider.enabled && provider.kind == MediaKind.video,
+    );
+    if (!hasProvider()) {
+      if (context.mounted) {
+        showAppSnackBar(
+          context,
+          message: AppLocalizations.of(context)!.creationAddVideoProvider,
+          type: NotificationType.info,
+        );
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(builder: (_) => const MediaGenerationPage()),
+        );
+      }
+      if (!context.mounted || !hasProvider()) return;
     }
   }
 

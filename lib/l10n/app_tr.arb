@@ -5644,6 +5644,7 @@
   "creationLocalToolHelp": "Bu asistanın sohbette varsayılan görsel oluşturma modelini kullanarak görsel çizmesine veya düzenlemesine izin verin.",
   "creationStorageFileCount": "{count, plural, one{1 dosya} other{{count} dosya}}",
   "creationSelectDefaultImage": "Varsayılan bir görsel modeli seçin",
+  "creationAddVideoProvider": "Medya oluşturma bölümünde bir video sağlayıcı ekleyin.",
   "creationConfigureImageProvider": "Önce Sağlayıcılar bölümünde bir görsel modeli ekleyin veya etkinleştirin.",
   "displayChatImagesAtToolCall": "Oluşturulan görselleri araç çağrısında göster",
   "displayChatImageInfo": "Oluşturulan görsel ayrıntılarını göster",

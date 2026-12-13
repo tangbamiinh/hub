@@ -36,15 +36,16 @@ class LocalToolNames {
   static const String remindersQuery = 'reminders_query';
   static const String remindersCreate = 'reminders_create';
   static const String remindersComplete = 'reminders_complete';
-  // Image generation is upstream's GenerateImageTool (creation stack); the
-  // fork's media lane keeps only music. `generateVideo` is retained for parse
-  // compatibility with rows written before the creation stack owned video, but
-  // it is no longer advertised to models.
+  // Image generation is upstream's GenerateImageTool (creation stack). The
+  // fork's media lane owns video and music: `generate_video` runs through
+  // MediaToolExecutor (self-hosted MiniMax-H3 via vllmomni, or MiniMax cloud)
+  // against the default video model (CreationModelSlot.video).
   static const String generateVideo = 'generate_video';
   static const String generateMusic = 'generate_music';
 
   static const List<String> all = [
     generateImage,
+    generateVideo,
     timeInfo,
     clipboard,
     textToSpeech,
@@ -72,9 +73,9 @@ class LocalToolNames {
 
   /// Tools handled by the media lane instead of the ordinary local-tool switch.
   ///
-  /// `generateVideo` stays listed so results written by builds that still
-  /// offered it keep parsing; only image (upstream's tool) and music are
-  /// advertised now.
+  /// All three are advertised now. `generateVideo` also stays listed here so
+  /// results written by builds from before the creation stack owned video keep
+  /// parsing.
   static const List<String> mediaGeneration = [
     generateImage,
     generateVideo,

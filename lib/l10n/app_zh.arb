@@ -6988,6 +6988,7 @@
   "creationLocalToolHelp": "让助手在对话里画图或改图，使用「默认模型」里的生图模型。",
   "creationStorageFileCount": "{count} 个文件",
   "creationSelectDefaultImage": "选择默认生图模型",
+  "creationAddVideoProvider": "请先在「媒体生成」中添加视频服务。",
   "creationConfigureImageProvider": "请先在供应商设置中添加或启用一个生图模型。",
   "displayChatImagesAtToolCall": "在工具调用处显示生成图片",
   "displayChatImageInfo": "显示生图信息",

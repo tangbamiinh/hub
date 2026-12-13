@@ -19523,6 +19523,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creationSelectDefaultImage => 'Choose a default image model';
 
   @override
+  String get creationAddVideoProvider =>
+      'Add a video provider in Media generation.';
+
+  @override
   String get creationConfigureImageProvider =>
       'Add or enable an image model in Providers first.';
 
