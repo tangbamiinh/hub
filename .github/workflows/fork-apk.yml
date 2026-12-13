@@ -48,6 +48,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          # Keep build/ and .dart_tool between runs on the self-hosted runner.
+          # The default `git clean -ffdx` wipes them, which forces a full cold
+          # Gradle plus Dart AOT build every time (~16 min instead of ~6 min).
+          clean: false
 
       # GitHub-hosted only: the image ships ~14 GB free and a release build with
       # NDK 28 fills it, killing the runner with "No space left on device".
@@ -143,6 +147,11 @@ jobs:
 
       # arm64 only: this APK goes to one phone. Three ABI splits triple the
       # build output and are what filled the runner disk on the first attempt.
+      # Only the APK output directory is cleared, so a warm build/ and .dart_tool
+      # survive and stale Hub_android_*.apk files cannot reach the release glob.
+      - name: Clear previous APK outputs
+        run: rm -rf build/app/outputs/flutter-apk
+
       - name: Build APK
         env:
           GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx4g'
@@ -195,11 +204,9 @@ jobs:
           path: build/app/outputs/flutter-apk/Hub_android_*.apk
           retention-days: 30
 
-      # Self-hosted only: the workspace and build/ persist between runs, and the
-      # box root filesystem is at ~88%. Keep it flat.
-      - name: Clean workspace
+      # Self-hosted only: keep an eye on the box root filesystem (~88% full).
+      # Do NOT run `flutter clean` or `rm -rf build` here: those caches are what
+      # make the next build fast. Stale APKs are cleared before the build.
+      - name: Report disk usage
         if: always() && runner.environment == 'self-hosted'
-        run: |
-          flutter clean || true
-          rm -rf build
-          df -h /
+        run: df -h /
