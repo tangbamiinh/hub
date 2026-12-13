@@ -11,6 +11,7 @@ import '../../../core/models/model_spec.dart';
 import '../../../core/models/token_usage.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/services/logging/context_log_models.dart';
+import '../../../core/utils/image_token_estimator.dart';
 import '../../../core/utils/multimodal_input_utils.dart';
 import '../../../core/utils/token_estimator.dart';
 import 'message_builder_service.dart';

@@ -34,9 +34,15 @@ toolchain.
 ## Judge-facing gaps
 
 - [x] One feature whose demo fails on a 200K model: `tool/pack_workspace.dart`.
+      The command runs: `token_estimator.dart` no longer imports the settings
+      provider (image pricing moved to `image_token_estimator.dart`), so plain
+      `dart run` compiles. `--max-tokens=200000` on `lib/` packs 87 of 1,551 files
+      and the text now ends with a `# not packed` trailer naming the 1,464.
 - [ ] UI entry point for the packer (needs l10n sync on a box with Flutter).
 - [ ] Demo video, 60-90 s, showing the feature and the token count in the UI.
 - [ ] README section with a measured table: model, tokens in, latency, cost.
+      Landed: tree, budget, files packed/skipped, packed size, estimated tokens, wall.
+      Missing: which model read it, and cost per pack.
 
 ## Repository prep before going public
 

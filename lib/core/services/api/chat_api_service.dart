@@ -21,6 +21,7 @@ import '../network/provider_http_client.dart';
 import '../../../utils/unicode_sanitizer.dart';
 import '../../models/model_spec.dart';
 import '../../models/usage_event.dart';
+import '../../utils/image_token_estimator.dart';
 import '../../utils/model_cost.dart';
 import '../../utils/token_estimator.dart';
 import '../usage/usage_meter.dart';
