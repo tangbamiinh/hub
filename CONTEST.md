@@ -22,12 +22,19 @@ Limit: three projects per person. Each entry can win one prize.
 - Hub's existing long-context surfaces (context meter, compression controls, workspace
   file reads) then run against a 4M window.
 
-Honest status: this is plumbing, not a judged feature. Judges score *use of long
-context*. A submission needs one capability that only works because the window is 4M.
+- `WorkspacePacker` (`lib/core/services/workspace/workspace_packer.dart`) flattens a whole
+  directory into one prompt with a deterministic policy and a token budget. At 200K the
+  budget refuses to fit and the tool says so; at 4M the same call carries the project.
+
+Honest status: the packer is the judged feature; the UI entry point is still missing. A
+menu action that packs the open workspace and drops the result into the composer needs
+localized strings, so it waits for a `translate.py` run on a box with the Flutter
+toolchain.
 
 ## Judge-facing gaps
 
-- [ ] One feature whose demo fails on a 200K model. Without it the entry scores low.
+- [x] One feature whose demo fails on a 200K model: `tool/pack_workspace.dart`.
+- [ ] UI entry point for the packer (needs l10n sync on a box with Flutter).
 - [ ] Demo video, 60-90 s, showing the feature and the token count in the UI.
 - [ ] README section with a measured table: model, tokens in, latency, cost.
 

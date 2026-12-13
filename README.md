@@ -44,6 +44,29 @@ Two behaviours worth knowing: Savant returns its reasoning separately from the a
 its prompt prefix cache is automatic, so a repeated long context is billed at the cached
 rate.
 
+## Pack a whole workspace into one request
+
+`WorkspacePacker` flattens a directory into one prompt-ready string, so a 4M-token model
+can read the entire project in a single call: no chunking, no index, no retrieval.
+
+```bash
+dart run tool/pack_workspace.dart ~/Dev/project --out=/tmp/pack.txt
+```
+
+Policy, all deterministic and reported:
+
+| Decision | Rule |
+|---|---|
+| Visit order | path order, so the same tree always packs to the same bytes |
+| Skipped dirs | `.git`, `build`, `node_modules`, `.dart_tool`, `dist`, `target`, and friends |
+| Binary files | skipped, detected by a NUL byte in the first 8 KiB |
+| Oversized files | skipped above 256 KiB, with the reason recorded |
+| Long text | keeps head 16 KiB and tail 8 KiB, with an explicit char count for the gap |
+| Budget | stops at 3.8M tokens and marks the rest `budget exhausted` |
+
+`dart run tool/pack_workspace.dart <dir>` prints files packed, files skipped, bytes on
+disk, bytes packed, chars elided and the estimated token count.
+
 ## Build
 
 Flutter 3.47.6 / Dart 3.13.5. Do not upgrade Flutter alone: Gradle 8.14 and AGP 8.12.1 pin
