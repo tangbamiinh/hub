@@ -1,0 +1,252 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:path/path.dart' as p;
+
+import '../../utils/token_estimator.dart';
+
+/// Directories that never belong in a packed context.
+const Set<String> kPackedWorkspaceIgnoredDirectories = {
+  '.git',
+  '.gradle',
+  '.dart_tool',
+  '.idea',
+  '.venv',
+  '.next',
+  'build',
+  'dist',
+  'node_modules',
+  'Pods',
+  '__pycache__',
+  'target',
+};
+
+/// One file the packer looked at, included or not.
+class PackedFile {
+  const PackedFile({
+    required this.path,
+    required this.bytes,
+    required this.includedBytes,
+    required this.estimatedTokens,
+    this.skipReason,
+    this.elidedChars = 0,
+  });
+
+  /// Path relative to the workspace root, always with `/` separators.
+  final String path;
+
+  /// Size on disk.
+  final int bytes;
+
+  /// Bytes written into the packed text, including the header line.
+  final int includedBytes;
+
+  /// Tokens the included part of this file costs.
+  final int estimatedTokens;
+
+  /// Why the file was left out, or null when it was packed.
+  final String? skipReason;
+
+  /// Characters dropped by head and tail elision.
+  final int elidedChars;
+
+  bool get included => skipReason == null;
+}
+
+/// A whole workspace flattened into one prompt-ready string.
+class PackedWorkspace {
+  const PackedWorkspace({
+    required this.rootName,
+    required this.text,
+    required this.files,
+    required this.budgetExhausted,
+  });
+
+  final String rootName;
+
+  /// The packed text: a header per file, then its content.
+  final String text;
+
+  final List<PackedFile> files;
+
+  /// True when the token budget stopped the walk before the tree ended.
+  final bool budgetExhausted;
+
+  int get estimatedTokens => estimateTokens(text);
+
+  int get totalBytes => files.fold(0, (sum, f) => sum + f.bytes);
+
+  int get packedBytes => files.fold(0, (sum, f) => sum + f.includedBytes);
+
+  int get elidedChars => files.fold(0, (sum, f) => sum + f.elidedChars);
+
+  List<PackedFile> get includedFiles =>
+      files.where((f) => f.included).toList(growable: false);
+
+  List<PackedFile> get skippedFiles =>
+      files.where((f) => !f.included).toList(growable: false);
+}
+
+/// Flattens a directory into a single text block for a long-context request.
+///
+/// The policy is deterministic so a packed context can be diffed and cached:
+/// files are visited in path order, ignored directories are skipped, binaries
+/// and oversized files are dropped with a reason, and long text keeps its head
+/// and tail. No model is involved, so the same tree always packs to the same
+/// bytes.
+class WorkspacePacker {
+  const WorkspacePacker({
+    this.maxFileBytes = 256 * 1024,
+    this.maxTotalTokens = 3800000,
+    this.elideAbove = 24 * 1024,
+    this.elideHead = 16 * 1024,
+    this.elideTail = 8 * 1024,
+    this.ignoredDirectories = kPackedWorkspaceIgnoredDirectories,
+  });
+
+  /// Files larger than this are skipped instead of elided.
+  final int maxFileBytes;
+
+  /// Hard ceiling for the packed text, counted with [estimateTokens].
+  final int maxTotalTokens;
+
+  /// Above this size a text file keeps only its head and tail.
+  final int elideAbove;
+
+  final int elideHead;
+  final int elideTail;
+  final Set<String> ignoredDirectories;
+
+  static const String elisionMarker = '[… %d chars elided …]';
+
+  Future<PackedWorkspace> pack(Directory root) async {
+    final files = <PackedFile>[];
+    final buffer = StringBuffer()
+      ..writeln('# workspace: ${p.basename(root.path)}')
+      ..writeln();
+    var usedTokens = estimateTokens(buffer.toString());
+    var exhausted = false;
+
+    final paths = <String>[];
+    if (await root.exists()) {
+      await for (final entity in root.list(
+        recursive: true,
+        followLinks: false,
+      )) {
+        if (entity is File) paths.add(entity.path);
+      }
+    }
+    paths.sort();
+
+    for (final path in paths) {
+      final rel = p.relative(path, from: root.path).replaceAll(r'\', '/');
+      if (_isIgnored(rel)) continue;
+      final length = await File(path).length();
+      if (exhausted) {
+        files.add(
+          PackedFile(
+            path: rel,
+            bytes: length,
+            includedBytes: 0,
+            estimatedTokens: 0,
+            skipReason: 'budget exhausted',
+          ),
+        );
+        continue;
+      }
+      if (length > maxFileBytes) {
+        files.add(
+          PackedFile(
+            path: rel,
+            bytes: length,
+            includedBytes: 0,
+            estimatedTokens: 0,
+            skipReason: 'larger than $maxFileBytes bytes',
+          ),
+        );
+        continue;
+      }
+      final bytes = await File(path).readAsBytes();
+      if (_looksBinary(bytes)) {
+        files.add(
+          PackedFile(
+            path: rel,
+            bytes: length,
+            includedBytes: 0,
+            estimatedTokens: 0,
+            skipReason: 'binary',
+          ),
+        );
+        continue;
+      }
+      final body = _decode(bytes);
+      final elided = body.length > elideAbove
+          ? body.length - elideHead - elideTail
+          : 0;
+      final shaped = elided > 0
+          ? '${body.substring(0, elideHead)}\n'
+                '${elisionMarker.replaceFirst('%d', '$elided')}\n'
+                '${body.substring(body.length - elideTail)}'
+          : body;
+      final bodyText = shaped.endsWith('\n') ? shaped : '$shaped\n';
+      final block = '## $rel ($length B)\n$bodyText\n';
+      final tokens = estimateTokens(block);
+      if (usedTokens + tokens > maxTotalTokens) {
+        exhausted = true;
+        files.add(
+          PackedFile(
+            path: rel,
+            bytes: length,
+            includedBytes: 0,
+            estimatedTokens: 0,
+            skipReason: 'budget exhausted',
+          ),
+        );
+        continue;
+      }
+      usedTokens += tokens;
+      buffer.write(block);
+      files.add(
+        PackedFile(
+          path: rel,
+          bytes: length,
+          includedBytes: utf8ByteLength(block),
+          estimatedTokens: tokens,
+          elidedChars: elided,
+        ),
+      );
+    }
+
+    return PackedWorkspace(
+      rootName: p.basename(root.path),
+      text: buffer.toString(),
+      files: files,
+      budgetExhausted: exhausted,
+    );
+  }
+
+  bool _isIgnored(String relativePath) {
+    final segments = relativePath.split('/');
+    for (final segment in segments) {
+      if (ignoredDirectories.contains(segment)) return true;
+    }
+    return false;
+  }
+
+  static bool _looksBinary(Uint8List bytes) {
+    final limit = bytes.length < 8192 ? bytes.length : 8192;
+    for (var i = 0; i < limit; i++) {
+      if (bytes[i] == 0) return true;
+    }
+    return false;
+  }
+
+  static String _decode(Uint8List bytes) {
+    try {
+      return const Utf8Decoder().convert(bytes);
+    } on FormatException {
+      return const Utf8Decoder(allowMalformed: true).convert(bytes);
+    }
+  }
+}
