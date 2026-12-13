@@ -1,10 +1,14 @@
 name: Fork APK
 
-# Signed release APK for private distribution.
+# Signed release APK for the fork's own builds.
 #
-# Distribution model: the repository is private, so its Releases and Actions
-# artifacts are visible only to the owner and collaborators. Nothing is uploaded
-# to Google Play or to any public store.
+# Distribution model: Releases and Actions artifacts belong to this repository.
+# Nothing is uploaded to Google Play or to any app store.
+#
+# SECURITY: this job runs on a self-hosted runner. Never trigger it from
+# pull_request or any event an outside contributor can cause. Only `push` on a
+# version tag and `workflow_dispatch` (= write access) reach it, and the job
+# checks the repository name as a second gate.
 #
 # Cut a version:   git tag v1.3.9-93 && git push origin v1.3.9-93
 # Manual build:    Actions -> Fork APK -> Run workflow
@@ -35,6 +39,8 @@ concurrency:
 jobs:
   apk:
     name: Signed release APK
+    # Second gate: refuse to run on a fork or mirror of this repository.
+    if: github.repository == 'tangbamiinh/kelivo'
     # Self-hosted runner on LIBKIPOS (48 cores, no billed minutes). Keep pr-check
     # on GitHub-hosted; never give that runner this job.
     runs-on: [self-hosted, linux, x64, kelivo-android]
