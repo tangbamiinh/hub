@@ -13,19 +13,18 @@ const _assistant = Assistant(
 
 void main() {
   group('media local tools', () {
-    test('image and music are in the registry; video is no longer offered', () {
-      // Video moved to the upstream creation stack (vllm_omni video adapter),
-      // so the fork's chat tool is gone from the advertised set. Results
-      // written by older builds still parse because `mediaGeneration` keeps
-      // the name.
+    test('image, video and music are all in the registry', () {
+      // 6e197f47 re-enabled the fork's generate_video tool after the v1.3.9
+      // merge dropped it, so all three media names are advertised again and
+      // `mediaGeneration` still keeps the name for older results.
       expect(
         LocalToolNames.all,
         containsAll(<String>[
           LocalToolNames.generateImage,
+          LocalToolNames.generateVideo,
           LocalToolNames.generateMusic,
         ]),
       );
-      expect(LocalToolNames.all, isNot(contains(LocalToolNames.generateVideo)));
 
       for (final name in LocalToolNames.mediaGeneration) {
         final definition = LocalToolsService.definitionFor(name);
