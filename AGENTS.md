@@ -97,3 +97,19 @@ whose `id` is the message, so nothing cascades. `deleteConversation`,
 that deletes `message_rows` must do the same. `MessageFavoritesProvider` sweeps
 what is left at startup, and the list query joins `message_rows` so an orphan is
 never shown.
+
+## Toolchain on this machine (pinned)
+
+Shells here are `bash -lc`, which does not read `~/.zshrc`. Put these in the same command as the build, or the
+wrong Flutter is used and Gradle fails before compiling:
+
+```bash
+export PATH="/Users/minh/Dev/flutter-sdk/flutter/bin:$PATH"   # Flutter 3.47.6; the 3.50 on PATH refuses Gradle 8.14
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17
+```
+
+- Device: `com.tangbamiinh.hub` (label Hub), launcher `com.tangbamiinh.hub/com.psyche.kelivo.MainActivity`.
+- Gates: `python3 tool/l10n/translate.py check` (needs `flutter pub get --directory tool/l10n` once),
+  `dart analyze --fatal-infos lib test integration_test tool`, `flutter test` (~10 min; one feature dir ~1 min).
+- `flutter test` fails 5 image tests while `HTTP(S)_PROXY` is set (it asserts a direct connection): run it with
+  `env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy`.

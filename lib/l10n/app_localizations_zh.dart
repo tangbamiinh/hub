@@ -19431,6 +19431,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mediaProviderTest => '测试凭据';
+
+  @override
+  String get interpreterPageTitle => '同声传译';
+
+  @override
+  String get interpreterPageHint => '点击麦克风后说话。每句话都会被翻译并朗读出来。';
+
+  @override
+  String get interpreterPageStart => '开始聆听';
+
+  @override
+  String get interpreterPageStop => '停止聆听';
+
+  @override
+  String get interpreterPageListening => '正在聆听…';
+
+  @override
+  String get interpreterPageSpeaking => '正在朗读…';
+
+  @override
+  String get interpreterPageSpeakReplies => '朗读译文';
+
+  @override
+  String get interpreterPageAlternate => '交替语言';
+
+  @override
+  String get interpreterPageSwap => '交换语言';
+
+  @override
+  String get interpreterPageNeedsSpeechService =>
+      '请在“设置 → 语音”中添加 Sherpa 或云端语音服务，才能翻译语音。';
+
+  @override
+  String get interpreterPageNoSpeech => '没有识别到内容。请靠近麦克风再试一次。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -38860,6 +38894,40 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get mediaProviderTest => '测试凭据';
+
+  @override
+  String get interpreterPageTitle => '同声传译';
+
+  @override
+  String get interpreterPageHint => '点击麦克风后说话。每句话都会被翻译并朗读出来。';
+
+  @override
+  String get interpreterPageStart => '开始聆听';
+
+  @override
+  String get interpreterPageStop => '停止聆听';
+
+  @override
+  String get interpreterPageListening => '正在聆听…';
+
+  @override
+  String get interpreterPageSpeaking => '正在朗读…';
+
+  @override
+  String get interpreterPageSpeakReplies => '朗读译文';
+
+  @override
+  String get interpreterPageAlternate => '交替语言';
+
+  @override
+  String get interpreterPageSwap => '交换语言';
+
+  @override
+  String get interpreterPageNeedsSpeechService =>
+      '请在“设置 → 语音”中添加 Sherpa 或云端语音服务，才能翻译语音。';
+
+  @override
+  String get interpreterPageNoSpeech => '没有识别到内容。请靠近麦克风再试一次。';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -58398,4 +58466,38 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get mediaProviderTest => '測試憑證';
+
+  @override
+  String get interpreterPageTitle => '同步口譯';
+
+  @override
+  String get interpreterPageHint => '點擊麥克風後說話。每句話都會被翻譯並朗讀出來。';
+
+  @override
+  String get interpreterPageStart => '開始聆聽';
+
+  @override
+  String get interpreterPageStop => '停止聆聽';
+
+  @override
+  String get interpreterPageListening => '正在聆聽…';
+
+  @override
+  String get interpreterPageSpeaking => '正在朗讀…';
+
+  @override
+  String get interpreterPageSpeakReplies => '朗讀譯文';
+
+  @override
+  String get interpreterPageAlternate => '交替語言';
+
+  @override
+  String get interpreterPageSwap => '交換語言';
+
+  @override
+  String get interpreterPageNeedsSpeechService =>
+      '請在「設定 → 語音」中加入 Sherpa 或雲端語音服務，才能翻譯語音。';
+
+  @override
+  String get interpreterPageNoSpeech => '沒有辨識到內容。請靠近麥克風再試一次。';
 }

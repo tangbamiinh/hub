@@ -26813,5 +26813,49 @@
   "mediaProviderTest": "Test credentials",
   "@mediaProviderTest": {
     "description": "Tooltip and action label for probing a media provider without generating anything."
+  },
+  "interpreterPageTitle": "Interpreter",
+  "@interpreterPageTitle": {
+    "description": "Title of the live speech-to-speech interpreter screen."
+  },
+  "interpreterPageHint": "Tap the microphone and speak. Each sentence is translated and spoken back.",
+  "@interpreterPageHint": {
+    "description": "Empty-state hint telling the user to tap the microphone and speak; each sentence is translated and read aloud."
+  },
+  "interpreterPageStart": "Start listening",
+  "@interpreterPageStart": {
+    "description": "Accessibility label and tooltip for the button that starts continuous listening in the interpreter."
+  },
+  "interpreterPageStop": "Stop listening",
+  "@interpreterPageStop": {
+    "description": "Accessibility label and tooltip for the button that stops continuous listening in the interpreter."
+  },
+  "interpreterPageListening": "Listening…",
+  "@interpreterPageListening": {
+    "description": "Status line shown while the interpreter is waiting for the speaker to finish a sentence."
+  },
+  "interpreterPageSpeaking": "Speaking…",
+  "@interpreterPageSpeaking": {
+    "description": "Status line shown while the interpreter is playing the translated sentence aloud."
+  },
+  "interpreterPageSpeakReplies": "Speak translations",
+  "@interpreterPageSpeakReplies": {
+    "description": "Switch label that controls whether translations are spoken aloud instead of only shown."
+  },
+  "interpreterPageAlternate": "Alternate languages",
+  "@interpreterPageAlternate": {
+    "description": "Switch label that swaps the language pair after every translated sentence, for two-way conversation."
+  },
+  "interpreterPageSwap": "Swap languages",
+  "@interpreterPageSwap": {
+    "description": "Tooltip for the button that swaps the source and target languages."
+  },
+  "interpreterPageNeedsSpeechService": "Add a Sherpa or cloud speech service in Settings → Speech to translate speech.",
+  "@interpreterPageNeedsSpeechService": {
+    "description": "Shown when no speech recognition service supports continuous translation; points at Settings → Speech."
+  },
+  "interpreterPageNoSpeech": "Nothing was recognized. Try again a little closer to the microphone.",
+  "@interpreterPageNoSpeech": {
+    "description": "Shown when a captured segment produced no text, usually because the speaker was too far from the microphone."
   }
 }

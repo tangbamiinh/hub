@@ -20790,4 +20790,40 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mediaProviderTest => 'Kimlik bilgilerini test et';
+
+  @override
+  String get interpreterPageTitle => 'Tercüman';
+
+  @override
+  String get interpreterPageHint =>
+      'Mikrofona dokunup konuşun. Her cümle çevrilir ve seslendirilir.';
+
+  @override
+  String get interpreterPageStart => 'Dinlemeyi başlat';
+
+  @override
+  String get interpreterPageStop => 'Dinlemeyi durdur';
+
+  @override
+  String get interpreterPageListening => 'Dinleniyor…';
+
+  @override
+  String get interpreterPageSpeaking => 'Konuşuluyor…';
+
+  @override
+  String get interpreterPageSpeakReplies => 'Çeviriyi seslendir';
+
+  @override
+  String get interpreterPageAlternate => 'Dilleri değiştir';
+
+  @override
+  String get interpreterPageSwap => 'Dilleri yer değiştir';
+
+  @override
+  String get interpreterPageNeedsSpeechService =>
+      'Konuşmayı çevirmek için Ayarlar → Konuşma bölümüne bir Sherpa veya bulut konuşma servisi ekleyin.';
+
+  @override
+  String get interpreterPageNoSpeech =>
+      'Hiçbir şey tanınmadı. Mikrofona biraz daha yaklaşarak tekrar deneyin.';
 }

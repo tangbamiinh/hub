@@ -5945,5 +5945,16 @@
   "assistantMediaImageToolSubtitle": "İstemden görsel üretip sohbette gösterir.",
   "assistantMediaVideoToolSubtitle": "İstemden kısa bir klip oluşturur. Yerel GPU'da dakikalar sürer.",
   "assistantMediaMusicToolSubtitle": "Stil ve isteğe bağlı sözlerle kısa bir parça besteler.",
-  "mediaProviderTest": "Kimlik bilgilerini test et"
+  "mediaProviderTest": "Kimlik bilgilerini test et",
+  "interpreterPageTitle": "Tercüman",
+  "interpreterPageHint": "Mikrofona dokunup konuşun. Her cümle çevrilir ve seslendirilir.",
+  "interpreterPageStart": "Dinlemeyi başlat",
+  "interpreterPageStop": "Dinlemeyi durdur",
+  "interpreterPageListening": "Dinleniyor…",
+  "interpreterPageSpeaking": "Konuşuluyor…",
+  "interpreterPageSpeakReplies": "Çeviriyi seslendir",
+  "interpreterPageAlternate": "Dilleri değiştir",
+  "interpreterPageSwap": "Dilleri yer değiştir",
+  "interpreterPageNeedsSpeechService": "Konuşmayı çevirmek için Ayarlar → Konuşma bölümüne bir Sherpa veya bulut konuşma servisi ekleyin.",
+  "interpreterPageNoSpeech": "Hiçbir şey tanınmadı. Mikrofona biraz daha yaklaşarak tekrar deneyin."
 }

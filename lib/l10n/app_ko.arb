@@ -5945,5 +5945,16 @@
   "assistantMediaImageToolSubtitle": "프롬프트로 이미지를 생성해 대화에 표시합니다.",
   "assistantMediaVideoToolSubtitle": "프롬프트로 짧은 영상을 렌더링합니다. 로컬 GPU에서는 몇 분 걸립니다.",
   "assistantMediaMusicToolSubtitle": "스타일과 선택적 가사로 짧은 트랙을 만듭니다.",
-  "mediaProviderTest": "자격 증명 테스트"
+  "mediaProviderTest": "자격 증명 테스트",
+  "interpreterPageTitle": "통역",
+  "interpreterPageHint": "마이크를 누르고 말하세요. 문장마다 번역되어 읽힙니다.",
+  "interpreterPageStart": "듣기 시작",
+  "interpreterPageStop": "듣기 중지",
+  "interpreterPageListening": "듣는 중…",
+  "interpreterPageSpeaking": "읽는 중…",
+  "interpreterPageSpeakReplies": "번역 읽기",
+  "interpreterPageAlternate": "언어 교대",
+  "interpreterPageSwap": "언어 바꾸기",
+  "interpreterPageNeedsSpeechService": "음성을 번역하려면 설정 → 음성에서 Sherpa 또는 클라우드 음성 서비스를 추가하세요.",
+  "interpreterPageNoSpeech": "인식된 내용이 없습니다. 마이크에 조금 더 가까이서 다시 시도하세요."
 }

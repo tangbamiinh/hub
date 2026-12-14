@@ -1,0 +1,213 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:Kelivo/core/services/asr/asr_service_options.dart';
+import 'package:Kelivo/features/interpreter/services/interpreter_asr.dart';
+import 'package:Kelivo/features/interpreter/services/interpreter_engine.dart';
+
+const _rate = 16000;
+const _chunk = 320; // 20 ms of PCM16 mono at 16 kHz
+
+Uint8List _tone(double amplitude) {
+  final data = ByteData(_chunk * 2);
+  for (var i = 0; i < _chunk; i++) {
+    final sample = (math.sin(i / 3) * amplitude * 32767).round();
+    data.setInt16(i * 2, sample, Endian.little);
+  }
+  return data.buffer.asUint8List();
+}
+
+Uint8List _silence() => Uint8List(_chunk * 2);
+
+class _Feed {
+  _Feed() : _controller = StreamController<Uint8List>();
+
+  final StreamController<Uint8List> _controller;
+
+  Stream<Uint8List> get stream => _controller.stream;
+
+  void speak([int chunks = 30, double amplitude = 0.35]) {
+    for (var i = 0; i < chunks; i++) {
+      _controller.add(_tone(amplitude));
+    }
+  }
+
+  void pause([int chunks = 5]) {
+    for (var i = 0; i < chunks; i++) {
+      _controller.add(_silence());
+    }
+  }
+
+  Future<void> close() => _controller.close();
+}
+
+Future<void> _settle([int rounds = 6]) async {
+  for (var i = 0; i < rounds; i++) {
+    await Future<void>.delayed(Duration.zero);
+  }
+}
+
+Future<void> _waitFor(bool Function() condition) async {
+  for (var i = 0; i < 200; i++) {
+    if (condition()) return;
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+  }
+  fail('condition never became true');
+}
+
+void main() {
+  test('cuts one utterance on silence and translates it', () async {
+    final feed = _Feed();
+    final heard = <String>[];
+    final spoken = <String>[];
+    final engine = InterpreterEngine(
+      sampleRate: _rate,
+      openMicrophone: () async => feed.stream,
+      closeMicrophone: () async {},
+      recognize: (pcm16) async {
+        heard.add('${pcm16.length}');
+        return 'hello there';
+      },
+      translate: (text, target) async* {
+        yield 'xin chào';
+      },
+      speak: (text) async => spoken.add(text),
+    );
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+
+    await engine.start();
+    feed.pause();
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => engine.turns.isNotEmpty);
+    await _waitFor(() => engine.turns.single.target.isNotEmpty);
+
+    expect(engine.turns, hasLength(1));
+    expect(engine.turns.single.source, 'hello there');
+    expect(engine.turns.single.target, 'xin chào');
+    expect(heard, hasLength(1));
+    expect(spoken, ['xin chào']);
+  });
+
+  test('drops a blip shorter than the minimum speech', () async {
+    final feed = _Feed();
+    var recognized = 0;
+    final engine = InterpreterEngine(
+      sampleRate: _rate,
+      openMicrophone: () async => feed.stream,
+      closeMicrophone: () async {},
+      recognize: (_) async {
+        recognized++;
+        return 'noise';
+      },
+      translate: (_, _) async* {
+        yield 'noise';
+      },
+      speak: (_) async {},
+    );
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+
+    await engine.start();
+    feed.pause();
+    feed.speak(6); // 120 ms, under the 280 ms floor
+    feed.pause(50);
+    await _settle();
+
+    expect(recognized, 0);
+    expect(engine.turns, isEmpty);
+  });
+
+  test('ignores the microphone while its own voice plays', () async {
+    final feed = _Feed();
+    final spoken = <String>[];
+    final playback = Completer<void>();
+    var recognized = 0;
+    final engine = InterpreterEngine(
+      sampleRate: _rate,
+      openMicrophone: () async => feed.stream,
+      closeMicrophone: () async {},
+      recognize: (_) async {
+        recognized++;
+        return 'turn $recognized';
+      },
+      translate: (text, _) async* {
+        yield 'translated $text';
+      },
+      speak: (text) async {
+        spoken.add(text);
+        await playback.future;
+      },
+    );
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+
+    await engine.start();
+    feed.pause();
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => engine.phase == InterpreterPhase.speaking);
+
+    // What the microphone hears now is the phone's own speaker.
+    feed.speak(40);
+    feed.pause(40);
+    await _settle();
+    expect(recognized, 1);
+
+    playback.complete();
+    await _waitFor(() => engine.phase == InterpreterPhase.listening);
+
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => engine.turns.length == 2);
+    expect(engine.turns.last.target, 'translated turn 2');
+    expect(spoken, hasLength(2));
+  });
+
+  test('swaps the pair after a turn when alternating', () async {
+    final feed = _Feed();
+    final engine = InterpreterEngine(
+      sampleRate: _rate,
+      openMicrophone: () async => feed.stream,
+      closeMicrophone: () async {},
+      recognize: (_) async => 'hi',
+      translate: (_, _) async* {
+        yield 'chào';
+      },
+      speak: (_) async {},
+    );
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+    engine
+      ..sourceLanguage = 'en'
+      ..targetLanguage = 'vi'
+      ..autoSwap = true;
+    await engine.start();
+    feed.pause();
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => engine.turns.isNotEmpty);
+    await _waitFor(() => engine.phase == InterpreterPhase.listening);
+
+    expect(engine.sourceLanguage, 'vi');
+    expect(engine.targetLanguage, 'en');
+  });
+
+  test('refuses the system recognizer for continuous translation', () {
+    expect(
+      () => InterpreterRecognizer.from(SystemAsrOptions()),
+      throwsA(isA<InterpreterRecognizerUnsupported>()),
+    );
+  });
+}

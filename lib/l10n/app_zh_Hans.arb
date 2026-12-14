@@ -7341,5 +7341,16 @@
   "assistantMediaImageToolSubtitle": "按提示词生成图片并显示在对话中。",
   "assistantMediaVideoToolSubtitle": "按提示词渲染短视频，本地 GPU 需要几分钟。",
   "assistantMediaMusicToolSubtitle": "按风格和可选歌词创作一段短音乐。",
-  "mediaProviderTest": "测试凭据"
+  "mediaProviderTest": "测试凭据",
+  "interpreterPageTitle": "同声传译",
+  "interpreterPageHint": "点击麦克风后说话。每句话都会被翻译并朗读出来。",
+  "interpreterPageStart": "开始聆听",
+  "interpreterPageStop": "停止聆听",
+  "interpreterPageListening": "正在聆听…",
+  "interpreterPageSpeaking": "正在朗读…",
+  "interpreterPageSpeakReplies": "朗读译文",
+  "interpreterPageAlternate": "交替语言",
+  "interpreterPageSwap": "交换语言",
+  "interpreterPageNeedsSpeechService": "请在“设置 → 语音”中添加 Sherpa 或云端语音服务，才能翻译语音。",
+  "interpreterPageNoSpeech": "没有识别到内容。请靠近麦克风再试一次。"
 }
