@@ -7115,6 +7115,12 @@ abstract class AppLocalizations {
   /// **'Ground suggestions in memory'**
   String get defaultModelPageSuggestionMemory;
 
+  /// Row in the suggestions prompt sheet: how many suggestion chips a brand-new chat offers before any message is sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening suggestions'**
+  String get defaultModelPageSuggestionOpeningCount;
+
   /// Title of the model card for the context-compression model on the default models settings page.
   ///
   /// In en, this message translates to:

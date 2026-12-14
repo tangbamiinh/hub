@@ -1985,6 +1985,10 @@
   "@defaultModelPageSuggestionMemory": {
     "description": "Switch in the suggestions prompt sheet: lets the suggestion model read the user's saved memory when drafting next-message chips."
   },
+  "defaultModelPageSuggestionOpeningCount": "Opening suggestions",
+  "@defaultModelPageSuggestionOpeningCount": {
+    "description": "Row in the suggestions prompt sheet: how many suggestion chips a brand-new chat offers before any message is sent."
+  },
   "defaultModelPageCompressModelTitle": "Compress Model",
   "defaultModelPageCompressModelSubtitle": "The model used to summarize long chats. A fast model is usually enough.",
   "defaultModelPageCompressPromptHint": "Enter the prompt used when compressing.",

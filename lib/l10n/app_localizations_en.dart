@@ -3912,6 +3912,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get defaultModelPageSuggestionMemory => 'Ground suggestions in memory';
 
   @override
+  String get defaultModelPageSuggestionOpeningCount => 'Opening suggestions';
+
+  @override
   String get defaultModelPageCompressModelTitle => 'Compress Model';
 
   @override

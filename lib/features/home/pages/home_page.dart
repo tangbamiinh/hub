@@ -1670,7 +1670,10 @@ class _HomePageState extends State<HomePage>
     return kToolbarHeight + MediaQuery.paddingOf(context).top;
   }
 
-  Widget _buildOpeningSuggestions(List<String> suggestions) {
+  Widget _buildOpeningSuggestions(
+    List<String> suggestions, {
+    required int maxCount,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Center(
@@ -1680,6 +1683,7 @@ class _HomePageState extends State<HomePage>
           ),
           child: ChatSuggestionBubbles(
             suggestions: suggestions,
+            maxSuggestions: maxCount,
             alignment: WrapAlignment.center,
             onTap: (suggestion) => _controller.sendSuggestion(suggestion),
           ),
@@ -1750,7 +1754,10 @@ class _HomePageState extends State<HomePage>
         !_controller.isTemporaryConversation &&
         !_controller.isCurrentConversationLoading &&
         _controller.chatController.collapsedMessages.isEmpty) {
-      return _buildOpeningSuggestions(suggestions);
+      return _buildOpeningSuggestions(
+        suggestions,
+        maxCount: settings.suggestionOpeningCount,
+      );
     }
     return MessageListView(
       contextTask: compression,

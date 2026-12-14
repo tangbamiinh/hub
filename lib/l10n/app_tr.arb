@@ -1165,6 +1165,7 @@
   "defaultModelPageSummaryVars": "Değişkenler: önceki özet: {previousSummaryVar}, yeni mesajlar: {userMessagesVar}",
   "defaultModelPageSuggestionVars": "Değişkenler: sohbet: {contentVar}, dil: {localeVar}, kullanıcı belleği: {memoryVar}",
   "defaultModelPageSuggestionMemory": "Önerilerde belleği kullan",
+  "defaultModelPageSuggestionOpeningCount": "Açılış önerileri",
   "defaultModelPageCompressModelTitle": "Sıkıştırma Modeli",
   "defaultModelPageCompressModelSubtitle": "Uzun sohbetleri özetlemek için kullanılan model. Genellikle hızlı bir model yeterlidir.",
   "defaultModelPageCompressPromptHint": "Sıkıştırma sırasında kullanılacak istemi girin.",

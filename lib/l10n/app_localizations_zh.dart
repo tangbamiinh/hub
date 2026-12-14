@@ -3749,6 +3749,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get defaultModelPageSuggestionMemory => '用记忆生成建议';
 
   @override
+  String get defaultModelPageSuggestionOpeningCount => '开场建议数量';
+
+  @override
   String get defaultModelPageCompressModelTitle => '压缩模型';
 
   @override
@@ -23175,6 +23178,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get defaultModelPageSuggestionMemory => '用记忆生成建议';
+
+  @override
+  String get defaultModelPageSuggestionOpeningCount => '开场建议数量';
 
   @override
   String get defaultModelPageCompressModelTitle => '压缩模型';
@@ -42613,6 +42619,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get defaultModelPageSuggestionMemory => '用記憶產生建議';
+
+  @override
+  String get defaultModelPageSuggestionOpeningCount => '開場建議數量';
 
   @override
   String get defaultModelPageCompressModelTitle => '壓縮模型';

@@ -566,6 +566,48 @@ void main() {
       expect(prompt, isNot(contains('- Thread 8')));
       expect(prompt, contains('(none)'));
     });
+
+    test('carries the requested chip count into both prompts', () {
+      final user = ChatSuggestionService.buildOpeningPrompt(
+        memory: 'x',
+        recentTitles: const ['Thread'],
+        locale: 'en-US',
+        maxCount: 5,
+      );
+      final system = ChatSuggestionService.openingSystemPrompt(
+        hasMemory: true,
+        hasRecent: true,
+        maxCount: 5,
+      );
+
+      expect(user, contains('up to 5 opening messages'));
+      expect(system, contains('up to 5 opening messages'));
+    });
+
+    test('returns no more chips than the setting allows', () async {
+      server.listen((request) async {
+        await utf8.decoder.bind(request).join();
+        request.response.headers.contentType = ContentType.json;
+        request.response.write(
+          jsonEncode({
+            'output_text':
+                '{"suggestions":["one","two","three","four","five"]}',
+          }),
+        );
+        await request.response.close();
+      });
+
+      final chips = await const ChatSuggestionService().generateOpening(
+        settings: _SuggestionSettings(config()),
+        providerKey: 'gateway',
+        modelId: modelId,
+        locale: 'en-US',
+        memory: 'x',
+        maxCount: 2,
+      );
+
+      expect(chips, ['one', 'two']);
+    });
   });
 
   group('ChatSuggestionService.buildContent', () {

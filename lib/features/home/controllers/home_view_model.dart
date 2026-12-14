@@ -2258,7 +2258,12 @@ class HomeViewModel extends ChangeNotifier {
     final convo = _chatService.getConversation(conversationId);
 
     try {
-      if (convo == null || convo.chatSuggestions.isNotEmpty) return;
+      if (convo == null) return;
+      // Stored chips double as the cache: a chat that already holds as many as
+      // the setting asks for is left alone, but raising the count refills it.
+      if (convo.chatSuggestions.length >= settings.suggestionOpeningCount) {
+        return;
+      }
       if (await _chatService.resolveMessageCount(conversationId) > 0) return;
 
       final assistant = assistantProvider.resolveConversationAssistant(
@@ -2282,6 +2287,7 @@ class HomeViewModel extends ChangeNotifier {
           .toList();
       if (memory.isEmpty && titles.isEmpty) return;
 
+      final openingCount = settings.suggestionOpeningCount;
       final suggestions = await _suggestionService.generateOpening(
         conversationId: conversationId,
         settings: settings,
@@ -2291,6 +2297,7 @@ class HomeViewModel extends ChangeNotifier {
         memory: memory,
         recentTitles: titles,
         reasoning: settings.suggestionGenerationReasoningFor(assistant),
+        maxCount: openingCount,
       );
       if (suggestions.isEmpty) return;
       // The user may have typed while this was in flight.
@@ -2299,6 +2306,7 @@ class HomeViewModel extends ChangeNotifier {
       await _chatService.updateConversationSuggestions(
         conversationId,
         suggestions,
+        maxCount: openingCount,
       );
       if (currentConversation?.id == conversationId) {
         _chatController.updateCurrentConversation(

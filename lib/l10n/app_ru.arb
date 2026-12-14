@@ -1165,6 +1165,7 @@
   "defaultModelPageSummaryVars": "Переменные: предыдущая сводка: {previousSummaryVar}, новые сообщения: {userMessagesVar}",
   "defaultModelPageSuggestionVars": "Переменные: чат: {contentVar}, язык: {localeVar}, память пользователя: {memoryVar}",
   "defaultModelPageSuggestionMemory": "Учитывать память в подсказках",
+  "defaultModelPageSuggestionOpeningCount": "Стартовые подсказки",
   "defaultModelPageCompressModelTitle": "Модель сжатия",
   "defaultModelPageCompressModelSubtitle": "Модель, используемая для сжатия длинных чатов в сводку. Обычно достаточно быстрой модели.",
   "defaultModelPageCompressPromptHint": "Введите промпт, используемый при сжатии.",

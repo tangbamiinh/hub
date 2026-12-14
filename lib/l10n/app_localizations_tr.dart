@@ -3941,6 +3941,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get defaultModelPageSuggestionMemory => 'Önerilerde belleği kullan';
 
   @override
+  String get defaultModelPageSuggestionOpeningCount => 'Açılış önerileri';
+
+  @override
   String get defaultModelPageCompressModelTitle => 'Sıkıştırma Modeli';
 
   @override

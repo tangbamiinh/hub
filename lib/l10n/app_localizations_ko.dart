@@ -3818,6 +3818,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get defaultModelPageSuggestionMemory => '메모리를 반영한 제안';
 
   @override
+  String get defaultModelPageSuggestionOpeningCount => '시작 제안 수';
+
+  @override
   String get defaultModelPageCompressModelTitle => '압축 모델';
 
   @override

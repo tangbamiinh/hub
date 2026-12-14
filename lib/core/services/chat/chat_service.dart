@@ -3678,14 +3678,15 @@ class ChatService extends ChangeNotifier {
 
   Future<void> updateConversationSuggestions(
     String conversationId,
-    List<String> suggestions,
-  ) async {
+    List<String> suggestions, {
+    int maxCount = 3,
+  }) async {
     if (!_initialized) return;
 
     final clean = suggestions
         .map((s) => s.trim())
         .where((s) => s.isNotEmpty)
-        .take(3)
+        .take(maxCount)
         .toList();
 
     if (_draftConversations.containsKey(conversationId)) {

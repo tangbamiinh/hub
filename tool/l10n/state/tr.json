@@ -1164,6 +1164,8 @@
   "defaultModelPageTitleVars": "0f2abcb5b51e990adc74ed045dd84359d79505ca2cb6cd17debc0b038907d1d6",
   "defaultModelPageSummaryVars": "4a27b8438a53490b241ac8d051505895dc52894fec777fc4dfcdb7afb5017704",
   "defaultModelPageSuggestionVars": "9eda85483eeb6b17e450e599b725dd019163bad361a105052cc70e1637ad4453",
+  "defaultModelPageSuggestionMemory": "7ce6d4f25d73b25e0d63c8177a723fcbaaad0a4d49e8796a745b5d1b0adca561",
+  "defaultModelPageSuggestionOpeningCount": "2a5406a245a3802f2d0b3ea93b43bdf3c18ae0a8aaf73f4fdbe9d788f50189b4",
   "defaultModelPageCompressModelTitle": "3ed539a76e922cc2d04f8c10bd83e97408038bcfc12bd3c777e83b91cc817f42",
   "defaultModelPageCompressModelSubtitle": "d8712f8ab3fcd7b848af1f9711713d0f56f6d28c6d5d50fa0dfe9b433fb3a249",
   "defaultModelPageCompressPromptHint": "c796bdf95b7da4ed77262d0c13c69cec0c80e5175bbad06998910796038e250f",
@@ -5943,6 +5945,5 @@
   "assistantMediaImageToolSubtitle": "9ebae7cf5960cb2e563ee9d1ef118b65f1a596973cf8652be7cfff56724e0a14",
   "assistantMediaVideoToolSubtitle": "1b7c4752315c8773db092f78568ba9d6f3bdf994c42e11d5da7cc36bc0396d7c",
   "assistantMediaMusicToolSubtitle": "1ccd7e3ca894a65d2adccb3137cf12399d83389eee52fa59a1ceded57eefac06",
-  "mediaProviderTest": "696f513ab22a35a75570a4a222255e731fc7aa8d61b2b6a63883d1c1f7af92f2",
-  "defaultModelPageSuggestionMemory": "7ce6d4f25d73b25e0d63c8177a723fcbaaad0a4d49e8796a745b5d1b0adca561"
+  "mediaProviderTest": "696f513ab22a35a75570a4a222255e731fc7aa8d61b2b6a63883d1c1f7af92f2"
 }

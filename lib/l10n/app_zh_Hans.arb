@@ -1445,6 +1445,7 @@
   "defaultModelPageSummaryVars": "变量：旧摘要：{previousSummaryVar}，新消息：{userMessagesVar}",
   "defaultModelPageSuggestionVars": "变量：对话内容：{contentVar}，语言：{localeVar}，用户记忆：{memoryVar}",
   "defaultModelPageSuggestionMemory": "用记忆生成建议",
+  "defaultModelPageSuggestionOpeningCount": "开场建议数量",
   "defaultModelPageCompressModelTitle": "压缩模型",
   "defaultModelPageCompressModelSubtitle": "用来把长对话收成摘要的模型，建议选速度快的。",
   "defaultModelPageCompressPromptHint": "输入压缩时使用的提示词",

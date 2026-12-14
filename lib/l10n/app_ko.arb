@@ -1165,6 +1165,7 @@
   "defaultModelPageSummaryVars": "변수: 이전 요약: {previousSummaryVar}, 새 메시지: {userMessagesVar}",
   "defaultModelPageSuggestionVars": "변수: 대화 내용: {contentVar}, 언어: {localeVar}, 사용자 메모리: {memoryVar}",
   "defaultModelPageSuggestionMemory": "메모리를 반영한 제안",
+  "defaultModelPageSuggestionOpeningCount": "시작 제안 수",
   "defaultModelPageCompressModelTitle": "압축 모델",
   "defaultModelPageCompressModelSubtitle": "긴 대화를 요약하는 데 사용하는 모델입니다. 보통 빠른 모델이면 충분합니다.",
   "defaultModelPageCompressPromptHint": "압축 시 사용할 프롬프트를 입력하세요",

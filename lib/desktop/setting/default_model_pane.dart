@@ -769,6 +769,8 @@ class DesktopDefaultModelPane extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   const _SuggestionMemorySwitchRow(),
+                  const SizedBox(height: 6),
+                  const _SuggestionOpeningCountRow(),
                   const SizedBox(height: 12),
                   Row(
                     children: [
@@ -1131,6 +1133,71 @@ enum _BackgroundModelTask {
   compress,
   translate,
   ocr,
+}
+
+class _SuggestionOpeningCountRow extends StatelessWidget {
+  const _SuggestionOpeningCountRow();
+
+  /// Follow-up chips stay at three; a fresh chat's count is the user's call.
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    return Consumer<SettingsProvider>(
+      builder: (context, settings, _) {
+        return Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n.defaultModelPageSuggestionOpeningCount,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: AppFontWeights.emphasis,
+                  color: cs.onSurface.withValues(alpha: 0.92),
+                ),
+              ),
+            ),
+            for (
+              var n = SettingsProvider.minSuggestionOpeningCount;
+              n <= SettingsProvider.maxSuggestionOpeningCount;
+              n++
+            )
+              Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () => settings.setSuggestionOpeningCount(n),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      width: 28,
+                      height: 28,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: settings.suggestionOpeningCount == n
+                            ? cs.primary
+                            : cs.onSurface.withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Text(
+                        '$n',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: AppFontWeights.semibold,
+                          color: settings.suggestionOpeningCount == n
+                              ? cs.onPrimary
+                              : cs.onSurface.withValues(alpha: 0.8),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
 }
 
 class _SuggestionMemorySwitchRow extends StatelessWidget {

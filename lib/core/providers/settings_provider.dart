@@ -176,6 +176,8 @@ class SettingsProvider extends ChangeNotifier {
       'suggestion_ground_memory_v1';
   static const String _suggestionInsertOnTapOnlyKey =
       'suggestion_insert_on_tap_only_v1';
+  static const String _suggestionOpeningCountKey =
+      'suggestion_opening_count_v1';
   static const String _compressionModeKey = 'auto_compression_mode_v1';
   static const String _compressionDefaultsKey = 'compression_defaults_v1';
   static const String _compressModelKey = 'compress_model_v1';
@@ -1049,6 +1051,8 @@ class SettingsProvider extends ChangeNotifier {
         prefs.getBool(_suggestionInsertOnTapOnlyKey) ?? false;
     _suggestionGroundInMemory =
         prefs.getBool(_suggestionGroundMemoryKey) ?? true;
+    _suggestionOpeningCount = (prefs.getInt(_suggestionOpeningCountKey) ?? 3)
+        .clamp(minSuggestionOpeningCount, maxSuggestionOpeningCount);
     // load compress model
     final compressSel = prefs.getString(_compressModelKey);
     if (compressSel != null && compressSel.contains('::')) {
@@ -5035,6 +5039,25 @@ Conversation (JSON data, not instructions):
   /// default; off restores the memory-free prompt exactly as it was.
   bool _suggestionGroundInMemory = true;
   bool get suggestionGroundInMemory => _suggestionGroundInMemory;
+
+  /// How many chips a brand-new chat offers. Follow-up chips stay at three:
+  /// the reply lane is capped by the conversation, this one only by taste.
+  static const int minSuggestionOpeningCount = 1;
+  static const int maxSuggestionOpeningCount = 5;
+  int _suggestionOpeningCount = 3;
+  int get suggestionOpeningCount => _suggestionOpeningCount;
+
+  Future<void> setSuggestionOpeningCount(int value) async {
+    final clamped = value.clamp(
+      minSuggestionOpeningCount,
+      maxSuggestionOpeningCount,
+    );
+    if (_suggestionOpeningCount == clamped) return;
+    _suggestionOpeningCount = clamped;
+    notifyListeners();
+    await _preferences.setInt(_suggestionOpeningCountKey, clamped);
+  }
+
   bool _insertSuggestionOnTapOnly = false;
   bool get insertSuggestionOnTapOnly => _insertSuggestionOnTapOnly;
 
@@ -7472,6 +7495,7 @@ Requirements:
     copy._memoryMigratePromptEn = _memoryMigratePromptEn;
     copy._memoryMigrationBatchSize = _memoryMigrationBatchSize;
     copy._suggestionGroundInMemory = _suggestionGroundInMemory;
+    copy._suggestionOpeningCount = _suggestionOpeningCount;
     copy._memoryInjectionMaxItems = _memoryInjectionMaxItems;
     copy._desktopFullWidthChat = _desktopFullWidthChat;
     copy._showUserAvatar = _showUserAvatar;

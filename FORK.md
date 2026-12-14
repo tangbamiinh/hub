@@ -170,6 +170,7 @@ the same lane:
 | Prompt | `openingSystemPrompt` / `buildOpeningPrompt` — same JSON contract and the same untrusted-data rule, but the job is "what would this user open with", not "reply to this" | `lib/features/home/services/chat_suggestion_service.dart` |
 | Storage | the conversation's own `chatSuggestions`, so a reopened empty chat keeps them; the first reply clears them through the existing path | `ChatService.updateConversationSuggestions` |
 | Render | the empty message area itself, centred — `ChatSuggestionBubbles` reused so taps go through the same `sendSuggestion` | `_buildOpeningSuggestions` in `home_page.dart` |
+| Count | `suggestion_opening_count_v1`, 1–5, default 3, chosen from the numbered chips in the prompt sheet; follow-up chips stay at three and `updateConversationSuggestions` takes the cap as an argument rather than the old hard-coded 3 | `SettingsProvider.suggestionOpeningCount` |
 
 
 

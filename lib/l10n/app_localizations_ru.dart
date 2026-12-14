@@ -3965,6 +3965,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Учитывать память в подсказках';
 
   @override
+  String get defaultModelPageSuggestionOpeningCount => 'Стартовые подсказки';
+
+  @override
   String get defaultModelPageCompressModelTitle => 'Модель сжатия';
 
   @override
