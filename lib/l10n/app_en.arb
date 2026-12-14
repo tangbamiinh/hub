@@ -3216,6 +3216,14 @@
   "asrServicesModelDownloadedLabel": "Downloaded",
   "asrServicesModelDownloadingLabel": "Downloading…",
   "asrServicesModelNotDownloadedLabel": "Not downloaded",
+  "asrModelParaformerName": "Paraformer Chinese small",
+  "asrModelParaformerDescription": "Chinese first, then simple English.",
+  "asrModelSenseVoiceName": "SenseVoice int8 multilingual",
+  "asrModelSenseVoiceDescription": "Chinese, English, Cantonese, Japanese and Korean.",
+  "asrModelZipformerName": "Zipformer Chinese-English Mobile",
+  "asrModelZipformerDescription": "Streaming recognition for Chinese and English.",
+  "asrModelGipformerName": "Gipformer 1.5 Vietnamese int8",
+  "asrModelGipformerDescription": "Vietnamese only, whole-sentence offline recognition.",
   "asrServicesDownloadFailed": "Model download failed: {error}",
   "@asrServicesDownloadFailed": {
     "placeholders": {
@@ -14739,6 +14747,30 @@
   },
   "@asrServicesModelNotDownloadedLabel": {
     "description": "Status label in ASR settings indicating a speech model has not been downloaded yet."
+  },
+  "@asrModelParaformerName": {
+    "description": "Name of the built-in Paraformer on-device speech recognition model, sized for Chinese speech."
+  },
+  "@asrModelParaformerDescription": {
+    "description": "One-line summary of the built-in Paraformer on-device speech recognition model."
+  },
+  "@asrModelSenseVoiceName": {
+    "description": "Name of the built-in SenseVoice on-device speech recognition model."
+  },
+  "@asrModelSenseVoiceDescription": {
+    "description": "One-line summary of the built-in SenseVoice on-device speech recognition model and the languages it hears."
+  },
+  "@asrModelZipformerName": {
+    "description": "Name of the built-in streaming Zipformer on-device speech recognition model."
+  },
+  "@asrModelZipformerDescription": {
+    "description": "One-line summary of the built-in streaming Zipformer on-device speech recognition model."
+  },
+  "@asrModelGipformerName": {
+    "description": "Name of the built-in Gipformer on-device Vietnamese speech recognition model."
+  },
+  "@asrModelGipformerDescription": {
+    "description": "One-line summary of the built-in Gipformer on-device speech recognition model, including that it only hears Vietnamese."
   },
   "@asrServicesSystemChecking": {
     "description": "Status text in ASR settings while the system speech recognition availability is being checked."

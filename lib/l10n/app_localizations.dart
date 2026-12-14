@@ -11615,6 +11615,54 @@ abstract class AppLocalizations {
   /// **'Not downloaded'**
   String get asrServicesModelNotDownloadedLabel;
 
+  /// Name of the built-in Paraformer on-device speech recognition model, sized for Chinese speech.
+  ///
+  /// In en, this message translates to:
+  /// **'Paraformer Chinese small'**
+  String get asrModelParaformerName;
+
+  /// One-line summary of the built-in Paraformer on-device speech recognition model.
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese first, then simple English.'**
+  String get asrModelParaformerDescription;
+
+  /// Name of the built-in SenseVoice on-device speech recognition model.
+  ///
+  /// In en, this message translates to:
+  /// **'SenseVoice int8 multilingual'**
+  String get asrModelSenseVoiceName;
+
+  /// One-line summary of the built-in SenseVoice on-device speech recognition model and the languages it hears.
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese, English, Cantonese, Japanese and Korean.'**
+  String get asrModelSenseVoiceDescription;
+
+  /// Name of the built-in streaming Zipformer on-device speech recognition model.
+  ///
+  /// In en, this message translates to:
+  /// **'Zipformer Chinese-English Mobile'**
+  String get asrModelZipformerName;
+
+  /// One-line summary of the built-in streaming Zipformer on-device speech recognition model.
+  ///
+  /// In en, this message translates to:
+  /// **'Streaming recognition for Chinese and English.'**
+  String get asrModelZipformerDescription;
+
+  /// Name of the built-in Gipformer on-device Vietnamese speech recognition model.
+  ///
+  /// In en, this message translates to:
+  /// **'Gipformer 1.5 Vietnamese int8'**
+  String get asrModelGipformerName;
+
+  /// One-line summary of the built-in Gipformer on-device speech recognition model, including that it only hears Vietnamese.
+  ///
+  /// In en, this message translates to:
+  /// **'Vietnamese only, whole-sentence offline recognition.'**
+  String get asrModelGipformerDescription;
+
   /// Error notification shown when an ASR model download fails; {error} is the failure detail.
   ///
   /// In en, this message translates to:

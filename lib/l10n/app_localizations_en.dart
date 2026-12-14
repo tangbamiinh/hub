@@ -6439,6 +6439,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get asrServicesModelNotDownloadedLabel => 'Not downloaded';
 
   @override
+  String get asrModelParaformerName => 'Paraformer Chinese small';
+
+  @override
+  String get asrModelParaformerDescription =>
+      'Chinese first, then simple English.';
+
+  @override
+  String get asrModelSenseVoiceName => 'SenseVoice int8 multilingual';
+
+  @override
+  String get asrModelSenseVoiceDescription =>
+      'Chinese, English, Cantonese, Japanese and Korean.';
+
+  @override
+  String get asrModelZipformerName => 'Zipformer Chinese-English Mobile';
+
+  @override
+  String get asrModelZipformerDescription =>
+      'Streaming recognition for Chinese and English.';
+
+  @override
+  String get asrModelGipformerName => 'Gipformer 1.5 Vietnamese int8';
+
+  @override
+  String get asrModelGipformerDescription =>
+      'Vietnamese only, whole-sentence offline recognition.';
+
+  @override
   String asrServicesDownloadFailed(String error) {
     return 'Model download failed: $error';
   }
