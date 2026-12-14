@@ -24,7 +24,7 @@ Details and file-level notes: [FORK.md](FORK.md).
 
 Signed arm64 release APK, rebuilt on every push to `dev`:
 
-**https://github.com/tangbamiinh/hub/releases/download/dev-latest/SuperApp-dev.apk**
+**https://github.com/tangbamiinh/hub/releases/download/dev-latest/Hub-dev.apk**
 
 SuperApp installs beside Kelivo. Different package id, different keystore.
 
