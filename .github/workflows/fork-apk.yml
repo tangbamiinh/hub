@@ -40,7 +40,7 @@ jobs:
   apk:
     name: Signed release APK
     # Second gate: refuse to run on a fork or mirror of this repository.
-    if: github.repository == 'tangbamiinh/hub'
+    if: github.repository == 'tangbamiinh/superapp'
     # Self-hosted runner on LIBKIPOS (48 cores, no billed minutes). Keep pr-check
     # on GitHub-hosted; never give that runner this job.
     runs-on: [self-hosted, linux, x64, kelivo-android]
