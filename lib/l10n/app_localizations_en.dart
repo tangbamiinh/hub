@@ -20706,6 +20706,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get interpreterPageAlternate => 'Alternate languages';
 
   @override
+  String get interpreterPageCarryContext => 'Earlier turns';
+
+  @override
   String get interpreterPageSwap => 'Swap languages';
 
   @override

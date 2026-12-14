@@ -20061,6 +20061,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get interpreterPageAlternate => '언어 교대';
 
   @override
+  String get interpreterPageCarryContext => '이전 발화 참고';
+
+  @override
   String get interpreterPageSwap => '언어 바꾸기';
 
   @override

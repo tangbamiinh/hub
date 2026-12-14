@@ -46,11 +46,58 @@ is why the feature behaves like a walkie-talkie rather than a full-duplex
 interpreter: proper barge-in needs acoustic echo cancellation, which the recorder
 does not provide (`echoCancel: false` in `RecordAsrAudioCapture`).
 
+## The recorder dies when the reply is spoken
+
+On Android the TTS player takes audio focus; when it finishes, the recorder does
+not reliably get it back. The session stays `listening` and looks healthy while
+`AudioRecord` delivers nothing — the first on-device session only produced one
+turn, and every later sentence vanished without an error.
+
+The engine therefore treats capture as disposable: after every spoken reply it
+cancels the subscription, closes the recorder and opens a new one
+(`_rearmMicrophone`), and a watchdog reopens it again if no chunk arrives within
+`microphoneWatchdog` (4 s). A live recorder delivers silence too, so *no chunks*
+is the only reliable signal that the stream is gone. Segmentation state is reset
+on rearm — a half-captured sentence whose stream died has no owner.
+
+Two consequences worth knowing: a recognition or translation failure does not
+change the phase, so the error text has to win over the phase label in the status
+bar (otherwise a broken backend looks exactly like a silent room), and unit tests
+need a **broadcast** PCM controller because the engine listens more than once.
+
 ## Alternating languages
 
 `autoSwap` (on by default) swaps the pair after every translated sentence, so a
 two-person conversation can pass the phone back and forth. The engine owns the swap;
 the page only mirrors it for the chips.
+
+## Context carrying
+
+Each translation is a single user message built from `settings.translatePrompt`,
+so without help every sentence stands alone: a name mis-recognised in turn 2 is
+not corrected by turn 1, and terminology drifts across a long meeting.
+
+`InterpreterEngine.contextTurns` (3) hands the finished turns to the translator
+as a **system** message and keeps the user message untouched:
+
+```
+<recent_turns>
+English: book a table for four
+Vietnamese: đặt bàn cho bốn người
+</recent_turns>
+```
+
+- A system message, not extra text in the prompt: the default translate prompt
+  ends in "translate the `<source_text>` section", so anything else placed there
+  risks being translated as content.
+- Both directions are kept. In an alternating two-way session the previous turn
+  is the opposite pair, and seeing what was just said in both languages is what
+  keeps names and pronouns stable when the pair swaps back.
+- Failed and still-translating turns are skipped; context is dropped oldest
+  first once `contextCharacters` (800) is exceeded, so one long sentence cannot
+  inflate every later prompt.
+- The "Earlier turns" toggle on the page turns it off — useful when comparing
+  output or when the model starts echoing the context.
 
 ## What this lane does not do yet
 

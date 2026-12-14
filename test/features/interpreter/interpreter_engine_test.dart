@@ -22,7 +22,9 @@ Uint8List _tone(double amplitude) {
 Uint8List _silence() => Uint8List(_chunk * 2);
 
 class _Feed {
-  _Feed() : _controller = StreamController<Uint8List>();
+  // Broadcast: the engine reopens capture after every spoken reply, and a
+  // single-subscription stream would refuse the second listen.
+  _Feed() : _controller = StreamController<Uint8List>.broadcast();
 
   final StreamController<Uint8List> _controller;
 
@@ -70,7 +72,7 @@ void main() {
         heard.add('${pcm16.length}');
         return 'hello there';
       },
-      translate: (text, target) async* {
+      translate: (text, target, _) async* {
         yield 'xin chào';
       },
       speak: (text) async => spoken.add(text),
@@ -105,7 +107,7 @@ void main() {
         recognized++;
         return 'noise';
       },
-      translate: (_, _) async* {
+      translate: (_, _, _) async* {
         yield 'noise';
       },
       speak: (_) async {},
@@ -138,7 +140,7 @@ void main() {
         recognized++;
         return 'turn $recognized';
       },
-      translate: (text, _) async* {
+      translate: (text, _, _) async* {
         yield 'translated $text';
       },
       speak: (text) async {
@@ -180,7 +182,7 @@ void main() {
       openMicrophone: () async => feed.stream,
       closeMicrophone: () async {},
       recognize: (_) async => 'hi',
-      translate: (_, _) async* {
+      translate: (_, _, _) async* {
         yield 'chào';
       },
       speak: (_) async {},
@@ -202,6 +204,122 @@ void main() {
 
     expect(engine.sourceLanguage, 'vi');
     expect(engine.targetLanguage, 'en');
+  });
+
+  test('hands the earlier turns to the translator as context', () async {
+    final feed = _Feed();
+    final seen = <List<InterpreterTurn>>[];
+    var count = 0;
+    final engine = InterpreterEngine(
+      sampleRate: _rate,
+      openMicrophone: () async => feed.stream,
+      closeMicrophone: () async {},
+      recognize: (_) async => 'line ${++count}',
+      translate: (text, target, recent) async* {
+        seen.add(List.of(recent));
+        yield '$text ok';
+      },
+      speak: (_) async {},
+    )..speakReplies = false;
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+
+    await engine.start();
+    feed.pause();
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => engine.phase == InterpreterPhase.listening);
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => engine.turns.length == 2);
+    await _waitFor(() => engine.phase == InterpreterPhase.listening);
+
+    expect(seen, hasLength(2));
+    expect(seen.first, isEmpty, reason: 'the first turn has nothing before it');
+    expect(seen.last.single.source, 'line 1');
+    expect(seen.last.single.target, 'line 1 ok');
+  });
+
+  test('caps the context and skips turns that failed', () async {
+    final feed = _Feed();
+    final seen = <List<String>>[];
+    var count = 0;
+    final engine = InterpreterEngine(
+      sampleRate: _rate,
+      openMicrophone: () async => feed.stream,
+      closeMicrophone: () async {},
+      recognize: (_) async => 'line ${++count}',
+      contextTurns: 2,
+      translate: (text, target, recent) async* {
+        seen.add([for (final turn in recent) turn.source]);
+        if (text == 'line 2') throw StateError('model down');
+        yield '$text ok';
+      },
+      speak: (_) async {},
+    )..speakReplies = false;
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+
+    await engine.start();
+    for (var i = 0; i < 4; i++) {
+      feed.pause();
+      feed.speak();
+      feed.pause(50);
+      await _waitFor(() => engine.turns.length == i + 1);
+      await _waitFor(() => engine.phase == InterpreterPhase.listening);
+    }
+
+    expect(seen.last, ['line 1', 'line 3']);
+    expect(seen, everyElement(hasLength(lessThanOrEqualTo(2))));
+  });
+
+  test('reopens the capture stream when the recorder goes quiet', () async {
+    final feeds = <_Feed>[];
+    var opens = 0;
+    var recognized = 0;
+    final engine = InterpreterEngine(
+      sampleRate: _rate,
+      openMicrophone: () async {
+        opens++;
+        final feed = _Feed();
+        feeds.add(feed);
+        return feed.stream;
+      },
+      closeMicrophone: () async {},
+      recognize: (_) async => 'heard ${++recognized}',
+      translate: (_, _, _) async* {
+        yield 'ok';
+      },
+      speak: (_) async {},
+      microphoneWatchdog: const Duration(milliseconds: 120),
+      echoTail: Duration.zero,
+    );
+    addTearDown(() async {
+      for (final feed in feeds) {
+        await feed.close();
+      }
+      engine.dispose();
+    });
+
+    await engine.start();
+    feeds.single.pause();
+    feeds.single.speak();
+    feeds.single.pause(50);
+    await _waitFor(() => engine.turns.length == 1);
+    await _waitFor(() => engine.phase == InterpreterPhase.listening);
+
+    // The recorder stops delivering without closing: no chunks, no error.
+    await _waitFor(() => opens >= 2);
+    await _waitFor(() => feeds.length == 2);
+    feeds.last.pause();
+    feeds.last.speak();
+    feeds.last.pause(50);
+    await _waitFor(() => engine.turns.length == 2);
+    expect(engine.turns.last.source, 'heard 2');
   });
 
   test('refuses the system recognizer for continuous translation', () {

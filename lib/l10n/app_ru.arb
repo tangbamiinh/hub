@@ -5954,6 +5954,7 @@
   "interpreterPageSpeaking": "Говорю…",
   "interpreterPageSpeakReplies": "Озвучивать перевод",
   "interpreterPageAlternate": "Чередовать языки",
+  "interpreterPageCarryContext": "Учитывать прошлые реплики",
   "interpreterPageSwap": "Поменять языки",
   "interpreterPageNeedsSpeechService": "Чтобы переводить речь, добавьте Sherpa или облачный сервис распознавания в Настройки → Речь.",
   "interpreterPageNoSpeech": "Ничего не распознано. Попробуйте ещё раз ближе к микрофону."

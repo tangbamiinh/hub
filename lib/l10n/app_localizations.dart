@@ -35865,6 +35865,12 @@ abstract class AppLocalizations {
   /// **'Alternate languages'**
   String get interpreterPageAlternate;
 
+  /// Toggle label: hand the earlier turns of the conversation to the translator as context, so names and terms stay consistent.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier turns'**
+  String get interpreterPageCarryContext;
+
   /// Tooltip for the button that swaps the source and target languages.
   ///
   /// In en, this message translates to:

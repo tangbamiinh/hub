@@ -48,6 +48,7 @@ class _InterpreterPageState extends State<InterpreterPage> {
   String? _requestId;
   final ScrollController _scroll = ScrollController();
   bool _starting = false;
+  bool _carryContext = true;
 
   @override
   void initState() {
@@ -206,7 +207,11 @@ class _InterpreterPageState extends State<InterpreterPage> {
     });
   }
 
-  Stream<String> _translate(String text, String targetCode) async* {
+  Stream<String> _translate(
+    String text,
+    String targetCode,
+    List<InterpreterTurn> recent,
+  ) async* {
     final settings = context.read<SettingsProvider>();
     final providerKey = _providerKey;
     final modelId = _modelId;
@@ -223,9 +228,7 @@ class _InterpreterPageState extends State<InterpreterPage> {
     final stream = ChatApiService.sendMessageStream(
       config: settings.getProviderConfig(providerKey),
       modelId: modelId,
-      messages: [
-        {'role': 'user', 'content': prompt},
-      ],
+      messages: _messagesFor(prompt, recent),
       reasoning: settings.translateGenerationReasoningFor(
         context.read<AssistantProvider>().currentAssistant,
       ),
@@ -240,6 +243,51 @@ class _InterpreterPageState extends State<InterpreterPage> {
     } finally {
       if (_requestId == requestId) _requestId = null;
     }
+  }
+
+  /// The translator sees the earlier turns as a system message, never inside
+  /// the user message: the default translate prompt ends in "translate the
+  /// `<source_text>` section", so anything else in that message risks being
+  /// translated too. The block carries both languages of each past turn, which
+  /// is what lets names and terminology survive a language swap.
+  List<Map<String, String>> _messagesFor(
+    String prompt,
+    List<InterpreterTurn> recent,
+  ) {
+    if (!_carryContext || recent.isEmpty) {
+      return [
+        {'role': 'user', 'content': prompt},
+      ];
+    }
+    final l10n = AppLocalizations.of(context)!;
+    final block = StringBuffer()
+      ..writeln(
+        'Earlier turns from the same live interpretation session, oldest first.',
+      )
+      ..writeln(
+        'Use them only for terminology, names, pronouns and register. '
+        'Translate nothing from this block and do not mention it.',
+      )
+      ..writeln('<recent_turns>');
+    for (final turn in recent) {
+      block.writeln(
+        '${_contextLabel(turn.sourceLanguage, l10n)}: ${turn.source}',
+      );
+      block.writeln(
+        '${_contextLabel(turn.targetLanguage, l10n)}: ${turn.target.trim()}',
+      );
+    }
+    block.write('</recent_turns>');
+    return [
+      {'role': 'system', 'content': block.toString()},
+      {'role': 'user', 'content': prompt},
+    ];
+  }
+
+  String _contextLabel(String code, AppLocalizations l10n) {
+    final language = _languageForCode(code);
+    if (language == null) return code.isEmpty ? 'source' : code;
+    return languageDisplayName(l10n, language);
   }
 
   Future<void> _speak(String text) {
@@ -410,11 +458,15 @@ class _InterpreterPageState extends State<InterpreterPage> {
               running: running,
               speaking: engine?.speakReplies ?? true,
               alternate: engine?.autoSwap ?? true,
+              carryContext: _carryContext,
               onSpeakingChanged: (value) {
                 engine?.speakReplies = value;
               },
               onAlternateChanged: (value) {
                 engine?.autoSwap = value;
+              },
+              onCarryContextChanged: (value) {
+                setState(() => _carryContext = value);
               },
             ),
             Padding(
@@ -622,29 +674,39 @@ class _StatusBar extends StatelessWidget {
     required this.running,
     required this.speaking,
     required this.alternate,
+    required this.carryContext,
     required this.onSpeakingChanged,
     required this.onAlternateChanged,
+    required this.onCarryContextChanged,
   });
 
   final InterpreterEngine? engine;
   final bool running;
   final bool speaking;
   final bool alternate;
+  final bool carryContext;
   final ValueChanged<bool> onSpeakingChanged;
   final ValueChanged<bool> onAlternateChanged;
+  final ValueChanged<bool> onCarryContextChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final phase = engine?.phase ?? InterpreterPhase.idle;
-    final status = switch (phase) {
-      InterpreterPhase.listening => l10n.interpreterPageListening,
-      InterpreterPhase.translating => l10n.translating,
-      InterpreterPhase.speaking => l10n.interpreterPageSpeaking,
-      InterpreterPhase.failed => engine?.error ?? '',
-      InterpreterPhase.idle => '',
-    };
+    // A recognition or translation failure does not change the phase -- the
+    // engine keeps listening -- so the error has to win over the phase label,
+    // otherwise a failing backend looks exactly like a silent room.
+    final error = engine?.error;
+    final status = error != null && error.isNotEmpty
+        ? error
+        : switch (phase) {
+            InterpreterPhase.listening => l10n.interpreterPageListening,
+            InterpreterPhase.translating => l10n.translating,
+            InterpreterPhase.speaking => l10n.interpreterPageSpeaking,
+            InterpreterPhase.failed => engine?.error ?? '',
+            InterpreterPhase.idle => '',
+          };
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
       child: Column(
@@ -659,8 +721,10 @@ class _StatusBar extends StatelessWidget {
                 color: cs.onSurface.withValues(alpha: 0.6),
               ),
             ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               _MiniToggle(
                 icon: lucide.Lucide.Volume2,
@@ -668,12 +732,17 @@ class _StatusBar extends StatelessWidget {
                 value: speaking,
                 onChanged: onSpeakingChanged,
               ),
-              const SizedBox(width: 8),
               _MiniToggle(
                 icon: lucide.Lucide.Repeat,
                 label: l10n.interpreterPageAlternate,
                 value: alternate,
                 onChanged: onAlternateChanged,
+              ),
+              _MiniToggle(
+                icon: lucide.Lucide.History,
+                label: l10n.interpreterPageCarryContext,
+                value: carryContext,
+                onChanged: onCarryContextChanged,
               ),
             ],
           ),

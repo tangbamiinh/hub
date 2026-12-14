@@ -21109,6 +21109,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get interpreterPageAlternate => 'Чередовать языки';
 
   @override
+  String get interpreterPageCarryContext => 'Учитывать прошлые реплики';
+
+  @override
   String get interpreterPageSwap => 'Поменять языки';
 
   @override

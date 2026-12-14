@@ -5954,6 +5954,7 @@
   "interpreterPageSpeaking": "Konuşuluyor…",
   "interpreterPageSpeakReplies": "Çeviriyi seslendir",
   "interpreterPageAlternate": "Dilleri değiştir",
+  "interpreterPageCarryContext": "Önceki cümleler",
   "interpreterPageSwap": "Dilleri yer değiştir",
   "interpreterPageNeedsSpeechService": "Konuşmayı çevirmek için Ayarlar → Konuşma bölümüne bir Sherpa veya bulut konuşma servisi ekleyin.",
   "interpreterPageNoSpeech": "Hiçbir şey tanınmadı. Mikrofona biraz daha yaklaşarak tekrar deneyin."

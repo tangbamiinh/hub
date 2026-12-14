@@ -7350,6 +7350,7 @@
   "interpreterPageSpeaking": "正在朗读…",
   "interpreterPageSpeakReplies": "朗读译文",
   "interpreterPageAlternate": "交替语言",
+  "interpreterPageCarryContext": "上文衔接",
   "interpreterPageSwap": "交换语言",
   "interpreterPageNeedsSpeechService": "请在“设置 → 语音”中添加 Sherpa 或云端语音服务，才能翻译语音。",
   "interpreterPageNoSpeech": "没有识别到内容。请靠近麦克风再试一次。"
