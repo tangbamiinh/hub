@@ -397,14 +397,13 @@ class _InterpreterPageState extends State<InterpreterPage> {
       outputId: _settings.outputDeviceId,
     );
     if (!applied &&
-        (_settings.inputDeviceId != null ||
-            _settings.outputDeviceId != null)) {
+        (_settings.inputDeviceId != null || _settings.outputDeviceId != null)) {
       // The device went away between the settings screen and the session.
       await InterpreterAudioRoute.clear();
     }
     if (!mounted) return;
     final output = _audio.output(_settings.outputDeviceId);
-        context.read<TtsProvider>().setPlaybackContext(
+    context.read<TtsProvider>().setPlaybackContext(
       AudioContext(
         android: AudioContextAndroid(
           isSpeakerphoneOn:
