@@ -54,10 +54,12 @@ class InterpreterEngine extends ChangeNotifier {
     this.microphoneWatchdog = const Duration(seconds: 4),
     this.sampleRate = 16000,
     this.speechThreshold = 0.012,
-    this.silenceHold = const Duration(milliseconds: 700),
+    this.silenceHold = const Duration(milliseconds: 480),
+    this.softPause = const Duration(milliseconds: 220),
+    this.segmentTarget = const Duration(milliseconds: 4500),
     this.minSpeech = const Duration(milliseconds: 280),
     this.preRoll = const Duration(milliseconds: 320),
-    this.maxUtterance = const Duration(seconds: 18),
+    this.maxUtterance = const Duration(seconds: 7),
     this.echoTail = const Duration(milliseconds: 260),
   });
 
@@ -88,7 +90,21 @@ class InterpreterEngine extends ChangeNotifier {
 
   final int sampleRate;
   final double speechThreshold;
+
+  /// A pause this long always ends a segment.
   final Duration silenceHold;
+
+  /// A shorter pause that ends a segment once enough speech has piled up.
+  ///
+  /// Continuous talking never leaves `silenceHold` of quiet between sentences,
+  /// so without this every chunk runs to `maxUtterance` and the listener waits
+  /// 12 s for a translation that arrives in one block.
+  final Duration softPause;
+
+  /// How much speech makes a `softPause` good enough to cut on. Roughly one
+  /// spoken sentence plus a clause.
+  final Duration segmentTarget;
+
   final Duration minSpeech;
   final Duration preRoll;
   final Duration maxUtterance;
@@ -143,6 +159,11 @@ class InterpreterEngine extends ChangeNotifier {
 
   double _noiseFloor = 0.003;
   double get noiseFloor => _noiseFloor;
+
+  /// Recent speech level, so a pause can be recognised in a room that is not
+  /// quiet: an air conditioner sits above any absolute gate, but it is always
+  /// far below the person talking.
+  double _speechLevel = 0;
 
   StreamSubscription<Uint8List>? _pcm;
   final List<Uint8List> _preRollChunks = <Uint8List>[];
@@ -294,7 +315,13 @@ class InterpreterEngine extends ChangeNotifier {
     }
     final rms = _rms(chunk);
     _level = _level * 0.6 + math.min(1, rms * 12) * 0.4;
-    final speaking = rms >= _threshold;
+    if (rms >= _threshold * 2) {
+      _speechLevel = _speechLevel == 0 ? rms : _speechLevel * 0.92 + rms * 0.08;
+    } else {
+      // Let an old peak fade: a room that went quiet must stop gating on it.
+      _speechLevel *= 0.995;
+    }
+    final speaking = rms >= _gate;
     final samples = chunk.length ~/ 2;
 
     if (speaking) {
@@ -316,6 +343,9 @@ class InterpreterEngine extends ChangeNotifier {
       } else {
         _speechSamples += samples;
         _utterance.add(chunk);
+        // A monologue with no breaths at all still has to reach the listener:
+        // the ceiling is enforced while talking, not only on a pause.
+        if (_shouldCut()) _emitUtterance();
       }
     } else {
       _speechRunSamples = 0;
@@ -324,17 +354,27 @@ class InterpreterEngine extends ChangeNotifier {
       if (_inSpeech) {
         _silenceSamples += samples;
         _utterance.add(chunk);
-        if (_silenceSamples >=
-                silenceHold.inMicroseconds * sampleRate ~/ 1000000 ||
-            _speechSamples + _silenceSamples >=
-                maxUtterance.inMicroseconds * sampleRate ~/ 1000000) {
-          _emitUtterance();
-        }
+        if (_shouldCut()) _emitUtterance();
       } else {
         _pushPreRoll(chunk);
       }
     }
     _notify();
+  }
+
+  /// Three tiers, cheapest first: a real pause, then a breath once the segment
+  /// is already sentence-length, then the hard ceiling.
+  bool _shouldCut() {
+    final perMs = sampleRate ~/ 1000;
+    if (perMs <= 0) return true;
+    final silenceMs = _silenceSamples ~/ perMs;
+    final speechMs = _speechSamples ~/ perMs;
+    if (silenceMs >= silenceHold.inMilliseconds) return true;
+    if (silenceMs >= softPause.inMilliseconds &&
+        speechMs >= segmentTarget.inMilliseconds) {
+      return true;
+    }
+    return speechMs + silenceMs >= maxUtterance.inMilliseconds;
   }
 
   int _preRollSamples = 0;
@@ -357,6 +397,11 @@ class InterpreterEngine extends ChangeNotifier {
     final adaptive = _noiseFloor * 3.2;
     return adaptive.clamp(speechThreshold, 0.08);
   }
+
+  /// Speech has to clear the room floor and stay within reach of the level in
+  /// this sentence; a pause is a drop relative to the speaker, not an absolute
+  /// quiet that a fan or an air conditioner never reaches.
+  double get _gate => math.max(_threshold, _speechLevel * 0.3);
 
   void _emitUtterance() {
     final speechSamples = _speechSamples;
