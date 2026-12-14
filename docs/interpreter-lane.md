@@ -28,14 +28,26 @@ Energy VAD in `InterpreterEngine`, 20 ms chunks at the service's sample rate:
 
 | Knob | Default | Why |
 |---|---|---|
-| `silenceHold` | 700 ms | long enough that a clause break is not a sentence break |
+| `silenceHold` | 480 ms | a real pause ends the segment |
+| `softPause` | 220 ms | a breath ends it **once** `segmentTarget` of speech has piled up |
+| `segmentTarget` | 4.5 s | roughly one spoken sentence plus a clause |
+| `maxUtterance` | 7 s | hard ceiling, enforced *while talking*, pauses or not |
 | `minSpeech` | 280 ms | a door click must not open a turn |
 | `preRoll` | 320 ms | keeps the first phoneme, which is below the energy gate |
-| `maxUtterance` | 18 s | bounds recognition latency on a monologue |
-| `speechThreshold` | 0.012 | floor; the real gate is `noiseFloor × 3.2`, so a café raises it |
+| `speechThreshold` | 0.012 | absolute floor; the real gate is `noiseFloor × 3.2` |
 
-The noise floor only learns from silence. Learning it from speech would drag the
-threshold up during a long sentence and cut the speaker off.
+Continuous speech is the hard case: someone reading a paragraph never leaves
+480 ms of quiet, so a single-pause rule runs every chunk to the ceiling — with an
+18 s ceiling the listener waits 18 s for one block. Three tiers fix that: a real
+pause at any length, a short breath once 4.5 s has accumulated, and the 7 s
+ceiling for speech with no dip at all.
+
+Silence is judged **relative** to the recent speech level (`≥ 30 %` of it), not
+only against an absolute floor: an air conditioner sits above any fixed gate, and
+with an absolute gate alone a noisy room has no pauses at all — the chunking knob
+silently stops working exactly where it is needed. The noise floor still only
+learns from silence; learning it from speech would drag the threshold up during a
+long sentence and cut the speaker off.
 
 ## Half-duplex, deliberately
 

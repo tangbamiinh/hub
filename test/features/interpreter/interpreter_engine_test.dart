@@ -42,6 +42,14 @@ class _Feed {
     }
   }
 
+  /// A room that is never quiet: an air conditioner sits above any absolute
+  /// gate, but far below the person talking.
+  void room([int chunks = 5]) {
+    for (var i = 0; i < chunks; i++) {
+      _controller.add(_tone(0.02));
+    }
+  }
+
   Future<void> close() => _controller.close();
 }
 
@@ -204,6 +212,109 @@ void main() {
 
     expect(engine.sourceLanguage, 'vi');
     expect(engine.targetLanguage, 'en');
+  });
+
+  test('cuts continuous speech at a breath, not at the ceiling', () async {
+    final feed = _Feed();
+    final sizes = <int>[];
+    final engine = InterpreterEngine(
+      sampleRate: _rate,
+      openMicrophone: () async => feed.stream,
+      closeMicrophone: () async {},
+      recognize: (pcm16) async {
+        sizes.add(pcm16.length);
+        return 'part ${sizes.length}';
+      },
+      translate: (_, _, _) async* {
+        yield 'ok';
+      },
+      speak: (_) async {},
+    )..speakReplies = false;
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+
+    await engine.start();
+    feed.pause();
+    // Talking without ever stopping: 4.8 s of speech and a 240 ms breath,
+    // which is under `silenceHold` and used to run to the 12 s ceiling.
+    for (var i = 0; i < 4; i++) {
+      feed.speak(240);
+      feed.pause(12);
+    }
+    await _waitFor(() => engine.turns.length >= 2);
+    await feed.close();
+
+    final seconds = sizes.first / (2 * _rate);
+    expect(seconds, greaterThan(4));
+    expect(seconds, lessThan(6));
+  });
+
+  test('cuts at a pause in a room that is never quiet', () async {
+    final feed = _Feed();
+    final sizes = <int>[];
+    final engine = InterpreterEngine(
+      sampleRate: _rate,
+      openMicrophone: () async => feed.stream,
+      closeMicrophone: () async {},
+      recognize: (pcm16) async {
+        sizes.add(pcm16.length);
+        return 'part ${sizes.length}';
+      },
+      translate: (_, _, _) async* {
+        yield 'ok';
+      },
+      speak: (_) async {},
+    )..speakReplies = false;
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+
+    await engine.start();
+    feed.room(40); // the fan, above the 0.012 absolute gate
+    for (var i = 0; i < 4 && sizes.isEmpty; i++) {
+      feed.speak(240);
+      feed.room(12);
+    }
+    await _waitFor(() => sizes.isNotEmpty);
+    await feed.close();
+
+    final seconds = sizes.first / (2 * _rate);
+    expect(seconds, lessThan(6), reason: 'a pause in the fan must still cut');
+  });
+
+  test('cuts a monologue at the ceiling even without a pause', () async {
+    final feed = _Feed();
+    final sizes = <int>[];
+    final engine = InterpreterEngine(
+      sampleRate: _rate,
+      openMicrophone: () async => feed.stream,
+      closeMicrophone: () async {},
+      recognize: (pcm16) async {
+        sizes.add(pcm16.length);
+        return 'part ${sizes.length}';
+      },
+      translate: (_, _, _) async* {
+        yield 'ok';
+      },
+      speak: (_) async {},
+    )..speakReplies = false;
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+
+    await engine.start();
+    feed.pause();
+    feed.speak(500); // 10 s of speech, not one pause
+    await _waitFor(() => sizes.isNotEmpty);
+    await feed.close();
+
+    final seconds = sizes.first / (2 * _rate);
+    expect(seconds, lessThan(8));
+    expect(seconds, greaterThan(6));
   });
 
   test('hands the earlier turns to the translator as context', () async {
