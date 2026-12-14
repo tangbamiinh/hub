@@ -988,6 +988,12 @@ abstract class AppLocalizations {
   /// **'English'**
   String get languageDisplayEnglish;
 
+  /// Display name of Vietnamese in the language picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Vietnamese'**
+  String get languageDisplayVietnamese;
+
   /// Display name for the 'zh-TW' language code in language selectors on the desktop translate page.
   ///
   /// In en, this message translates to:
@@ -35870,6 +35876,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Earlier turns'**
   String get interpreterPageCarryContext;
+
+  /// Toggle label: show the recognized source sentence above each translation. Off shows translations only.
+  ///
+  /// In en, this message translates to:
+  /// **'Source text'**
+  String get interpreterPageShowSource;
+
+  /// Title of the sheet that selects which languages the interpreter may recognise.
+  ///
+  /// In en, this message translates to:
+  /// **'Heard languages'**
+  String get interpreterPageLanguages;
+
+  /// Explains the language pool; one language forces the recogniser.
+  ///
+  /// In en, this message translates to:
+  /// **'Add or remove the languages the interpreter may recognise. One language locks the recogniser to it.'**
+  String get interpreterPageLanguagesHint;
+
+  /// Shown under a language the configured ASR service cannot recognise.
+  ///
+  /// In en, this message translates to:
+  /// **'Not supported by this ASR service'**
+  String get interpreterPageLanguagesUnsupported;
 
   /// Tooltip for the button that swaps the source and target languages.
   ///

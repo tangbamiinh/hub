@@ -478,6 +478,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get languageDisplayEnglish => 'English';
 
   @override
+  String get languageDisplayVietnamese => '越南语';
+
+  @override
   String get languageDisplayTraditionalChinese => '繁體中文';
 
   @override
@@ -19458,6 +19461,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get interpreterPageCarryContext => '上文衔接';
+
+  @override
+  String get interpreterPageShowSource => '原文';
+
+  @override
+  String get interpreterPageLanguages => '识别语言';
+
+  @override
+  String get interpreterPageLanguagesHint => '增删解释器可以识别的语言。只选一种时会把识别器锁定到该语言。';
+
+  @override
+  String get interpreterPageLanguagesUnsupported => '当前语音识别服务不支持';
 
   @override
   String get interpreterPageSwap => '交换语言';
@@ -19944,6 +19959,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get languageDisplayEnglish => 'English';
 
   @override
+  String get languageDisplayVietnamese => '越南语';
+
+  @override
   String get languageDisplayTraditionalChinese => '繁體中文';
 
   @override
@@ -38926,6 +38944,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get interpreterPageCarryContext => '上文衔接';
 
   @override
+  String get interpreterPageShowSource => '原文';
+
+  @override
+  String get interpreterPageLanguages => '识别语言';
+
+  @override
+  String get interpreterPageLanguagesHint => '增删解释器可以识别的语言。只选一种时会把识别器锁定到该语言。';
+
+  @override
+  String get interpreterPageLanguagesUnsupported => '当前语音识别服务不支持';
+
+  @override
   String get interpreterPageSwap => '交换语言';
 
   @override
@@ -39408,6 +39438,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get languageDisplayEnglish => 'English';
+
+  @override
+  String get languageDisplayVietnamese => '越南語';
 
   @override
   String get languageDisplayTraditionalChinese => '繁體中文';
@@ -58499,6 +58532,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get interpreterPageCarryContext => '上文銜接';
+
+  @override
+  String get interpreterPageShowSource => '原文';
+
+  @override
+  String get interpreterPageLanguages => '辨識語言';
+
+  @override
+  String get interpreterPageLanguagesHint => '增刪口譯員可以辨識的語言。只選一種時會把辨識器鎖定到該語言。';
+
+  @override
+  String get interpreterPageLanguagesUnsupported => '目前語音辨識服務不支援';
 
   @override
   String get interpreterPageSwap => '交換語言';

@@ -146,6 +146,7 @@
   "sponsorPageScanQrHint": "Sponsor olmak için QR kodunu tarayın",
   "languageDisplaySimplifiedChinese": "Basitleştirilmiş Çince",
   "languageDisplayEnglish": "İngilizce",
+  "languageDisplayVietnamese": "Vietnamca",
   "languageDisplayTraditionalChinese": "Geleneksel Çince",
   "languageDisplayJapanese": "Japonca",
   "languageDisplayKorean": "Korece",
@@ -5955,6 +5956,10 @@
   "interpreterPageSpeakReplies": "Çeviriyi seslendir",
   "interpreterPageAlternate": "Dilleri değiştir",
   "interpreterPageCarryContext": "Önceki cümleler",
+  "interpreterPageShowSource": "Kaynak metin",
+  "interpreterPageLanguages": "Tanınan diller",
+  "interpreterPageLanguagesHint": "Çevirmenin tanıyabileceği dilleri ekleyin veya kaldırın. Tek dil seçilirse tanıyıcı o dile kilitlenir.",
+  "interpreterPageLanguagesUnsupported": "Bu ASR hizmeti desteklemiyor",
   "interpreterPageSwap": "Dilleri yer değiştir",
   "interpreterPageNeedsSpeechService": "Konuşmayı çevirmek için Ayarlar → Konuşma bölümüne bir Sherpa veya bulut konuşma servisi ekleyin.",
   "interpreterPageNoSpeech": "Hiçbir şey tanınmadı. Mikrofona biraz daha yaklaşarak tekrar deneyin."

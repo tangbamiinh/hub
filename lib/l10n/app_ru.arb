@@ -146,6 +146,7 @@
   "sponsorPageScanQrHint": "Отсканируйте QR-код, чтобы поддержать",
   "languageDisplaySimplifiedChinese": "Китайский (упрощённый)",
   "languageDisplayEnglish": "Английский",
+  "languageDisplayVietnamese": "Вьетнамский",
   "languageDisplayTraditionalChinese": "Китайский (традиционный)",
   "languageDisplayJapanese": "Японский",
   "languageDisplayKorean": "Корейский",
@@ -5955,6 +5956,10 @@
   "interpreterPageSpeakReplies": "Озвучивать перевод",
   "interpreterPageAlternate": "Чередовать языки",
   "interpreterPageCarryContext": "Учитывать прошлые реплики",
+  "interpreterPageShowSource": "Исходный текст",
+  "interpreterPageLanguages": "Распознаваемые языки",
+  "interpreterPageLanguagesHint": "Добавьте или уберите языки, которые распознаёт переводчик. Один язык жёстко фиксирует распознавание.",
+  "interpreterPageLanguagesUnsupported": "Эта служба распознавания не поддерживает",
   "interpreterPageSwap": "Поменять языки",
   "interpreterPageNeedsSpeechService": "Чтобы переводить речь, добавьте Sherpa или облачный сервис распознавания в Настройки → Речь.",
   "interpreterPageNoSpeech": "Ничего не распознано. Попробуйте ещё раз ближе к микрофону."

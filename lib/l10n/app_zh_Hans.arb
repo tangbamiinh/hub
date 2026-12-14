@@ -244,6 +244,7 @@
   "sponsorPageScanQrHint": "扫描二维码赞助",
   "languageDisplaySimplifiedChinese": "简体中文",
   "languageDisplayEnglish": "English",
+  "languageDisplayVietnamese": "越南语",
   "languageDisplayTraditionalChinese": "繁體中文",
   "languageDisplayJapanese": "日本語",
   "languageDisplayKorean": "한국어",
@@ -7351,6 +7352,10 @@
   "interpreterPageSpeakReplies": "朗读译文",
   "interpreterPageAlternate": "交替语言",
   "interpreterPageCarryContext": "上文衔接",
+  "interpreterPageShowSource": "原文",
+  "interpreterPageLanguages": "识别语言",
+  "interpreterPageLanguagesHint": "增删解释器可以识别的语言。只选一种时会把识别器锁定到该语言。",
+  "interpreterPageLanguagesUnsupported": "当前语音识别服务不支持",
   "interpreterPageSwap": "交换语言",
   "interpreterPageNeedsSpeechService": "请在“设置 → 语音”中添加 Sherpa 或云端语音服务，才能翻译语音。",
   "interpreterPageNoSpeech": "没有识别到内容。请靠近麦克风再试一次。"

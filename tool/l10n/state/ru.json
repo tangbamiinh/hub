@@ -5955,7 +5955,12 @@
   "interpreterPageSpeakReplies": "057424067a7c5fef2baaba4656904f24950b52da37c63b383631f93d49aebbe8",
   "interpreterPageAlternate": "24338d60b2a78001dcbff560ed1766a91c06e04ad14e310b6b789d9c0d1bad20",
   "interpreterPageCarryContext": "1b0274ed3396cf7587daea1779b5da78ff96cd57013331318e73ee5e1808b08c",
+  "interpreterPageShowSource": "cbd4ce23d9e14921f60674d6cdced79245204281f5540116f1b5601415dd70fb",
+  "interpreterPageLanguages": "3ae37d641e15b71aceef0798d51441f8fae712e784143f6baa691e82a40f8a4a",
+  "interpreterPageLanguagesHint": "1b342091599ae1187fbfd284fcbce9447c3ea2a0c773d28c85276a9a8673b96c",
+  "interpreterPageLanguagesUnsupported": "2cb61af1de4a69403b9318a7bd3e5586cceec5b4666033bdfbfc24e72fbfd10a",
   "interpreterPageSwap": "3e12082367e98dcc56a9b5bc1f34ff8febf6f15a2909ae44bada14e486ba3e5e",
   "interpreterPageNeedsSpeechService": "e7d78f6fcdaeac84907d9bfd6b182d9ed65cce00c7a3bfc4d6ca491edccae481",
-  "interpreterPageNoSpeech": "5069d06c78bef229f7a47ff372de0a5992a64d49a9521bba16c7de12012ec60c"
+  "interpreterPageNoSpeech": "5069d06c78bef229f7a47ff372de0a5992a64d49a9521bba16c7de12012ec60c",
+  "languageDisplayVietnamese": "12e38c2e5231e2456ecad048fe86614ad5824428173e75067a5c54823be02ca6"
 }

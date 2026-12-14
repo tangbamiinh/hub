@@ -510,6 +510,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get languageDisplayEnglish => 'Английский';
 
   @override
+  String get languageDisplayVietnamese => 'Вьетнамский';
+
+  @override
   String get languageDisplayTraditionalChinese => 'Китайский (традиционный)';
 
   @override
@@ -21110,6 +21113,20 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get interpreterPageCarryContext => 'Учитывать прошлые реплики';
+
+  @override
+  String get interpreterPageShowSource => 'Исходный текст';
+
+  @override
+  String get interpreterPageLanguages => 'Распознаваемые языки';
+
+  @override
+  String get interpreterPageLanguagesHint =>
+      'Добавьте или уберите языки, которые распознаёт переводчик. Один язык жёстко фиксирует распознавание.';
+
+  @override
+  String get interpreterPageLanguagesUnsupported =>
+      'Эта служба распознавания не поддерживает';
 
   @override
   String get interpreterPageSwap => 'Поменять языки';

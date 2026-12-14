@@ -4,6 +4,7 @@ import '../../../core/services/asr/asr_audio_capture.dart';
 import '../../../core/services/asr/asr_service_options.dart';
 import '../../../core/services/asr/cloud_asr_service.dart';
 import '../../../core/services/asr/sherpa_asr_service.dart';
+import 'interpreter_languages.dart';
 
 /// Everything the interpreter needs from a recognizer, and nothing else.
 ///
@@ -27,7 +28,33 @@ class InterpreterRecognizer {
   /// The system recognizer is deliberately refused: it is a platform intent
   /// that returns text for a whole recording session, so there is no way to
   /// hand it a 4-second segment and no way to run it continuously.
-  static InterpreterRecognizer from(AsrServiceOptions options) {
+  ///
+  /// [pool] is the language pool from the interpreter page. A single-language
+  /// pool is pushed into the request (providers take one language happily); a
+  /// wider pool keeps the provider's own detection and is enforced afterwards
+  /// by script, which is the only lever that exists on every backend.
+  static InterpreterRecognizer from(
+    AsrServiceOptions options, {
+    List<String> pool = InterpreterLanguagePool.defaults,
+  }) {
+    var effective = options;
+    if (pool.length == 1) {
+      final code = providerLanguageCode(options, pool.first);
+      if (code != null) effective = withLanguage(options, code);
+    }
+    final recognizer = _build(effective);
+    return InterpreterRecognizer(
+      sampleRate: recognizer.sampleRate,
+      transcribe: (pcm16) async {
+        final text = await recognizer.transcribe(pcm16);
+        if (!poolAccepts(pool, text)) return '';
+        return text;
+      },
+      dispose: recognizer.dispose,
+    );
+  }
+
+  static InterpreterRecognizer _build(AsrServiceOptions options) {
     switch (options) {
       case SherpaOnnxAsrOptions():
         final sherpa = SherpaAsrService();

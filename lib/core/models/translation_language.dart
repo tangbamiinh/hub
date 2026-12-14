@@ -54,6 +54,12 @@ const supportedLanguages = [
     flag: '🇺🇸',
   ),
   LanguageOption(
+    code: 'vi',
+    displayName: 'Vietnamese',
+    nativeName: 'Tiếng Việt',
+    flag: '🇻🇳',
+  ),
+  LanguageOption(
     code: 'zh-TW',
     displayName: 'Traditional Chinese',
     nativeName: '繁體中文',
