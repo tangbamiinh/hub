@@ -213,6 +213,10 @@ String _recognize(_SherpaRecognitionRequest request) {
       request,
       samples,
     ),
+    SherpaModelArchitecture.offlineTransducer => _recognizeOfflineTransducer(
+      request,
+      samples,
+    ),
   };
 }
 
@@ -264,6 +268,53 @@ String _recognizeSenseVoice(
           model: modelPath,
           language: request.language,
           useInverseTextNormalization: true,
+        ),
+        tokens: p.join(request.directoryPath, request.tokensFile),
+        numThreads: request.numThreads,
+        debug: false,
+      ),
+    ),
+  );
+  sherpa.OfflineStream? stream;
+  try {
+    stream = recognizer.createStream();
+    stream.acceptWaveform(samples: samples, sampleRate: request.sampleRate);
+    recognizer.decode(stream);
+    return recognizer.getResult(stream).text.trim();
+  } finally {
+    stream?.free();
+    recognizer.free();
+  }
+}
+
+/// Whole-utterance zipformer2 transducer (Gipformer and friends).
+///
+/// No `modelType` is passed on purpose: the export carries
+/// `model_type=zipformer2` in its ONNX metadata, which the bundled runtime does
+/// not accept as a config value but does read from the file when asked to sniff.
+String _recognizeOfflineTransducer(
+  _SherpaRecognitionRequest request,
+  Float32List samples,
+) {
+  final recognizer = sherpa.OfflineRecognizer(
+    sherpa.OfflineRecognizerConfig(
+      model: sherpa.OfflineModelConfig(
+        transducer: sherpa.OfflineTransducerModelConfig(
+          encoder: _requiredModelPath(
+            request.directoryPath,
+            request.encoderFile,
+            'Transducer encoder',
+          ),
+          decoder: _requiredModelPath(
+            request.directoryPath,
+            request.decoderFile,
+            'Transducer decoder',
+          ),
+          joiner: _requiredModelPath(
+            request.directoryPath,
+            request.joinerFile,
+            'Transducer joiner',
+          ),
         ),
         tokens: p.join(request.directoryPath, request.tokensFile),
         numThreads: request.numThreads,

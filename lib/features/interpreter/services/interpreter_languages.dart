@@ -1,6 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/services/asr/asr_service_options.dart';
+import '../../../core/services/asr/sherpa_model_manager.dart';
 
 /// The languages the interpreter is allowed to hear.
 ///
@@ -51,14 +52,13 @@ class InterpreterLanguagePool {
 /// Volcengine (`zh-CN`/`en-US`/`vi-VN`), Groq/Mistral/ElevenLabs (`en`/`vi`/`zh`).
 String? providerLanguageCode(AsrServiceOptions options, String code) {
   switch (options) {
-    case SherpaOnnxAsrOptions():
-      // SenseVoice/zipformer/paraformer bundles in the catalog are zh+en; there
-      // is no Vietnamese model in the app today.
-      return switch (code) {
-        'zh' => 'zh',
-        'en' => 'en',
-        _ => null,
-      };
+    case SherpaOnnxAsrOptions(:final modelId):
+      // Local models differ: the zh/en bundles hear two languages, Gipformer
+      // hears Vietnamese only and returns nonsense for anything else. Follow
+      // the selected model, not the provider.
+      final languages =
+          SherpaModelCatalog.byId(modelId)?.languages ?? const ['zh', 'en'];
+      return languages.contains(code) ? code : null;
     case DashScopeAsrOptions():
       return switch (code) {
         'zh' => 'zh',
