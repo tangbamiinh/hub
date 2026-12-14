@@ -15,6 +15,7 @@ class InterpreterSettings {
     this.alternate = false,
     this.carryContext = true,
     this.showSource = true,
+    this.modelThinking = false,
     this.languages = const ['en', 'vi', 'zh'],
     this.inputDeviceId,
     this.inputDeviceLabel,
@@ -36,6 +37,12 @@ class InterpreterSettings {
   /// Show the recognised sentence above each translation.
   bool showSource;
 
+  /// Let the model reason before it answers.
+  ///
+  /// Off by default: a translation is a rewrite, and a reasoning pass costs
+  /// whole seconds per sentence in a conversation that has to keep up.
+  bool modelThinking;
+
   /// The languages the recogniser is allowed to hear.
   List<String> languages;
 
@@ -49,6 +56,7 @@ class InterpreterSettings {
     alternate: alternate,
     carryContext: carryContext,
     showSource: showSource,
+    modelThinking: modelThinking,
     languages: List<String>.of(languages),
     inputDeviceId: inputDeviceId,
     inputDeviceLabel: inputDeviceLabel,
@@ -61,6 +69,7 @@ class InterpreterSettings {
     'alternate': alternate,
     'carryContext': carryContext,
     'showSource': showSource,
+    'modelThinking': modelThinking,
     'languages': languages,
     'inputDeviceId': inputDeviceId,
     'inputDeviceLabel': inputDeviceLabel,
@@ -85,6 +94,7 @@ class InterpreterSettings {
       alternate: json['alternate'] == true,
       carryContext: json['carryContext'] != false,
       showSource: json['showSource'] != false,
+      modelThinking: json['modelThinking'] == true,
       languages: codes(json['languages']),
       inputDeviceId: deviceId(json['inputDeviceId']),
       inputDeviceLabel: deviceLabel(json['inputDeviceLabel']),

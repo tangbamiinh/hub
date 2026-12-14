@@ -5969,6 +5969,8 @@
   "interpreterSettingsHeadsetHint": "Гарнитура не даёт голосу телефона попадать в микрофон, поэтому после ответа не нужно ждать затухания эха.",
   "interpreterSettingsRouteUnsupported": "Выбор конкретного устройства требует Android 12 или новее; эта версия использует системный маршрут.",
   "interpreterSettingsBehaviour": "Во время сеанса",
+  "interpreterSettingsThinking": "Рассуждения модели",
+  "interpreterSettingsThinkingHint": "Модель рассуждает перед переводом. Медленнее, и рассуждения могут попасть в перевод.",
   "interpreterPageSwap": "Поменять языки",
   "interpreterPageNeedsSpeechService": "Чтобы переводить речь, добавьте Sherpa или облачный сервис распознавания в Настройки → Речь.",
   "interpreterPageNoSpeech": "Ничего не распознано. Попробуйте ещё раз ближе к микрофону."

@@ -21159,6 +21159,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get interpreterSettingsBehaviour => 'Во время сеанса';
 
   @override
+  String get interpreterSettingsThinking => 'Рассуждения модели';
+
+  @override
+  String get interpreterSettingsThinkingHint =>
+      'Модель рассуждает перед переводом. Медленнее, и рассуждения могут попасть в перевод.';
+
+  @override
   String get interpreterPageSwap => 'Поменять языки';
 
   @override

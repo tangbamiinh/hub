@@ -20756,6 +20756,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get interpreterSettingsBehaviour => 'During a session';
 
   @override
+  String get interpreterSettingsThinking => 'Model thinking';
+
+  @override
+  String get interpreterSettingsThinkingHint =>
+      'Let the model reason before translating. Slower, and thinking can leak into the translation.';
+
+  @override
   String get interpreterPageSwap => 'Swap languages';
 
   @override

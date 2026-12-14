@@ -204,6 +204,7 @@ moved to an **Interpreter settings** screen together with the audio route:
 | Microphone | which input the session records from |
 | Speaker | which output replies are spoken to |
 | Speak translations, Alternate languages, Earlier turns, Source text | the four runtime toggles |
+| Model thinking | off by default: a translation is a rewrite, and a reasoning pass costs whole seconds per sentence |
 | Heard languages | the recognition pool |
 
 Device selection goes through Android's *communication* route

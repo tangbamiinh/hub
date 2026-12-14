@@ -7365,6 +7365,8 @@
   "interpreterSettingsHeadsetHint": "使用耳机会把手机自己的声音隔在麦克风之外，回复结束后不再需要等待回声。",
   "interpreterSettingsRouteUnsupported": "选择具体设备需要 Android 12 及以上；当前版本会使用系统默认路由。",
   "interpreterSettingsBehaviour": "会话中",
+  "interpreterSettingsThinking": "模型思考",
+  "interpreterSettingsThinkingHint": "翻译前先让模型推理。速度更慢，思考内容可能混进译文。",
   "interpreterPageSwap": "交换语言",
   "interpreterPageNeedsSpeechService": "请在“设置 → 语音”中添加 Sherpa 或云端语音服务，才能翻译语音。",
   "interpreterPageNoSpeech": "没有识别到内容。请靠近麦克风再试一次。"
