@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 
-import '../../utils/token_estimator.dart';
+import '../../utils/text_token_size.dart';
 
 /// Directories that never belong in a packed context.
 const Set<String> kPackedWorkspaceIgnoredDirectories = {

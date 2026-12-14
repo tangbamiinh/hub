@@ -67,6 +67,32 @@ Policy, all deterministic and reported:
 `dart run tool/pack_workspace.dart <dir>` prints files packed, files skipped, bytes on
 disk, bytes packed, chars elided and the estimated token count.
 
+Measured on 2026-12-14, `subq-savant-1.4`, Flutter 3.47.6, one A100 host:
+
+| Metric | Hub `lib/` | Whole repository |
+|---|---|---|
+| Files packed / skipped | 1,533 / 18 | 2,553 / 3,338 |
+| On disk | 31.0 MB | 90.0 MB |
+| Packed | 14.0 MB | 15.2 MB |
+| Chars elided | 5,262,160 | 5,250,359 |
+| Tokens, tool estimate | 3,507,600 | budget exhausted at 3,800,000 |
+| Tokens, Savant `prompt_tokens` | 3,237,825 | — |
+| Time to first token, cold | 98.3 s | — |
+| Time to first token, cached prefix | 18.3 s | — |
+| Cost, cold | $0.32 | — |
+| Cost, cached prefix | $0.03 | — |
+
+The second call hit the prefix cache for 3,237,760 of 3,237,825 tokens, so a repeat pass
+is 5.4x faster and 10x cheaper. That is why the policy is deterministic: the same tree must
+pack to the same bytes or the cache never hits.
+
+Read the first column against the alternative. A 200K-token model cannot hold `lib/`; it
+would need 16 chunked calls, one per slice, and no slice sees the rest. The packer prints
+`budget exhausted` instead of silently truncating when a tree overflows.
+
+The tool needs plain Dart only: `workspace_packer.dart` imports `text_token_size.dart`,
+never Flutter. `dart run` works without `flutter pub get`.
+
 ## Build
 
 Flutter 3.47.6 / Dart 3.13.5. Do not upgrade Flutter alone: Gradle 8.14 and AGP 8.12.1 pin
