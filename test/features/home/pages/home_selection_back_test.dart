@@ -7,6 +7,8 @@ import 'package:Kelivo/core/services/workspace/workspace_runtime.dart';
 import 'package:Kelivo/core/database/extension_entity_store.dart';
 import 'package:Kelivo/core/providers/workspace_provider.dart';
 import 'package:Kelivo/desktop/desktop_home_page.dart';
+import 'package:Kelivo/desktop/window_title_bar.dart';
+import 'package:window_manager/window_manager.dart';
 import 'package:Kelivo/desktop/hotkeys/chat_action_bus.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -367,13 +369,20 @@ void main() {
           final l10n = AppLocalizations.of(
             tester.element(find.byType(HomePage)),
           )!;
-          await tester.dragFrom(
-            Offset(
-              defaultTargetPlatform == TargetPlatform.windows ? 170 : 300,
-              20,
-            ),
-            const Offset(30, 0),
-          );
+          // The Windows title bar puts the app name before the drag area, so
+          // its left edge moves with the name length; drag from the area's
+          // own centre instead of a hardcoded pixel.
+          final dragStart = defaultTargetPlatform == TargetPlatform.windows
+              ? tester.getCenter(
+                  find
+                      .descendant(
+                        of: find.byType(WindowTitleBar),
+                        matching: find.byType(DragToMoveArea),
+                      )
+                      .first,
+                )
+              : const Offset(300, 20);
+          await tester.dragFrom(dragStart, const Offset(30, 0));
           await tester.pumpAndSettle();
           expect(windowCalls, contains('startDragging'));
           HotkeyEventBus.instance.fire(HotkeyAction.openSettings);
