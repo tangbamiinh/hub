@@ -19487,6 +19487,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get interpreterPageCarryContext => '上文衔接';
 
   @override
+  String get interpreterSettingsContextOff => '关闭';
+
+  @override
+  String interpreterSettingsContextTurns(int count) {
+    return '最近 $count 轮';
+  }
+
+  @override
   String get interpreterPageShowSource => '原文';
 
   @override
@@ -39025,6 +39033,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get interpreterPageCarryContext => '上文衔接';
+
+  @override
+  String get interpreterSettingsContextOff => '关闭';
+
+  @override
+  String interpreterSettingsContextTurns(int count) {
+    return '最近 $count 轮';
+  }
 
   @override
   String get interpreterPageShowSource => '原文';
@@ -58674,6 +58690,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get interpreterPageCarryContext => '上文銜接';
+
+  @override
+  String get interpreterSettingsContextOff => '關閉';
+
+  @override
+  String interpreterSettingsContextTurns(int count) {
+    return '最近 $count 輪';
+  }
 
   @override
   String get interpreterPageShowSource => '原文';

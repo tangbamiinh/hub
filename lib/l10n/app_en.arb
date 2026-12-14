@@ -26880,6 +26880,8 @@
   },
   "interpreterPageAlternate": "Alternate languages",
   "interpreterPageCarryContext": "Earlier turns",
+  "interpreterSettingsContextOff": "Off",
+  "interpreterSettingsContextTurns": "{count} turns",
   "interpreterPageShowSource": "Source text",
   "interpreterPageLanguages": "Heard languages",
   "interpreterPageLanguagesHint": "Add or remove the languages the interpreter may recognise. One language locks the recogniser to it.",
@@ -26900,6 +26902,17 @@
   },
   "@interpreterPageCarryContext": {
     "description": "Toggle label: hand the earlier turns of the conversation to the translator as context, so names and terms stay consistent."
+  },
+  "@interpreterSettingsContextOff": {
+    "description": "Context size option that turns the earlier-turns context off."
+  },
+  "@interpreterSettingsContextTurns": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    },
+    "description": "Context size option naming how many earlier turns are sent to the translator; {count} is that number."
   },
   "@interpreterPageShowSource": {
     "description": "Toggle label: show the recognized source sentence above each translation. Off shows translations only."

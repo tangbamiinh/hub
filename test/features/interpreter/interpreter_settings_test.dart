@@ -11,7 +11,8 @@ void main() {
       final settings = InterpreterSettings();
       expect(settings.speakReplies, isTrue);
       expect(settings.alternate, isFalse);
-      expect(settings.carryContext, isTrue);
+      expect(settings.contextTurns, InterpreterSettings.defaultContextTurns);
+      expect(settings.contextCharacters, greaterThan(0));
       expect(settings.showSource, isTrue);
       expect(settings.languages, ['en', 'vi', 'zh']);
       expect(settings.modelThinking, isFalse);
@@ -19,11 +20,20 @@ void main() {
       expect(settings.outputDeviceId, isNull);
     });
 
+    test('reads the old boolean into a turn count', () {
+      final legacy = InterpreterSettings.fromJson(const {
+        'carryContext': false,
+      });
+      expect(legacy.contextTurns, 0);
+      final kept = InterpreterSettings.fromJson(const {'carryContext': true});
+      expect(kept.contextTurns, InterpreterSettings.defaultContextTurns);
+    });
+
     test('round-trips through JSON', () {
       final settings = InterpreterSettings(
         speakReplies: false,
         alternate: true,
-        carryContext: false,
+        contextTurns: 0,
         showSource: false,
         modelThinking: true,
         languages: const ['vi'],
@@ -35,7 +45,8 @@ void main() {
       final restored = InterpreterSettings.fromJson(settings.toJson());
       expect(restored.speakReplies, isFalse);
       expect(restored.alternate, isTrue);
-      expect(restored.carryContext, isFalse);
+      expect(restored.contextTurns, 0);
+      expect(restored.contextCharacters, 0);
       expect(restored.showSource, isFalse);
       expect(restored.modelThinking, isTrue);
       expect(restored.languages, ['vi']);
@@ -74,7 +85,7 @@ void main() {
       final settings = InterpreterSettings(
         speakReplies: false,
         alternate: true,
-        carryContext: false,
+        contextTurns: 0,
         showSource: false,
         modelThinking: true,
         languages: const ['vi', 'zh'],
@@ -86,7 +97,7 @@ void main() {
       final loaded = await InterpreterSettings.load();
       expect(loaded.speakReplies, isFalse);
       expect(loaded.alternate, isTrue);
-      expect(loaded.carryContext, isFalse);
+      expect(loaded.contextTurns, 0);
       expect(loaded.showSource, isFalse);
       expect(loaded.modelThinking, isTrue);
       expect(loaded.languages, ['vi', 'zh']);

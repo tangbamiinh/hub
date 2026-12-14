@@ -5964,6 +5964,8 @@
   "interpreterPageSpeakReplies": "朗讀譯文",
   "interpreterPageAlternate": "交替語言",
   "interpreterPageCarryContext": "上文銜接",
+  "interpreterSettingsContextOff": "關閉",
+  "interpreterSettingsContextTurns": "最近 {count} 輪",
   "interpreterPageShowSource": "原文",
   "interpreterPageLanguages": "辨識語言",
   "interpreterPageLanguagesHint": "增刪口譯員可以辨識的語言。只選一種時會把辨識器鎖定到該語言。",

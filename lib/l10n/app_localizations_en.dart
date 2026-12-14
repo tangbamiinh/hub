@@ -20740,6 +20740,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get interpreterPageCarryContext => 'Earlier turns';
 
   @override
+  String get interpreterSettingsContextOff => 'Off';
+
+  @override
+  String interpreterSettingsContextTurns(int count) {
+    return '$count turns';
+  }
+
+  @override
   String get interpreterPageShowSource => 'Source text';
 
   @override

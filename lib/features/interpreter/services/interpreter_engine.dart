@@ -5,31 +5,14 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 
 import 'interpreter_languages.dart';
+import 'interpreter_prompt.dart';
+import 'interpreter_turn.dart';
+
+export 'interpreter_turn.dart';
 
 /// A microphone boundary the engine can drive without knowing which recorder is
 /// behind it.
 typedef InterpreterPcmSource = Future<Stream<Uint8List>> Function();
-
-/// One finalized utterance and the translation that belongs to it.
-class InterpreterTurn {
-  InterpreterTurn({
-    required this.id,
-    required this.source,
-    required this.sourceLanguage,
-    required this.targetLanguage,
-  });
-
-  final String id;
-  final String source;
-  final String sourceLanguage;
-  final String targetLanguage;
-
-  String target = '';
-  String? error;
-
-  bool get isTranslating => error == null && target.isEmpty;
-  bool get failed => error != null;
-}
 
 enum InterpreterPhase { idle, listening, translating, speaking, failed }
 
@@ -69,8 +52,7 @@ class InterpreterEngine extends ChangeNotifier {
   final Future<void> Function() closeMicrophone;
   final Future<String> Function(Uint8List pcm16) recognize;
   final Stream<String> Function(
-    String text,
-    String targetLanguage,
+    InterpreterTurn turn,
     List<InterpreterTurn> recent,
   )
   translate;
@@ -470,17 +452,34 @@ class InterpreterEngine extends ChangeNotifier {
     _phase = InterpreterPhase.translating;
     _notify();
 
+    // Sentences are spoken while the rest of the translation is still being
+    // written: waiting for the model to finish leaves the listener in silence
+    // for as long as it takes to generate the entire reply.
+    final wantsVoice = _speakReplies && !_finishing;
+    final chunker = SentenceChunker();
+    final sentenceStream = wantsVoice ? StreamController<String>() : null;
+    Future<void>? speaker;
+    if (sentenceStream != null) {
+      speaker = _speakSentences(sentenceStream.stream);
+    }
+
     try {
-      await for (final delta in translate(heard, targetLanguage, recent)) {
+      await for (final delta in translate(turn, recent)) {
         if (_disposed) return;
         if (delta.isEmpty) continue;
         turn.target += delta;
-        _notify();
+        if (sentenceStream != null && !sentenceStream.isClosed) {
+          for (final sentence in chunker.add(delta)) {
+            sentenceStream.add(sentence);
+          }
+        }
+        _notifyStreaming();
       }
     } catch (e) {
       turn.error = '$e';
       _error = 'translation: $e';
       _phase = InterpreterPhase.listening;
+      await sentenceStream?.close();
       _notify();
       return;
     }
@@ -488,6 +487,7 @@ class InterpreterEngine extends ChangeNotifier {
     if (turn.target.trim().isEmpty) {
       turn.error = 'empty translation';
       _phase = InterpreterPhase.listening;
+      await sentenceStream?.close();
       _notify();
       return;
     }
@@ -502,14 +502,13 @@ class InterpreterEngine extends ChangeNotifier {
       _targetLanguage = previous;
     }
 
-    if (_speakReplies && !_finishing) {
-      _phase = InterpreterPhase.speaking;
-      _notify();
-      try {
-        await speak(turn.target.trim());
-      } catch (e) {
-        _error = 'voice: $e';
+    if (sentenceStream != null) {
+      // Whatever the model left without a terminator still has to be heard.
+      for (final tailPiece in chunker.flush()) {
+        sentenceStream.add(tailPiece);
       }
+      await sentenceStream.close();
+      await speaker;
       final tail = echoTail.inMicroseconds * sampleRate ~/ 1000000;
       _echoSamplesLeft = tail;
       // The TTS player holds audio focus while it speaks and the recorder does
@@ -530,30 +529,39 @@ class InterpreterEngine extends ChangeNotifier {
     _notify();
   }
 
+  /// Speaks the sentences of one reply in order.
+  ///
+  /// Each call awaits its own playback, so a sentence never cuts off the one
+  /// before it; the caller keeps feeding sentences while the voice is busy.
+  Future<void> _speakSentences(Stream<String> sentences) async {
+    await for (final sentence in sentences) {
+      if (_disposed) return;
+      if (_phase != InterpreterPhase.speaking) {
+        _phase = InterpreterPhase.speaking;
+        _notify();
+      }
+      try {
+        await speak(sentence);
+      } catch (e) {
+        _error = 'voice: $e';
+        _notify();
+      }
+    }
+  }
+
   /// The conversation so far, oldest first, for the translator's prompt.
   ///
   /// Every direction is kept on purpose: in a two-way session the turn before
   /// this one is the opposite pair, and seeing what was just said in both
   /// languages is what keeps names, pronouns and terminology stable when the
   /// pair swaps back. Failed and empty turns carry nothing worth sending.
-  List<InterpreterTurn> _contextBefore(InterpreterTurn current) {
-    final picked = <InterpreterTurn>[];
-    var budget = contextCharacters;
-    for (
-      var i = _turns.length - 1;
-      i >= 0 && picked.length < contextTurns;
-      i--
-    ) {
-      final candidate = _turns[i];
-      if (identical(candidate, current)) continue;
-      if (candidate.failed || candidate.target.trim().isEmpty) continue;
-      final cost = candidate.source.length + candidate.target.trim().length;
-      if (cost > budget) break;
-      budget -= cost;
-      picked.insert(0, candidate);
-    }
-    return picked;
-  }
+  List<InterpreterTurn> _contextBefore(InterpreterTurn current) =>
+      selectInterpreterContext(
+        _turns,
+        current: current,
+        maxTurns: contextTurns,
+        maxCharacters: contextCharacters,
+      );
 
   double _rms(Uint8List pcm16) {
     final data = ByteData.sublistView(pcm16);
@@ -567,13 +575,30 @@ class InterpreterEngine extends ChangeNotifier {
     return math.sqrt(sum / count);
   }
 
+  Timer? _streamNotify;
+
+  /// Streaming deltas arrive far faster than a phone screen can redraw: one
+  /// notification per token rebuilt the whole page dozens of times a second.
+  /// The final state is always delivered by [_notify].
+  void _notifyStreaming() {
+    if (_disposed || _streamNotify != null) return;
+    _streamNotify = Timer(const Duration(milliseconds: 50), () {
+      _streamNotify = null;
+      _notify();
+    });
+  }
+
   void _notify() {
+    _streamNotify?.cancel();
+    _streamNotify = null;
     if (!_disposed) notifyListeners();
   }
 
   @override
   void dispose() {
     _disposed = true;
+    _streamNotify?.cancel();
+    _streamNotify = null;
     _watchdog?.cancel();
     _watchdog = null;
     unawaited(_pcm?.cancel());

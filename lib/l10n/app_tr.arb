@@ -5964,6 +5964,8 @@
   "interpreterPageSpeakReplies": "Çeviriyi seslendir",
   "interpreterPageAlternate": "Dilleri değiştir",
   "interpreterPageCarryContext": "Önceki cümleler",
+  "interpreterSettingsContextOff": "Kapalı",
+  "interpreterSettingsContextTurns": "Son {count} tur",
   "interpreterPageShowSource": "Kaynak metin",
   "interpreterPageLanguages": "Tanınan diller",
   "interpreterPageLanguagesHint": "Çevirmenin tanıyabileceği dilleri ekleyin veya kaldırın. Tek dil seçilirse tanıyıcı o dile kilitlenir.",

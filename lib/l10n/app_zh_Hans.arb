@@ -7360,6 +7360,8 @@
   "interpreterPageSpeakReplies": "朗读译文",
   "interpreterPageAlternate": "交替语言",
   "interpreterPageCarryContext": "上文衔接",
+  "interpreterSettingsContextOff": "关闭",
+  "interpreterSettingsContextTurns": "最近 {count} 轮",
   "interpreterPageShowSource": "原文",
   "interpreterPageLanguages": "识别语言",
   "interpreterPageLanguagesHint": "增删解释器可以识别的语言。只选一种时会把识别器锁定到该语言。",

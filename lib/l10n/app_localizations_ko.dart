@@ -20091,6 +20091,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get interpreterPageCarryContext => '이전 발화 참고';
 
   @override
+  String get interpreterSettingsContextOff => '사용 안 함';
+
+  @override
+  String interpreterSettingsContextTurns(int count) {
+    return '최근 $count개 발화';
+  }
+
+  @override
   String get interpreterPageShowSource => '원문';
 
   @override

@@ -20851,6 +20851,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get interpreterPageCarryContext => 'Önceki cümleler';
 
   @override
+  String get interpreterSettingsContextOff => 'Kapalı';
+
+  @override
+  String interpreterSettingsContextTurns(int count) {
+    return 'Son $count tur';
+  }
+
+  @override
   String get interpreterPageShowSource => 'Kaynak metin';
 
   @override

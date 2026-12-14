@@ -5981,5 +5981,7 @@
   "asrModelZipformerName": "c2c482c8bf96876216a5db3dc8ec36087e1a2641da62783fc32526811ec6dd8e",
   "asrModelZipformerDescription": "73e73112cedbb70cb9e227795812607aa099047a5158a3cf4eb650844f7ee304",
   "asrModelGipformerName": "abe22313612d78c60cd895b200e71f6c959efc2373c13b0f96ef6d3f57a37dcb",
-  "asrModelGipformerDescription": "bdc91c29a8f2e5b5d479b409e6ba30a6390655df5fb0c138d050994ecf619feb"
+  "asrModelGipformerDescription": "bdc91c29a8f2e5b5d479b409e6ba30a6390655df5fb0c138d050994ecf619feb",
+  "interpreterSettingsContextOff": "917b7670d74b23dd0f760ec930ac115884d761052c6fb5abb348b78b56faf6ad",
+  "interpreterSettingsContextTurns": "98f97028cceb70a005f4d25d2cc7f762d1a70a7a16a18cd24e411564ca98636b"
 }
