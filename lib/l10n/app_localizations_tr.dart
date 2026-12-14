@@ -20837,6 +20837,36 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu ASR hizmeti desteklemiyor';
 
   @override
+  String get interpreterSettingsTitle => 'Çevirmen ayarları';
+
+  @override
+  String get interpreterSettingsAudio => 'Ses';
+
+  @override
+  String get interpreterSettingsInput => 'Mikrofon';
+
+  @override
+  String get interpreterSettingsOutput => 'Hoparlör';
+
+  @override
+  String get interpreterSettingsDefaultDevice => 'Sistem varsayılanı';
+
+  @override
+  String get interpreterSettingsDeviceUnavailable =>
+      'Bu türde bağlı bir aygıt yok.';
+
+  @override
+  String get interpreterSettingsHeadsetHint =>
+      'Kulaklık, telefonun kendi sesini mikrofona geçirmez; yanıttan sonra yankı beklenmez.';
+
+  @override
+  String get interpreterSettingsRouteUnsupported =>
+      'Belirli bir aygıt seçmek Android 12 veya üstünü gerektirir; bu sürüm sistem yolunu kullanır.';
+
+  @override
+  String get interpreterSettingsBehaviour => 'Oturum sırasında';
+
+  @override
   String get interpreterPageSwap => 'Dilleri yer değiştir';
 
   @override

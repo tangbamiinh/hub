@@ -35901,6 +35901,60 @@ abstract class AppLocalizations {
   /// **'Not supported by this ASR service'**
   String get interpreterPageLanguagesUnsupported;
 
+  /// Title of the realtime interpreter settings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Interpreter settings'**
+  String get interpreterSettingsTitle;
+
+  /// Section header for audio routing on the interpreter settings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get interpreterSettingsAudio;
+
+  /// Row label: which microphone the interpreter records from.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone'**
+  String get interpreterSettingsInput;
+
+  /// Row label: which output the interpreter speaks to.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get interpreterSettingsOutput;
+
+  /// Option that clears a device choice and uses the system route.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get interpreterSettingsDefaultDevice;
+
+  /// Shown when no device of the selected kind is connected.
+  ///
+  /// In en, this message translates to:
+  /// **'No device of this kind is connected.'**
+  String get interpreterSettingsDeviceUnavailable;
+
+  /// Explains why a headset removes the echo wait.
+  ///
+  /// In en, this message translates to:
+  /// **'A headset keeps the phone\'s own voice out of the microphone, so replies no longer wait out an echo before listening again.'**
+  String get interpreterSettingsHeadsetHint;
+
+  /// Explains the Android 12 requirement for device selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing a specific device needs Android 12 or newer; on this version the session uses the system route.'**
+  String get interpreterSettingsRouteUnsupported;
+
+  /// Section header grouping the runtime toggles.
+  ///
+  /// In en, this message translates to:
+  /// **'During a session'**
+  String get interpreterSettingsBehaviour;
+
   /// Tooltip for the button that swaps the source and target languages.
   ///
   /// In en, this message translates to:

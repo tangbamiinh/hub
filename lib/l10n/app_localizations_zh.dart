@@ -19475,6 +19475,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get interpreterPageLanguagesUnsupported => '当前语音识别服务不支持';
 
   @override
+  String get interpreterSettingsTitle => '口译设置';
+
+  @override
+  String get interpreterSettingsAudio => '音频';
+
+  @override
+  String get interpreterSettingsInput => '麦克风';
+
+  @override
+  String get interpreterSettingsOutput => '扬声器';
+
+  @override
+  String get interpreterSettingsDefaultDevice => '系统默认';
+
+  @override
+  String get interpreterSettingsDeviceUnavailable => '没有连接此类设备。';
+
+  @override
+  String get interpreterSettingsHeadsetHint =>
+      '使用耳机会把手机自己的声音隔在麦克风之外，回复结束后不再需要等待回声。';
+
+  @override
+  String get interpreterSettingsRouteUnsupported =>
+      '选择具体设备需要 Android 12 及以上；当前版本会使用系统默认路由。';
+
+  @override
+  String get interpreterSettingsBehaviour => '会话中';
+
+  @override
   String get interpreterPageSwap => '交换语言';
 
   @override
@@ -38954,6 +38983,35 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get interpreterPageLanguagesUnsupported => '当前语音识别服务不支持';
+
+  @override
+  String get interpreterSettingsTitle => '口译设置';
+
+  @override
+  String get interpreterSettingsAudio => '音频';
+
+  @override
+  String get interpreterSettingsInput => '麦克风';
+
+  @override
+  String get interpreterSettingsOutput => '扬声器';
+
+  @override
+  String get interpreterSettingsDefaultDevice => '系统默认';
+
+  @override
+  String get interpreterSettingsDeviceUnavailable => '没有连接此类设备。';
+
+  @override
+  String get interpreterSettingsHeadsetHint =>
+      '使用耳机会把手机自己的声音隔在麦克风之外，回复结束后不再需要等待回声。';
+
+  @override
+  String get interpreterSettingsRouteUnsupported =>
+      '选择具体设备需要 Android 12 及以上；当前版本会使用系统默认路由。';
+
+  @override
+  String get interpreterSettingsBehaviour => '会话中';
 
   @override
   String get interpreterPageSwap => '交换语言';
@@ -58544,6 +58602,35 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get interpreterPageLanguagesUnsupported => '目前語音辨識服務不支援';
+
+  @override
+  String get interpreterSettingsTitle => '口譯設定';
+
+  @override
+  String get interpreterSettingsAudio => '音訊';
+
+  @override
+  String get interpreterSettingsInput => '麥克風';
+
+  @override
+  String get interpreterSettingsOutput => '喇叭';
+
+  @override
+  String get interpreterSettingsDefaultDevice => '系統預設';
+
+  @override
+  String get interpreterSettingsDeviceUnavailable => '沒有連接此類裝置。';
+
+  @override
+  String get interpreterSettingsHeadsetHint =>
+      '使用耳機會把手機自己的聲音隔在麥克風之外，回覆結束後不再需要等待回音。';
+
+  @override
+  String get interpreterSettingsRouteUnsupported =>
+      '選擇特定裝置需要 Android 12 以上；目前版本會使用系統預設路由。';
+
+  @override
+  String get interpreterSettingsBehaviour => '工作階段中';
 
   @override
   String get interpreterPageSwap => '交換語言';

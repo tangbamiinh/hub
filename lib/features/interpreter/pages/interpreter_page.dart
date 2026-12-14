@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -21,7 +22,9 @@ import '../../settings/widgets/language_select_sheet.dart'
     show languageDisplayName, showLanguageSelector;
 import '../services/interpreter_asr.dart';
 import '../services/interpreter_engine.dart';
-import '../services/interpreter_languages.dart';
+import '../services/interpreter_audio_route.dart';
+import '../services/interpreter_settings.dart';
+import 'interpreter_settings_page.dart';
 
 /// Live speech-to-speech translation.
 ///
@@ -49,14 +52,13 @@ class _InterpreterPageState extends State<InterpreterPage> {
   String? _requestId;
   final ScrollController _scroll = ScrollController();
   bool _starting = false;
-  bool _carryContext = true;
-  bool _showSource = true;
-  List<String> _languages = List<String>.of(InterpreterLanguagePool.defaults);
+  InterpreterSettings _settings = InterpreterSettings();
+  InterpreterAudioSnapshot _audio = const InterpreterAudioSnapshot.empty();
 
   @override
   void initState() {
     super.initState();
-    unawaited(_loadLanguages());
+    unawaited(_loadSettings());
     final settings = context.read<SettingsProvider>();
     final assistant = context.read<AssistantProvider>().currentAssistant;
     _source = _autoLanguage;
@@ -150,8 +152,17 @@ class _InterpreterPageState extends State<InterpreterPage> {
       _setupError = null;
     });
     try {
-      _recognizer ??= InterpreterRecognizer.from(service, pool: _languages);
-      final microphone = _microphone ??= InterpreterMicrophone();
+      await _applyAudioRoute();
+      _recognizer ??= InterpreterRecognizer.from(
+        service,
+        pool: _settings.languages,
+      );
+      _microphone ??= InterpreterMicrophone(
+        // A chosen input only follows the communication route when the capture
+        // is opened as a communication source.
+        communicationSource: _settings.inputDeviceId != null,
+      );
+      final microphone = _microphone!;
       final engine = _engine ??= _buildEngine(_recognizer!, microphone);
       engine
         ..sourceLanguage = _source.code
@@ -174,14 +185,24 @@ class _InterpreterPageState extends State<InterpreterPage> {
     InterpreterRecognizer recognizer,
     InterpreterMicrophone microphone,
   ) {
-    final engine = InterpreterEngine(
-      sampleRate: recognizer.sampleRate,
-      openMicrophone: () => microphone.open(recognizer.sampleRate),
-      closeMicrophone: microphone.close,
-      recognize: recognizer.transcribe,
-      translate: _translate,
-      speak: _speak,
-    )..addListener(_onEngineChanged);
+    final engine =
+        InterpreterEngine(
+            sampleRate: recognizer.sampleRate,
+            openMicrophone: () => microphone.open(recognizer.sampleRate),
+            closeMicrophone: microphone.close,
+            recognize: recognizer.transcribe,
+            translate: _translate,
+            speak: _speak,
+            contextTurns: _settings.carryContext ? 3 : 0,
+            // A headset physically breaks the loop between the speaker and the
+            // microphone, so there is nothing to wait out after a reply.
+            echoTail: _outputIsHeadset
+                ? Duration.zero
+                : const Duration(milliseconds: 450),
+          )
+          ..addListener(_onEngineChanged)
+          ..speakReplies = _settings.speakReplies
+          ..autoSwap = _settings.alternate;
     return engine;
   }
 
@@ -261,7 +282,7 @@ class _InterpreterPageState extends State<InterpreterPage> {
     String prompt,
     List<InterpreterTurn> recent,
   ) {
-    if (!_carryContext || recent.isEmpty) {
+    if (!_settings.carryContext || recent.isEmpty) {
       return [
         {'role': 'user', 'content': prompt},
       ];
@@ -305,6 +326,7 @@ class _InterpreterPageState extends State<InterpreterPage> {
     final engine = _engine;
     if (engine != null && engine.isRunning) {
       await engine.stop();
+      await _releaseAudioRoute();
       ScreenWakelock.release();
       final id = _requestId;
       if (id != null) ChatApiService.cancelRequest(id);
@@ -351,141 +373,80 @@ class _InterpreterPageState extends State<InterpreterPage> {
     }
   }
 
-  Future<void> _loadLanguages() async {
-    try {
-      final codes = await InterpreterLanguagePool.load();
-      if (!mounted) return;
-      setState(() => _languages = codes);
-    } catch (e) {
-      if (mounted) setState(() => _setupError = 'languages: $e');
-    }
+  Future<void> _loadSettings() async {
+    final settings = await InterpreterSettings.load();
+    final audio = await InterpreterAudioRoute.list();
+    if (!mounted) return;
+    setState(() {
+      _settings = settings;
+      _audio = audio;
+    });
   }
 
-  /// Picks which languages may be heard.
+  bool get _outputIsHeadset =>
+      _audio.output(_settings.outputDeviceId)?.isHeadset ?? false;
+
+  /// Puts the whole session on the chosen devices.
   ///
-  /// One language is the strongest setting: it is pushed into the ASR request
-  /// itself. Two or three keep the provider's own detection and rely on the
-  /// script filter, which is the only lever every backend has.
-  Future<void> _pickLanguages() async {
-    final service = context.read<SettingsProvider>().selectedAsrService;
-    final supported = service == null
-        ? InterpreterLanguagePool.all
-        : poolableLanguages(service);
-    final picked = List<String>.of(_languages);
-    final result = await showModalBottomSheet<List<String>>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) {
-        final cs = Theme.of(sheetContext).colorScheme;
-        final l10n = AppLocalizations.of(sheetContext)!;
-        return StatefulBuilder(
-          builder: (context, setSheetState) => SafeArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
-                  child: Text(
-                    l10n.interpreterPageLanguages,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: AppFontWeights.emphasis,
-                      color: cs.onSurface,
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-                  child: Text(
-                    l10n.interpreterPageLanguagesHint,
-                    style: TextStyle(
-                      fontSize: 12,
-                      height: 1.35,
-                      color: cs.onSurface.withValues(alpha: 0.55),
-                    ),
-                  ),
-                ),
-                for (final code in InterpreterLanguagePool.all)
-                  Builder(
-                    builder: (_) {
-                      final option = _languageForCode(code);
-                      final label = option == null
-                          ? code
-                          : _languageName(option);
-                      final canUse = supported.contains(code);
-                      final selected = picked.contains(code);
-                      return SwitchListTile.adaptive(
-                        dense: true,
-                        value: selected && canUse,
-                        title: Text(
-                          label,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: canUse
-                                ? cs.onSurface
-                                : cs.onSurface.withValues(alpha: 0.35),
-                          ),
-                        ),
-                        subtitle: canUse
-                            ? null
-                            : Text(
-                                l10n.interpreterPageLanguagesUnsupported,
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  color: cs.onSurface.withValues(alpha: 0.4),
-                                ),
-                              ),
-                        onChanged: canUse
-                            ? (value) {
-                                if (value) {
-                                  picked.add(code);
-                                } else if (picked.length > 1) {
-                                  picked.remove(code);
-                                }
-                                setSheetState(() {});
-                              }
-                            : null,
-                      );
-                    },
-                  ),
-                const SizedBox(height: 8),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                  child: FilledButton(
-                    onPressed: () => Navigator.of(sheetContext).pop(picked),
-                    child: Text(
-                      MaterialLocalizations.of(sheetContext).okButtonLabel,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+  /// Replies play as VOICE_COMMUNICATION and capture opens as a communication
+  /// source, so both follow the route set here. When the output is a headset
+  /// the echo tail collapses to zero: the speaker cannot reach the microphone.
+  Future<void> _applyAudioRoute() async {
+    final applied = await InterpreterAudioRoute.select(
+      inputId: _settings.inputDeviceId,
+      outputId: _settings.outputDeviceId,
     );
-    if (result == null || !mounted) return;
-    final sanitized = InterpreterLanguagePool.sanitize(result);
-    setState(() {
-      _languages = sanitized;
-      // The next start builds a recognizer from the new pool.
-      _recognizer = null;
-    });
-    try {
-      await InterpreterLanguagePool.save(sanitized);
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('languages: $e')));
-      }
+    if (!applied &&
+        (_settings.inputDeviceId != null ||
+            _settings.outputDeviceId != null)) {
+      // The device went away between the settings screen and the session.
+      await InterpreterAudioRoute.clear();
     }
+    if (!mounted) return;
+    final output = _audio.output(_settings.outputDeviceId);
+        context.read<TtsProvider>().setPlaybackContext(
+      AudioContext(
+        android: AudioContextAndroid(
+          isSpeakerphoneOn:
+              output != null && !output.isHeadset && output.type == 'Speaker',
+          audioMode: AndroidAudioMode.inCommunication,
+          contentType: AndroidContentType.speech,
+          usageType: AndroidUsageType.voiceCommunication,
+          audioFocus: AndroidAudioFocus.gain,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _releaseAudioRoute() async {
+    context.read<TtsProvider>().setPlaybackContext(null);
+    await InterpreterAudioRoute.clear();
+  }
+
+  Future<void> _openSettings() async {
     if (_engine?.isRunning ?? false) {
       await _engine?.stop();
-      if (!mounted) return;
-      setState(() {});
+      ScreenWakelock.release();
+      if (mounted) setState(() {});
     }
+    if (!mounted) return;
+    final result = await Navigator.of(context).push<InterpreterSettings>(
+      MaterialPageRoute(
+        builder: (_) => InterpreterSettingsPage(
+          settings: _settings,
+          asrService: context.read<SettingsProvider>().selectedAsrService,
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      _settings = result;
+      // The recognizer carries the language pool, and the engine carries the
+      // toggles, so both are rebuilt on the next start.
+      _recognizer = null;
+      _engine?.dispose();
+      _engine = null;
+    });
   }
 
   Future<void> _pickModel() async {
@@ -529,14 +490,9 @@ class _InterpreterPageState extends State<InterpreterPage> {
             padding: const EdgeInsets.only(right: 2),
             child: IosIconButton(
               padding: const EdgeInsets.all(8),
-              builder: (color) => Icon(
-                lucide.Lucide.Globe,
-                size: 21,
-                color: _languages.length == InterpreterLanguagePool.all.length
-                    ? color
-                    : Theme.of(context).colorScheme.primary,
-              ),
-              onTap: _pickLanguages,
+              builder: (color) =>
+                  Icon(lucide.Lucide.SlidersHorizontal, size: 21, color: color),
+              onTap: _openSettings,
             ),
           ),
           Padding(
@@ -608,30 +564,11 @@ class _InterpreterPageState extends State<InterpreterPage> {
                         turn: turns[index],
                         sourceLabel: _labelFor(turns[index].sourceLanguage),
                         targetLabel: _labelFor(turns[index].targetLanguage),
-                        showSource: _showSource,
+                        showSource: _settings.showSource,
                       ),
                     ),
             ),
-            _StatusBar(
-              engine: engine,
-              running: running,
-              speaking: engine?.speakReplies ?? true,
-              alternate: engine?.autoSwap ?? true,
-              carryContext: _carryContext,
-              showSource: _showSource,
-              onShowSourceChanged: (value) {
-                setState(() => _showSource = value);
-              },
-              onSpeakingChanged: (value) {
-                engine?.speakReplies = value;
-              },
-              onAlternateChanged: (value) {
-                engine?.autoSwap = value;
-              },
-              onCarryContextChanged: (value) {
-                setState(() => _carryContext = value);
-              },
-            ),
+            _StatusBar(engine: engine, running: running),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
               child: _MicButton(
@@ -837,29 +774,10 @@ class _TurnTile extends StatelessWidget {
 }
 
 class _StatusBar extends StatelessWidget {
-  const _StatusBar({
-    required this.engine,
-    required this.running,
-    required this.speaking,
-    required this.alternate,
-    required this.carryContext,
-    required this.showSource,
-    required this.onSpeakingChanged,
-    required this.onAlternateChanged,
-    required this.onCarryContextChanged,
-    required this.onShowSourceChanged,
-  });
+  const _StatusBar({required this.engine, required this.running});
 
   final InterpreterEngine? engine;
   final bool running;
-  final bool speaking;
-  final bool alternate;
-  final bool carryContext;
-  final bool showSource;
-  final ValueChanged<bool> onSpeakingChanged;
-  final ValueChanged<bool> onAlternateChanged;
-  final ValueChanged<bool> onCarryContextChanged;
-  final ValueChanged<bool> onShowSourceChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -893,89 +811,7 @@ class _StatusBar extends StatelessWidget {
                 color: cs.onSurface.withValues(alpha: 0.6),
               ),
             ),
-          // Icon-only on purpose: four labelled toggles wrapped to two rows
-          // and pushed the microphone down the screen.
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _MiniToggle(
-                icon: lucide.Lucide.Volume2,
-                label: l10n.interpreterPageSpeakReplies,
-                value: speaking,
-                onChanged: onSpeakingChanged,
-              ),
-              _MiniToggle(
-                icon: lucide.Lucide.Repeat,
-                label: l10n.interpreterPageAlternate,
-                value: alternate,
-                onChanged: onAlternateChanged,
-              ),
-              _MiniToggle(
-                icon: lucide.Lucide.History,
-                label: l10n.interpreterPageCarryContext,
-                value: carryContext,
-                onChanged: onCarryContextChanged,
-              ),
-              _MiniToggle(
-                icon: lucide.Lucide.Eye,
-                label: l10n.interpreterPageShowSource,
-                value: showSource,
-                onChanged: onShowSourceChanged,
-              ),
-            ],
-          ),
         ],
-      ),
-    );
-  }
-}
-
-class _MiniToggle extends StatelessWidget {
-  const _MiniToggle({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Tooltip(
-      message: label,
-      child: Semantics(
-        toggled: value,
-        label: label,
-        child: GestureDetector(
-          onTap: () => onChanged(!value),
-          behavior: HitTestBehavior.opaque,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-            child: Container(
-              width: 34,
-              height: 30,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: value
-                    ? cs.primary.withValues(alpha: 0.12)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Icon(
-                icon,
-                size: 17,
-                color: value
-                    ? cs.primary
-                    : cs.onSurface.withValues(alpha: 0.35),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
