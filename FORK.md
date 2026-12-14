@@ -167,7 +167,7 @@ the same lane:
 |---|---|---|
 | Trigger | after a conversation is created and after every switch into one with no messages; the call is a no-op once the chat has a message | `_createNewConversation` / `switchConversationAnimated` |
 | Input | the same memory block, plus the titles of the 8 most recent conversations (whitespace collapsed to one line each); no request at all when both are empty | `ChatSuggestionService.generateOpening` |
-| Prompt | `openingSystemPrompt` / `buildOpeningPrompt` — same JSON contract and the same untrusted-data rule, but the job is "what would this user open with", not "reply to this" | `lib/features/home/services/chat_suggestion_service.dart` |
+| Prompt | `openingSystemPrompt` / `buildOpeningPrompt` — same JSON contract and the same untrusted-data rule, but the job is "what would this user open with", not "reply to this". Each chip must be a spoken sentence that names the thing, the problem and the ask (under 160 chars, shorthand expanded), because a note-style opener is unreadable without the note it came from | `lib/features/home/services/chat_suggestion_service.dart` |
 | Storage | the conversation's own `chatSuggestions`, so a reopened empty chat keeps them; the first reply clears them through the existing path | `ChatService.updateConversationSuggestions` |
 | Render | the empty message area itself, centred — `ChatSuggestionBubbles` reused so taps go through the same `sendSuggestion` | `_buildOpeningSuggestions` in `home_page.dart` |
 | Count | `suggestion_opening_count_v1`, 1–5, default 3, chosen from the numbered chips in the prompt sheet; follow-up chips stay at three and `updateConversationSuggestions` takes the cap as an argument rather than the old hard-coded 3 | `SettingsProvider.suggestionOpeningCount` |
