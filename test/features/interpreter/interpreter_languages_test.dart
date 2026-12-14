@@ -7,6 +7,33 @@ import 'package:Kelivo/features/interpreter/services/interpreter_languages.dart'
 /// the pool is enforced by forcing the request when only one language is
 /// selected and by refusing transcripts whose script is outside it.
 void main() {
+  group('providerLanguageCode for local models', () {
+    test('a Vietnamese-only model can only be asked for Vietnamese', () {
+      final options = SherpaOnnxAsrOptions(
+        id: 'local',
+        modelId: 'gipformer1.5-68m-rnnt-vi-int8',
+      );
+      expect(providerLanguageCode(options, 'vi'), 'vi');
+      expect(providerLanguageCode(options, 'en'), isNull);
+      expect(providerLanguageCode(options, 'zh'), isNull);
+      expect(poolableLanguages(options), ['vi']);
+    });
+
+    test('the zh/en bundles still claim their two languages', () {
+      final options = SherpaOnnxAsrOptions(
+        id: 'local',
+        modelId: 'paraformer-zh-small-2024-03-09',
+      );
+      expect(poolableLanguages(options), ['en', 'zh']);
+      expect(providerLanguageCode(options, 'vi'), isNull);
+    });
+
+    test('an unknown local model falls back to the bundle default', () {
+      final options = SherpaOnnxAsrOptions(id: 'local', modelId: 'gone');
+      expect(poolableLanguages(options), ['en', 'zh']);
+    });
+  });
+
   group('detectTranscriptLanguage', () {
     test('leaves plain Latin ambiguous', () {
       expect(detectTranscriptLanguage('Book a table for four'), isNull);
