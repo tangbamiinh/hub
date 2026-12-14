@@ -19,9 +19,9 @@ name: Dev APK
 # app and keeps its data.
 #
 # Stable download links (tag per mode, rewritten each run):
-#   .../releases/download/dev-latest/Hub-dev.apk
-#   .../releases/download/dev-profile/Hub-dev-profile.apk
-#   .../releases/download/dev-debug/Hub-dev-debug.apk
+#   .../releases/download/dev-latest/SuperApp-dev.apk
+#   .../releases/download/dev-profile/SuperApp-dev-profile.apk
+#   .../releases/download/dev-debug/SuperApp-dev-debug.apk
 
 on:
   push:
@@ -148,8 +148,8 @@ jobs:
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           cd build/app/outputs/flutter-apk
           case "$BUILD_MODE" in
-            release) src=app-release.apk; out=Hub-dev.apk ;;
-            *)       src="app-$BUILD_MODE.apk"; out="Hub-dev-$BUILD_MODE.apk" ;;
+            release) src=app-release.apk; out=SuperApp-dev.apk ;;
+            *)       src="app-$BUILD_MODE.apk"; out="SuperApp-dev-$BUILD_MODE.apk" ;;
           esac
           if [ ! -f "$src" ]; then
             echo "::error::Expected $src, found:"
@@ -166,7 +166,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Hub-dev-${{ inputs.mode || 'release' }}-apk
+          name: SuperApp-dev-${{ inputs.mode || 'release' }}-apk
           path: build/app/outputs/flutter-apk/${{ env.OUT }}
           retention-days: 14
           if-no-files-found: error
