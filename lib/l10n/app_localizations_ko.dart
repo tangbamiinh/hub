@@ -487,6 +487,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get languageDisplayEnglish => '영어';
 
   @override
+  String get languageDisplayVietnamese => '베트남어';
+
+  @override
   String get languageDisplayTraditionalChinese => '중국어 번체';
 
   @override
@@ -20062,6 +20065,19 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get interpreterPageCarryContext => '이전 발화 참고';
+
+  @override
+  String get interpreterPageShowSource => '원문';
+
+  @override
+  String get interpreterPageLanguages => '인식 언어';
+
+  @override
+  String get interpreterPageLanguagesHint =>
+      '통역기가 인식할 수 있는 언어를 추가하거나 제거합니다. 하나만 선택하면 인식기가 그 언어로 고정됩니다.';
+
+  @override
+  String get interpreterPageLanguagesUnsupported => '현재 음성 인식 서비스에서 지원하지 않음';
 
   @override
   String get interpreterPageSwap => '언어 바꾸기';

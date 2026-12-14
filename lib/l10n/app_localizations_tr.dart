@@ -501,6 +501,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get languageDisplayEnglish => 'İngilizce';
 
   @override
+  String get languageDisplayVietnamese => 'Vietnamca';
+
+  @override
   String get languageDisplayTraditionalChinese => 'Geleneksel Çince';
 
   @override
@@ -20818,6 +20821,20 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get interpreterPageCarryContext => 'Önceki cümleler';
+
+  @override
+  String get interpreterPageShowSource => 'Kaynak metin';
+
+  @override
+  String get interpreterPageLanguages => 'Tanınan diller';
+
+  @override
+  String get interpreterPageLanguagesHint =>
+      'Çevirmenin tanıyabileceği dilleri ekleyin veya kaldırın. Tek dil seçilirse tanıyıcı o dile kilitlenir.';
+
+  @override
+  String get interpreterPageLanguagesUnsupported =>
+      'Bu ASR hizmeti desteklemiyor';
 
   @override
   String get interpreterPageSwap => 'Dilleri yer değiştir';

@@ -238,6 +238,7 @@
   "sponsorPageScanQrHint": "Scan the QR code to sponsor",
   "languageDisplaySimplifiedChinese": "Simplified Chinese",
   "languageDisplayEnglish": "English",
+  "languageDisplayVietnamese": "Vietnamese",
   "languageDisplayTraditionalChinese": "Traditional Chinese",
   "languageDisplayJapanese": "Japanese",
   "languageDisplayKorean": "Korean",
@@ -9981,6 +9982,9 @@
   },
   "@languageDisplayEnglish": {
     "description": "Display name for the 'en' language code in language selectors on the desktop translate page."
+  },
+  "@languageDisplayVietnamese": {
+    "description": "Display name of Vietnamese in the language picker."
   },
   "@languageDisplayTraditionalChinese": {
     "description": "Display name for the 'zh-TW' language code in language selectors on the desktop translate page."
@@ -26844,11 +26848,27 @@
   },
   "interpreterPageAlternate": "Alternate languages",
   "interpreterPageCarryContext": "Earlier turns",
+  "interpreterPageShowSource": "Source text",
+  "interpreterPageLanguages": "Heard languages",
+  "interpreterPageLanguagesHint": "Add or remove the languages the interpreter may recognise. One language locks the recogniser to it.",
+  "interpreterPageLanguagesUnsupported": "Not supported by this ASR service",
   "@interpreterPageAlternate": {
     "description": "Switch label that swaps the language pair after every translated sentence, for two-way conversation."
   },
   "@interpreterPageCarryContext": {
     "description": "Toggle label: hand the earlier turns of the conversation to the translator as context, so names and terms stay consistent."
+  },
+  "@interpreterPageShowSource": {
+    "description": "Toggle label: show the recognized source sentence above each translation. Off shows translations only."
+  },
+  "@interpreterPageLanguages": {
+    "description": "Title of the sheet that selects which languages the interpreter may recognise."
+  },
+  "@interpreterPageLanguagesHint": {
+    "description": "Explains the language pool; one language forces the recogniser."
+  },
+  "@interpreterPageLanguagesUnsupported": {
+    "description": "Shown under a language the configured ASR service cannot recognise."
   },
   "interpreterPageSwap": "Swap languages",
   "@interpreterPageSwap": {

@@ -21,6 +21,7 @@ import '../../settings/widgets/language_select_sheet.dart'
     show languageDisplayName, showLanguageSelector;
 import '../services/interpreter_asr.dart';
 import '../services/interpreter_engine.dart';
+import '../services/interpreter_languages.dart';
 
 /// Live speech-to-speech translation.
 ///
@@ -49,10 +50,13 @@ class _InterpreterPageState extends State<InterpreterPage> {
   final ScrollController _scroll = ScrollController();
   bool _starting = false;
   bool _carryContext = true;
+  bool _showSource = true;
+  List<String> _languages = List<String>.of(InterpreterLanguagePool.defaults);
 
   @override
   void initState() {
     super.initState();
+    unawaited(_loadLanguages());
     final settings = context.read<SettingsProvider>();
     final assistant = context.read<AssistantProvider>().currentAssistant;
     _source = _autoLanguage;
@@ -107,6 +111,10 @@ class _InterpreterPageState extends State<InterpreterPage> {
     for (final language in supportedLanguages) {
       if (language.code == code) return language;
     }
+    // The recogniser pool speaks ISO-639 while the catalogue uses locales.
+    const poolToCatalogue = {'zh': 'zh-CN', 'en': 'en', 'vi': 'vi'};
+    final alias = poolToCatalogue[code];
+    if (alias != null && alias != code) return _languageForCode(alias);
     return null;
   }
 
@@ -142,7 +150,7 @@ class _InterpreterPageState extends State<InterpreterPage> {
       _setupError = null;
     });
     try {
-      _recognizer ??= InterpreterRecognizer.from(service);
+      _recognizer ??= InterpreterRecognizer.from(service, pool: _languages);
       final microphone = _microphone ??= InterpreterMicrophone();
       final engine = _engine ??= _buildEngine(_recognizer!, microphone);
       engine
@@ -343,6 +351,143 @@ class _InterpreterPageState extends State<InterpreterPage> {
     }
   }
 
+  Future<void> _loadLanguages() async {
+    try {
+      final codes = await InterpreterLanguagePool.load();
+      if (!mounted) return;
+      setState(() => _languages = codes);
+    } catch (e) {
+      if (mounted) setState(() => _setupError = 'languages: $e');
+    }
+  }
+
+  /// Picks which languages may be heard.
+  ///
+  /// One language is the strongest setting: it is pushed into the ASR request
+  /// itself. Two or three keep the provider's own detection and rely on the
+  /// script filter, which is the only lever every backend has.
+  Future<void> _pickLanguages() async {
+    final service = context.read<SettingsProvider>().selectedAsrService;
+    final supported = service == null
+        ? InterpreterLanguagePool.all
+        : poolableLanguages(service);
+    final picked = List<String>.of(_languages);
+    final result = await showModalBottomSheet<List<String>>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        final cs = Theme.of(sheetContext).colorScheme;
+        final l10n = AppLocalizations.of(sheetContext)!;
+        return StatefulBuilder(
+          builder: (context, setSheetState) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
+                  child: Text(
+                    l10n.interpreterPageLanguages,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: AppFontWeights.emphasis,
+                      color: cs.onSurface,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                  child: Text(
+                    l10n.interpreterPageLanguagesHint,
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.35,
+                      color: cs.onSurface.withValues(alpha: 0.55),
+                    ),
+                  ),
+                ),
+                for (final code in InterpreterLanguagePool.all)
+                  Builder(
+                    builder: (_) {
+                      final option = _languageForCode(code);
+                      final label = option == null
+                          ? code
+                          : _languageName(option);
+                      final canUse = supported.contains(code);
+                      final selected = picked.contains(code);
+                      return SwitchListTile.adaptive(
+                        dense: true,
+                        value: selected && canUse,
+                        title: Text(
+                          label,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: canUse
+                                ? cs.onSurface
+                                : cs.onSurface.withValues(alpha: 0.35),
+                          ),
+                        ),
+                        subtitle: canUse
+                            ? null
+                            : Text(
+                                l10n.interpreterPageLanguagesUnsupported,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  color: cs.onSurface.withValues(alpha: 0.4),
+                                ),
+                              ),
+                        onChanged: canUse
+                            ? (value) {
+                                if (value) {
+                                  picked.add(code);
+                                } else if (picked.length > 1) {
+                                  picked.remove(code);
+                                }
+                                setSheetState(() {});
+                              }
+                            : null,
+                      );
+                    },
+                  ),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  child: FilledButton(
+                    onPressed: () => Navigator.of(sheetContext).pop(picked),
+                    child: Text(
+                      MaterialLocalizations.of(sheetContext).okButtonLabel,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (result == null || !mounted) return;
+    final sanitized = InterpreterLanguagePool.sanitize(result);
+    setState(() {
+      _languages = sanitized;
+      // The next start builds a recognizer from the new pool.
+      _recognizer = null;
+    });
+    try {
+      await InterpreterLanguagePool.save(sanitized);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('languages: $e')));
+      }
+    }
+    if (_engine?.isRunning ?? false) {
+      await _engine?.stop();
+      if (!mounted) return;
+      setState(() {});
+    }
+  }
+
   Future<void> _pickModel() async {
     final selection = await showModelSelector(
       context,
@@ -380,6 +525,20 @@ class _InterpreterPageState extends State<InterpreterPage> {
         ),
         title: Text(l10n.interpreterPageTitle),
         actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 2),
+            child: IosIconButton(
+              padding: const EdgeInsets.all(8),
+              builder: (color) => Icon(
+                lucide.Lucide.Globe,
+                size: 21,
+                color: _languages.length == InterpreterLanguagePool.all.length
+                    ? color
+                    : Theme.of(context).colorScheme.primary,
+              ),
+              onTap: _pickLanguages,
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: IosIconButton(
@@ -449,6 +608,7 @@ class _InterpreterPageState extends State<InterpreterPage> {
                         turn: turns[index],
                         sourceLabel: _labelFor(turns[index].sourceLanguage),
                         targetLabel: _labelFor(turns[index].targetLanguage),
+                        showSource: _showSource,
                       ),
                     ),
             ),
@@ -458,6 +618,10 @@ class _InterpreterPageState extends State<InterpreterPage> {
               speaking: engine?.speakReplies ?? true,
               alternate: engine?.autoSwap ?? true,
               carryContext: _carryContext,
+              showSource: _showSource,
+              onShowSourceChanged: (value) {
+                setState(() => _showSource = value);
+              },
               onSpeakingChanged: (value) {
                 engine?.speakReplies = value;
               },
@@ -469,7 +633,7 @@ class _InterpreterPageState extends State<InterpreterPage> {
               },
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
               child: _MicButton(
                 level: engine?.level ?? 0,
                 running: running,
@@ -578,11 +742,13 @@ class _TurnTile extends StatelessWidget {
     required this.turn,
     required this.sourceLabel,
     required this.targetLabel,
+    required this.showSource,
   });
 
   final InterpreterTurn turn;
   final String sourceLabel;
   final String targetLabel;
+  final bool showSource;
 
   @override
   Widget build(BuildContext context) {
@@ -590,23 +756,24 @@ class _TurnTile extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          margin: const EdgeInsets.only(top: 4),
-          width: 34,
-          alignment: Alignment.center,
-          child: Text(
-            sourceLabel,
-            style: TextStyle(
-              fontSize: 9.5,
-              letterSpacing: 0.6,
-              fontWeight: AppFontWeights.emphasis,
-              color: cs.onSurface.withValues(alpha: 0.4),
+        if (showSource)
+          Container(
+            margin: const EdgeInsets.only(top: 4),
+            width: 34,
+            alignment: Alignment.center,
+            child: Text(
+              sourceLabel,
+              style: TextStyle(
+                fontSize: 9.5,
+                letterSpacing: 0.6,
+                fontWeight: AppFontWeights.emphasis,
+                color: cs.onSurface.withValues(alpha: 0.4),
+              ),
             ),
           ),
-        ),
         Expanded(
           child: Container(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            padding: EdgeInsets.fromLTRB(12, showSource ? 10 : 12, 12, 12),
             decoration: BoxDecoration(
               color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(12),
@@ -614,15 +781,17 @@ class _TurnTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  turn.source,
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.35,
-                    color: cs.onSurface.withValues(alpha: 0.55),
+                if (showSource) ...[
+                  Text(
+                    turn.source,
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.35,
+                      color: cs.onSurface.withValues(alpha: 0.55),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
+                  const SizedBox(height: 8),
+                ],
                 if (turn.failed)
                   Text(
                     turn.error ?? '',
@@ -674,9 +843,11 @@ class _StatusBar extends StatelessWidget {
     required this.speaking,
     required this.alternate,
     required this.carryContext,
+    required this.showSource,
     required this.onSpeakingChanged,
     required this.onAlternateChanged,
     required this.onCarryContextChanged,
+    required this.onShowSourceChanged,
   });
 
   final InterpreterEngine? engine;
@@ -684,9 +855,11 @@ class _StatusBar extends StatelessWidget {
   final bool speaking;
   final bool alternate;
   final bool carryContext;
+  final bool showSource;
   final ValueChanged<bool> onSpeakingChanged;
   final ValueChanged<bool> onAlternateChanged;
   final ValueChanged<bool> onCarryContextChanged;
+  final ValueChanged<bool> onShowSourceChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -720,10 +893,10 @@ class _StatusBar extends StatelessWidget {
                 color: cs.onSurface.withValues(alpha: 0.6),
               ),
             ),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
+          // Icon-only on purpose: four labelled toggles wrapped to two rows
+          // and pushed the microphone down the screen.
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _MiniToggle(
                 icon: lucide.Lucide.Volume2,
@@ -742,6 +915,12 @@ class _StatusBar extends StatelessWidget {
                 label: l10n.interpreterPageCarryContext,
                 value: carryContext,
                 onChanged: onCarryContextChanged,
+              ),
+              _MiniToggle(
+                icon: lucide.Lucide.Eye,
+                label: l10n.interpreterPageShowSource,
+                value: showSource,
+                onChanged: onShowSourceChanged,
               ),
             ],
           ),
@@ -767,36 +946,34 @@ class _MiniToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Semantics(
-      toggled: value,
-      label: label,
-      child: GestureDetector(
-        onTap: () => onChanged(!value),
-        behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        toggled: value,
+        label: label,
+        child: GestureDetector(
+          onTap: () => onChanged(!value),
+          behavior: HitTestBehavior.opaque,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+            child: Container(
+              width: 34,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: value
+                    ? cs.primary.withValues(alpha: 0.12)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(
                 icon,
-                size: 16,
+                size: 17,
                 color: value
                     ? cs.primary
                     : cs.onSurface.withValues(alpha: 0.35),
               ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: AppFontWeights.medium,
-                  color: value
-                      ? cs.onSurface
-                      : cs.onSurface.withValues(alpha: 0.45),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -832,8 +1009,8 @@ class _MicButton extends StatelessWidget {
           onTap: busy ? null : onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-            width: 76,
-            height: 76,
+            width: 64,
+            height: 64,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: running ? cs.primary.withValues(alpha: 0.85) : cs.primary,
@@ -847,7 +1024,7 @@ class _MicButton extends StatelessWidget {
             ),
             child: busy
                 ? Padding(
-                    padding: const EdgeInsets.all(26),
+                    padding: const EdgeInsets.all(20),
                     child: CircularProgressIndicator(
                       strokeWidth: 2.2,
                       color: cs.onPrimary,
@@ -855,7 +1032,7 @@ class _MicButton extends StatelessWidget {
                   )
                 : Icon(
                     running ? lucide.Lucide.Square : lucide.Lucide.Mic,
-                    size: running ? 26 : 30,
+                    size: running ? 22 : 26,
                     color: cs.onPrimary,
                   ),
           ),

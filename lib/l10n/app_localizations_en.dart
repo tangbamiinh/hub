@@ -498,6 +498,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageDisplayEnglish => 'English';
 
   @override
+  String get languageDisplayVietnamese => 'Vietnamese';
+
+  @override
   String get languageDisplayTraditionalChinese => 'Traditional Chinese';
 
   @override
@@ -20707,6 +20710,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get interpreterPageCarryContext => 'Earlier turns';
+
+  @override
+  String get interpreterPageShowSource => 'Source text';
+
+  @override
+  String get interpreterPageLanguages => 'Heard languages';
+
+  @override
+  String get interpreterPageLanguagesHint =>
+      'Add or remove the languages the interpreter may recognise. One language locks the recogniser to it.';
+
+  @override
+  String get interpreterPageLanguagesUnsupported =>
+      'Not supported by this ASR service';
 
   @override
   String get interpreterPageSwap => 'Swap languages';

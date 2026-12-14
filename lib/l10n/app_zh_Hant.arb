@@ -146,6 +146,7 @@
   "sponsorPageScanQrHint": "掃描二維碼贊助",
   "languageDisplaySimplifiedChinese": "简体中文",
   "languageDisplayEnglish": "English",
+  "languageDisplayVietnamese": "越南語",
   "languageDisplayTraditionalChinese": "繁體中文",
   "languageDisplayJapanese": "日本語",
   "languageDisplayKorean": "한국어",
@@ -5955,6 +5956,10 @@
   "interpreterPageSpeakReplies": "朗讀譯文",
   "interpreterPageAlternate": "交替語言",
   "interpreterPageCarryContext": "上文銜接",
+  "interpreterPageShowSource": "原文",
+  "interpreterPageLanguages": "辨識語言",
+  "interpreterPageLanguagesHint": "增刪口譯員可以辨識的語言。只選一種時會把辨識器鎖定到該語言。",
+  "interpreterPageLanguagesUnsupported": "目前語音辨識服務不支援",
   "interpreterPageSwap": "交換語言",
   "interpreterPageNeedsSpeechService": "請在「設定 → 語音」中加入 Sherpa 或雲端語音服務，才能翻譯語音。",
   "interpreterPageNoSpeech": "沒有辨識到內容。請靠近麥克風再試一次。"

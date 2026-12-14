@@ -146,6 +146,7 @@
   "sponsorPageScanQrHint": "QR 코드를 스캔하여 후원하세요",
   "languageDisplaySimplifiedChinese": "중국어 간체",
   "languageDisplayEnglish": "영어",
+  "languageDisplayVietnamese": "베트남어",
   "languageDisplayTraditionalChinese": "중국어 번체",
   "languageDisplayJapanese": "일본어",
   "languageDisplayKorean": "한국어",
@@ -5955,6 +5956,10 @@
   "interpreterPageSpeakReplies": "번역 읽기",
   "interpreterPageAlternate": "언어 교대",
   "interpreterPageCarryContext": "이전 발화 참고",
+  "interpreterPageShowSource": "원문",
+  "interpreterPageLanguages": "인식 언어",
+  "interpreterPageLanguagesHint": "통역기가 인식할 수 있는 언어를 추가하거나 제거합니다. 하나만 선택하면 인식기가 그 언어로 고정됩니다.",
+  "interpreterPageLanguagesUnsupported": "현재 음성 인식 서비스에서 지원하지 않음",
   "interpreterPageSwap": "언어 바꾸기",
   "interpreterPageNeedsSpeechService": "음성을 번역하려면 설정 → 음성에서 Sherpa 또는 클라우드 음성 서비스를 추가하세요.",
   "interpreterPageNoSpeech": "인식된 내용이 없습니다. 마이크에 조금 더 가까이서 다시 시도하세요."

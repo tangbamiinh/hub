@@ -111,6 +111,63 @@ Vietnamese: đặt bàn cho bốn người
 - The "Earlier turns" toggle on the page turns it off — useful when comparing
   output or when the model starts echoing the context.
 
+## The heard-language pool
+
+Three languages matter here -- English, Vietnamese, Chinese -- and the ASR
+providers mostly refuse to be told so. Measured against each service the app
+ships (checked against the vendors' own reference docs, 2026-12):
+
+| Service | Field | Accepts | en | vi | zh |
+|---|---|---|---|---|---|
+| Groq / OpenAI Whisper | `language` | one ISO-639-1 | yes | yes | yes |
+| Mistral Voxtral | `language` | one ISO-639-1 | yes | yes | yes |
+| ElevenLabs Scribe | `language_code` + `secondary_language_codes` | list | yes | yes | yes |
+| Qwen-Audio-ASR | `language_hints` | list, max 4 | yes | yes | yes |
+| DashScope Paraformer | `language_hints` | list | yes | **no** | yes |
+| Volcengine streaming | `language` | one code (`zh-CN`) | yes | **no** (batch only) | yes |
+| MiMo / StepFun | `language` | one code | yes | **no** | yes |
+| Sherpa models in catalog | per-model | one language | yes | **no** | yes |
+
+So a real three-language pool exists only on Qwen-Audio-ASR and, partly, on
+ElevenLabs. Everything else is "one language" or "free auto-detection". That
+matters because Whisper's language identification is its weakest link on short
+clips: the interpreter feeds it 3-7 second segments, exactly where auto-detection
+flips a Vietnamese sentence into Chinese.
+
+The pool is therefore enforced in the two places that every service honours:
+
+1. **Pool of one** -> the language is pushed into the request (`language=vi`), so
+   the provider stops guessing. This is the setting to use in a monolingual
+   meeting.
+2. **Script filter** -> a transcript whose writing system is clearly outside the
+   pool is dropped before it reaches the translator. Kana and Hangul are checked
+   before Han characters, because a Japanese sentence is mostly Han; plain Latin
+   is treated as ambiguous and always accepted (unaccented Vietnamese and English
+   are indistinguishable without the provider's own choice).
+
+The filter is deliberately conservative: dropping a turn the user wanted is worse
+than translating a stray one, so it only fires on a script the pool definitely
+does not contain.
+
+The choice is persisted by `InterpreterLanguagePool` and registered in
+`BusinessKeyRegistry.localOnlyKeys` -- see the pitfall below.
+
+## Preferences keys must be registered as local-only
+
+The app migrated its settings out of `SharedPreferences` into SQLite
+(`BusinessPreferences`), and `BusinessMigrationEngine` deletes every legacy key
+whose `BusinessKeyRegistry.classify` is not `localOnly` on each boot. A new key
+written straight to `SharedPreferences` therefore looks like it saves, survives a
+page reload, and is silently wiped by the next launch -- which is what happened to
+the language pool before it was added to `localOnlyKeys`.
+
+## Showing translations only
+
+`Source text` in the toggle strip hides the recognised sentence and its language
+label, leaving just the translation -- the card is half as tall, so twice as many
+turns fit on screen. The strip itself is icon-only (34x30 targets) because four
+labelled toggles wrapped to two rows and pushed the microphone down the screen.
+
 ## What this lane does not do yet
 
 - No streaming ASR: recognition starts after the segment ends, so the perceived

@@ -18,6 +18,8 @@ String languageDisplayName(AppLocalizations l10n, LanguageOption language) {
       return l10n.languageDisplaySimplifiedChinese;
     case 'en':
       return l10n.languageDisplayEnglish;
+    case 'vi':
+      return l10n.languageDisplayVietnamese;
     case 'zh-TW':
       return l10n.languageDisplayTraditionalChinese;
     case 'ja':
