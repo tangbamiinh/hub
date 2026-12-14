@@ -82,6 +82,20 @@ The same tree packs to the same bytes every run, so a repeated request hits the 
 prompt prefix cache. What a packed prompt cannot carry — the 18 files above 256 KiB, the
 1,464 files that fell past a 200K budget — is named in the trailer instead of vanishing.
 
+Live call on that 14.0 MB output, 2026-12-14, `subq-savant-1.4`, warmed from a cold host:
+
+| Metric | Cold | Cached prefix |
+|---|---|---|
+| `prompt_tokens` | 3,237,825 | 3,237,825 |
+| `cached_tokens` | 0 | 3,237,760 |
+| Time to first token | 98.3 s | 18.3 s |
+| Cost of the call | $0.32 | $0.03 |
+
+Savant counted 3.24M tokens where the byte/4 estimate said 3.51M, so the packer's budget
+stops a little early rather than a little late. The second call reused 99.998% of the
+prefix: 5.4x faster and 10x cheaper. That only works because the packing policy is
+deterministic down to the byte.
+
 ## Build
 
 Flutter 3.47.6 / Dart 3.13.5. Do not upgrade Flutter alone: Gradle 8.14 and AGP 8.12.1 pin
