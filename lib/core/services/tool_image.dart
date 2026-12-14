@@ -108,7 +108,7 @@ class ToolImage {
         state == ui.AppLifecycleState.paused) {
       // Impeller queues GPU work while the iOS app is backgrounded.
       throw const ToolImageException(
-        'Return to Hub to prepare this image on iOS',
+        'Return to SuperApp to prepare this image on iOS',
       );
     }
   }

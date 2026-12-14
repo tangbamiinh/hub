@@ -397,29 +397,35 @@ class _TitleBarLeading extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // App icon
-        Image.asset(
-          'assets/icons/kelivo.png',
-          width: 16,
-          height: 16,
-          filterQuality: FilterQuality.medium,
-        ),
-        const SizedBox(width: 8),
-        // App name
-        Text(
-          l10n.aboutPageAppName,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: AppFontWeights.semibold,
-            color: cs.onSurface.withValues(alpha: 0.8),
-            // Avoid accidental underline when not under a Material ancestor in edge cases
-            decoration: TextDecoration.none,
+    // The label sits inside the drag area of the custom title bar. A bare
+    // Text claims the pointer for its whole box, so the user could not drag
+    // the window by the name; keep it decorative and let the drag through.
+    return IgnorePointer(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // App icon
+          Image.asset(
+            'assets/icons/kelivo.png',
+            width: 16,
+            height: 16,
+            filterQuality: FilterQuality.medium,
           ),
-        ),
-      ],
+          const SizedBox(width: 8),
+          // App name
+          Text(
+            l10n.aboutPageAppName,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: AppFontWeights.semibold,
+              color: cs.onSurface.withValues(alpha: 0.8),
+              // Avoid accidental underline when not under a Material ancestor
+              // in edge cases
+              decoration: TextDecoration.none,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

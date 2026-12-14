@@ -13,13 +13,13 @@ Entry form: https://subq.ai/contextmax
 
 Limit: three projects per person. Each entry can win one prize.
 
-## What Hub does with Savant today
+## What SuperApp does with Savant today
 
 - Custom provider named `SubQ` resolves to `https://api.subq.ai/v1`
   (`lib/core/providers/settings_provider.dart`, `_defaultBase`).
 - Model list is discovered from `/v1/models`, so `subq-savant-1.4` and `subq-snap-1.3`
   appear without a catalog update.
-- Hub's existing long-context surfaces (context meter, compression controls, workspace
+- SuperApp's existing long-context surfaces (context meter, compression controls, workspace
   file reads) then run against a 4M window.
 
 - `WorkspacePacker` (`lib/core/services/workspace/workspace_packer.dart`) flattens a whole
@@ -53,7 +53,7 @@ toolchain.
 - [ ] Flip visibility to public.
 - [ ] Set description, topics, and a social preview image.
 - [ ] Confirm the dev APK link works while logged out:
-      `releases/download/dev-latest/Hub-dev.apk`.
+      `releases/download/dev-latest/SuperApp-dev.apk`.
 - [ ] Re-enable secret scanning and push protection (Settings, Code security).
 - [ ] Check branch protection on `minh`: required checks, no force push.
 - [ ] Rotate anything that ever sat in a prompt: SubQ key, proxy credentials, SSH keys.
@@ -66,7 +66,7 @@ toolchain.
   `fork-apk.yml` on `push` tags and `workflow_dispatch` only. `pr-check.yml` stays on
   `ubuntu-latest`.
 - Anyone may fork and rebuild. That is fine under AGPL. Do not publish a keystore.
-- Third-party marks: keep the Hub name and icon; never imply Kelivo or SubQ endorsement.
+- Third-party marks: keep the SuperApp name and icon; never imply Kelivo or SubQ endorsement.
 
 ## Eligibility, China
 

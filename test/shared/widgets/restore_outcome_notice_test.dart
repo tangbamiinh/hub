@@ -27,7 +27,7 @@ void main() {
     expect(find.text('Restore was rolled back'), findsOneWidget);
     expect(
       find.text(
-        'The restore could not be completed. Hub verified and kept your previous data.',
+        'The restore could not be completed. SuperApp verified and kept your previous data.',
       ),
       findsOneWidget,
     );

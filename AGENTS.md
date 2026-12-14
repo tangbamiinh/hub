@@ -108,7 +108,7 @@ export PATH="/Users/minh/Dev/flutter-sdk/flutter/bin:$PATH"   # Flutter 3.47.6; 
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 ```
 
-- Device: `com.tangbamiinh.hub` (label Hub), launcher `com.tangbamiinh.hub/com.psyche.kelivo.MainActivity`.
+- Device: `com.tangbamiinh.hub` (label SuperApp), launcher `com.tangbamiinh.hub/com.psyche.kelivo.MainActivity`.
 - Gates: `python3 tool/l10n/translate.py check` (needs `flutter pub get --directory tool/l10n` once),
   `dart analyze --fatal-infos lib test integration_test tool`, `flutter test` (~10 min; one feature dir ~1 min).
 - `flutter test` fails 5 image tests while `HTTP(S)_PROXY` is set (it asserts a direct connection): run it with

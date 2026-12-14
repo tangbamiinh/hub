@@ -371,7 +371,7 @@ void main() {
       expect(u.installs, 1);
       u.setPhase(UpdatePhase.failed);
       await t.pumpAndSettle();
-      expect(find.text('Download from the Hub website'), findsOneWidget);
+      expect(find.text('Download from the SuperApp website'), findsOneWidget);
       await t.tap(find.text('Resume download'));
       await t.pumpAndSettle();
       expect(u.downloads, 1);
@@ -403,7 +403,7 @@ void main() {
       await _pumpUpdate(t, u, desktop: false);
       await t.tap(find.text('Install'));
       await t.pumpAndSettle();
-      expect(find.text('Allow Hub to install updates'), findsOneWidget);
+      expect(find.text('Allow SuperApp to install updates'), findsOneWidget);
       await t.tap(find.text('Not now'));
       await t.pumpAndSettle();
       expect(u.installs, 0);
@@ -496,13 +496,13 @@ void main() {
       );
       await t.tap(find.text('See what changed'));
       await t.pumpAndSettle();
-      expect(find.text('What’s new in Hub 1.3.7'), findsOneWidget);
+      expect(find.text('What’s new in SuperApp 1.3.7'), findsOneWidget);
       expect(find.text('1.3.6 → 1.3.7'), findsOneWidget);
       expect(find.text('Download update'), findsNothing);
       u.release = null;
       u.setPhase(UpdatePhase.idle);
       await t.pumpAndSettle();
-      expect(find.text('What’s new in Hub 1.3.7'), findsOneWidget);
+      expect(find.text('What’s new in SuperApp 1.3.7'), findsOneWidget);
       await t.tap(find.text('See full release on GitHub'));
       await t.pumpAndSettle();
       expect(u.openedVersion, '1.3.7');

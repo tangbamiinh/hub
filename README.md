@@ -1,18 +1,18 @@
-# Hub
+# SuperApp
 
 A fork of [Kelivo](https://github.com/Chevey339/kelivo) — an open-source LLM client for
-Android, iOS, macOS, Windows and Linux. Hub keeps Kelivo's engine and adds its own brand,
+Android, iOS, macOS, Windows and Linux. SuperApp keeps Kelivo's engine and adds its own brand,
 a media lane, import tools and CI.
 
-Hub is not the upstream project. It is a modified copy under AGPL-3.0. See [NOTICE](NOTICE)
+SuperApp is not the upstream project. It is a modified copy under AGPL-3.0. See [NOTICE](NOTICE)
 for the modification statement and the trademark position. The upstream README is kept at
 [README_UPSTREAM.md](README_UPSTREAM.md).
 
-## What Hub adds
+## What SuperApp adds
 
 | Area | Change |
 |---|---|
-| Brand | app id `com.tangbamiinh.hub`, launcher label `Hub`, own icon, splash, teal palette |
+| Brand | app id `com.tangbamiinh.hub`, launcher label `SuperApp`, own icon, splash, teal palette |
 | Media | in-chat image, video and music generation, plus a generations root |
 | Import | RikkaHub providers, assistants and chat history |
 | Providers | Subquadratic SubQ preset, `https://api.subq.ai/v1` |
@@ -26,15 +26,15 @@ Signed arm64 release APK, rebuilt on every push to `dev`:
 
 **https://github.com/tangbamiinh/hub/releases/download/dev-latest/Hub-dev.apk**
 
-Hub installs beside Kelivo. Different package id, different keystore.
+SuperApp installs beside Kelivo. Different package id, different keystore.
 
 ## Using SubQ Savant
 
-Savant is a 4M-token model at $0.10/M input. Hub talks to it as a standard
+Savant is a 4M-token model at $0.10/M input. SuperApp talks to it as a standard
 OpenAI-compatible provider.
 
 1. Get a key at `console.subq.ai`.
-2. In Hub: Settings, Providers, add a provider named **SubQ**.
+2. In SuperApp: Settings, Providers, add a provider named **SubQ**.
 3. The base URL fills itself in as `https://api.subq.ai/v1`. Paste the key.
 4. Pick `subq-savant-1.4` (4M context) or `subq-snap-1.3` (decision model, 136 ms).
 
@@ -68,7 +68,7 @@ Policy, all deterministic and reported:
 `dart run tool/pack_workspace.dart <dir>` prints files packed, files skipped, bytes on
 disk, bytes packed, chars elided and the estimated token count.
 
-Measured on the Hub tree itself (M-series Mac, warm page cache; `estimateTokens` is
+Measured on the SuperApp tree itself (M-series Mac, warm page cache; `estimateTokens` is
 UTF-8 bytes / 4, which a real tokenizer confirmed to within 1% on 200 KB of this source):
 
 | tree | budget | files packed | skipped | packed size | est. tokens | wall |
@@ -114,4 +114,4 @@ from repository secrets.
 AGPL-3.0, inherited from Kelivo. Every upstream copyright notice is preserved and the full
 upstream history is an ancestor of `minh`.
 
-If you fork Hub, keep it AGPL and keep the credit.
+If you fork SuperApp, keep it AGPL and keep the credit.

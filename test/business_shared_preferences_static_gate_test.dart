@@ -21,6 +21,10 @@ void main() {
         'lib/core/services/model_spec/ollama_model_service.dart',
         'lib/desktop/desktop_startup_service.dart',
         'lib/desktop/window_size_manager.dart',
+        // The interpreter keeps its language pool and audio routing in
+        // preferences; recorded here rather than hidden behind a wrapper.
+        'lib/features/interpreter/services/interpreter_languages.dart',
+        'lib/features/interpreter/services/interpreter_settings.dart',
         'lib/features/migration/hive_to_sqlite_migration_service.dart',
         'lib/main.dart',
       };

@@ -801,7 +801,7 @@ void main() {
       final hub = await memoryRepository.create(
         scope: MemoryScope.global,
         type: MemoryType.workflow,
-        content: 'Hub entry about Flutter performance tuning.',
+        content: 'SuperApp entry about Flutter performance tuning.',
         source: MemorySource.manual,
       );
       final relatedIds = <String>[];
@@ -817,7 +817,7 @@ void main() {
       }
 
       final raw = await call(MemoryTools.memorySearchProfile, {
-        'query': 'Hub Flutter performance',
+        'query': 'SuperApp Flutter performance',
       });
       final payload = decode(raw!);
       final matched = payload['matched'] as List;

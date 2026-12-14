@@ -190,7 +190,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get storageSpaceClearDisplacedDatabasesConfirmMessage =>
-      '确定删除这些保留的旧数据库吗？它们是 Hub 重建数据库时留下的，可能是那些聊天记录和设置仅存的一份。删除后无法恢复。';
+      '确定删除这些保留的旧数据库吗？它们是 SuperApp 重建数据库时留下的，可能是那些聊天记录和设置仅存的一份。删除后无法恢复。';
 
   @override
   String get storageSpaceRestoreTracesHint => '恢复完成后保留的旧数据快照。清理不会影响当前应用数据。';
@@ -1600,7 +1600,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupPageChooseExternalFolder =>
-      '请选择 iCloud 云盘或“我的 iPhone > Hub”之外的文件夹。Hub 文件夹会随 App 卸载而删除，本次备份尚未保存。';
+      '请选择 iCloud 云盘或“我的 iPhone > SuperApp”之外的文件夹。SuperApp 文件夹会随 App 卸载而删除，本次备份尚未保存。';
 
   @override
   String get backupPageChooseNewFile => '请使用新的文件名或选择其他文件夹保存备份。';
@@ -1682,21 +1682,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupPageRestartRequired => '需要重启应用';
 
   @override
-  String get backupPageRestartContent => '导入成功。重启 Hub 后将安全应用。';
+  String get backupPageRestartContent => '导入成功。重启 SuperApp 后将安全应用。';
 
   @override
   String backupPageRestartContentWithSkipped(int count) {
-    return '导入已完成，但已跳过 $count 个消息顺序非法的会话。重启 Hub 后将安全应用已导入的数据。';
+    return '导入已完成，但已跳过 $count 个消息顺序非法的会话。重启 SuperApp 后将安全应用已导入的数据。';
   }
 
   @override
-  String get restartAppFailedMessage => 'Hub 无法自动重启，请完全关闭后重新打开。';
+  String get restartAppFailedMessage => 'SuperApp 无法自动重启，请完全关闭后重新打开。';
 
   @override
   String get backupRestoreRolledBackTitle => '恢复已回滚';
 
   @override
-  String get backupRestoreRolledBackContent => '恢复未能完成。Hub 已验证并保留原有数据。';
+  String get backupRestoreRolledBackContent => '恢复未能完成。SuperApp 已验证并保留原有数据。';
 
   @override
   String get backupRestoreDirectoryBlockedTitle => '还原正在等待目录释放';
@@ -1713,14 +1713,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupRestoreFailureContent =>
-      'Hub 无法验证完整的原有或新数据，因此未打开聊天数据。请关闭 Hub 后重试；若问题反复出现，请保留诊断码以便支持人员排查。';
+      'SuperApp 无法验证完整的原有或新数据，因此未打开聊天数据。请关闭 SuperApp 后重试；若问题反复出现，请保留诊断码以便支持人员排查。';
 
   @override
-  String get backupRestoreBusinessLeaseUnavailableTitle => 'Hub 已在运行';
+  String get backupRestoreBusinessLeaseUnavailableTitle => 'SuperApp 已在运行';
 
   @override
   String get backupRestoreBusinessLeaseUnavailableContent =>
-      'Hub 的数据仍被另一个应用进程占用。请关闭其他 Hub 窗口后重新启动；当前进程尚未打开聊天数据。';
+      'SuperApp 的数据仍被另一个应用进程占用。请关闭其他 SuperApp 窗口后重新启动；当前进程尚未打开聊天数据。';
 
   @override
   String get databaseUpgradeTitle => '正在升级聊天数据库';
@@ -1738,16 +1738,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get databaseUpgradeStageRestore => '正在恢复升级前的数据库';
 
   @override
-  String get databaseUpgradeStageOpen => '正在打开 Hub';
+  String get databaseUpgradeStageOpen => '正在打开 SuperApp';
 
   @override
-  String get databaseUpgradeKeepOpen => '聊天记录较多时可能需要一些时间，请保持 Hub 开启。';
+  String get databaseUpgradeKeepOpen => '聊天记录较多时可能需要一些时间，请保持 SuperApp 开启。';
 
   @override
   String get restoreProgressTitle => '正在恢复备份';
 
   @override
-  String get restoreProgressWarning => '请保持 Hub 开启直到完成。此时关闭应用，下次启动会从头再来一次。';
+  String get restoreProgressWarning =>
+      '请保持 SuperApp 开启直到完成。此时关闭应用，下次启动会从头再来一次。';
 
   @override
   String get restoreProgressStageCheckingBackup => '正在校验备份';
@@ -1768,7 +1769,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get restoreProgressStageFinishing => '即将完成';
 
   @override
-  String get backupRestoreFailureRestartButton => '重启 Hub';
+  String get backupRestoreFailureRestartButton => '重启 SuperApp';
 
   @override
   String get backupRestoreFailureCopyButton => '复制诊断码';
@@ -1831,14 +1832,14 @@ class AppLocalizationsZh extends AppLocalizations {
       '修复未能完成。数据已保留，可以选择通过校验的副本恢复，或导出数据进一步排查。';
 
   @override
-  String get startupRecoveryResetFailed => '重置失败。请彻底关闭 Hub 后重新打开。';
+  String get startupRecoveryResetFailed => '重置失败。请彻底关闭 SuperApp 后重新打开。';
 
   @override
   String get startupRecoveryResetDialogTitle => '确定从空列表重新开始？';
 
   @override
   String get startupRecoveryResetDialogContent =>
-      '这不会找回之前的聊天。Hub 会保留当前数据库和已有副本，建立新的空聊天列表。想找回聊天，请取消并选择本地副本恢复。';
+      '这不会找回之前的聊天。SuperApp 会保留当前数据库和已有副本，建立新的空聊天列表。想找回聊天，请取消并选择本地副本恢复。';
 
   @override
   String get startupRecoveryResetDialogConfirm => '保留副本并重新开始';
@@ -1949,17 +1950,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get startupRecoveryDangerBody =>
-      '重新开始后，当前数据将不再显示。Hub 会保留旧数据库和已有副本以供恢复，建议先导出一份数据副本。';
+      '重新开始后，当前数据将不再显示。SuperApp 会保留旧数据库和已有副本以供恢复，建议先导出一份数据副本。';
 
   @override
   String get startupRecoveryResetAcknowledge => '我确认暂不恢复聊天，继续使用空聊天列表。';
 
   @override
-  String get startupDatabaseUpdateRequiredTitle => '请更新 Hub 以继续';
+  String get startupDatabaseUpdateRequiredTitle => '请更新 SuperApp 以继续';
 
   @override
   String get startupDatabaseUpdateRequiredContent =>
-      '本设备上的聊天数据库由更新版本的 Hub 创建，当前版本无法打开。数据未被改动。请安装最新版 Hub 后重新打开。';
+      '本设备上的聊天数据库由更新版本的 SuperApp 创建，当前版本无法打开。数据未被改动。请安装最新版 SuperApp 后重新打开。';
 
   @override
   String get startupDatabaseUpdateRequiredDowngradeTitle => '若要改用旧版';
@@ -1970,7 +1971,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get startupDatabaseUpdateRequiredDowngradeStep1 =>
-      '先安装并打开最新版 Hub，在「设置 → 数据备份」导出一份备份文件。';
+      '先安装并打开最新版 SuperApp，在「设置 → 数据备份」导出一份备份文件。';
 
   @override
   String startupDatabaseUpdateRequiredDowngradeStep2(String url) {
@@ -2029,7 +2030,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String backupPageForwardCompatBody(int backupVersion, int currentVersion) {
-    return '这份备份由更新版本的 Hub 创建（数据格式 $backupVersion，当前版本支持 $currentVersion），且未声明旧版本能否读取。\n\n你可以继续导入：当前版本不认识的内容会被跳过，备份文件本身不会被修改。但如果新版本改变了已有数据的存储方式，部分内容可能会被错误导入。\n\n更稳妥的做法是先升级 Hub。';
+    return '这份备份由更新版本的 SuperApp 创建（数据格式 $backupVersion，当前版本支持 $currentVersion），且未声明旧版本能否读取。\n\n你可以继续导入：当前版本不认识的内容会被跳过，备份文件本身不会被修改。但如果新版本改变了已有数据的存储方式，部分内容可能会被错误导入。\n\n更稳妥的做法是先升级 SuperApp。';
   }
 
   @override
@@ -2040,7 +2041,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupPageSchemaTooNewMessage =>
-      '这份备份由更新版本的 Hub 创建，当前版本无法读取。请先升级 Hub 后重试。';
+      '这份备份由更新版本的 SuperApp 创建，当前版本无法读取。请先升级 SuperApp 后重试。';
 
   @override
   String get backupPageBackupUploaded => '已上传备份';
@@ -2176,7 +2177,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupPageImportFromOtherAppsSubtitle =>
-      '新版 Chatbox、Cherry Studio 2.x，以及 ChatGPT、Claude、DeepSeek、Gemini、Grok、Open WebUI、NextChat、LobeChat。在浏览器本地转换成 Hub 备份后再导入，文件不会上传。';
+      '新版 Chatbox、Cherry Studio 2.x，以及 ChatGPT、Claude、DeepSeek、Gemini、Grok、Open WebUI、NextChat、LobeChat。在浏览器本地转换成 SuperApp 备份后再导入，文件不会上传。';
 
   @override
   String get backupPageOpenImportToolbox => '打开工具箱';
@@ -2269,19 +2270,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupPageIosSystemBackupNote =>
-      'Hub 的本地数据不参与 iCloud 系统备份。换机或卸载 App 前，请将备份保存到 iCloud 云盘或 Hub 之外的文件夹。“我的 iPhone > Hub”中的文件会随 App 卸载而删除。';
+      'SuperApp 的本地数据不参与 iCloud 系统备份。换机或卸载 App 前，请将备份保存到 iCloud 云盘或 SuperApp 之外的文件夹。“我的 iPhone > SuperApp”中的文件会随 App 卸载而删除。';
 
   @override
   String get backupPageImportFromCherryStudio => '从 Cherry Studio 导入';
 
   @override
   String backupPageCherryStudioUnsupportedBackupVersion(String version) {
-    return '这是 Cherry Studio 2.x 备份（格式版本 $version），App 里暂时不能直接导入。请到官方工具箱转换成 Hub 备份，再回到「备份文件导入」，并选择「合并」。转换在浏览器本地完成，文件不会上传。';
+    return '这是 Cherry Studio 2.x 备份（格式版本 $version），App 里暂时不能直接导入。请到官方工具箱转换成 SuperApp 备份，再回到「备份文件导入」，并选择「合并」。转换在浏览器本地完成，文件不会上传。';
   }
 
   @override
   String backupPageChatboxUnsupportedBackupVersion(String version) {
-    return '这是 Chatbox 新版备份（格式版本 $version），App 里暂时不能直接导入。请到官方工具箱转换成 Hub 备份，再回到「备份文件导入」，并选择「合并」。转换在浏览器本地完成，文件不会上传。';
+    return '这是 Chatbox 新版备份（格式版本 $version），App 里暂时不能直接导入。请到官方工具箱转换成 SuperApp 备份，再回到「备份文件导入」，并选择「合并」。转换在浏览器本地完成，文件不会上传。';
   }
 
   @override
@@ -5409,7 +5410,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutPageKelivoSearchAlreadyUnlocked => '这扇门你已经推开过了。';
 
   @override
-  String get aboutPageAppName => 'Hub';
+  String get aboutPageAppName => 'SuperApp';
 
   @override
   String get aboutPageAppDescription => '开源AI 助手';
@@ -5467,13 +5468,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutPageJoinQQGroup => '加入QQ群';
 
   @override
-  String get aboutPageQQGroupOne => 'Hub 一群';
+  String get aboutPageQQGroupOne => 'SuperApp 一群';
 
   @override
-  String get aboutPageQQGroupTwo => 'Hub 二群';
+  String get aboutPageQQGroupTwo => 'SuperApp 二群';
 
   @override
-  String get aboutPageQQGroupThree => 'Hub 三群';
+  String get aboutPageQQGroupThree => 'SuperApp 三群';
 
   @override
   String get aboutPageJoinDiscord => '在 Discord 中加入我们';
@@ -5794,14 +5795,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get macosDockIconFollowsAppearanceDescription =>
-      'Hub 运行时，Dock 图标会随 macOS 在浅色和深色之间切换。';
+      'SuperApp 运行时，Dock 图标会随 macOS 在浅色和深色之间切换。';
 
   @override
   String get desktopShowWindowPinButton => '显示窗口置顶按钮';
 
   @override
   String get desktopShowWindowPinButtonDescription =>
-      '窗口置顶会持续到你手动取消或退出 Hub，隐藏按钮后仍然有效。';
+      '窗口置顶会持续到你手动取消或退出 SuperApp，隐藏按钮后仍然有效。';
 
   @override
   String get desktopPinWindow => '保持窗口置顶';
@@ -6563,7 +6564,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settingsShare => 'Hub - 开源AI助手';
+  String get settingsShare => 'SuperApp - 开源AI助手';
 
   @override
   String get searchProviderBingLocalDescription =>
@@ -6787,7 +6788,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '最大 token 数必须介于 1024 和 32768 之间。';
 
   @override
-  String get searchServiceNameKelivo => 'Hub';
+  String get searchServiceNameKelivo => 'SuperApp';
 
   @override
   String get searchServicesDialogCountryOptional => '国家/地区（可选）';
@@ -7063,7 +7064,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get healthDataSettingsDescription =>
-      '当前助手在日常对话中可使用的 HealthKit 信号。开关表示 Hub 可以尝试读取该范围，实际授权仍由 iOS 管理。';
+      '当前助手在日常对话中可使用的 HealthKit 信号。开关表示 SuperApp 可以尝试读取该范围，实际授权仍由 iOS 管理。';
 
   @override
   String healthDataSettingsBadge(int selected, int total) {
@@ -8369,7 +8370,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get legacyMemoryExport => '导出';
 
   @override
-  String get legacyMemoryExportTitle => 'Hub 旧版记忆导出';
+  String get legacyMemoryExportTitle => 'SuperApp 旧版记忆导出';
 
   @override
   String legacyMemoryAssistantHeader(String name) {
@@ -8958,7 +8959,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get migrationIntroSubtitle =>
-      'Hub 将聊天记录迁移到更快的 SQLite 数据库。升级会在应用打开前完成，避免新旧数据同时写入。';
+      'SuperApp 将聊天记录迁移到更快的 SQLite 数据库。升级会在应用打开前完成，避免新旧数据同时写入。';
 
   @override
   String get migrationBackupNote => '迁移开始前，会先导出包含设置、聊天记录和本地文件的 ZIP 备份。';
@@ -9000,14 +9001,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get migrationBackingUpSubtitle =>
-      '正在导出设置、聊天记录、上传文件、图片和字体。请保持 Hub 开启，等待备份完成。';
+      '正在导出设置、聊天记录、上传文件、图片和字体。请保持 SuperApp 开启，等待备份完成。';
 
   @override
   String get migrationMigratingTitle => '正在迁移到 SQLite';
 
   @override
   String get migrationMigratingSubtitle =>
-      '正在分批写入会话和消息，避免超大聊天记录占满内存。请保持 Hub 在前台，等待迁移完成。';
+      '正在分批写入会话和消息，避免超大聊天记录占满内存。请保持 SuperApp 在前台，等待迁移完成。';
 
   @override
   String migrationBackingUpDetail(String fileName) {
@@ -9065,7 +9066,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get migrationCompleteTitle => '升级完成';
 
   @override
-  String get migrationCompleteSubtitle => '你的聊天记录已迁移到 SQLite。请重启 Hub 进入升级后的应用。';
+  String get migrationCompleteSubtitle =>
+      '你的聊天记录已迁移到 SQLite。请重启 SuperApp 进入升级后的应用。';
 
   @override
   String get migrationConversationCount => '对话';
@@ -9083,7 +9085,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get migrationMissingFilesCount => '缺失文件';
 
   @override
-  String get migrationRestartButton => '重启 Hub';
+  String get migrationRestartButton => '重启 SuperApp';
 
   @override
   String get migrationFailedTitle => '迁移失败';
@@ -9109,7 +9111,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get migrationSkipDialogMessage =>
-      'Hub 将以空的聊天数据库启动。旧的聊天记录会保留在磁盘上（重命名为 .retired 后缀），但不会被迁移，也不会在应用中显示。之后如需找回，请使用已保存的备份 ZIP。';
+      'SuperApp 将以空的聊天数据库启动。旧的聊天记录会保留在磁盘上（重命名为 .retired 后缀），但不会被迁移，也不会在应用中显示。之后如需找回，请使用已保存的备份 ZIP。';
 
   @override
   String get migrationSkipDialogCancel => '取消';
@@ -9534,7 +9536,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get localSnapshotEnabledTitle => '保留本地副本';
 
   @override
-  String get localSnapshotEnabledSubtitle => 'Hub 会定期在本机存一份数据库副本，让数据不只有一份。';
+  String get localSnapshotEnabledSubtitle =>
+      'SuperApp 会定期在本机存一份数据库副本，让数据不只有一份。';
 
   @override
   String get localSnapshotIntervalTitle => '备份频率';
@@ -9685,7 +9688,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get localSnapshotNoText => '没有可预览的文字';
 
   @override
-  String get localSnapshotPreviewTooNew => '请更新 Hub 后查看这份副本。';
+  String get localSnapshotPreviewTooNew => '请更新 SuperApp 后查看这份副本。';
 
   @override
   String get localSnapshotPreviewInvalid => '这份副本未通过校验。';
@@ -10458,7 +10461,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get workspaceEnvUpToDate => '已是最新';
 
   @override
-  String get workspaceEnvRestartBanner => '请重启 Hub 以完成安装';
+  String get workspaceEnvRestartBanner => '请重启 SuperApp 以完成安装';
 
   @override
   String get workspaceEnvDetectingMirrors => '正在检测最快镜像…';
@@ -10546,7 +10549,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get workspaceEnvRepairRestartBanner =>
-      '未能在限定时间内确认沙盒修复已停止。请完全退出并重新打开 Hub 后重试。现有沙盒已保留。';
+      '未能在限定时间内确认沙盒修复已停止。请完全退出并重新打开 SuperApp 后重试。现有沙盒已保留。';
 
   @override
   String get workspaceEnvErrorCancelled => '安装已取消。';
@@ -10572,7 +10575,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get workspaceEnvChipRestart => '需要重启';
 
   @override
-  String get workspaceEnvNativeExplanation => '在桌面端，Hub 使用系统终端，而不是 Linux 沙箱。';
+  String get workspaceEnvNativeExplanation =>
+      '在桌面端，SuperApp 使用系统终端，而不是 Linux 沙箱。';
 
   @override
   String workspaceEnvNativeShellPath(String path) {
@@ -11476,7 +11480,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get workspaceDesktopFolderMissing => '请选择已存在的文件夹，或输入它的绝对路径。';
 
   @override
-  String get workspaceDesktopManagedHint => '由 Hub 为此项目创建并管理文件夹。';
+  String get workspaceDesktopManagedHint => '由 SuperApp 为此项目创建并管理文件夹。';
 
   @override
   String get workspaceDesktopHostHint => '在本机访问文件和执行命令。';
@@ -11741,7 +11745,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get workspaceExternalStorageMessage =>
-      '工作区和 Shell 需要直接读写外部文件夹，请在 Android 系统设置中允许 Hub 访问文件。Android 11 及以上需开启“所有文件访问权限”，然后选择要挂载的本地文件夹。';
+      '工作区和 Shell 需要直接读写外部文件夹，请在 Android 系统设置中允许 SuperApp 访问文件。Android 11 及以上需开启“所有文件访问权限”，然后选择要挂载的本地文件夹。';
 
   @override
   String get workspaceExternalGrantAccess => '前往授权';
@@ -11957,7 +11961,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backgroundSettingsTitle => '后台任务';
 
   @override
-  String get backgroundTaskTitle => 'Hub 任务';
+  String get backgroundTaskTitle => 'SuperApp 任务';
 
   @override
   String get backgroundCompleted => '生成完成';
@@ -12086,7 +12090,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backgroundOverlayIcon => '悬浮窗图标';
 
   @override
-  String get backgroundIconDefault => 'Hub 图标';
+  String get backgroundIconDefault => 'SuperApp 图标';
 
   @override
   String get backgroundIconImage => '选择图片';
@@ -12295,7 +12299,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get startupRecoverySnapshotBody =>
-      '即使数据库无法打开，也可以选择本机快照恢复聊天和设置。请勿卸载 Hub，卸载会一并删除这些快照。';
+      '即使数据库无法打开，也可以选择本机快照恢复聊天和设置。请勿卸载 SuperApp，卸载会一并删除这些快照。';
 
   @override
   String get startupRecoverySnapshotEmpty => '未在本机找到数据库快照。请先导出数据，再尝试其他恢复操作。';
@@ -12305,7 +12309,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String startupRecoverySnapshotConfirm(String when) {
-    return '将聊天和设置恢复到 $when 的快照？快照之后的更改不会包含在内。现有附件文件和快照会保留，Hub 将重启以完成恢复。';
+    return '将聊天和设置恢复到 $when 的快照？快照之后的更改不会包含在内。现有附件文件和快照会保留，SuperApp 将重启以完成恢复。';
   }
 
   @override
@@ -12314,7 +12318,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get startupRecoverySnapshotReady => '快照已准备好，请重启 Hub 完成恢复。';
+  String get startupRecoverySnapshotReady => '快照已准备好，请重启 SuperApp 完成恢复。';
 
   @override
   String get scheduledTasksTitle => '定时任务';
@@ -12385,7 +12389,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scheduledTasksReliability =>
-      '建议在电池设置中允许 Hub 后台运行。强行停止后需重新打开应用。错过的任务不会补跑，执行时间跟随设备时区。';
+      '建议在电池设置中允许 SuperApp 后台运行。强行停止后需重新打开应用。错过的任务不会补跑，执行时间跟随设备时区。';
 
   @override
   String get scheduledTasksExecutionDetail =>
@@ -12562,7 +12566,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scheduledTasksDesktopReliability =>
-      '仅在 Hub 运行时执行，最小化或驻留托盘时也会继续。退出或电脑休眠期间错过的任务不会补运行，也不会自动启动应用。';
+      '仅在 SuperApp 运行时执行，最小化或驻留托盘时也会继续。退出或电脑休眠期间错过的任务不会补运行，也不会自动启动应用。';
 
   @override
   String get scheduledTasksDesktopExecutionDetail =>
@@ -12929,7 +12933,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scheduledTasksIOSDetail =>
-      '受 iOS 后台限制，Hub 不能在指定时间自动唤醒并运行模型。此功能会在 App 可运行时提前准备内容，由系统到点展示通知。每次仅准备下一次结果；离开 App 后不保证准备完成，后续任务需再次打开 Hub 才能补充。';
+      '受 iOS 后台限制，SuperApp 不能在指定时间自动唤醒并运行模型。此功能会在 App 可运行时提前准备内容，由系统到点展示通知。每次仅准备下一次结果；离开 App 后不保证准备完成，后续任务需再次打开 SuperApp 才能补充。';
 
   @override
   String get scheduledTasksContextPolicy => '对话上下文';
@@ -12993,7 +12997,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scheduledTasksCancelled => '已取消';
 
   @override
-  String get scheduledTasksReminderBody => '定时任务已到期，打开 Hub 继续。';
+  String get scheduledTasksReminderBody => '定时任务已到期，打开 SuperApp 继续。';
 
   @override
   String get scheduledTasksResultBody => '定时任务结果已准备好。';
@@ -13007,7 +13011,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scheduledTasksAllowPreparationTip =>
-      '在 Hub 可运行时，提前生成下一次任务的结果，到期前不会显示在聊天中。仅使用文字，不使用工具、附件或自定义请求体；调用模型可能产生费用。';
+      '在 SuperApp 可运行时，提前生成下一次任务的结果，到期前不会显示在聊天中。仅使用文字，不使用工具、附件或自定义请求体；调用模型可能产生费用。';
 
   @override
   String get scheduledTasksContextPolicyTip =>
@@ -13015,7 +13019,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scheduledTasksPreparationWindowTip =>
-      '允许在任务到期前多久开始准备，最长 24 小时。例如第二天早上提醒，前一天中午打开 Hub 时就有机会准备。时间越长，准备机会越多，但内容也可能更早过时。不会改变任务时间，也不代表能在后台定时运行。「立刻准备」不受这项自动等待和准备次数上限限制。';
+      '允许在任务到期前多久开始准备，最长 24 小时。例如第二天早上提醒，前一天中午打开 SuperApp 时就有机会准备。时间越长，准备机会越多，但内容也可能更早过时。不会改变任务时间，也不代表能在后台定时运行。「立刻准备」不受这项自动等待和准备次数上限限制。';
 
   @override
   String get scheduledTasksPreparationAttemptsTip =>
@@ -13027,7 +13031,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scheduledTasksUnavailableTip =>
-      '到期时没有可用结果、也无法运行任务，就发送提醒或跳过本次。提醒不包含模型生成的回答，且需要开启通知。如果到期时 Hub 正在打开运行，可直接执行任务。';
+      '到期时没有可用结果、也无法运行任务，就发送提醒或跳过本次。提醒不包含模型生成的回答，且需要开启通知。如果到期时 SuperApp 正在打开运行，可直接执行任务。';
 
   @override
   String get scheduledTasksNotifyTip =>
@@ -13203,14 +13207,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get phoneControlAssistantHint =>
-      '需要同时完成两项设置：在系统无障碍设置中启用“Hub 手机控制”，并在要使用的助手 → 本地工具中开启“手机控制”（也可从对话工具菜单开启）。每个助手单独配置，执行任务时请保持手机解锁。';
+      '需要同时完成两项设置：在系统无障碍设置中启用“SuperApp 手机控制”，并在要使用的助手 → 本地工具中开启“手机控制”（也可从对话工具菜单开启）。每个助手单独配置，执行任务时请保持手机解锁。';
 
   @override
   String get phoneControlRestrictedTitle => '无法开启无障碍？';
 
   @override
   String get phoneControlRestrictedHint =>
-      '部分下载的 APK 需要先在应用信息右上角菜单中选择“允许受限制的设置”。点击打开 Hub 应用信息，完成后再返回无障碍设置。';
+      '部分下载的 APK 需要先在应用信息右上角菜单中选择“允许受限制的设置”。点击打开 SuperApp 应用信息，完成后再返回无障碍设置。';
 
   @override
   String get phoneControlEnableAssistant => '允许此助手使用手机控制';
@@ -13400,7 +13404,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recoveryMissingDataBody =>
-      '暂时找不到当前聊天数据库，Hub 已暂停载入，没有新建空数据库。我们会在下方查找旧副本，现有文件会保留。';
+      '暂时找不到当前聊天数据库，SuperApp 已暂停载入，没有新建空数据库。我们会在下方查找旧副本，现有文件会保留。';
 
   @override
   String get recoveryEmptyDataTitle => '当前聊天记录为空';
@@ -13441,7 +13445,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recoveryStorageFailureBody =>
-      '数据更新暂时未能完成，原数据已保留。可以尝试重新打开 Hub，或选择下方的本地副本恢复。';
+      '数据更新暂时未能完成，原数据已保留。可以尝试重新打开 SuperApp，或选择下方的本地副本恢复。';
 
   @override
   String get recoveryProtectingTitle => '正在保护聊天数据库';
@@ -13465,7 +13469,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recoveryStorageInsufficientSpaceBody =>
-      '存储空间不足，暂时无法安全地准备数据。请到系统设置释放一些空间，再重新打开 Hub，或重新检查下方的副本。请保留 Hub，不要删除它的数据和本地副本。';
+      '存储空间不足，暂时无法安全地准备数据。请到系统设置释放一些空间，再重新打开 SuperApp，或重新检查下方的副本。请保留 SuperApp，不要删除它的数据和本地副本。';
 
   @override
   String get migrationFreshStartTitle => '已重新开始';
@@ -13542,7 +13546,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backupEncryptionInvalid => '加密备份不完整或格式无效。';
 
   @override
-  String get backupEncryptionUnsupported => '此加密备份需要更新版本的 Hub。';
+  String get backupEncryptionUnsupported => '此加密备份需要更新版本的 SuperApp。';
 
   @override
   String get backupProgressEncrypting => '正在加密备份';
@@ -13704,7 +13708,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get browserRestoreTabs => '恢复标签页';
 
   @override
-  String get browserRestoreTabsDescription => '启动 Hub 时恢复上次的标签页。';
+  String get browserRestoreTabsDescription => '启动 SuperApp 时恢复上次的标签页。';
 
   @override
   String get browserSaveHistory => '保存浏览记录';
@@ -15340,7 +15344,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '确定清理以下目录中的原数据副本？当前目录中的数据会保留，搬迁后发生变化的文件不会被删除。';
 
   @override
-  String get dataDirectoryMoving => '正在搬迁并校验数据…请保持 Hub 开启。';
+  String get dataDirectoryMoving => '正在搬迁并校验数据…请保持 SuperApp 开启。';
 
   @override
   String get dataDirectoryStartupFailed => '无法打开数据目录';
@@ -15379,7 +15383,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataDirectoryGenericError =>
-      '操作未完成。请检查磁盘剩余空间、文件夹权限，以及是否有其他 Hub 进程运行，然后重试。已有数据已保留。';
+      '操作未完成。请检查磁盘剩余空间、文件夹权限，以及是否有其他 SuperApp 进程运行，然后重试。已有数据已保留。';
 
   @override
   String get dataDirectoryCancelHint => '取消搬迁会保留目标目录中已复制的文件，你可以检查后手动清理这些副本。';
@@ -15623,7 +15627,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recoveryGuideBody =>
-      'Hub 暂时无法载入数据，已暂停操作。我们会查找本地副本，供你选择恢复。现有文件会保留。';
+      'SuperApp 暂时无法载入数据，已暂停操作。我们会查找本地副本，供你选择恢复。现有文件会保留。';
 
   @override
   String get recoverySpaceTitle => '需要一些存储空间';
@@ -15644,7 +15648,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recoveryRestoreRetryBody =>
-      '这次恢复尚未完成，选中的副本已保留。可以重新检查本地副本，或重新打开 Hub 继续。';
+      '这次恢复尚未完成，选中的副本已保留。可以重新检查本地副本，或重新打开 SuperApp 继续。';
 
   @override
   String recoverySpaceAmount(String required, String available) {
@@ -15653,7 +15657,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recoveryCopiesNeedUpdate =>
-      '部分副本来自更新版本的 Hub，请升级 App 后再恢复。这些副本仍然保留。';
+      '部分副本来自更新版本的 SuperApp，请升级 App 后再恢复。这些副本仍然保留。';
 
   @override
   String get imageContextAllowRecall => '允许模型回读历史图片';
@@ -16295,22 +16299,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String requestBudgetSingleError(int index, String actual, String limit) {
-    return 'Hub 本地预检：本次请求第 $index 张图片编码后为 $actual，超过单张预算 $limit。';
+    return 'SuperApp 本地预检：本次请求第 $index 张图片编码后为 $actual，超过单张预算 $limit。';
   }
 
   @override
   String requestBudgetTotalError(String actual, String limit) {
-    return 'Hub 本地预检：图片编码后合计 $actual，超过图片总预算 $limit。';
+    return 'SuperApp 本地预检：图片编码后合计 $actual，超过图片总预算 $limit。';
   }
 
   @override
   String requestBudgetCountError(String actual, int limit) {
-    return 'Hub 本地预检：本次请求包含 $actual 张图片，超过数量上限 $limit 张。';
+    return 'SuperApp 本地预检：本次请求包含 $actual 张图片，超过数量上限 $limit 张。';
   }
 
   @override
   String requestBudgetBodyError(String actual, String limit) {
-    return 'Hub 本地预检：完整请求体为 $actual，超过请求体预算 $limit。';
+    return 'SuperApp 本地预检：完整请求体为 $actual，超过请求体预算 $limit。';
   }
 
   @override
@@ -16874,20 +16878,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get desktopAutostartTitle => '开机自启动';
 
   @override
-  String get desktopAutostartDescription => '登录这台电脑后自动启动 Hub。';
+  String get desktopAutostartDescription => '登录这台电脑后自动启动 SuperApp。';
 
   @override
   String get desktopAutostartHiddenTitle => '自启动后隐藏到托盘';
 
   @override
   String get desktopAutostartHiddenDescription =>
-      '需要开启自启动和托盘图标。手动打开 Hub 时仍会显示窗口。';
+      '需要开启自启动和托盘图标。手动打开 SuperApp 时仍会显示窗口。';
 
   @override
   String get desktopAutostartUnsupported => '开机自启动需要 macOS 13 或更高版本。';
 
   @override
-  String get desktopAutostartError => '无法应用启动设置。请检查系统启动项或登录项中的 Hub 设置后重试。';
+  String get desktopAutostartError => '无法应用启动设置。请检查系统启动项或登录项中的 SuperApp 设置后重试。';
 
   @override
   String get compressionOutputBudget => '总输出上限（tokens）';
@@ -17001,7 +17005,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get storageAttachmentImageCopiesPending => '图片已删除，Hub 稍后会重试清理会话副本。';
+  String get storageAttachmentImageCopiesPending =>
+      '图片已删除，SuperApp 稍后会重试清理会话副本。';
 
   @override
   String get storageAttachmentImageFrozen => '压缩后的对话可能继续发送已保存的图片副本，因此这张图片受到保护。';
@@ -17347,7 +17352,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupAutoKeychainUnavailable =>
-      'Hub 暂时无法访问系统钥匙串来保存或读取备份密码。你仍可手动备份。';
+      'SuperApp 暂时无法访问系统钥匙串来保存或读取备份密码。你仍可手动备份。';
 
   @override
   String get backupAutoSucceeded => '已完成自动备份';
@@ -17383,21 +17388,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get backupEncryptionAlgorithmHint =>
-      '默认使用 AES-256-GCM。选择 ChaCha20-Poly1305 可以加快大文件备份，恢复时需要使用支持该算法的 Hub 版本。';
+      '默认使用 AES-256-GCM。选择 ChaCha20-Poly1305 可以加快大文件备份，恢复时需要使用支持该算法的 SuperApp 版本。';
 
   @override
   String get backupEncryptionChangePassword => '更改备份密码';
 
   @override
   String get backupMacKeychainNeedsUnlock =>
-      'macOS 无法解锁登录钥匙串。请打开「钥匙串访问」，解锁「登录」，再回到 Hub 重试。';
+      'macOS 无法解锁登录钥匙串。请打开「钥匙串访问」，解锁「登录」，再回到 SuperApp 重试。';
 
   @override
   String get backupMacOpenKeychainAccess => '打开钥匙串访问';
 
   @override
   String get backupMacKeychainAccessDenied =>
-      'macOS 拒绝访问备份密码。如果出现系统提示，请允许 Hub 访问。你也可以在「钥匙串访问」中检查默认钥匙串和备份密码项目的权限。';
+      'macOS 拒绝访问备份密码。如果出现系统提示，请允许 SuperApp 访问。你也可以在「钥匙串访问」中检查默认钥匙串和备份密码项目的权限。';
 
   @override
   String get worldBookGroupActions => '分组操作';
@@ -17956,10 +17961,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get creationExtraJsonHint => '每次请求都会带上这些值。可在「更多」中临时修改。';
 
   @override
-  String get creationModelKnown => '默认值来自 Hub 内置的模型资料。改过的项只影响这个模型。';
+  String get creationModelKnown => '默认值来自 SuperApp 内置的模型资料。改过的项只影响这个模型。';
 
   @override
-  String get creationModelUnknown => 'Hub 没有这个模型的资料，先按常见参数填好了，可以对照平台文档修改。';
+  String get creationModelUnknown => 'SuperApp 没有这个模型的资料，先按常见参数填好了，可以对照平台文档修改。';
 
   @override
   String get creationMaxPerRequest => '单次最多生成';
@@ -18892,7 +18897,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appUpdateManual => '无法自动安装';
 
   @override
-  String get appUpdateManualMac => '打开已下载的安装包，把 Hub 拖进「应用程序」即可。';
+  String get appUpdateManualMac => '打开已下载的安装包，把 SuperApp 拖进「应用程序」即可。';
 
   @override
   String get appUpdateManualDesktop => '安装包已经下载好，打开后即可手动安装。';
@@ -18906,18 +18911,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get appUpdateReopen => 'Hub 会自动重新打开';
+  String get appUpdateReopen => 'SuperApp 会自动重新打开';
 
   @override
   String get appUpdateAndroidHint =>
-      '若系统询问用哪个应用打开，请选「软件包安装程序」。安装时 Hub 会关闭，装好后点「打开」回到对话。';
+      '若系统询问用哪个应用打开，请选「软件包安装程序」。安装时 SuperApp 会关闭，装好后点「打开」回到对话。';
 
   @override
-  String get appUpdatePermission => '允许 Hub 安装更新';
+  String get appUpdatePermission => '允许 SuperApp 安装更新';
 
   @override
   String get appUpdatePermissionHint =>
-      'Android 需要你为 Hub 打开「安装未知应用」。它只用来安装 Hub 自己的更新包。';
+      'Android 需要你为 SuperApp 打开「安装未知应用」。它只用来安装 SuperApp 自己的更新包。';
 
   @override
   String get appUpdatePermissionOpen => '去设置里打开';
@@ -18931,7 +18936,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get appUpdateBusyHint => '现在重启会中断回复。也可以等生成结束，Hub 再自动重启并更新。';
+  String get appUpdateBusyHint => '现在重启会中断回复。也可以等生成结束，SuperApp 再自动重启并更新。';
 
   @override
   String get appUpdateRestartNow => '仍然重启';
@@ -18952,7 +18957,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String appUpdateNotes(String version) {
-    return 'Hub $version 更新内容';
+    return 'SuperApp $version 更新内容';
   }
 
   @override
@@ -18980,7 +18985,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get appUpdateManualLinux =>
-      '打开文件夹，将新的 AppImage 移到你存放 Hub 的可写目录，再从那里启动。';
+      '打开文件夹，将新的 AppImage 移到你存放 SuperApp 的可写目录，再从那里启动。';
 
   @override
   String get appUpdateOpenFolder => '打开文件夹';
@@ -19738,7 +19743,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get storageSpaceClearDisplacedDatabasesConfirmMessage =>
-      '确定删除这些保留的旧数据库吗？它们是 Hub 重建数据库时留下的，可能是那些聊天记录和设置仅存的一份。删除后无法恢复。';
+      '确定删除这些保留的旧数据库吗？它们是 SuperApp 重建数据库时留下的，可能是那些聊天记录和设置仅存的一份。删除后无法恢复。';
 
   @override
   String get storageSpaceRestoreTracesHint => '恢复完成后保留的旧数据快照。清理不会影响当前应用数据。';
@@ -21148,7 +21153,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get backupPageChooseExternalFolder =>
-      '请选择 iCloud 云盘或“我的 iPhone > Hub”之外的文件夹。Hub 文件夹会随 App 卸载而删除，本次备份尚未保存。';
+      '请选择 iCloud 云盘或“我的 iPhone > SuperApp”之外的文件夹。SuperApp 文件夹会随 App 卸载而删除，本次备份尚未保存。';
 
   @override
   String get backupPageChooseNewFile => '请使用新的文件名或选择其他文件夹保存备份。';
@@ -21230,21 +21235,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get backupPageRestartRequired => '需要重启应用';
 
   @override
-  String get backupPageRestartContent => '导入成功。重启 Hub 后将安全应用。';
+  String get backupPageRestartContent => '导入成功。重启 SuperApp 后将安全应用。';
 
   @override
   String backupPageRestartContentWithSkipped(int count) {
-    return '导入已完成，但已跳过 $count 个消息顺序非法的会话。重启 Hub 后将安全应用已导入的数据。';
+    return '导入已完成，但已跳过 $count 个消息顺序非法的会话。重启 SuperApp 后将安全应用已导入的数据。';
   }
 
   @override
-  String get restartAppFailedMessage => 'Hub 无法自动重启，请完全关闭后重新打开。';
+  String get restartAppFailedMessage => 'SuperApp 无法自动重启，请完全关闭后重新打开。';
 
   @override
   String get backupRestoreRolledBackTitle => '恢复已回滚';
 
   @override
-  String get backupRestoreRolledBackContent => '恢复未能完成。Hub 已验证并保留原有数据。';
+  String get backupRestoreRolledBackContent => '恢复未能完成。SuperApp 已验证并保留原有数据。';
 
   @override
   String get backupRestoreDirectoryBlockedTitle => '还原正在等待目录释放';
@@ -21261,14 +21266,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get backupRestoreFailureContent =>
-      'Hub 无法验证完整的原有或新数据，因此未打开聊天数据。请关闭 Hub 后重试；若问题反复出现，请保留诊断码以便支持人员排查。';
+      'SuperApp 无法验证完整的原有或新数据，因此未打开聊天数据。请关闭 SuperApp 后重试；若问题反复出现，请保留诊断码以便支持人员排查。';
 
   @override
-  String get backupRestoreBusinessLeaseUnavailableTitle => 'Hub 已在运行';
+  String get backupRestoreBusinessLeaseUnavailableTitle => 'SuperApp 已在运行';
 
   @override
   String get backupRestoreBusinessLeaseUnavailableContent =>
-      'Hub 的数据仍被另一个应用进程占用。请关闭其他 Hub 窗口后重新启动；当前进程尚未打开聊天数据。';
+      'SuperApp 的数据仍被另一个应用进程占用。请关闭其他 SuperApp 窗口后重新启动；当前进程尚未打开聊天数据。';
 
   @override
   String get databaseUpgradeTitle => '正在升级聊天数据库';
@@ -21286,16 +21291,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get databaseUpgradeStageRestore => '正在恢复升级前的数据库';
 
   @override
-  String get databaseUpgradeStageOpen => '正在打开 Hub';
+  String get databaseUpgradeStageOpen => '正在打开 SuperApp';
 
   @override
-  String get databaseUpgradeKeepOpen => '聊天记录较多时可能需要一些时间，请保持 Hub 开启。';
+  String get databaseUpgradeKeepOpen => '聊天记录较多时可能需要一些时间，请保持 SuperApp 开启。';
 
   @override
   String get restoreProgressTitle => '正在恢复备份';
 
   @override
-  String get restoreProgressWarning => '请保持 Hub 开启直到完成。此时关闭应用，下次启动会从头再来一次。';
+  String get restoreProgressWarning =>
+      '请保持 SuperApp 开启直到完成。此时关闭应用，下次启动会从头再来一次。';
 
   @override
   String get restoreProgressStageCheckingBackup => '正在校验备份';
@@ -21316,7 +21322,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get restoreProgressStageFinishing => '即将完成';
 
   @override
-  String get backupRestoreFailureRestartButton => '重启 Hub';
+  String get backupRestoreFailureRestartButton => '重启 SuperApp';
 
   @override
   String get backupRestoreFailureCopyButton => '复制诊断码';
@@ -21379,14 +21385,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '修复未能完成。数据已保留，可以选择通过校验的副本恢复，或导出数据进一步排查。';
 
   @override
-  String get startupRecoveryResetFailed => '重置失败。请彻底关闭 Hub 后重新打开。';
+  String get startupRecoveryResetFailed => '重置失败。请彻底关闭 SuperApp 后重新打开。';
 
   @override
   String get startupRecoveryResetDialogTitle => '确定从空列表重新开始？';
 
   @override
   String get startupRecoveryResetDialogContent =>
-      '这不会找回之前的聊天。Hub 会保留当前数据库和已有副本，建立新的空聊天列表。想找回聊天，请取消并选择本地副本恢复。';
+      '这不会找回之前的聊天。SuperApp 会保留当前数据库和已有副本，建立新的空聊天列表。想找回聊天，请取消并选择本地副本恢复。';
 
   @override
   String get startupRecoveryResetDialogConfirm => '保留副本并重新开始';
@@ -21497,17 +21503,17 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get startupRecoveryDangerBody =>
-      '重新开始后，当前数据将不再显示。Hub 会保留旧数据库和已有副本以供恢复，建议先导出一份数据副本。';
+      '重新开始后，当前数据将不再显示。SuperApp 会保留旧数据库和已有副本以供恢复，建议先导出一份数据副本。';
 
   @override
   String get startupRecoveryResetAcknowledge => '我确认暂不恢复聊天，继续使用空聊天列表。';
 
   @override
-  String get startupDatabaseUpdateRequiredTitle => '请更新 Hub 以继续';
+  String get startupDatabaseUpdateRequiredTitle => '请更新 SuperApp 以继续';
 
   @override
   String get startupDatabaseUpdateRequiredContent =>
-      '本设备上的聊天数据库由更新版本的 Hub 创建，当前版本无法打开。数据未被改动。请安装最新版 Hub 后重新打开。';
+      '本设备上的聊天数据库由更新版本的 SuperApp 创建，当前版本无法打开。数据未被改动。请安装最新版 SuperApp 后重新打开。';
 
   @override
   String get startupDatabaseUpdateRequiredDowngradeTitle => '若要改用旧版';
@@ -21518,7 +21524,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get startupDatabaseUpdateRequiredDowngradeStep1 =>
-      '先安装并打开最新版 Hub，在「设置 → 数据备份」导出一份备份文件。';
+      '先安装并打开最新版 SuperApp，在「设置 → 数据备份」导出一份备份文件。';
 
   @override
   String startupDatabaseUpdateRequiredDowngradeStep2(String url) {
@@ -21577,7 +21583,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String backupPageForwardCompatBody(int backupVersion, int currentVersion) {
-    return '这份备份由更新版本的 Hub 创建（数据格式 $backupVersion，当前版本支持 $currentVersion），且未声明旧版本能否读取。\n\n你可以继续导入：当前版本不认识的内容会被跳过，备份文件本身不会被修改。但如果新版本改变了已有数据的存储方式，部分内容可能会被错误导入。\n\n更稳妥的做法是先升级 Hub。';
+    return '这份备份由更新版本的 SuperApp 创建（数据格式 $backupVersion，当前版本支持 $currentVersion），且未声明旧版本能否读取。\n\n你可以继续导入：当前版本不认识的内容会被跳过，备份文件本身不会被修改。但如果新版本改变了已有数据的存储方式，部分内容可能会被错误导入。\n\n更稳妥的做法是先升级 SuperApp。';
   }
 
   @override
@@ -21588,7 +21594,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get backupPageSchemaTooNewMessage =>
-      '这份备份由更新版本的 Hub 创建，当前版本无法读取。请先升级 Hub 后重试。';
+      '这份备份由更新版本的 SuperApp 创建，当前版本无法读取。请先升级 SuperApp 后重试。';
 
   @override
   String get backupPageBackupUploaded => '已上传备份';
@@ -21724,7 +21730,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get backupPageImportFromOtherAppsSubtitle =>
-      '新版 Chatbox、Cherry Studio 2.x，以及 ChatGPT、Claude、DeepSeek、Gemini、Grok、Open WebUI、NextChat、LobeChat。在浏览器本地转换成 Hub 备份后再导入，文件不会上传。';
+      '新版 Chatbox、Cherry Studio 2.x，以及 ChatGPT、Claude、DeepSeek、Gemini、Grok、Open WebUI、NextChat、LobeChat。在浏览器本地转换成 SuperApp 备份后再导入，文件不会上传。';
 
   @override
   String get backupPageOpenImportToolbox => '打开工具箱';
@@ -21817,19 +21823,19 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get backupPageIosSystemBackupNote =>
-      'Hub 的本地数据不参与 iCloud 系统备份。换机或卸载 App 前，请将备份保存到 iCloud 云盘或 Hub 之外的文件夹。“我的 iPhone > Hub”中的文件会随 App 卸载而删除。';
+      'SuperApp 的本地数据不参与 iCloud 系统备份。换机或卸载 App 前，请将备份保存到 iCloud 云盘或 SuperApp 之外的文件夹。“我的 iPhone > SuperApp”中的文件会随 App 卸载而删除。';
 
   @override
   String get backupPageImportFromCherryStudio => '从 Cherry Studio 导入';
 
   @override
   String backupPageCherryStudioUnsupportedBackupVersion(String version) {
-    return '这是 Cherry Studio 2.x 备份（格式版本 $version），App 里暂时不能直接导入。请到官方工具箱转换成 Hub 备份，再回到「备份文件导入」，并选择「合并」。转换在浏览器本地完成，文件不会上传。';
+    return '这是 Cherry Studio 2.x 备份（格式版本 $version），App 里暂时不能直接导入。请到官方工具箱转换成 SuperApp 备份，再回到「备份文件导入」，并选择「合并」。转换在浏览器本地完成，文件不会上传。';
   }
 
   @override
   String backupPageChatboxUnsupportedBackupVersion(String version) {
-    return '这是 Chatbox 新版备份（格式版本 $version），App 里暂时不能直接导入。请到官方工具箱转换成 Hub 备份，再回到「备份文件导入」，并选择「合并」。转换在浏览器本地完成，文件不会上传。';
+    return '这是 Chatbox 新版备份（格式版本 $version），App 里暂时不能直接导入。请到官方工具箱转换成 SuperApp 备份，再回到「备份文件导入」，并选择「合并」。转换在浏览器本地完成，文件不会上传。';
   }
 
   @override
@@ -24957,7 +24963,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get aboutPageKelivoSearchAlreadyUnlocked => '这扇门你已经推开过了。';
 
   @override
-  String get aboutPageAppName => 'Hub';
+  String get aboutPageAppName => 'SuperApp';
 
   @override
   String get aboutPageAppDescription => '开源AI 助手';
@@ -25015,13 +25021,13 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get aboutPageJoinQQGroup => '加入QQ群';
 
   @override
-  String get aboutPageQQGroupOne => 'Hub 一群';
+  String get aboutPageQQGroupOne => 'SuperApp 一群';
 
   @override
-  String get aboutPageQQGroupTwo => 'Hub 二群';
+  String get aboutPageQQGroupTwo => 'SuperApp 二群';
 
   @override
-  String get aboutPageQQGroupThree => 'Hub 三群';
+  String get aboutPageQQGroupThree => 'SuperApp 三群';
 
   @override
   String get aboutPageJoinDiscord => '在 Discord 中加入我们';
@@ -25342,14 +25348,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get macosDockIconFollowsAppearanceDescription =>
-      'Hub 运行时，Dock 图标会随 macOS 在浅色和深色之间切换。';
+      'SuperApp 运行时，Dock 图标会随 macOS 在浅色和深色之间切换。';
 
   @override
   String get desktopShowWindowPinButton => '显示窗口置顶按钮';
 
   @override
   String get desktopShowWindowPinButtonDescription =>
-      '窗口置顶会持续到你手动取消或退出 Hub，隐藏按钮后仍然有效。';
+      '窗口置顶会持续到你手动取消或退出 SuperApp，隐藏按钮后仍然有效。';
 
   @override
   String get desktopPinWindow => '保持窗口置顶';
@@ -26111,7 +26117,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get settingsShare => 'Hub - 开源AI助手';
+  String get settingsShare => 'SuperApp - 开源AI助手';
 
   @override
   String get searchProviderBingLocalDescription =>
@@ -26335,7 +26341,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '最大 token 数必须介于 1024 和 32768 之间。';
 
   @override
-  String get searchServiceNameKelivo => 'Hub';
+  String get searchServiceNameKelivo => 'SuperApp';
 
   @override
   String get searchServicesDialogCountryOptional => '国家/地区（可选）';
@@ -26611,7 +26617,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get healthDataSettingsDescription =>
-      '当前助手在日常对话中可使用的 HealthKit 信号。开关表示 Hub 可以尝试读取该范围，实际授权仍由 iOS 管理。';
+      '当前助手在日常对话中可使用的 HealthKit 信号。开关表示 SuperApp 可以尝试读取该范围，实际授权仍由 iOS 管理。';
 
   @override
   String healthDataSettingsBadge(int selected, int total) {
@@ -27917,7 +27923,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get legacyMemoryExport => '导出';
 
   @override
-  String get legacyMemoryExportTitle => 'Hub 旧版记忆导出';
+  String get legacyMemoryExportTitle => 'SuperApp 旧版记忆导出';
 
   @override
   String legacyMemoryAssistantHeader(String name) {
@@ -28506,7 +28512,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get migrationIntroSubtitle =>
-      'Hub 将聊天记录迁移到更快的 SQLite 数据库。升级会在应用打开前完成，避免新旧数据同时写入。';
+      'SuperApp 将聊天记录迁移到更快的 SQLite 数据库。升级会在应用打开前完成，避免新旧数据同时写入。';
 
   @override
   String get migrationBackupNote => '迁移开始前，会先导出包含设置、聊天记录和本地文件的 ZIP 备份。';
@@ -28548,14 +28554,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get migrationBackingUpSubtitle =>
-      '正在导出设置、聊天记录、上传文件、图片和字体。请保持 Hub 开启，等待备份完成。';
+      '正在导出设置、聊天记录、上传文件、图片和字体。请保持 SuperApp 开启，等待备份完成。';
 
   @override
   String get migrationMigratingTitle => '正在迁移到 SQLite';
 
   @override
   String get migrationMigratingSubtitle =>
-      '正在分批写入会话和消息，避免超大聊天记录占满内存。请保持 Hub 在前台，等待迁移完成。';
+      '正在分批写入会话和消息，避免超大聊天记录占满内存。请保持 SuperApp 在前台，等待迁移完成。';
 
   @override
   String migrationBackingUpDetail(String fileName) {
@@ -28613,7 +28619,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get migrationCompleteTitle => '升级完成';
 
   @override
-  String get migrationCompleteSubtitle => '你的聊天记录已迁移到 SQLite。请重启 Hub 进入升级后的应用。';
+  String get migrationCompleteSubtitle =>
+      '你的聊天记录已迁移到 SQLite。请重启 SuperApp 进入升级后的应用。';
 
   @override
   String get migrationConversationCount => '对话';
@@ -28631,7 +28638,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get migrationMissingFilesCount => '缺失文件';
 
   @override
-  String get migrationRestartButton => '重启 Hub';
+  String get migrationRestartButton => '重启 SuperApp';
 
   @override
   String get migrationFailedTitle => '迁移失败';
@@ -28657,7 +28664,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get migrationSkipDialogMessage =>
-      'Hub 将以空的聊天数据库启动。旧的聊天记录会保留在磁盘上（重命名为 .retired 后缀），但不会被迁移，也不会在应用中显示。之后如需找回，请使用已保存的备份 ZIP。';
+      'SuperApp 将以空的聊天数据库启动。旧的聊天记录会保留在磁盘上（重命名为 .retired 后缀），但不会被迁移，也不会在应用中显示。之后如需找回，请使用已保存的备份 ZIP。';
 
   @override
   String get migrationSkipDialogCancel => '取消';
@@ -29082,7 +29089,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get localSnapshotEnabledTitle => '保留本地副本';
 
   @override
-  String get localSnapshotEnabledSubtitle => 'Hub 会定期在本机存一份数据库副本，让数据不只有一份。';
+  String get localSnapshotEnabledSubtitle =>
+      'SuperApp 会定期在本机存一份数据库副本，让数据不只有一份。';
 
   @override
   String get localSnapshotIntervalTitle => '备份频率';
@@ -29233,7 +29241,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get localSnapshotNoText => '没有可预览的文字';
 
   @override
-  String get localSnapshotPreviewTooNew => '请更新 Hub 后查看这份副本。';
+  String get localSnapshotPreviewTooNew => '请更新 SuperApp 后查看这份副本。';
 
   @override
   String get localSnapshotPreviewInvalid => '这份副本未通过校验。';
@@ -30006,7 +30014,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get workspaceEnvUpToDate => '已是最新';
 
   @override
-  String get workspaceEnvRestartBanner => '请重启 Hub 以完成安装';
+  String get workspaceEnvRestartBanner => '请重启 SuperApp 以完成安装';
 
   @override
   String get workspaceEnvDetectingMirrors => '正在检测最快镜像…';
@@ -30094,7 +30102,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get workspaceEnvRepairRestartBanner =>
-      '未能在限定时间内确认沙盒修复已停止。请完全退出并重新打开 Hub 后重试。现有沙盒已保留。';
+      '未能在限定时间内确认沙盒修复已停止。请完全退出并重新打开 SuperApp 后重试。现有沙盒已保留。';
 
   @override
   String get workspaceEnvErrorCancelled => '安装已取消。';
@@ -30120,7 +30128,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get workspaceEnvChipRestart => '需要重启';
 
   @override
-  String get workspaceEnvNativeExplanation => '在桌面端，Hub 使用系统终端，而不是 Linux 沙箱。';
+  String get workspaceEnvNativeExplanation =>
+      '在桌面端，SuperApp 使用系统终端，而不是 Linux 沙箱。';
 
   @override
   String workspaceEnvNativeShellPath(String path) {
@@ -31024,7 +31033,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get workspaceDesktopFolderMissing => '请选择已存在的文件夹，或输入它的绝对路径。';
 
   @override
-  String get workspaceDesktopManagedHint => '由 Hub 为此项目创建并管理文件夹。';
+  String get workspaceDesktopManagedHint => '由 SuperApp 为此项目创建并管理文件夹。';
 
   @override
   String get workspaceDesktopHostHint => '在本机访问文件和执行命令。';
@@ -31289,7 +31298,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get workspaceExternalStorageMessage =>
-      '工作区和 Shell 需要直接读写外部文件夹，请在 Android 系统设置中允许 Hub 访问文件。Android 11 及以上需开启“所有文件访问权限”，然后选择要挂载的本地文件夹。';
+      '工作区和 Shell 需要直接读写外部文件夹，请在 Android 系统设置中允许 SuperApp 访问文件。Android 11 及以上需开启“所有文件访问权限”，然后选择要挂载的本地文件夹。';
 
   @override
   String get workspaceExternalGrantAccess => '前往授权';
@@ -31505,7 +31514,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get backgroundSettingsTitle => '后台任务';
 
   @override
-  String get backgroundTaskTitle => 'Hub 任务';
+  String get backgroundTaskTitle => 'SuperApp 任务';
 
   @override
   String get backgroundCompleted => '生成完成';
@@ -31634,7 +31643,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get backgroundOverlayIcon => '悬浮窗图标';
 
   @override
-  String get backgroundIconDefault => 'Hub 图标';
+  String get backgroundIconDefault => 'SuperApp 图标';
 
   @override
   String get backgroundIconImage => '选择图片';
@@ -31843,7 +31852,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get startupRecoverySnapshotBody =>
-      '即使数据库无法打开，也可以选择本机快照恢复聊天和设置。请勿卸载 Hub，卸载会一并删除这些快照。';
+      '即使数据库无法打开，也可以选择本机快照恢复聊天和设置。请勿卸载 SuperApp，卸载会一并删除这些快照。';
 
   @override
   String get startupRecoverySnapshotEmpty => '未在本机找到数据库快照。请先导出数据，再尝试其他恢复操作。';
@@ -31853,7 +31862,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String startupRecoverySnapshotConfirm(String when) {
-    return '将聊天和设置恢复到 $when 的快照？快照之后的更改不会包含在内。现有附件文件和快照会保留，Hub 将重启以完成恢复。';
+    return '将聊天和设置恢复到 $when 的快照？快照之后的更改不会包含在内。现有附件文件和快照会保留，SuperApp 将重启以完成恢复。';
   }
 
   @override
@@ -31862,7 +31871,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get startupRecoverySnapshotReady => '快照已准备好，请重启 Hub 完成恢复。';
+  String get startupRecoverySnapshotReady => '快照已准备好，请重启 SuperApp 完成恢复。';
 
   @override
   String get scheduledTasksTitle => '定时任务';
@@ -31933,7 +31942,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get scheduledTasksReliability =>
-      '建议在电池设置中允许 Hub 后台运行。强行停止后需重新打开应用。错过的任务不会补跑，执行时间跟随设备时区。';
+      '建议在电池设置中允许 SuperApp 后台运行。强行停止后需重新打开应用。错过的任务不会补跑，执行时间跟随设备时区。';
 
   @override
   String get scheduledTasksExecutionDetail =>
@@ -32110,7 +32119,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get scheduledTasksDesktopReliability =>
-      '仅在 Hub 运行时执行，最小化或驻留托盘时也会继续。退出或电脑休眠期间错过的任务不会补运行，也不会自动启动应用。';
+      '仅在 SuperApp 运行时执行，最小化或驻留托盘时也会继续。退出或电脑休眠期间错过的任务不会补运行，也不会自动启动应用。';
 
   @override
   String get scheduledTasksDesktopExecutionDetail =>
@@ -32477,7 +32486,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get scheduledTasksIOSDetail =>
-      '受 iOS 后台限制，Hub 不能在指定时间自动唤醒并运行模型。此功能会在 App 可运行时提前准备内容，由系统到点展示通知。每次仅准备下一次结果；离开 App 后不保证准备完成，后续任务需再次打开 Hub 才能补充。';
+      '受 iOS 后台限制，SuperApp 不能在指定时间自动唤醒并运行模型。此功能会在 App 可运行时提前准备内容，由系统到点展示通知。每次仅准备下一次结果；离开 App 后不保证准备完成，后续任务需再次打开 SuperApp 才能补充。';
 
   @override
   String get scheduledTasksContextPolicy => '对话上下文';
@@ -32541,7 +32550,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get scheduledTasksCancelled => '已取消';
 
   @override
-  String get scheduledTasksReminderBody => '定时任务已到期，打开 Hub 继续。';
+  String get scheduledTasksReminderBody => '定时任务已到期，打开 SuperApp 继续。';
 
   @override
   String get scheduledTasksResultBody => '定时任务结果已准备好。';
@@ -32555,7 +32564,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get scheduledTasksAllowPreparationTip =>
-      '在 Hub 可运行时，提前生成下一次任务的结果，到期前不会显示在聊天中。仅使用文字，不使用工具、附件或自定义请求体；调用模型可能产生费用。';
+      '在 SuperApp 可运行时，提前生成下一次任务的结果，到期前不会显示在聊天中。仅使用文字，不使用工具、附件或自定义请求体；调用模型可能产生费用。';
 
   @override
   String get scheduledTasksContextPolicyTip =>
@@ -32563,7 +32572,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get scheduledTasksPreparationWindowTip =>
-      '允许在任务到期前多久开始准备，最长 24 小时。例如第二天早上提醒，前一天中午打开 Hub 时就有机会准备。时间越长，准备机会越多，但内容也可能更早过时。不会改变任务时间，也不代表能在后台定时运行。「立刻准备」不受这项自动等待和准备次数上限限制。';
+      '允许在任务到期前多久开始准备，最长 24 小时。例如第二天早上提醒，前一天中午打开 SuperApp 时就有机会准备。时间越长，准备机会越多，但内容也可能更早过时。不会改变任务时间，也不代表能在后台定时运行。「立刻准备」不受这项自动等待和准备次数上限限制。';
 
   @override
   String get scheduledTasksPreparationAttemptsTip =>
@@ -32575,7 +32584,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get scheduledTasksUnavailableTip =>
-      '到期时没有可用结果、也无法运行任务，就发送提醒或跳过本次。提醒不包含模型生成的回答，且需要开启通知。如果到期时 Hub 正在打开运行，可直接执行任务。';
+      '到期时没有可用结果、也无法运行任务，就发送提醒或跳过本次。提醒不包含模型生成的回答，且需要开启通知。如果到期时 SuperApp 正在打开运行，可直接执行任务。';
 
   @override
   String get scheduledTasksNotifyTip =>
@@ -32751,14 +32760,14 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get phoneControlAssistantHint =>
-      '需要同时完成两项设置：在系统无障碍设置中启用“Hub 手机控制”，并在要使用的助手 → 本地工具中开启“手机控制”（也可从对话工具菜单开启）。每个助手单独配置，执行任务时请保持手机解锁。';
+      '需要同时完成两项设置：在系统无障碍设置中启用“SuperApp 手机控制”，并在要使用的助手 → 本地工具中开启“手机控制”（也可从对话工具菜单开启）。每个助手单独配置，执行任务时请保持手机解锁。';
 
   @override
   String get phoneControlRestrictedTitle => '无法开启无障碍？';
 
   @override
   String get phoneControlRestrictedHint =>
-      '部分下载的 APK 需要先在应用信息右上角菜单中选择“允许受限制的设置”。点击打开 Hub 应用信息，完成后再返回无障碍设置。';
+      '部分下载的 APK 需要先在应用信息右上角菜单中选择“允许受限制的设置”。点击打开 SuperApp 应用信息，完成后再返回无障碍设置。';
 
   @override
   String get phoneControlEnableAssistant => '允许此助手使用手机控制';
@@ -32948,7 +32957,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get recoveryMissingDataBody =>
-      '暂时找不到当前聊天数据库，Hub 已暂停载入，没有新建空数据库。我们会在下方查找旧副本，现有文件会保留。';
+      '暂时找不到当前聊天数据库，SuperApp 已暂停载入，没有新建空数据库。我们会在下方查找旧副本，现有文件会保留。';
 
   @override
   String get recoveryEmptyDataTitle => '当前聊天记录为空';
@@ -32989,7 +32998,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get recoveryStorageFailureBody =>
-      '数据更新暂时未能完成，原数据已保留。可以尝试重新打开 Hub，或选择下方的本地副本恢复。';
+      '数据更新暂时未能完成，原数据已保留。可以尝试重新打开 SuperApp，或选择下方的本地副本恢复。';
 
   @override
   String get recoveryProtectingTitle => '正在保护聊天数据库';
@@ -33013,7 +33022,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get recoveryStorageInsufficientSpaceBody =>
-      '存储空间不足，暂时无法安全地准备数据。请到系统设置释放一些空间，再重新打开 Hub，或重新检查下方的副本。请保留 Hub，不要删除它的数据和本地副本。';
+      '存储空间不足，暂时无法安全地准备数据。请到系统设置释放一些空间，再重新打开 SuperApp，或重新检查下方的副本。请保留 SuperApp，不要删除它的数据和本地副本。';
 
   @override
   String get migrationFreshStartTitle => '已重新开始';
@@ -33090,7 +33099,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get backupEncryptionInvalid => '加密备份不完整或格式无效。';
 
   @override
-  String get backupEncryptionUnsupported => '此加密备份需要更新版本的 Hub。';
+  String get backupEncryptionUnsupported => '此加密备份需要更新版本的 SuperApp。';
 
   @override
   String get backupProgressEncrypting => '正在加密备份';
@@ -33252,7 +33261,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get browserRestoreTabs => '恢复标签页';
 
   @override
-  String get browserRestoreTabsDescription => '启动 Hub 时恢复上次的标签页。';
+  String get browserRestoreTabsDescription => '启动 SuperApp 时恢复上次的标签页。';
 
   @override
   String get browserSaveHistory => '保存浏览记录';
@@ -34888,7 +34897,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
       '确定清理以下目录中的原数据副本？当前目录中的数据会保留，搬迁后发生变化的文件不会被删除。';
 
   @override
-  String get dataDirectoryMoving => '正在搬迁并校验数据…请保持 Hub 开启。';
+  String get dataDirectoryMoving => '正在搬迁并校验数据…请保持 SuperApp 开启。';
 
   @override
   String get dataDirectoryStartupFailed => '无法打开数据目录';
@@ -34927,7 +34936,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get dataDirectoryGenericError =>
-      '操作未完成。请检查磁盘剩余空间、文件夹权限，以及是否有其他 Hub 进程运行，然后重试。已有数据已保留。';
+      '操作未完成。请检查磁盘剩余空间、文件夹权限，以及是否有其他 SuperApp 进程运行，然后重试。已有数据已保留。';
 
   @override
   String get dataDirectoryCancelHint => '取消搬迁会保留目标目录中已复制的文件，你可以检查后手动清理这些副本。';
@@ -35171,7 +35180,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get recoveryGuideBody =>
-      'Hub 暂时无法载入数据，已暂停操作。我们会查找本地副本，供你选择恢复。现有文件会保留。';
+      'SuperApp 暂时无法载入数据，已暂停操作。我们会查找本地副本，供你选择恢复。现有文件会保留。';
 
   @override
   String get recoverySpaceTitle => '需要一些存储空间';
@@ -35192,7 +35201,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get recoveryRestoreRetryBody =>
-      '这次恢复尚未完成，选中的副本已保留。可以重新检查本地副本，或重新打开 Hub 继续。';
+      '这次恢复尚未完成，选中的副本已保留。可以重新检查本地副本，或重新打开 SuperApp 继续。';
 
   @override
   String recoverySpaceAmount(String required, String available) {
@@ -35201,7 +35210,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get recoveryCopiesNeedUpdate =>
-      '部分副本来自更新版本的 Hub，请升级 App 后再恢复。这些副本仍然保留。';
+      '部分副本来自更新版本的 SuperApp，请升级 App 后再恢复。这些副本仍然保留。';
 
   @override
   String get imageContextAllowRecall => '允许模型回读历史图片';
@@ -35843,22 +35852,22 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String requestBudgetSingleError(int index, String actual, String limit) {
-    return 'Hub 本地预检：本次请求第 $index 张图片编码后为 $actual，超过单张预算 $limit。';
+    return 'SuperApp 本地预检：本次请求第 $index 张图片编码后为 $actual，超过单张预算 $limit。';
   }
 
   @override
   String requestBudgetTotalError(String actual, String limit) {
-    return 'Hub 本地预检：图片编码后合计 $actual，超过图片总预算 $limit。';
+    return 'SuperApp 本地预检：图片编码后合计 $actual，超过图片总预算 $limit。';
   }
 
   @override
   String requestBudgetCountError(String actual, int limit) {
-    return 'Hub 本地预检：本次请求包含 $actual 张图片，超过数量上限 $limit 张。';
+    return 'SuperApp 本地预检：本次请求包含 $actual 张图片，超过数量上限 $limit 张。';
   }
 
   @override
   String requestBudgetBodyError(String actual, String limit) {
-    return 'Hub 本地预检：完整请求体为 $actual，超过请求体预算 $limit。';
+    return 'SuperApp 本地预检：完整请求体为 $actual，超过请求体预算 $limit。';
   }
 
   @override
@@ -36422,20 +36431,20 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get desktopAutostartTitle => '开机自启动';
 
   @override
-  String get desktopAutostartDescription => '登录这台电脑后自动启动 Hub。';
+  String get desktopAutostartDescription => '登录这台电脑后自动启动 SuperApp。';
 
   @override
   String get desktopAutostartHiddenTitle => '自启动后隐藏到托盘';
 
   @override
   String get desktopAutostartHiddenDescription =>
-      '需要开启自启动和托盘图标。手动打开 Hub 时仍会显示窗口。';
+      '需要开启自启动和托盘图标。手动打开 SuperApp 时仍会显示窗口。';
 
   @override
   String get desktopAutostartUnsupported => '开机自启动需要 macOS 13 或更高版本。';
 
   @override
-  String get desktopAutostartError => '无法应用启动设置。请检查系统启动项或登录项中的 Hub 设置后重试。';
+  String get desktopAutostartError => '无法应用启动设置。请检查系统启动项或登录项中的 SuperApp 设置后重试。';
 
   @override
   String get compressionOutputBudget => '总输出上限（tokens）';
@@ -36549,7 +36558,8 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get storageAttachmentImageCopiesPending => '图片已删除，Hub 稍后会重试清理会话副本。';
+  String get storageAttachmentImageCopiesPending =>
+      '图片已删除，SuperApp 稍后会重试清理会话副本。';
 
   @override
   String get storageAttachmentImageFrozen => '压缩后的对话可能继续发送已保存的图片副本，因此这张图片受到保护。';
@@ -36895,7 +36905,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get backupAutoKeychainUnavailable =>
-      'Hub 暂时无法访问系统钥匙串来保存或读取备份密码。你仍可手动备份。';
+      'SuperApp 暂时无法访问系统钥匙串来保存或读取备份密码。你仍可手动备份。';
 
   @override
   String get backupAutoSucceeded => '已完成自动备份';
@@ -36931,21 +36941,21 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get backupEncryptionAlgorithmHint =>
-      '默认使用 AES-256-GCM。选择 ChaCha20-Poly1305 可以加快大文件备份，恢复时需要使用支持该算法的 Hub 版本。';
+      '默认使用 AES-256-GCM。选择 ChaCha20-Poly1305 可以加快大文件备份，恢复时需要使用支持该算法的 SuperApp 版本。';
 
   @override
   String get backupEncryptionChangePassword => '更改备份密码';
 
   @override
   String get backupMacKeychainNeedsUnlock =>
-      'macOS 无法解锁登录钥匙串。请打开「钥匙串访问」，解锁「登录」，再回到 Hub 重试。';
+      'macOS 无法解锁登录钥匙串。请打开「钥匙串访问」，解锁「登录」，再回到 SuperApp 重试。';
 
   @override
   String get backupMacOpenKeychainAccess => '打开钥匙串访问';
 
   @override
   String get backupMacKeychainAccessDenied =>
-      'macOS 拒绝访问备份密码。如果出现系统提示，请允许 Hub 访问。你也可以在「钥匙串访问」中检查默认钥匙串和备份密码项目的权限。';
+      'macOS 拒绝访问备份密码。如果出现系统提示，请允许 SuperApp 访问。你也可以在「钥匙串访问」中检查默认钥匙串和备份密码项目的权限。';
 
   @override
   String get worldBookGroupActions => '分组操作';
@@ -37504,10 +37514,10 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get creationExtraJsonHint => '每次请求都会带上这些值。可在「更多」中临时修改。';
 
   @override
-  String get creationModelKnown => '默认值来自 Hub 内置的模型资料。改过的项只影响这个模型。';
+  String get creationModelKnown => '默认值来自 SuperApp 内置的模型资料。改过的项只影响这个模型。';
 
   @override
-  String get creationModelUnknown => 'Hub 没有这个模型的资料，先按常见参数填好了，可以对照平台文档修改。';
+  String get creationModelUnknown => 'SuperApp 没有这个模型的资料，先按常见参数填好了，可以对照平台文档修改。';
 
   @override
   String get creationMaxPerRequest => '单次最多生成';
@@ -38440,7 +38450,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   String get appUpdateManual => '无法自动安装';
 
   @override
-  String get appUpdateManualMac => '打开已下载的安装包，把 Hub 拖进「应用程序」即可。';
+  String get appUpdateManualMac => '打开已下载的安装包，把 SuperApp 拖进「应用程序」即可。';
 
   @override
   String get appUpdateManualDesktop => '安装包已经下载好，打开后即可手动安装。';
@@ -38454,18 +38464,18 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get appUpdateReopen => 'Hub 会自动重新打开';
+  String get appUpdateReopen => 'SuperApp 会自动重新打开';
 
   @override
   String get appUpdateAndroidHint =>
-      '若系统询问用哪个应用打开，请选「软件包安装程序」。安装时 Hub 会关闭，装好后点「打开」回到对话。';
+      '若系统询问用哪个应用打开，请选「软件包安装程序」。安装时 SuperApp 会关闭，装好后点「打开」回到对话。';
 
   @override
-  String get appUpdatePermission => '允许 Hub 安装更新';
+  String get appUpdatePermission => '允许 SuperApp 安装更新';
 
   @override
   String get appUpdatePermissionHint =>
-      'Android 需要你为 Hub 打开「安装未知应用」。它只用来安装 Hub 自己的更新包。';
+      'Android 需要你为 SuperApp 打开「安装未知应用」。它只用来安装 SuperApp 自己的更新包。';
 
   @override
   String get appUpdatePermissionOpen => '去设置里打开';
@@ -38479,7 +38489,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   }
 
   @override
-  String get appUpdateBusyHint => '现在重启会中断回复。也可以等生成结束，Hub 再自动重启并更新。';
+  String get appUpdateBusyHint => '现在重启会中断回复。也可以等生成结束，SuperApp 再自动重启并更新。';
 
   @override
   String get appUpdateRestartNow => '仍然重启';
@@ -38500,7 +38510,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String appUpdateNotes(String version) {
-    return 'Hub $version 更新内容';
+    return 'SuperApp $version 更新内容';
   }
 
   @override
@@ -38528,7 +38538,7 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get appUpdateManualLinux =>
-      '打开文件夹，将新的 AppImage 移到你存放 Hub 的可写目录，再从那里启动。';
+      '打开文件夹，将新的 AppImage 移到你存放 SuperApp 的可写目录，再从那里启动。';
 
   @override
   String get appUpdateOpenFolder => '打开文件夹';
@@ -39286,7 +39296,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get storageSpaceClearDisplacedDatabasesConfirmMessage =>
-      '確定刪除這些保留的舊資料庫嗎？它們是 Hub 重建資料庫時留下的，可能是那些聊天記錄和設定僅存的一份。刪除後無法復原。';
+      '確定刪除這些保留的舊資料庫嗎？它們是 SuperApp 重建資料庫時留下的，可能是那些聊天記錄和設定僅存的一份。刪除後無法復原。';
 
   @override
   String get storageSpaceRestoreTracesHint => '還原完成後保留的舊資料快照。清理不會影響目前的應用程式資料。';
@@ -40701,7 +40711,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get backupPageChooseExternalFolder =>
-      '請選擇 iCloud 雲碟或「我的 iPhone > Hub」以外的資料夾。Hub 資料夾會隨 App 解除安裝而刪除，本次備份尚未儲存。';
+      '請選擇 iCloud 雲碟或「我的 iPhone > SuperApp」以外的資料夾。SuperApp 資料夾會隨 App 解除安裝而刪除，本次備份尚未儲存。';
 
   @override
   String get backupPageChooseNewFile => '請選擇新的檔案名稱或其他資料夾來儲存備份。';
@@ -40783,21 +40793,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get backupPageRestartRequired => '需要重啟應用程式';
 
   @override
-  String get backupPageRestartContent => '匯入成功。重新啟動 Hub 後將安全套用。';
+  String get backupPageRestartContent => '匯入成功。重新啟動 SuperApp 後將安全套用。';
 
   @override
   String backupPageRestartContentWithSkipped(int count) {
-    return '匯入已完成，但已略過 $count 個訊息順序無效的會話。重新啟動 Hub 後將安全套用已匯入的資料。';
+    return '匯入已完成，但已略過 $count 個訊息順序無效的會話。重新啟動 SuperApp 後將安全套用已匯入的資料。';
   }
 
   @override
-  String get restartAppFailedMessage => 'Hub 無法自動重新啟動，請完全關閉後再重新開啟。';
+  String get restartAppFailedMessage => 'SuperApp 無法自動重新啟動，請完全關閉後再重新開啟。';
 
   @override
   String get backupRestoreRolledBackTitle => '已保留原有資料';
 
   @override
-  String get backupRestoreRolledBackContent => '還原未能完成。Hub 已驗證並保留先前的資料。';
+  String get backupRestoreRolledBackContent => '還原未能完成。SuperApp 已驗證並保留先前的資料。';
 
   @override
   String get backupRestoreDirectoryBlockedTitle => '還原正在等待資料夾釋放';
@@ -40814,14 +40824,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get backupRestoreFailureContent =>
-      'Hub 無法驗證完整的原有或新資料，因此未開啟聊天資料。請關閉 Hub 後重試；若問題持續發生，請保留診斷碼以供支援人員排查。';
+      'SuperApp 無法驗證完整的原有或新資料，因此未開啟聊天資料。請關閉 SuperApp 後重試；若問題持續發生，請保留診斷碼以供支援人員排查。';
 
   @override
-  String get backupRestoreBusinessLeaseUnavailableTitle => 'Hub 已在執行';
+  String get backupRestoreBusinessLeaseUnavailableTitle => 'SuperApp 已在執行';
 
   @override
   String get backupRestoreBusinessLeaseUnavailableContent =>
-      'Hub 的資料仍由另一個應用程式程序使用。請關閉其他 Hub 視窗後重新啟動；目前程序尚未開啟聊天資料。';
+      'SuperApp 的資料仍由另一個應用程式程序使用。請關閉其他 SuperApp 視窗後重新啟動；目前程序尚未開啟聊天資料。';
 
   @override
   String get databaseUpgradeTitle => '正在更新聊天資料庫';
@@ -40839,16 +40849,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get databaseUpgradeStageRestore => '正在還原升級前的備份';
 
   @override
-  String get databaseUpgradeStageOpen => '正在開啟 Hub';
+  String get databaseUpgradeStageOpen => '正在開啟 SuperApp';
 
   @override
-  String get databaseUpgradeKeepOpen => '聊天記錄較多時可能需要一些時間，請保持 Hub 開啟。';
+  String get databaseUpgradeKeepOpen => '聊天記錄較多時可能需要一些時間，請保持 SuperApp 開啟。';
 
   @override
   String get restoreProgressTitle => '正在還原備份';
 
   @override
-  String get restoreProgressWarning => '請保持 Hub 開啟直到完成。此時關閉應用程式，下次啟動會從頭再來一次。';
+  String get restoreProgressWarning =>
+      '請保持 SuperApp 開啟直到完成。此時關閉應用程式，下次啟動會從頭再來一次。';
 
   @override
   String get restoreProgressStageCheckingBackup => '正在驗證備份';
@@ -40869,7 +40880,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get restoreProgressStageFinishing => '即將完成';
 
   @override
-  String get backupRestoreFailureRestartButton => '重新啟動 Hub';
+  String get backupRestoreFailureRestartButton => '重新啟動 SuperApp';
 
   @override
   String get backupRestoreFailureCopyButton => '複製診斷碼';
@@ -40932,14 +40943,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '修復未能完成。資料已保留，可選擇通過驗證的副本還原，或匯出資料進一步檢查。';
 
   @override
-  String get startupRecoveryResetFailed => '重設失敗。請完全關閉 Hub 後再重新開啟。';
+  String get startupRecoveryResetFailed => '重設失敗。請完全關閉 SuperApp 後再重新開啟。';
 
   @override
   String get startupRecoveryResetDialogTitle => '確定從空清單重新開始？';
 
   @override
   String get startupRecoveryResetDialogContent =>
-      '這不會找回之前的聊天。Hub 會保留目前的資料庫和已有副本，建立新的空聊天清單。想找回聊天，請取消並選擇本機副本還原。';
+      '這不會找回之前的聊天。SuperApp 會保留目前的資料庫和已有副本，建立新的空聊天清單。想找回聊天，請取消並選擇本機副本還原。';
 
   @override
   String get startupRecoveryResetDialogConfirm => '保留副本並重新開始';
@@ -41050,17 +41061,17 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get startupRecoveryDangerBody =>
-      '重新開始後，目前資料將不再顯示。Hub 會保留舊資料庫與既有副本以供還原，建議先匯出一份資料副本。';
+      '重新開始後，目前資料將不再顯示。SuperApp 會保留舊資料庫與既有副本以供還原，建議先匯出一份資料副本。';
 
   @override
   String get startupRecoveryResetAcknowledge => '我確認暫不還原聊天，繼續使用空聊天清單。';
 
   @override
-  String get startupDatabaseUpdateRequiredTitle => '請更新 Hub 以繼續';
+  String get startupDatabaseUpdateRequiredTitle => '請更新 SuperApp 以繼續';
 
   @override
   String get startupDatabaseUpdateRequiredContent =>
-      '本裝置上的聊天資料庫由更新版本的 Hub 建立，目前版本無法開啟。資料未被改動。請安裝最新版 Hub 後重新開啟。';
+      '本裝置上的聊天資料庫由更新版本的 SuperApp 建立，目前版本無法開啟。資料未被改動。請安裝最新版 SuperApp 後重新開啟。';
 
   @override
   String get startupDatabaseUpdateRequiredDowngradeTitle => '若要改用舊版';
@@ -41071,7 +41082,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get startupDatabaseUpdateRequiredDowngradeStep1 =>
-      '先安裝並開啟最新版 Hub，在「設定 → 資料備份」匯出一份備份檔。';
+      '先安裝並開啟最新版 SuperApp，在「設定 → 資料備份」匯出一份備份檔。';
 
   @override
   String startupDatabaseUpdateRequiredDowngradeStep2(String url) {
@@ -41130,7 +41141,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String backupPageForwardCompatBody(int backupVersion, int currentVersion) {
-    return '這份備份由更新版本的 Hub 建立（資料格式 $backupVersion，目前版本支援 $currentVersion），且未聲明舊版本能否讀取。\n\n你可以繼續匯入：目前版本不認識的內容會被略過，備份檔案本身不會被修改。但如果新版本改變了既有資料的儲存方式，部分內容可能會被錯誤匯入。\n\n更穩妥的做法是先升級 Hub。';
+    return '這份備份由更新版本的 SuperApp 建立（資料格式 $backupVersion，目前版本支援 $currentVersion），且未聲明舊版本能否讀取。\n\n你可以繼續匯入：目前版本不認識的內容會被略過，備份檔案本身不會被修改。但如果新版本改變了既有資料的儲存方式，部分內容可能會被錯誤匯入。\n\n更穩妥的做法是先升級 SuperApp。';
   }
 
   @override
@@ -41141,7 +41152,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get backupPageSchemaTooNewMessage =>
-      '這份備份由更新版本的 Hub 建立，目前版本無法讀取。請先升級 Hub 後重試。';
+      '這份備份由更新版本的 SuperApp 建立，目前版本無法讀取。請先升級 SuperApp 後重試。';
 
   @override
   String get backupPageBackupUploaded => '已上傳備份';
@@ -41282,7 +41293,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get backupPageImportFromOtherAppsSubtitle =>
-      '新版 Chatbox、Cherry Studio 2.x，以及 ChatGPT、Claude、DeepSeek、Gemini、Grok、Open WebUI、NextChat、LobeChat。在瀏覽器本機轉換成 Hub 備份後再匯入，檔案不會上傳。';
+      '新版 Chatbox、Cherry Studio 2.x，以及 ChatGPT、Claude、DeepSeek、Gemini、Grok、Open WebUI、NextChat、LobeChat。在瀏覽器本機轉換成 SuperApp 備份後再匯入，檔案不會上傳。';
 
   @override
   String get backupPageOpenImportToolbox => '開啟工具箱';
@@ -41375,19 +41386,19 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get backupPageIosSystemBackupNote =>
-      'Hub 的本機資料不參與 iCloud 系統備份。更換裝置或解除安裝 App 前，請將備份儲存到 iCloud 雲碟或 Hub 以外的資料夾。「我的 iPhone > Hub」中的檔案會隨 App 解除安裝而刪除。';
+      'SuperApp 的本機資料不參與 iCloud 系統備份。更換裝置或解除安裝 App 前，請將備份儲存到 iCloud 雲碟或 SuperApp 以外的資料夾。「我的 iPhone > SuperApp」中的檔案會隨 App 解除安裝而刪除。';
 
   @override
   String get backupPageImportFromCherryStudio => '從 Cherry Studio 匯入';
 
   @override
   String backupPageCherryStudioUnsupportedBackupVersion(String version) {
-    return '這是 Cherry Studio 2.x 備份（格式版本 $version），App 裡暫時無法直接匯入。請到官方工具箱轉換成 Hub 備份，再回到「備份檔案匯入」，並選擇「合併」。轉換在瀏覽器本機完成，檔案不會上傳。';
+    return '這是 Cherry Studio 2.x 備份（格式版本 $version），App 裡暫時無法直接匯入。請到官方工具箱轉換成 SuperApp 備份，再回到「備份檔案匯入」，並選擇「合併」。轉換在瀏覽器本機完成，檔案不會上傳。';
   }
 
   @override
   String backupPageChatboxUnsupportedBackupVersion(String version) {
-    return '這是 Chatbox 新版備份（格式版本 $version），App 裡暫時無法直接匯入。請到官方工具箱轉換成 Hub 備份，再回到「備份檔案匯入」，並選擇「合併」。轉換在瀏覽器本機完成，檔案不會上傳。';
+    return '這是 Chatbox 新版備份（格式版本 $version），App 裡暫時無法直接匯入。請到官方工具箱轉換成 SuperApp 備份，再回到「備份檔案匯入」，並選擇「合併」。轉換在瀏覽器本機完成，檔案不會上傳。';
   }
 
   @override
@@ -44518,7 +44529,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get aboutPageKelivoSearchAlreadyUnlocked => '這扇門你已經推開過了。';
 
   @override
-  String get aboutPageAppName => 'Hub';
+  String get aboutPageAppName => 'SuperApp';
 
   @override
   String get aboutPageAppDescription => '開源 AI 助理';
@@ -44576,13 +44587,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get aboutPageJoinQQGroup => '加入 QQ 群';
 
   @override
-  String get aboutPageQQGroupOne => 'Hub 一群';
+  String get aboutPageQQGroupOne => 'SuperApp 一群';
 
   @override
-  String get aboutPageQQGroupTwo => 'Hub 二群';
+  String get aboutPageQQGroupTwo => 'SuperApp 二群';
 
   @override
-  String get aboutPageQQGroupThree => 'Hub 三群';
+  String get aboutPageQQGroupThree => 'SuperApp 三群';
 
   @override
   String get aboutPageJoinDiscord => '加入我們的 Discord';
@@ -44903,14 +44914,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get macosDockIconFollowsAppearanceDescription =>
-      'Hub 執行時，Dock 圖示會隨 macOS 在淺色和深色之間切換。';
+      'SuperApp 執行時，Dock 圖示會隨 macOS 在淺色和深色之間切換。';
 
   @override
   String get desktopShowWindowPinButton => '顯示視窗置頂按鈕';
 
   @override
   String get desktopShowWindowPinButtonDescription =>
-      '視窗置頂會持續到你手動取消或退出 Hub，隱藏按鈕後仍然有效。';
+      '視窗置頂會持續到你手動取消或退出 SuperApp，隱藏按鈕後仍然有效。';
 
   @override
   String get desktopPinWindow => '保持視窗置頂';
@@ -45672,7 +45683,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get settingsShare => 'Hub - 開源AI助理';
+  String get settingsShare => 'SuperApp - 開源AI助理';
 
   @override
   String get searchProviderBingLocalDescription =>
@@ -45897,7 +45908,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '最大 token 數必須介於 1024 和 32768 之間。';
 
   @override
-  String get searchServiceNameKelivo => 'Hub';
+  String get searchServiceNameKelivo => 'SuperApp';
 
   @override
   String get searchServicesDialogCountryOptional => '國家/地區（可選）';
@@ -46174,7 +46185,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get healthDataSettingsDescription =>
-      '目前助手在日常對話中可使用的 HealthKit 訊號。開關表示 Hub 可以嘗試讀取該範圍，實際授權仍由 iOS 管理。';
+      '目前助手在日常對話中可使用的 HealthKit 訊號。開關表示 SuperApp 可以嘗試讀取該範圍，實際授權仍由 iOS 管理。';
 
   @override
   String healthDataSettingsBadge(int selected, int total) {
@@ -47480,7 +47491,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get legacyMemoryExport => '匯出';
 
   @override
-  String get legacyMemoryExportTitle => 'Hub 舊版記憶匯出';
+  String get legacyMemoryExportTitle => 'SuperApp 舊版記憶匯出';
 
   @override
   String legacyMemoryAssistantHeader(String name) {
@@ -48074,7 +48085,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get migrationIntroSubtitle =>
-      'Hub 將聊天記錄遷移到更快的 SQLite 資料庫。升級會在應用程式開啟前完成，避免新舊資料同時寫入。';
+      'SuperApp 將聊天記錄遷移到更快的 SQLite 資料庫。升級會在應用程式開啟前完成，避免新舊資料同時寫入。';
 
   @override
   String get migrationBackupNote => '遷移開始前，會先匯出包含設定、聊天記錄和本地檔案的 ZIP 備份。';
@@ -48116,14 +48127,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get migrationBackingUpSubtitle =>
-      '正在匯出設定、聊天記錄、上傳檔案、圖片和字體。請保持 Hub 開啟，等待備份完成。';
+      '正在匯出設定、聊天記錄、上傳檔案、圖片和字體。請保持 SuperApp 開啟，等待備份完成。';
 
   @override
   String get migrationMigratingTitle => '正在遷移到 SQLite';
 
   @override
   String get migrationMigratingSubtitle =>
-      '正在分批寫入對話和訊息，避免超大聊天記錄占滿記憶體。請保持 Hub 在前台，等待遷移完成。';
+      '正在分批寫入對話和訊息，避免超大聊天記錄占滿記憶體。請保持 SuperApp 在前台，等待遷移完成。';
 
   @override
   String migrationBackingUpDetail(String fileName) {
@@ -48182,7 +48193,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get migrationCompleteSubtitle =>
-      '你的聊天記錄已遷移到 SQLite。請重啟 Hub 進入升級後的應用程式。';
+      '你的聊天記錄已遷移到 SQLite。請重啟 SuperApp 進入升級後的應用程式。';
 
   @override
   String get migrationConversationCount => '對話';
@@ -48200,7 +48211,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get migrationMissingFilesCount => '缺失檔案';
 
   @override
-  String get migrationRestartButton => '重啟 Hub';
+  String get migrationRestartButton => '重啟 SuperApp';
 
   @override
   String get migrationFailedTitle => '遷移失敗';
@@ -48226,7 +48237,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get migrationSkipDialogMessage =>
-      'Hub 將以空的聊天資料庫啟動。舊的聊天記錄會保留在磁碟上（重新命名為 .retired 後綴），但不會被遷移，也不會在應用程式中顯示。之後如需找回，請使用已儲存的備份 ZIP。';
+      'SuperApp 將以空的聊天資料庫啟動。舊的聊天記錄會保留在磁碟上（重新命名為 .retired 後綴），但不會被遷移，也不會在應用程式中顯示。之後如需找回，請使用已儲存的備份 ZIP。';
 
   @override
   String get migrationSkipDialogCancel => '取消';
@@ -48651,7 +48662,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get localSnapshotEnabledTitle => '保留本機副本';
 
   @override
-  String get localSnapshotEnabledSubtitle => 'Hub 會定期在本機存一份資料庫副本，讓資料不只有一份。';
+  String get localSnapshotEnabledSubtitle =>
+      'SuperApp 會定期在本機存一份資料庫副本，讓資料不只有一份。';
 
   @override
   String get localSnapshotIntervalTitle => '備份頻率';
@@ -48802,7 +48814,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get localSnapshotNoText => '沒有可預覽的文字';
 
   @override
-  String get localSnapshotPreviewTooNew => '請更新 Hub 以檢視此副本。';
+  String get localSnapshotPreviewTooNew => '請更新 SuperApp 以檢視此副本。';
 
   @override
   String get localSnapshotPreviewInvalid => '無法驗證此副本。';
@@ -49575,7 +49587,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get workspaceEnvUpToDate => '已是最新';
 
   @override
-  String get workspaceEnvRestartBanner => '請重新啟動 Hub 以完成安裝';
+  String get workspaceEnvRestartBanner => '請重新啟動 SuperApp 以完成安裝';
 
   @override
   String get workspaceEnvDetectingMirrors => '正在偵測最快鏡像…';
@@ -49663,7 +49675,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get workspaceEnvRepairRestartBanner =>
-      '未能在限定時間內確認沙盒修復已停止。請完全關閉並重新開啟 Hub 後重試。現有沙盒已保留。';
+      '未能在限定時間內確認沙盒修復已停止。請完全關閉並重新開啟 SuperApp 後重試。現有沙盒已保留。';
 
   @override
   String get workspaceEnvErrorCancelled => '安裝已取消。';
@@ -49689,7 +49701,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get workspaceEnvChipRestart => '需要重新啟動';
 
   @override
-  String get workspaceEnvNativeExplanation => '在桌面端，Hub 使用系統終端機，而不是 Linux 沙箱。';
+  String get workspaceEnvNativeExplanation =>
+      '在桌面端，SuperApp 使用系統終端機，而不是 Linux 沙箱。';
 
   @override
   String workspaceEnvNativeShellPath(String path) {
@@ -50593,7 +50606,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get workspaceDesktopFolderMissing => '請選擇已存在的資料夾，或輸入它的絕對路徑。';
 
   @override
-  String get workspaceDesktopManagedHint => '由 Hub 為此專案建立並管理資料夾。';
+  String get workspaceDesktopManagedHint => '由 SuperApp 為此專案建立並管理資料夾。';
 
   @override
   String get workspaceDesktopHostHint => '在本機存取檔案和執行命令。';
@@ -50859,7 +50872,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get workspaceExternalStorageMessage =>
-      '工作區和 Shell 需要直接讀寫外部資料夾，請在 Android 系統設定中允許 Hub 存取檔案。Android 11 及以上需開啟「所有檔案存取權限」，然後選擇要掛載的本機資料夾。';
+      '工作區和 Shell 需要直接讀寫外部資料夾，請在 Android 系統設定中允許 SuperApp 存取檔案。Android 11 及以上需開啟「所有檔案存取權限」，然後選擇要掛載的本機資料夾。';
 
   @override
   String get workspaceExternalGrantAccess => '前往授權';
@@ -51075,7 +51088,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get backgroundSettingsTitle => '背景任務';
 
   @override
-  String get backgroundTaskTitle => 'Hub 任務';
+  String get backgroundTaskTitle => 'SuperApp 任務';
 
   @override
   String get backgroundCompleted => '生成完成';
@@ -51206,7 +51219,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get backgroundOverlayIcon => '懸浮視窗圖示';
 
   @override
-  String get backgroundIconDefault => 'Hub 圖示';
+  String get backgroundIconDefault => 'SuperApp 圖示';
 
   @override
   String get backgroundIconImage => '選擇圖片';
@@ -51415,7 +51428,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get startupRecoverySnapshotBody =>
-      '即使資料庫無法開啟，也可以選擇本機快照還原聊天和設定。請勿解除安裝 Hub，解除安裝會一併刪除這些快照。';
+      '即使資料庫無法開啟，也可以選擇本機快照還原聊天和設定。請勿解除安裝 SuperApp，解除安裝會一併刪除這些快照。';
 
   @override
   String get startupRecoverySnapshotEmpty => '未在本機找到資料庫快照。請先匯出資料，再嘗試其他還原操作。';
@@ -51425,7 +51438,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String startupRecoverySnapshotConfirm(String when) {
-    return '將聊天和設定還原到 $when 的快照？快照之後的變更不會包含在內。現有附件檔案和快照會保留，Hub 將重新啟動以完成還原。';
+    return '將聊天和設定還原到 $when 的快照？快照之後的變更不會包含在內。現有附件檔案和快照會保留，SuperApp 將重新啟動以完成還原。';
   }
 
   @override
@@ -51434,7 +51447,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get startupRecoverySnapshotReady => '快照已準備好，請重新啟動 Hub 完成還原。';
+  String get startupRecoverySnapshotReady => '快照已準備好，請重新啟動 SuperApp 完成還原。';
 
   @override
   String get scheduledTasksTitle => '定時任務';
@@ -51505,7 +51518,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get scheduledTasksReliability =>
-      '建議在電池設定中允許 Hub 背景執行。強制停止後需重新開啟應用程式。錯過的任務不會補跑，執行時間跟隨裝置時區。';
+      '建議在電池設定中允許 SuperApp 背景執行。強制停止後需重新開啟應用程式。錯過的任務不會補跑，執行時間跟隨裝置時區。';
 
   @override
   String get scheduledTasksExecutionDetail =>
@@ -51682,7 +51695,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get scheduledTasksDesktopReliability =>
-      '僅在 Hub 執行時運作，最小化或常駐系統匣時也會繼續。結束或電腦休眠期間錯過的任務不會補執行，也不會自動啟動應用程式。';
+      '僅在 SuperApp 執行時運作，最小化或常駐系統匣時也會繼續。結束或電腦休眠期間錯過的任務不會補執行，也不會自動啟動應用程式。';
 
   @override
   String get scheduledTasksDesktopExecutionDetail =>
@@ -52049,7 +52062,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get scheduledTasksIOSDetail =>
-      '受 iOS 背景限制，Hub 不能在指定時間自動喚醒並執行模型。此功能會在 App 可執行時提前準備內容，由系統到點顯示通知。每次僅準備下一次結果；離開 App 後不保證準備完成，後續任務需再次開啟 Hub 才能補充。';
+      '受 iOS 背景限制，SuperApp 不能在指定時間自動喚醒並執行模型。此功能會在 App 可執行時提前準備內容，由系統到點顯示通知。每次僅準備下一次結果；離開 App 後不保證準備完成，後續任務需再次開啟 SuperApp 才能補充。';
 
   @override
   String get scheduledTasksContextPolicy => '對話上下文';
@@ -52113,7 +52126,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get scheduledTasksCancelled => '已取消';
 
   @override
-  String get scheduledTasksReminderBody => '定時任務已到期，開啟 Hub 繼續。';
+  String get scheduledTasksReminderBody => '定時任務已到期，開啟 SuperApp 繼續。';
 
   @override
   String get scheduledTasksResultBody => '定時任務結果已準備好。';
@@ -52127,7 +52140,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get scheduledTasksAllowPreparationTip =>
-      '在 Hub 可執行時，提前產生下一次任務的結果，到期前不會顯示在聊天中。僅使用文字，不使用工具、附件或自訂請求內容；呼叫模型可能產生費用。';
+      '在 SuperApp 可執行時，提前產生下一次任務的結果，到期前不會顯示在聊天中。僅使用文字，不使用工具、附件或自訂請求內容；呼叫模型可能產生費用。';
 
   @override
   String get scheduledTasksContextPolicyTip =>
@@ -52135,7 +52148,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get scheduledTasksPreparationWindowTip =>
-      '允許在任務到期前多久開始準備，最長 24 小時。例如第二天早上提醒，前一天中午開啟 Hub 時就有機會準備。時間越長，準備機會越多，但內容也可能更早過時。不會改變任務時間，也不代表能在背景定時執行。「立刻準備」不受這項自動等待和準備次數上限限制。';
+      '允許在任務到期前多久開始準備，最長 24 小時。例如第二天早上提醒，前一天中午開啟 SuperApp 時就有機會準備。時間越長，準備機會越多，但內容也可能更早過時。不會改變任務時間，也不代表能在背景定時執行。「立刻準備」不受這項自動等待和準備次數上限限制。';
 
   @override
   String get scheduledTasksPreparationAttemptsTip =>
@@ -52147,7 +52160,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get scheduledTasksUnavailableTip =>
-      '到期時沒有可用結果、也無法執行任務，就傳送提醒或略過本次。提醒不包含模型產生的回答，且需要開啟通知。如果到期時 Hub 正在開啟執行，可直接執行任務。';
+      '到期時沒有可用結果、也無法執行任務，就傳送提醒或略過本次。提醒不包含模型產生的回答，且需要開啟通知。如果到期時 SuperApp 正在開啟執行，可直接執行任務。';
 
   @override
   String get scheduledTasksNotifyTip =>
@@ -52323,14 +52336,14 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get phoneControlAssistantHint =>
-      '需要同時完成兩項設定：在系統無障礙設定中啟用「Hub 手機控制」，並在要使用的助手 → 本地工具中開啟「手機控制」（也可從對話工具選單開啟）。每個助手單獨設定，執行任務時請保持手機解鎖。';
+      '需要同時完成兩項設定：在系統無障礙設定中啟用「SuperApp 手機控制」，並在要使用的助手 → 本地工具中開啟「手機控制」（也可從對話工具選單開啟）。每個助手單獨設定，執行任務時請保持手機解鎖。';
 
   @override
   String get phoneControlRestrictedTitle => '無法開啟無障礙？';
 
   @override
   String get phoneControlRestrictedHint =>
-      '部分下載的 APK 需要先在應用程式資訊右上角選單中選擇「允許受限制的設定」。點擊開啟 Hub 應用程式資訊，完成後再返回無障礙設定。';
+      '部分下載的 APK 需要先在應用程式資訊右上角選單中選擇「允許受限制的設定」。點擊開啟 SuperApp 應用程式資訊，完成後再返回無障礙設定。';
 
   @override
   String get phoneControlEnableAssistant => '允許此助手使用手機控制';
@@ -52520,7 +52533,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get recoveryMissingDataBody =>
-      '暫時找不到目前的聊天資料庫，Hub 已暫停載入，沒有建立空資料庫。我們會在下方尋找舊副本，現有檔案會保留。';
+      '暫時找不到目前的聊天資料庫，SuperApp 已暫停載入，沒有建立空資料庫。我們會在下方尋找舊副本，現有檔案會保留。';
 
   @override
   String get recoveryEmptyDataTitle => '目前聊天記錄為空';
@@ -52561,7 +52574,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get recoveryStorageFailureBody =>
-      '資料更新暫時未能完成，原資料已保留。可以嘗試重新開啟 Hub，或選擇下方的本機副本還原。';
+      '資料更新暫時未能完成，原資料已保留。可以嘗試重新開啟 SuperApp，或選擇下方的本機副本還原。';
 
   @override
   String get recoveryProtectingTitle => '正在保護聊天資料庫';
@@ -52585,7 +52598,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get recoveryStorageInsufficientSpaceBody =>
-      '儲存空間不足，暫時無法安全地準備資料。請到系統設定釋放一些空間，再重新開啟 Hub，或重新檢查下方的副本。請保留 Hub，不要刪除它的資料和本機副本。';
+      '儲存空間不足，暫時無法安全地準備資料。請到系統設定釋放一些空間，再重新開啟 SuperApp，或重新檢查下方的副本。請保留 SuperApp，不要刪除它的資料和本機副本。';
 
   @override
   String get migrationFreshStartTitle => '已重新開始';
@@ -52663,7 +52676,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get backupEncryptionInvalid => '加密備份不完整或格式無效。';
 
   @override
-  String get backupEncryptionUnsupported => '此加密備份需要更新版本的 Hub。';
+  String get backupEncryptionUnsupported => '此加密備份需要更新版本的 SuperApp。';
 
   @override
   String get backupProgressEncrypting => '正在加密備份';
@@ -52825,7 +52838,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get browserRestoreTabs => '還原分頁';
 
   @override
-  String get browserRestoreTabsDescription => '啟動 Hub 時還原上次的分頁。';
+  String get browserRestoreTabsDescription => '啟動 SuperApp 時還原上次的分頁。';
 
   @override
   String get browserSaveHistory => '儲存瀏覽記錄';
@@ -54461,7 +54474,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
       '確定清理以下目錄中的原資料副本？目前目錄中的資料會保留，搬遷後發生變化的檔案不會被刪除。';
 
   @override
-  String get dataDirectoryMoving => '正在搬遷並驗證資料…請保持 Hub 開啟。';
+  String get dataDirectoryMoving => '正在搬遷並驗證資料…請保持 SuperApp 開啟。';
 
   @override
   String get dataDirectoryStartupFailed => '無法開啟資料目錄';
@@ -54501,7 +54514,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get dataDirectoryGenericError =>
-      '操作未完成。請檢查磁碟剩餘空間、資料夾權限，以及是否有其他 Hub 處理程序執行，然後重試。現有資料已保留。';
+      '操作未完成。請檢查磁碟剩餘空間、資料夾權限，以及是否有其他 SuperApp 處理程序執行，然後重試。現有資料已保留。';
 
   @override
   String get dataDirectoryCancelHint => '取消搬遷會保留目標目錄中已複製的檔案，你可以檢查後手動清理這些副本。';
@@ -54745,7 +54758,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get recoveryGuideBody =>
-      'Hub 暫時無法載入資料，已暫停操作。我們會尋找本機副本，供你選擇還原。現有檔案會保留。';
+      'SuperApp 暫時無法載入資料，已暫停操作。我們會尋找本機副本，供你選擇還原。現有檔案會保留。';
 
   @override
   String get recoverySpaceTitle => '需要一些儲存空間';
@@ -54766,7 +54779,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get recoveryRestoreRetryBody =>
-      '這次還原尚未完成，選取的副本已保留。可以重新檢查本機副本，或重新開啟 Hub 繼續。';
+      '這次還原尚未完成，選取的副本已保留。可以重新檢查本機副本，或重新開啟 SuperApp 繼續。';
 
   @override
   String recoverySpaceAmount(String required, String available) {
@@ -54775,7 +54788,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get recoveryCopiesNeedUpdate =>
-      '部分副本來自更新版本的 Hub，請升級 App 後再還原。這些副本仍然保留。';
+      '部分副本來自更新版本的 SuperApp，請升級 App 後再還原。這些副本仍然保留。';
 
   @override
   String get imageContextAllowRecall => '允許模型回讀歷史圖片';
@@ -55423,22 +55436,22 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String requestBudgetSingleError(int index, String actual, String limit) {
-    return 'Hub 本機預檢：本次請求第 $index 張圖片編碼後為 $actual，超過單張預算 $limit。';
+    return 'SuperApp 本機預檢：本次請求第 $index 張圖片編碼後為 $actual，超過單張預算 $limit。';
   }
 
   @override
   String requestBudgetTotalError(String actual, String limit) {
-    return 'Hub 本機預檢：圖片編碼後合計 $actual，超過圖片總預算 $limit。';
+    return 'SuperApp 本機預檢：圖片編碼後合計 $actual，超過圖片總預算 $limit。';
   }
 
   @override
   String requestBudgetCountError(String actual, int limit) {
-    return 'Hub 本機預檢：本次請求包含 $actual 張圖片，超過數量上限 $limit 張。';
+    return 'SuperApp 本機預檢：本次請求包含 $actual 張圖片，超過數量上限 $limit 張。';
   }
 
   @override
   String requestBudgetBodyError(String actual, String limit) {
-    return 'Hub 本機預檢：完整請求體為 $actual，超過請求體預算 $limit。';
+    return 'SuperApp 本機預檢：完整請求體為 $actual，超過請求體預算 $limit。';
   }
 
   @override
@@ -56008,20 +56021,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get desktopAutostartTitle => '開機時啟動';
 
   @override
-  String get desktopAutostartDescription => '登入這台電腦後自動啟動 Hub。';
+  String get desktopAutostartDescription => '登入這台電腦後自動啟動 SuperApp。';
 
   @override
   String get desktopAutostartHiddenTitle => '自動啟動後隱藏至系統匣';
 
   @override
   String get desktopAutostartHiddenDescription =>
-      '需要開啟開機時啟動及系統匣圖示。手動開啟 Hub 時仍會顯示視窗。';
+      '需要開啟開機時啟動及系統匣圖示。手動開啟 SuperApp 時仍會顯示視窗。';
 
   @override
   String get desktopAutostartUnsupported => '開機時啟動需要 macOS 13 或以上版本。';
 
   @override
-  String get desktopAutostartError => '無法套用啟動設定。請檢查系統啟動項目或登入項目中的 Hub 設定後再試一次。';
+  String get desktopAutostartError =>
+      '無法套用啟動設定。請檢查系統啟動項目或登入項目中的 SuperApp 設定後再試一次。';
 
   @override
   String get compressionOutputBudget => '總輸出上限（tokens）';
@@ -56146,7 +56160,8 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get storageAttachmentImageCopiesPending => '圖片已刪除，Hub 稍後會重試清理會話副本。';
+  String get storageAttachmentImageCopiesPending =>
+      '圖片已刪除，SuperApp 稍後會重試清理會話副本。';
 
   @override
   String get storageAttachmentImageFrozen =>
@@ -56515,7 +56530,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get backupAutoKeychainUnavailable =>
-      'Hub 暫時無法存取系統鑰匙圈來儲存或讀取備份密碼。你仍可手動備份。';
+      'SuperApp 暫時無法存取系統鑰匙圈來儲存或讀取備份密碼。你仍可手動備份。';
 
   @override
   String get backupAutoSucceeded => '已完成自動備份';
@@ -56551,21 +56566,21 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get backupEncryptionAlgorithmHint =>
-      '預設使用 AES-256-GCM。選擇 ChaCha20-Poly1305 可加快大型備份，還原時需要使用支援該演算法的 Hub 版本。';
+      '預設使用 AES-256-GCM。選擇 ChaCha20-Poly1305 可加快大型備份，還原時需要使用支援該演算法的 SuperApp 版本。';
 
   @override
   String get backupEncryptionChangePassword => '變更備份密碼';
 
   @override
   String get backupMacKeychainNeedsUnlock =>
-      'macOS 無法解鎖登入鑰匙圈。請開啟「鑰匙串存取」，解鎖「登入」，再回到 Hub 重試。';
+      'macOS 無法解鎖登入鑰匙圈。請開啟「鑰匙串存取」，解鎖「登入」，再回到 SuperApp 重試。';
 
   @override
   String get backupMacOpenKeychainAccess => '開啟鑰匙圈存取';
 
   @override
   String get backupMacKeychainAccessDenied =>
-      'macOS 拒絕存取備份密碼。如果出現系統提示，請允許 Hub 存取。你也可以在「鑰匙串存取」中檢查預設鑰匙串和備份密碼項目的權限。';
+      'macOS 拒絕存取備份密碼。如果出現系統提示，請允許 SuperApp 存取。你也可以在「鑰匙串存取」中檢查預設鑰匙串和備份密碼項目的權限。';
 
   @override
   String get worldBookGroupActions => '群組操作';
@@ -57135,10 +57150,10 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get creationExtraJsonHint => '每次請求都會帶上這些值。可在「更多選項」中臨時修改。';
 
   @override
-  String get creationModelKnown => '預設值來自 Hub 內建的模型資料。改動只影響這個模型。';
+  String get creationModelKnown => '預設值來自 SuperApp 內建的模型資料。改動只影響這個模型。';
 
   @override
-  String get creationModelUnknown => 'Hub 沒有這個模型的資料，已先按常見參數填好，可對照平台文件修改。';
+  String get creationModelUnknown => 'SuperApp 沒有這個模型的資料，已先按常見參數填好，可對照平台文件修改。';
 
   @override
   String get creationMaxPerRequest => '單次最多生成';
@@ -58076,13 +58091,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get appUpdateResumeDownload => '繼續下載';
 
   @override
-  String get appUpdateReleaseLink => '從 Hub 官網下載';
+  String get appUpdateReleaseLink => '從 SuperApp 官網下載';
 
   @override
   String get appUpdateManual => '無法自動安裝';
 
   @override
-  String get appUpdateManualMac => '開啟已下載的安裝檔，將 Hub 拖曳到「應用程式」即可。';
+  String get appUpdateManualMac => '開啟已下載的安裝檔，將 SuperApp 拖曳到「應用程式」即可。';
 
   @override
   String get appUpdateManualDesktop => '安裝檔已下載完成，開啟後即可手動安裝。';
@@ -58096,18 +58111,18 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get appUpdateReopen => 'Hub 會自動重新開啟';
+  String get appUpdateReopen => 'SuperApp 會自動重新開啟';
 
   @override
   String get appUpdateAndroidHint =>
-      '若系統詢問要用哪個應用程式開啟，請選「軟體包安裝程式」。安裝時 Hub 會關閉，裝好後點「開啟」回到對話。';
+      '若系統詢問要用哪個應用程式開啟，請選「軟體包安裝程式」。安裝時 SuperApp 會關閉，裝好後點「開啟」回到對話。';
 
   @override
-  String get appUpdatePermission => '允許 Hub 安裝更新';
+  String get appUpdatePermission => '允許 SuperApp 安裝更新';
 
   @override
   String get appUpdatePermissionHint =>
-      'Android 需要你為 Hub 開啟「安裝未知應用程式」。此權限僅用於安裝 Hub 自己的更新檔。';
+      'Android 需要你為 SuperApp 開啟「安裝未知應用程式」。此權限僅用於安裝 SuperApp 自己的更新檔。';
 
   @override
   String get appUpdatePermissionOpen => '前往設定開啟';
@@ -58121,7 +58136,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   }
 
   @override
-  String get appUpdateBusyHint => '現在重新啟動會中斷回覆。也可以等生成結束後，由 Hub 自動重新啟動並更新。';
+  String get appUpdateBusyHint => '現在重新啟動會中斷回覆。也可以等生成結束後，由 SuperApp 自動重新啟動並更新。';
 
   @override
   String get appUpdateRestartNow => '仍然重新啟動';
@@ -58142,7 +58157,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String appUpdateNotes(String version) {
-    return 'Hub $version 更新內容';
+    return 'SuperApp $version 更新內容';
   }
 
   @override
@@ -58170,7 +58185,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get appUpdateManualLinux =>
-      '開啟資料夾，將新的 AppImage 移至你存放 Hub 的可寫入位置，再從該處啟動。';
+      '開啟資料夾，將新的 AppImage 移至你存放 SuperApp 的可寫入位置，再從該處啟動。';
 
   @override
   String get appUpdateOpenFolder => '開啟資料夾';

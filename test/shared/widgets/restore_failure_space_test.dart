@@ -129,7 +129,7 @@ void main() {
       );
       await helpers.settleDiagnostics(tester);
       expect(
-        find.textContaining('Update Hub before restoring them'),
+        find.textContaining('Update SuperApp before restoring them'),
         findsOneWidget,
       );
       expect(find.textContaining('validation failed'), findsNothing);

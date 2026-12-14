@@ -207,7 +207,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get storageSpaceClearDisplacedDatabasesConfirmMessage =>
-      'Удалить эти отложенные базы данных? Hub сохранил их при пересоздании своей базы данных, и они могут быть единственной сохранившейся копией этих чатов и настроек. Это действие нельзя отменить.';
+      'Удалить эти отложенные базы данных? SuperApp сохранил их при пересоздании своей базы данных, и они могут быть единственной сохранившейся копией этих чатов и настроек. Это действие нельзя отменить.';
 
   @override
   String get storageSpaceRestoreTracesHint =>
@@ -1698,7 +1698,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupPageChooseExternalFolder =>
-      'Выберите iCloud Drive или папку вне «На моём iPhone > Hub». Файлы в папке Hub удаляются вместе с приложением. Резервная копия не сохранена.';
+      'Выберите iCloud Drive или папку вне «На моём iPhone > SuperApp». Файлы в папке SuperApp удаляются вместе с приложением. Резервная копия не сохранена.';
 
   @override
   String get backupPageChooseNewFile =>
@@ -1783,23 +1783,23 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupPageRestartContent =>
-      'Импорт выполнен. Перезапустите Hub, чтобы безопасно применить изменения.';
+      'Импорт выполнен. Перезапустите SuperApp, чтобы безопасно применить изменения.';
 
   @override
   String backupPageRestartContentWithSkipped(int count) {
-    return 'Импорт завершён, но пропущено чатов с недопустимым порядком сообщений: $count. Перезапустите Hub, чтобы безопасно применить импортированные данные.';
+    return 'Импорт завершён, но пропущено чатов с недопустимым порядком сообщений: $count. Перезапустите SuperApp, чтобы безопасно применить импортированные данные.';
   }
 
   @override
   String get restartAppFailedMessage =>
-      'Hub не удалось перезапустить автоматически. Полностью закройте приложение и откройте его снова.';
+      'SuperApp не удалось перезапустить автоматически. Полностью закройте приложение и откройте его снова.';
 
   @override
   String get backupRestoreRolledBackTitle => 'Восстановление отменено';
 
   @override
   String get backupRestoreRolledBackContent =>
-      'Восстановление не удалось завершить. Hub проверил и сохранил ваши прежние данные.';
+      'Восстановление не удалось завершить. SuperApp проверил и сохранил ваши прежние данные.';
 
   @override
   String get backupRestoreDirectoryBlockedTitle =>
@@ -1817,14 +1817,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupRestoreFailureContent =>
-      'Hub не удалось проверить полноту старых или новых данных, поэтому данные чатов не были открыты. Закройте Hub и повторите попытку. Если проблема повторяется, сохраните диагностический код для поддержки.';
+      'SuperApp не удалось проверить полноту старых или новых данных, поэтому данные чатов не были открыты. Закройте SuperApp и повторите попытку. Если проблема повторяется, сохраните диагностический код для поддержки.';
 
   @override
-  String get backupRestoreBusinessLeaseUnavailableTitle => 'Hub уже запущен';
+  String get backupRestoreBusinessLeaseUnavailableTitle =>
+      'SuperApp уже запущен';
 
   @override
   String get backupRestoreBusinessLeaseUnavailableContent =>
-      'Данные Hub всё ещё используются другим процессом приложения. Закройте другие окна Hub и перезапустите. Этот процесс не открывал данные чатов.';
+      'Данные SuperApp всё ещё используются другим процессом приложения. Закройте другие окна SuperApp и перезапустите. Этот процесс не открывал данные чатов.';
 
   @override
   String get databaseUpgradeTitle => 'Обновление базы данных чатов';
@@ -1845,18 +1846,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Восстановление резервной копии, созданной до обновления';
 
   @override
-  String get databaseUpgradeStageOpen => 'Открытие Hub';
+  String get databaseUpgradeStageOpen => 'Открытие SuperApp';
 
   @override
   String get databaseUpgradeKeepOpen =>
-      'При большой истории чатов это может занять некоторое время. Пожалуйста, не закрывайте Hub.';
+      'При большой истории чатов это может занять некоторое время. Пожалуйста, не закрывайте SuperApp.';
 
   @override
   String get restoreProgressTitle => 'Восстановление резервной копии';
 
   @override
   String get restoreProgressWarning =>
-      'Не закрывайте Hub до завершения. Если закрыть его сейчас, при следующем запуске восстановление начнётся заново.';
+      'Не закрывайте SuperApp до завершения. Если закрыть его сейчас, при следующем запуске восстановление начнётся заново.';
 
   @override
   String get restoreProgressStageCheckingBackup => 'Проверка резервной копии';
@@ -1880,7 +1881,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get restoreProgressStageFinishing => 'Завершение';
 
   @override
-  String get backupRestoreFailureRestartButton => 'Перезапустить Hub';
+  String get backupRestoreFailureRestartButton => 'Перезапустить SuperApp';
 
   @override
   String get backupRestoreFailureCopyButton => 'Копировать диагностический код';
@@ -1947,7 +1948,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get startupRecoveryResetFailed =>
-      'Не удалось выполнить сброс. Полностью закройте Hub и откройте его снова.';
+      'Не удалось выполнить сброс. Полностью закройте SuperApp и откройте его снова.';
 
   @override
   String get startupRecoveryResetDialogTitle =>
@@ -1955,7 +1956,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get startupRecoveryResetDialogContent =>
-      'Это не восстановит ваши предыдущие чаты. Hub сохранит текущую базу данных и существующие копии и создаст новый пустой список чатов. Чтобы вернуть чаты, отмените действие и выберите локальную копию.';
+      'Это не восстановит ваши предыдущие чаты. SuperApp сохранит текущую базу данных и существующие копии и создаст новый пустой список чатов. Чтобы вернуть чаты, отмените действие и выберите локальную копию.';
 
   @override
   String get startupRecoveryResetDialogConfirm =>
@@ -2073,7 +2074,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get startupRecoveryDangerBody =>
-      'Новый старт скрывает текущие данные из вида. Hub сохранит старую базу данных и существующие копии для восстановления. Если возможно, сначала экспортируйте копию данных.';
+      'Новый старт скрывает текущие данные из вида. SuperApp сохранит старую базу данных и существующие копии для восстановления. Если возможно, сначала экспортируйте копию данных.';
 
   @override
   String get startupRecoveryResetAcknowledge =>
@@ -2081,11 +2082,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get startupDatabaseUpdateRequiredTitle =>
-      'Обновите Hub, чтобы продолжить';
+      'Обновите SuperApp, чтобы продолжить';
 
   @override
   String get startupDatabaseUpdateRequiredContent =>
-      'База данных чатов на этом устройстве была создана более новой версией Hub, и эта версия не может её открыть. Ваши данные не изменены. Установите последнюю версию Hub и откройте её снова.';
+      'База данных чатов на этом устройстве была создана более новой версией SuperApp, и эта версия не может её открыть. Ваши данные не изменены. Установите последнюю версию SuperApp и откройте её снова.';
 
   @override
   String get startupDatabaseUpdateRequiredDowngradeTitle =>
@@ -2097,7 +2098,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get startupDatabaseUpdateRequiredDowngradeStep1 =>
-      'Установите и откройте последнюю версию Hub, затем экспортируйте резервную копию в разделе «Настройки → Резервная копия».';
+      'Установите и откройте последнюю версию SuperApp, затем экспортируйте резервную копию в разделе «Настройки → Резервная копия».';
 
   @override
   String startupDatabaseUpdateRequiredDowngradeStep2(String url) {
@@ -2158,7 +2159,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String backupPageForwardCompatBody(int backupVersion, int currentVersion) {
-    return 'Эта резервная копия создана более новой версией Hub (формат данных $backupVersion; эта версия поддерживает $currentVersion), и в ней не указано, могут ли её читать более старые версии.\n\nВы можете продолжить: всё, что эта версия не распознаёт, будет пропущено, а сам файл резервной копии не изменяется. Но если более новая версия изменила способ хранения существующих данных, часть содержимого может быть импортирована неправильно.\n\nБезопаснее сначала обновить Hub.';
+    return 'Эта резервная копия создана более новой версией SuperApp (формат данных $backupVersion; эта версия поддерживает $currentVersion), и в ней не указано, могут ли её читать более старые версии.\n\nВы можете продолжить: всё, что эта версия не распознаёт, будет пропущено, а сам файл резервной копии не изменяется. Но если более новая версия изменила способ хранения существующих данных, часть содержимого может быть импортирована неправильно.\n\nБезопаснее сначала обновить SuperApp.';
   }
 
   @override
@@ -2169,7 +2170,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupPageSchemaTooNewMessage =>
-      'Эта резервная копия создана более новой версией Hub, и эта версия не может её прочитать. Обновите Hub и повторите попытку.';
+      'Эта резервная копия создана более новой версией SuperApp, и эта версия не может её прочитать. Обновите SuperApp и повторите попытку.';
 
   @override
   String get backupPageBackupUploaded => 'Резервная копия загружена';
@@ -2317,7 +2318,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupPageImportFromOtherAppsSubtitle =>
-      'Резервные копии новых версий Chatbox и Cherry Studio 2.x, а также ChatGPT, Claude, DeepSeek, Gemini, Grok, Open WebUI, NextChat и LobeChat. Файл конвертируется локально в браузере в резервную копию Hub и не загружается.';
+      'Резервные копии новых версий Chatbox и Cherry Studio 2.x, а также ChatGPT, Claude, DeepSeek, Gemini, Grok, Open WebUI, NextChat и LobeChat. Файл конвертируется локально в браузере в резервную копию SuperApp и не загружается.';
 
   @override
   String get backupPageOpenImportToolbox => 'Открыть инструменты';
@@ -2410,19 +2411,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupPageIosSystemBackupNote =>
-      'Локальные данные Hub не включаются в резервные копии устройств iCloud. Перед сменой устройства или удалением приложения сохраните резервную копию в iCloud Drive или другую папку вне Hub. Файлы в «На моём iPhone > Hub» удаляются вместе с приложением.';
+      'Локальные данные SuperApp не включаются в резервные копии устройств iCloud. Перед сменой устройства или удалением приложения сохраните резервную копию в iCloud Drive или другую папку вне SuperApp. Файлы в «На моём iPhone > SuperApp» удаляются вместе с приложением.';
 
   @override
   String get backupPageImportFromCherryStudio => 'Импорт из Cherry Studio';
 
   @override
   String backupPageCherryStudioUnsupportedBackupVersion(String version) {
-    return 'Это резервная копия Cherry Studio 2.x (версия формата $version), её нельзя импортировать в приложение напрямую. Конвертируйте её официальными инструментами в резервную копию Hub, затем откройте «Импорт файла резервной копии» и выберите «Объединение». Конвертация выполняется локально в браузере, файл не загружается.';
+    return 'Это резервная копия Cherry Studio 2.x (версия формата $version), её нельзя импортировать в приложение напрямую. Конвертируйте её официальными инструментами в резервную копию SuperApp, затем откройте «Импорт файла резервной копии» и выберите «Объединение». Конвертация выполняется локально в браузере, файл не загружается.';
   }
 
   @override
   String backupPageChatboxUnsupportedBackupVersion(String version) {
-    return 'Это резервная копия новой версии Chatbox (версия формата $version), её нельзя импортировать в приложение напрямую. Конвертируйте её официальными инструментами в резервную копию Hub, затем откройте «Импорт файла резервной копии» и выберите «Объединение». Конвертация выполняется локально в браузере, файл не загружается.';
+    return 'Это резервная копия новой версии Chatbox (версия формата $version), её нельзя импортировать в приложение напрямую. Конвертируйте её официальными инструментами в резервную копию SuperApp, затем откройте «Импорт файла резервной копии» и выберите «Объединение». Конвертация выполняется локально в браузере, файл не загружается.';
   }
 
   @override
@@ -5714,7 +5715,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Вы уже проходили через эту дверь.';
 
   @override
-  String get aboutPageAppName => 'Hub';
+  String get aboutPageAppName => 'SuperApp';
 
   @override
   String get aboutPageAppDescription => 'Открытый ИИ-ассистент';
@@ -5772,13 +5773,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aboutPageJoinQQGroup => 'Вступить в нашу группу QQ';
 
   @override
-  String get aboutPageQQGroupOne => 'Hub Группа 1';
+  String get aboutPageQQGroupOne => 'SuperApp Группа 1';
 
   @override
-  String get aboutPageQQGroupTwo => 'Hub Группа 2';
+  String get aboutPageQQGroupTwo => 'SuperApp Группа 2';
 
   @override
-  String get aboutPageQQGroupThree => 'Hub Группа 3';
+  String get aboutPageQQGroupThree => 'SuperApp Группа 3';
 
   @override
   String get aboutPageJoinDiscord => 'Присоединяйтесь к нам в Discord';
@@ -6153,14 +6154,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get macosDockIconFollowsAppearanceDescription =>
-      'Пока Hub запущен, его значок в Dock переключается между светлым и тёмным оформлением вместе с macOS.';
+      'Пока SuperApp запущен, его значок в Dock переключается между светлым и тёмным оформлением вместе с macOS.';
 
   @override
   String get desktopShowWindowPinButton => 'Показывать кнопку закрепления окна';
 
   @override
   String get desktopShowWindowPinButtonDescription =>
-      'Закрепление сохраняется, пока вы не открепите окно или не выйдете из Hub, даже если скроете кнопку.';
+      'Закрепление сохраняется, пока вы не открепите окно или не выйдете из SuperApp, даже если скроете кнопку.';
 
   @override
   String get desktopPinWindow => 'Держать окно поверх других';
@@ -6974,7 +6975,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get settingsShare => 'Hub — открытый ИИ-ассистент';
+  String get settingsShare => 'SuperApp — открытый ИИ-ассистент';
 
   @override
   String get searchProviderBingLocalDescription =>
@@ -7205,7 +7206,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Максимум токенов должен быть от 1024 до 32768.';
 
   @override
-  String get searchServiceNameKelivo => 'Hub';
+  String get searchServiceNameKelivo => 'SuperApp';
 
   @override
   String get searchServicesDialogCountryOptional =>
@@ -7495,7 +7496,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get healthDataSettingsDescription =>
-      'Сигналы HealthKit, доступные текущему ассистенту в повседневном чате. Переключатели определяют, что Hub может попытаться прочитать; фактический доступ по-прежнему управляется iOS.';
+      'Сигналы HealthKit, доступные текущему ассистенту в повседневном чате. Переключатели определяют, что SuperApp может попытаться прочитать; фактический доступ по-прежнему управляется iOS.';
 
   @override
   String healthDataSettingsBadge(int selected, int total) {
@@ -8884,7 +8885,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get legacyMemoryExport => 'Экспорт';
 
   @override
-  String get legacyMemoryExportTitle => 'Экспорт старых воспоминаний Hub';
+  String get legacyMemoryExportTitle => 'Экспорт старых воспоминаний SuperApp';
 
   @override
   String legacyMemoryAssistantHeader(String name) {
@@ -9529,11 +9530,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get migrationIntroSubtitle =>
-      'Hub переносит историю чатов в более быструю базу данных SQLite. Обновление выполняется до открытия приложения, чтобы данные оставались согласованными.';
+      'SuperApp переносит историю чатов в более быструю базу данных SQLite. Обновление выполняется до открытия приложения, чтобы данные оставались согласованными.';
 
   @override
   String get migrationBackupNote =>
-      'Перед началом миграции Hub экспортирует ZIP-резервную копию с настройками, историей чатов и локальными файлами.';
+      'Перед началом миграции SuperApp экспортирует ZIP-резервную копию с настройками, историей чатов и локальными файлами.';
 
   @override
   String get migrationPerformanceNote =>
@@ -9575,14 +9576,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get migrationBackingUpSubtitle =>
-      'Экспорт настроек, истории чатов, загруженных файлов, изображений и шрифтов. Не закрывайте Hub до завершения.';
+      'Экспорт настроек, истории чатов, загруженных файлов, изображений и шрифтов. Не закрывайте SuperApp до завершения.';
 
   @override
   String get migrationMigratingTitle => 'Миграция в SQLite';
 
   @override
   String get migrationMigratingSubtitle =>
-      'Чаты и сообщения записываются пакетами, чтобы большие истории не перегружали память. Держите Hub на переднем плане до завершения миграции.';
+      'Чаты и сообщения записываются пакетами, чтобы большие истории не перегружали память. Держите SuperApp на переднем плане до завершения миграции.';
 
   @override
   String migrationBackingUpDetail(String fileName) {
@@ -9645,7 +9646,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get migrationCompleteSubtitle =>
-      'Ваша история чатов теперь хранится в SQLite. Перезапустите Hub, чтобы войти в обновлённое приложение.';
+      'Ваша история чатов теперь хранится в SQLite. Перезапустите SuperApp, чтобы войти в обновлённое приложение.';
 
   @override
   String get migrationConversationCount => 'Чаты';
@@ -9663,7 +9664,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get migrationMissingFilesCount => 'Отсутствующие файлы';
 
   @override
-  String get migrationRestartButton => 'Перезапустить Hub';
+  String get migrationRestartButton => 'Перезапустить SuperApp';
 
   @override
   String get migrationFailedTitle => 'Миграция не удалась';
@@ -9689,7 +9690,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get migrationSkipDialogMessage =>
-      'Hub запустится с пустой базой данных чатов. Старая история чатов останется на диске (переименована с суффиксом .retired), но НЕ будет перенесена и не появится в приложении. Если позже понадобится её восстановить, используйте резервную копию ZIP.';
+      'SuperApp запустится с пустой базой данных чатов. Старая история чатов останется на диске (переименована с суффиксом .retired), но НЕ будет перенесена и не появится в приложении. Если позже понадобится её восстановить, используйте резервную копию ZIP.';
 
   @override
   String get migrationSkipDialogCancel => 'Отмена';
@@ -10139,7 +10140,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get localSnapshotEnabledSubtitle =>
-      'Hub периодически сохраняет копию своей базы данных на этом устройстве, чтобы данные не хранились только в одном месте.';
+      'SuperApp периодически сохраняет копию своей базы данных на этом устройстве, чтобы данные не хранились только в одном месте.';
 
   @override
   String get localSnapshotIntervalTitle => 'Как часто';
@@ -10260,7 +10261,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get localSnapshotCopiesScopeNote =>
-      'Локальные копии хранятся только на этом устройстве. Они защищают от повреждения данных внутри приложения, но не от потери устройства или удаления Hub — для этого используйте резервное копирование через WebDAV или S3.';
+      'Локальные копии хранятся только на этом устройстве. Они защищают от повреждения данных внутри приложения, но не от потери устройства или удаления SuperApp — для этого используйте резервное копирование через WebDAV или S3.';
 
   @override
   String get localSnapshotOriginAutomatic => 'Автоматически';
@@ -10313,7 +10314,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get localSnapshotPreviewTooNew =>
-      'Обновите Hub, чтобы просмотреть эту копию.';
+      'Обновите SuperApp, чтобы просмотреть эту копию.';
 
   @override
   String get localSnapshotPreviewInvalid => 'Не удалось проверить эту копию.';
@@ -11129,7 +11130,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get workspaceEnvUpToDate => 'У вас последняя версия';
 
   @override
-  String get workspaceEnvRestartBanner => 'Перезапустите Hub, чтобы завершить';
+  String get workspaceEnvRestartBanner =>
+      'Перезапустите SuperApp, чтобы завершить';
 
   @override
   String get workspaceEnvDetectingMirrors => 'Поиск самых быстрых зеркал…';
@@ -11231,7 +11233,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get workspaceEnvRepairRestartBanner =>
-      'Не удалось подтвердить, что исправление песочницы остановилось в пределах отведённого времени. Полностью закройте и снова откройте Hub, прежде чем повторять попытку. Существующая песочница сохранена.';
+      'Не удалось подтвердить, что исправление песочницы остановилось в пределах отведённого времени. Полностью закройте и снова откройте SuperApp, прежде чем повторять попытку. Существующая песочница сохранена.';
 
   @override
   String get workspaceEnvErrorCancelled => 'Установка отменена.';
@@ -11259,7 +11261,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get workspaceEnvNativeExplanation =>
-      'На десктопе Hub использует системную оболочку вместо песочницы Linux.';
+      'На десктопе SuperApp использует системную оболочку вместо песочницы Linux.';
 
   @override
   String workspaceEnvNativeShellPath(String path) {
@@ -12199,7 +12201,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get workspaceDesktopManagedHint =>
-      'Hub создаст и будет управлять папкой для этого проекта.';
+      'SuperApp создаст и будет управлять папкой для этого проекта.';
 
   @override
   String get workspaceDesktopHostHint =>
@@ -12490,7 +12492,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get workspaceExternalStorageMessage =>
-      'Чтобы читать и записывать внешние папки в рабочей области и Shell, разрешите Hub управлять файлами в настройках Android. На Android 11 и новее включите доступ ко всем файлам. Затем выберите папку на устройстве для монтирования.';
+      'Чтобы читать и записывать внешние папки в рабочей области и Shell, разрешите SuperApp управлять файлами в настройках Android. На Android 11 и новее включите доступ ко всем файлам. Затем выберите папку на устройстве для монтирования.';
 
   @override
   String get workspaceExternalGrantAccess => 'Предоставить доступ';
@@ -12716,7 +12718,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backgroundSettingsTitle => 'Фоновые задачи';
 
   @override
-  String get backgroundTaskTitle => 'Задача Hub';
+  String get backgroundTaskTitle => 'Задача SuperApp';
 
   @override
   String get backgroundCompleted => 'Генерация завершена';
@@ -12853,7 +12855,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backgroundOverlayIcon => 'Значок плавающего окна';
 
   @override
-  String get backgroundIconDefault => 'Значок Hub';
+  String get backgroundIconDefault => 'Значок SuperApp';
 
   @override
   String get backgroundIconImage => 'Выбрать изображение';
@@ -13076,7 +13078,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get startupRecoverySnapshotBody =>
-      'Выберите снимок на этом устройстве, чтобы восстановить чаты и настройки, даже если база данных не открывается. Не удаляйте Hub: при удалении эти снимки тоже будут удалены.';
+      'Выберите снимок на этом устройстве, чтобы восстановить чаты и настройки, даже если база данных не открывается. Не удаляйте SuperApp: при удалении эти снимки тоже будут удалены.';
 
   @override
   String get startupRecoverySnapshotEmpty =>
@@ -13088,7 +13090,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String startupRecoverySnapshotConfirm(String when) {
-    return 'Восстановить чаты и настройки из снимка от $when? Изменения, сделанные после этого снимка, не будут включены. Существующие файлы вложений и снимок сохранятся. Hub перезапустится для завершения восстановления.';
+    return 'Восстановить чаты и настройки из снимка от $when? Изменения, сделанные после этого снимка, не будут включены. Существующие файлы вложений и снимок сохранятся. SuperApp перезапустится для завершения восстановления.';
   }
 
   @override
@@ -13098,7 +13100,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get startupRecoverySnapshotReady =>
-      'Снимок готов. Перезапустите Hub, чтобы завершить восстановление.';
+      'Снимок готов. Перезапустите SuperApp, чтобы завершить восстановление.';
 
   @override
   String get scheduledTasksTitle => 'Запланированные задачи';
@@ -13172,7 +13174,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get scheduledTasksReliability =>
-      'Снимите ограничения батареи для Hub, чтобы задачи выполнялись надёжнее. Принудительная остановка приложения отменяет будильники до повторного открытия. Пропущенные запуски не выполняются; задачи следуют часовому поясу устройства.';
+      'Снимите ограничения батареи для SuperApp, чтобы задачи выполнялись надёжнее. Принудительная остановка приложения отменяет будильники до повторного открытия. Пропущенные запуски не выполняются; задачи следуют часовому поясу устройства.';
 
   @override
   String get scheduledTasksExecutionDetail =>
@@ -13361,7 +13363,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get scheduledTasksDesktopReliability =>
-      'Задачи выполняются только пока Hub запущен, в том числе в свёрнутом виде или в системном трее. Пропущенные моменты времени не выполняются после выхода или сна компьютера. Hub не запускается автоматически.';
+      'Задачи выполняются только пока SuperApp запущен, в том числе в свёрнутом виде или в системном трее. Пропущенные моменты времени не выполняются после выхода или сна компьютера. SuperApp не запускается автоматически.';
 
   @override
   String get scheduledTasksDesktopExecutionDetail =>
@@ -13762,7 +13764,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get scheduledTasksIOSDetail =>
-      'Ограничения фоновой работы iOS не позволяют Hub просыпаться в заданное время для запуска модели. Вместо этого содержимое готовится, пока приложение может работать, а система показывает уведомление в запланированное время. Готовится только ближайший запуск. Подготовка может не завершиться после выхода из приложения; откройте Hub снова, чтобы подготовить последующие запуски.';
+      'Ограничения фоновой работы iOS не позволяют SuperApp просыпаться в заданное время для запуска модели. Вместо этого содержимое готовится, пока приложение может работать, а система показывает уведомление в запланированное время. Готовится только ближайший запуск. Подготовка может не завершиться после выхода из приложения; откройте SuperApp снова, чтобы подготовить последующие запуски.';
 
   @override
   String get scheduledTasksContextPolicy => 'Контекст чата';
@@ -13833,7 +13835,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get scheduledTasksReminderBody =>
-      'Срок вашей запланированной задачи наступил. Откройте Hub, чтобы продолжить.';
+      'Срок вашей запланированной задачи наступил. Откройте SuperApp, чтобы продолжить.';
 
   @override
   String get scheduledTasksResultBody =>
@@ -13849,7 +13851,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get scheduledTasksAllowPreparationTip =>
-      'Создавать следующий результат до назначенного времени, пока Hub может работать. Результат не появляется в чате до наступления срока. Подготовка использует только текст, без инструментов, вложений и пользовательских тел запросов. Это может повлечь расходы на модель.';
+      'Создавать следующий результат до назначенного времени, пока SuperApp может работать. Результат не появляется в чате до наступления срока. Подготовка использует только текст, без инструментов, вложений и пользовательских тел запросов. Это может повлечь расходы на модель.';
 
   @override
   String get scheduledTasksContextPolicyTip =>
@@ -13857,7 +13859,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get scheduledTasksPreparationWindowTip =>
-      'За сколько времени до запланированного момента может начаться подготовка, максимум 24 часа. Например, открыв Hub в полдень, можно подготовить напоминание на следующее утро. Больший интервал даёт больше возможностей для подготовки, но результат может быть менее актуальным. Это не меняет время задачи и не гарантирует фоновое выполнение. «Подготовить сейчас» обходит этот период автоматического ожидания и все лимиты попыток.';
+      'За сколько времени до запланированного момента может начаться подготовка, максимум 24 часа. Например, открыв SuperApp в полдень, можно подготовить напоминание на следующее утро. Больший интервал даёт больше возможностей для подготовки, но результат может быть менее актуальным. Это не меняет время задачи и не гарантирует фоновое выполнение. «Подготовить сейчас» обходит этот период автоматического ожидания и все лимиты попыток.';
 
   @override
   String get scheduledTasksPreparationAttemptsTip =>
@@ -13869,7 +13871,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get scheduledTasksUnavailableTip =>
-      'Если подготовленный результат недоступен и задача не может выполниться в срок, отправить напоминание или пропустить это наступление. Напоминание не содержит сгенерированного ответа и требует включённых уведомлений. Если Hub открыт в момент наступления срока, задача может выполниться тогда.';
+      'Если подготовленный результат недоступен и задача не может выполниться в срок, отправить напоминание или пропустить это наступление. Напоминание не содержит сгенерированного ответа и требует включённых уведомлений. Если SuperApp открыт в момент наступления срока, задача может выполниться тогда.';
 
   @override
   String get scheduledTasksNotifyTip =>
@@ -14077,7 +14079,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get phoneControlAssistantHint =>
-      'Требуются оба разрешения: включите Hub phone control в системных настройках Специальных возможностей, затем включите «Управление телефоном» в разделе «Локальные инструменты» вашего ассистента (также доступно в меню инструментов чата). Каждый ассистент настраивается отдельно. Держите телефон разблокированным во время выполнения задачи.';
+      'Требуются оба разрешения: включите SuperApp phone control в системных настройках Специальных возможностей, затем включите «Управление телефоном» в разделе «Локальные инструменты» вашего ассистента (также доступно в меню инструментов чата). Каждый ассистент настраивается отдельно. Держите телефон разблокированным во время выполнения задачи.';
 
   @override
   String get phoneControlRestrictedTitle =>
@@ -14085,7 +14087,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get phoneControlRestrictedHint =>
-      'Для некоторых загруженных APK Android сначала требует «Разрешить ограниченные настройки» в меню информации о приложении. Нажмите, чтобы открыть информацию о приложении Hub, затем вернитесь в настройки Специальных возможностей.';
+      'Для некоторых загруженных APK Android сначала требует «Разрешить ограниченные настройки» в меню информации о приложении. Нажмите, чтобы открыть информацию о приложении SuperApp, затем вернитесь в настройки Специальных возможностей.';
 
   @override
   String get phoneControlEnableAssistant =>
@@ -14288,7 +14290,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recoveryMissingDataBody =>
-      'Hub не удалось найти текущую базу данных чатов. Загрузка приостановлена, пустая база данных не создавалась. Ниже мы поищем предыдущие копии; существующие файлы будут сохранены.';
+      'SuperApp не удалось найти текущую базу данных чатов. Загрузка приостановлена, пустая база данных не создавалась. Ниже мы поищем предыдущие копии; существующие файлы будут сохранены.';
 
   @override
   String get recoveryEmptyDataTitle => 'Текущая история чатов пуста';
@@ -14332,7 +14334,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recoveryStorageFailureBody =>
-      'Не удалось завершить обновление данных. Исходные данные сохранены. Попробуйте снова открыть Hub или выберите локальную копию ниже для восстановления.';
+      'Не удалось завершить обновление данных. Исходные данные сохранены. Попробуйте снова открыть SuperApp или выберите локальную копию ниже для восстановления.';
 
   @override
   String get recoveryProtectingTitle => 'Защита базы данных чатов';
@@ -14358,7 +14360,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recoveryStorageInsufficientSpaceBody =>
-      'Недостаточно места в хранилище, чтобы безопасно подготовить данные. Освободите место в системных настройках, затем снова откройте Hub или перепроверьте копии ниже. Не удаляйте Hub и оставьте его данные и локальные копии на месте.';
+      'Недостаточно места в хранилище, чтобы безопасно подготовить данные. Освободите место в системных настройках, затем снова откройте SuperApp или перепроверьте копии ниже. Не удаляйте SuperApp и оставьте его данные и локальные копии на месте.';
 
   @override
   String get migrationFreshStartTitle => 'Новый старт готов';
@@ -14445,7 +14447,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupEncryptionUnsupported =>
-      'Для этой зашифрованной резервной копии требуется более новая версия Hub.';
+      'Для этой зашифрованной резервной копии требуется более новая версия SuperApp.';
 
   @override
   String get backupProgressEncrypting => 'Шифрование резервной копии';
@@ -14614,7 +14616,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get browserRestoreTabsDescription =>
-      'Снова открывать ваши вкладки при запуске Hub.';
+      'Снова открывать ваши вкладки при запуске SuperApp.';
 
   @override
   String get browserSaveHistory => 'Сохранять историю';
@@ -16427,7 +16429,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get toolPermissionRequestApprovalDesc =>
-      'Hub будет запрашивать разрешение перед доступом к файлам вне рабочей области, выполнением команд рабочего стола или использованием других инструментов, требующих одобрения.';
+      'SuperApp будет запрашивать разрешение перед доступом к файлам вне рабочей области, выполнением команд рабочего стола или использованием других инструментов, требующих одобрения.';
 
   @override
   String get contextLimitedInputHint =>
@@ -16488,7 +16490,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dataDirectoryMoving =>
-      'Перемещение и проверка данных… Пожалуйста, не закрывайте Hub.';
+      'Перемещение и проверка данных… Пожалуйста, не закрывайте SuperApp.';
 
   @override
   String get dataDirectoryStartupFailed => 'Не удалось открыть каталог данных';
@@ -16534,7 +16536,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dataDirectoryGenericError =>
-      'Не удалось завершить операцию. Проверьте свободное место на диске, права доступа к папке и наличие других запущенных процессов Hub, затем повторите попытку. Существующие данные сохранены.';
+      'Не удалось завершить операцию. Проверьте свободное место на диске, права доступа к папке и наличие других запущенных процессов SuperApp, затем повторите попытку. Существующие данные сохранены.';
 
   @override
   String get dataDirectoryCancelHint =>
@@ -16782,7 +16784,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recoveryGuideBody =>
-      'Hub приостановил загрузку данных. Мы поищем локальные копии, чтобы вы могли выбрать, что восстановить. Существующие файлы будут сохранены.';
+      'SuperApp приостановил загрузку данных. Мы поищем локальные копии, чтобы вы могли выбрать, что восстановить. Существующие файлы будут сохранены.';
 
   @override
   String get recoverySpaceTitle => 'Требуется свободное место';
@@ -16803,7 +16805,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recoveryRestoreRetryBody =>
-      'Восстановление не завершено. Выбранная копия сохранена. Проверьте локальные копии снова или перезапустите Hub, чтобы продолжить.';
+      'Восстановление не завершено. Выбранная копия сохранена. Проверьте локальные копии снова или перезапустите SuperApp, чтобы продолжить.';
 
   @override
   String recoverySpaceAmount(String required, String available) {
@@ -16812,7 +16814,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recoveryCopiesNeedUpdate =>
-      'Некоторые копии созданы более новой версией Hub. Обновите Hub перед их восстановлением. Эти копии сохранены.';
+      'Некоторые копии созданы более новой версией SuperApp. Обновите SuperApp перед их восстановлением. Эти копии сохранены.';
 
   @override
   String get imageContextAllowRecall =>
@@ -17545,22 +17547,22 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String requestBudgetSingleError(int index, String actual, String limit) {
-    return 'Локальная проверка Hub: изображение $index после кодирования занимает $actual, что превышает лимит одного изображения $limit.';
+    return 'Локальная проверка SuperApp: изображение $index после кодирования занимает $actual, что превышает лимит одного изображения $limit.';
   }
 
   @override
   String requestBudgetTotalError(String actual, String limit) {
-    return 'Локальная проверка Hub: изображения после кодирования в сумме занимают $actual, что превышает лимит изображений $limit.';
+    return 'Локальная проверка SuperApp: изображения после кодирования в сумме занимают $actual, что превышает лимит изображений $limit.';
   }
 
   @override
   String requestBudgetCountError(String actual, int limit) {
-    return 'Локальная проверка Hub: запрос содержит изображений ($actual), что превышает лимит $limit.';
+    return 'Локальная проверка SuperApp: запрос содержит изображений ($actual), что превышает лимит $limit.';
   }
 
   @override
   String requestBudgetBodyError(String actual, String limit) {
-    return 'Локальная проверка Hub: полное тело запроса занимает $actual, что превышает лимит запроса $limit.';
+    return 'Локальная проверка SuperApp: полное тело запроса занимает $actual, что превышает лимит запроса $limit.';
   }
 
   @override
@@ -18157,14 +18159,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get desktopAutostartDescription =>
-      'Запускать Hub при входе в систему на этом компьютере.';
+      'Запускать SuperApp при входе в систему на этом компьютере.';
 
   @override
   String get desktopAutostartHiddenTitle => 'Скрывать в трей при автозапуске';
 
   @override
   String get desktopAutostartHiddenDescription =>
-      'Требуется автозапуск и значок в трее. При ручном запуске Hub окно всё равно отображается.';
+      'Требуется автозапуск и значок в трее. При ручном запуске SuperApp окно всё равно отображается.';
 
   @override
   String get desktopAutostartUnsupported =>
@@ -18172,7 +18174,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get desktopAutostartError =>
-      'Не удалось применить настройку автозапуска. Проверьте Hub в настройках автозагрузки или элементов входа системы и повторите попытку.';
+      'Не удалось применить настройку автозапуска. Проверьте SuperApp в настройках автозагрузки или элементов входа системы и повторите попытку.';
 
   @override
   String get compressionOutputBudget => 'Общий лимит вывода (токены)';
@@ -18318,7 +18320,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get storageAttachmentImageCopiesPending =>
-      'Изображение удалено. Hub повторит попытку очистки его копий в чате.';
+      'Изображение удалено. SuperApp повторит попытку очистки его копий в чате.';
 
   @override
   String get storageAttachmentImageFrozen =>
@@ -18636,7 +18638,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupAutoEnableHint =>
-      'Когда наступает запланированное время, Hub создаёт резервную копию, пока приложение на переднем плане. Если приложение закрыто или остановлено, резервное копирование не продолжается и не возобновляется; при следующем открытии приложения выполняется одна полная резервная копия, если срок всё ещё наступил.';
+      'Когда наступает запланированное время, SuperApp создаёт резервную копию, пока приложение на переднем плане. Если приложение закрыто или остановлено, резервное копирование не продолжается и не возобновляется; при следующем открытии приложения выполняется одна полная резервная копия, если срок всё ещё наступил.';
 
   @override
   String get backupAutoDestinationTitle =>
@@ -18689,11 +18691,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupAutoLocalDirUnavailable =>
-      'Не удаётся записать в выбранную папку. Проверьте, доступна ли она, или выберите другую. Hub не изменит сохранённое расположение самостоятельно.';
+      'Не удаётся записать в выбранную папку. Проверьте, доступна ли она, или выберите другую. SuperApp не изменит сохранённое расположение самостоятельно.';
 
   @override
   String get backupAutoLocalDirPermission =>
-      'У вас нет разрешения на запись в выбранную папку. Выберите папку снова. Hub не изменит сохранённое расположение самостоятельно.';
+      'У вас нет разрешения на запись в выбранную папку. Выберите папку снова. SuperApp не изменит сохранённое расположение самостоятельно.';
 
   @override
   String get backupAutoLocalDirFull =>
@@ -18701,7 +18703,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupAutoLocalBookmarkLost =>
-      'Hub не может получить доступ к выбранной папке. Выберите её снова. Сохранённое расположение не будет изменено автоматически.';
+      'SuperApp не может получить доступ к выбранной папке. Выберите её снова. Сохранённое расположение не будет изменено автоматически.';
 
   @override
   String get backupAutoNextTitle =>
@@ -18727,7 +18729,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupAutoKeychainUnavailable =>
-      'Hub не может получить доступ к системной связке ключей для пароля резервной копии. Вы по-прежнему можете создать резервную копию вручную.';
+      'SuperApp не может получить доступ к системной связке ключей для пароля резервной копии. Вы по-прежнему можете создать резервную копию вручную.';
 
   @override
   String get backupAutoSucceeded =>
@@ -18771,7 +18773,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupEncryptionAlgorithmHint =>
-      'По умолчанию используется AES-256-GCM. ChaCha20-Poly1305 может ускорить создание больших резервных копий. Для их восстановления нужна версия Hub, поддерживающая ChaCha20-Poly1305.';
+      'По умолчанию используется AES-256-GCM. ChaCha20-Poly1305 может ускорить создание больших резервных копий. Для их восстановления нужна версия SuperApp, поддерживающая ChaCha20-Poly1305.';
 
   @override
   String get backupEncryptionChangePassword =>
@@ -18779,14 +18781,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get backupMacKeychainNeedsUnlock =>
-      'macOS не удалось разблокировать связку ключей «login». Откройте «Связка ключей» (Keychain Access), разблокируйте «login», затем повторите попытку в Hub.';
+      'macOS не удалось разблокировать связку ключей «login». Откройте «Связка ключей» (Keychain Access), разблокируйте «login», затем повторите попытку в SuperApp.';
 
   @override
   String get backupMacOpenKeychainAccess => 'Открыть «Связку ключей»';
 
   @override
   String get backupMacKeychainAccessDenied =>
-      'macOS запретила доступ к паролю резервной копии. Если появится системный запрос, разрешите Hub доступ к нему. Также можно проверить связку ключей по умолчанию и разрешения элемента пароля в «Связке ключей».';
+      'macOS запретила доступ к паролю резервной копии. Если появится системный запрос, разрешите SuperApp доступ к нему. Также можно проверить связку ключей по умолчанию и разрешения элемента пароля в «Связке ключей».';
 
   @override
   String get worldBookGroupActions => 'Действия с группой';
@@ -19417,11 +19419,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get creationModelKnown =>
-      'Значения по умолчанию взяты из встроенных данных о моделях Hub. Изменения применяются только к этой модели.';
+      'Значения по умолчанию взяты из встроенных данных о моделях SuperApp. Изменения применяются только к этой модели.';
 
   @override
   String get creationModelUnknown =>
-      'Hub заполнил общие параметры. Их можно настроить по документации вашего провайдера.';
+      'SuperApp заполнил общие параметры. Их можно настроить по документации вашего провайдера.';
 
   @override
   String get creationMaxPerRequest => 'Максимум за запрос';
@@ -20360,7 +20362,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appUpdateStoreHint => 'Обновите в App Store';
 
   @override
-  String get appUpdateReleaseHint => 'Обновите с сайта Hub';
+  String get appUpdateReleaseHint => 'Обновите с сайта SuperApp';
 
   @override
   String appUpdateDownloading(String version) {
@@ -20449,14 +20451,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appUpdateResumeDownload => 'Продолжить загрузку';
 
   @override
-  String get appUpdateReleaseLink => 'Скачать с сайта Hub';
+  String get appUpdateReleaseLink => 'Скачать с сайта SuperApp';
 
   @override
   String get appUpdateManual => 'Автоматическая установка недоступна';
 
   @override
   String get appUpdateManualMac =>
-      'Откройте загруженный образ диска и перетащите Hub в папку «Программы».';
+      'Откройте загруженный образ диска и перетащите SuperApp в папку «Программы».';
 
   @override
   String get appUpdateManualDesktop =>
@@ -20471,18 +20473,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get appUpdateReopen => 'Hub перезапустится автоматически';
+  String get appUpdateReopen => 'SuperApp перезапустится автоматически';
 
   @override
   String get appUpdateAndroidHint =>
-      'Если появится запрос, выберите «Установщик пакетов». Во время установки Hub закроется. После установки нажмите «Открыть», чтобы вернуться в чат.';
+      'Если появится запрос, выберите «Установщик пакетов». Во время установки SuperApp закроется. После установки нажмите «Открыть», чтобы вернуться в чат.';
 
   @override
-  String get appUpdatePermission => 'Разрешите Hub устанавливать обновления';
+  String get appUpdatePermission =>
+      'Разрешите SuperApp устанавливать обновления';
 
   @override
   String get appUpdatePermissionHint =>
-      'Android требует разрешение «Установка неизвестных приложений», чтобы Hub мог устанавливать собственные обновления.';
+      'Android требует разрешение «Установка неизвестных приложений», чтобы SuperApp мог устанавливать собственные обновления.';
 
   @override
   String get appUpdatePermissionOpen => 'Открыть настройки';
@@ -20505,7 +20508,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appUpdateBusyHint =>
-      'Перезапуск сейчас прервёт ответы. Hub может дождаться их завершения, а затем перезапуститься и обновиться.';
+      'Перезапуск сейчас прервёт ответы. SuperApp может дождаться их завершения, а затем перезапуститься и обновиться.';
 
   @override
   String get appUpdateRestartNow => 'Всё равно перезапустить';
@@ -20526,7 +20529,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String appUpdateNotes(String version) {
-    return 'Что нового в Hub $version';
+    return 'Что нового в SuperApp $version';
   }
 
   @override
@@ -20556,7 +20559,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get appUpdateManualLinux =>
-      'Откройте папку и переместите новый AppImage в доступное для записи место, где вы храните Hub. Запустите его оттуда.';
+      'Откройте папку и переместите новый AppImage в доступное для записи место, где вы храните SuperApp. Запустите его оттуда.';
 
   @override
   String get appUpdateOpenFolder => 'Открыть папку';

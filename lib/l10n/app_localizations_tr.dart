@@ -206,7 +206,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get storageSpaceClearDisplacedDatabasesConfirmMessage =>
-      'Bu ayrılmış veritabanları silinsin mi? Hub, veritabanını yeniden oluştururken bunları sakladı ve bunlar o sohbetlerin ve ayarların hayatta kalan tek kopyası olabilir. Bu işlem geri alınamaz.';
+      'Bu ayrılmış veritabanları silinsin mi? SuperApp, veritabanını yeniden oluştururken bunları sakladı ve bunlar o sohbetlerin ve ayarların hayatta kalan tek kopyası olabilir. Bu işlem geri alınamaz.';
 
   @override
   String get storageSpaceRestoreTracesHint =>
@@ -1679,7 +1679,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupPageChooseExternalFolder =>
-      'iCloud Drive\'ı veya \"iPhone\'um > Hub\" dışında bir klasör seçin. Hub klasöründeki dosyalar uygulamayla birlikte silinir. Yedek kaydedilmedi.';
+      'iCloud Drive\'ı veya \"iPhone\'um > SuperApp\" dışında bir klasör seçin. SuperApp klasöründeki dosyalar uygulamayla birlikte silinir. Yedek kaydedilmedi.';
 
   @override
   String get backupPageChooseNewFile =>
@@ -1764,23 +1764,23 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupPageRestartContent =>
-      'İçe aktarma başarılı. Güvenli şekilde uygulamak için Hub\'yu yeniden başlatın.';
+      'İçe aktarma başarılı. Güvenli şekilde uygulamak için SuperApp\'yu yeniden başlatın.';
 
   @override
   String backupPageRestartContentWithSkipped(int count) {
-    return 'İçe aktarma tamamlandı, ancak geçersiz mesaj sıralamasına sahip $count sohbet atlandı. İçe aktarılan verileri güvenli şekilde uygulamak için Hub\'yu yeniden başlatın.';
+    return 'İçe aktarma tamamlandı, ancak geçersiz mesaj sıralamasına sahip $count sohbet atlandı. İçe aktarılan verileri güvenli şekilde uygulamak için SuperApp\'yu yeniden başlatın.';
   }
 
   @override
   String get restartAppFailedMessage =>
-      'Hub otomatik olarak yeniden başlatılamadı. Tamamen kapatın, ardından yeniden açın.';
+      'SuperApp otomatik olarak yeniden başlatılamadı. Tamamen kapatın, ardından yeniden açın.';
 
   @override
   String get backupRestoreRolledBackTitle => 'Geri yükleme geri alındı';
 
   @override
   String get backupRestoreRolledBackContent =>
-      'Geri yükleme tamamlanamadı. Hub önceki verilerinizi doğruladı ve korudu.';
+      'Geri yükleme tamamlanamadı. SuperApp önceki verilerinizi doğruladı ve korudu.';
 
   @override
   String get backupRestoreDirectoryBlockedTitle =>
@@ -1798,15 +1798,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupRestoreFailureContent =>
-      'Hub eksiksiz bir eski veya yeni veri kümesini doğrulayamadı, bu nedenle sohbet verileri açılmadı. Hub\'yu kapatın ve tekrar deneyin. Sorun tekrarlanırsa destek için tanılama kodunu saklayın.';
+      'SuperApp eksiksiz bir eski veya yeni veri kümesini doğrulayamadı, bu nedenle sohbet verileri açılmadı. SuperApp\'yu kapatın ve tekrar deneyin. Sorun tekrarlanırsa destek için tanılama kodunu saklayın.';
 
   @override
   String get backupRestoreBusinessLeaseUnavailableTitle =>
-      'Hub zaten çalışıyor';
+      'SuperApp zaten çalışıyor';
 
   @override
   String get backupRestoreBusinessLeaseUnavailableContent =>
-      'Hub\'nun verileri hâlâ başka bir uygulama süreci tarafından kullanılıyor. Diğer Hub pencerelerini kapatın, ardından yeniden başlatın. Sohbet verileriniz bu süreç tarafından açılmadı.';
+      'SuperApp\'nun verileri hâlâ başka bir uygulama süreci tarafından kullanılıyor. Diğer SuperApp pencerelerini kapatın, ardından yeniden başlatın. Sohbet verileriniz bu süreç tarafından açılmadı.';
 
   @override
   String get databaseUpgradeTitle => 'Sohbet veritabanınız güncelleniyor';
@@ -1826,18 +1826,18 @@ class AppLocalizationsTr extends AppLocalizations {
       'Güncelleme öncesi yedek geri yükleniyor';
 
   @override
-  String get databaseUpgradeStageOpen => 'Hub açılıyor';
+  String get databaseUpgradeStageOpen => 'SuperApp açılıyor';
 
   @override
   String get databaseUpgradeKeepOpen =>
-      'Büyük sohbet geçmişleri biraz zaman alabilir. Lütfen Hub\'yu açık tutun.';
+      'Büyük sohbet geçmişleri biraz zaman alabilir. Lütfen SuperApp\'yu açık tutun.';
 
   @override
   String get restoreProgressTitle => 'Yedeğiniz geri yükleniyor';
 
   @override
   String get restoreProgressWarning =>
-      'Bu işlem bitene kadar Hub\'yu açık tutun. Şimdi kapatırsanız, bir sonraki başlatmada bu işlem baştan başlar.';
+      'Bu işlem bitene kadar SuperApp\'yu açık tutun. Şimdi kapatırsanız, bir sonraki başlatmada bu işlem baştan başlar.';
 
   @override
   String get restoreProgressStageCheckingBackup => 'Yedek kontrol ediliyor';
@@ -1861,7 +1861,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get restoreProgressStageFinishing => 'Tamamlanıyor';
 
   @override
-  String get backupRestoreFailureRestartButton => 'Hub\'yu yeniden başlat';
+  String get backupRestoreFailureRestartButton => 'SuperApp\'yu yeniden başlat';
 
   @override
   String get backupRestoreFailureCopyButton => 'Tanılama kodunu kopyala';
@@ -1930,7 +1930,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get startupRecoveryResetFailed =>
-      'Sıfırlama başarısız oldu. Hub\'yu tamamen kapatın, ardından yeniden açın.';
+      'Sıfırlama başarısız oldu. SuperApp\'yu tamamen kapatın, ardından yeniden açın.';
 
   @override
   String get startupRecoveryResetDialogTitle =>
@@ -1938,7 +1938,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get startupRecoveryResetDialogContent =>
-      'Bu işlem önceki sohbetlerinizi kurtarmaz. Hub mevcut veritabanını ve mevcut kopyaları koruyacak ve yeni bir boş sohbet listesi başlatacaktır. Sohbetlerinizi geri almak için iptal edip yerel bir kopya seçin.';
+      'Bu işlem önceki sohbetlerinizi kurtarmaz. SuperApp mevcut veritabanını ve mevcut kopyaları koruyacak ve yeni bir boş sohbet listesi başlatacaktır. Sohbetlerinizi geri almak için iptal edip yerel bir kopya seçin.';
 
   @override
   String get startupRecoveryResetDialogConfirm =>
@@ -2054,7 +2054,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get startupRecoveryDangerBody =>
-      'Yeni bir başlangıç, mevcut verileri görünümden kaldırır. Hub, kurtarma için eski veritabanını ve mevcut kopyaları korur. Mümkünse önce bir veri kopyası dışa aktarın.';
+      'Yeni bir başlangıç, mevcut verileri görünümden kaldırır. SuperApp, kurtarma için eski veritabanını ve mevcut kopyaları korur. Mümkünse önce bir veri kopyası dışa aktarın.';
 
   @override
   String get startupRecoveryResetAcknowledge =>
@@ -2062,11 +2062,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get startupDatabaseUpdateRequiredTitle =>
-      'Devam etmek için Hub\'yu güncelleyin';
+      'Devam etmek için SuperApp\'yu güncelleyin';
 
   @override
   String get startupDatabaseUpdateRequiredContent =>
-      'Bu cihazdaki sohbet veritabanı Hub\'nun daha yeni bir sürümü tarafından oluşturulmuş ve bu sürüm tarafından açılamıyor. Verileriniz değiştirilmedi. Hub\'nun en son sürümünü yükleyip tekrar açın.';
+      'Bu cihazdaki sohbet veritabanı SuperApp\'nun daha yeni bir sürümü tarafından oluşturulmuş ve bu sürüm tarafından açılamıyor. Verileriniz değiştirilmedi. SuperApp\'nun en son sürümünü yükleyip tekrar açın.';
 
   @override
   String get startupDatabaseUpdateRequiredDowngradeTitle =>
@@ -2078,7 +2078,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get startupDatabaseUpdateRequiredDowngradeStep1 =>
-      'Hub\'nun en son sürümünü yükleyip açın, ardından Ayarlar → Yedek bölümünden bir yedek dışa aktarın.';
+      'SuperApp\'nun en son sürümünü yükleyip açın, ardından Ayarlar → Yedek bölümünden bir yedek dışa aktarın.';
 
   @override
   String startupDatabaseUpdateRequiredDowngradeStep2(String url) {
@@ -2137,7 +2137,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String backupPageForwardCompatBody(int backupVersion, int currentVersion) {
-    return 'Bu yedek, Hub\'nun daha yeni bir sürümü tarafından oluşturulmuş (veri biçimi $backupVersion; bu sürüm $currentVersion destekliyor) ve eski sürümlerin okuyup okuyamayacağı belirtilmemiş.\n\nDevam edebilirsiniz: bu sürümün tanımadığı her şey atlanır ve yedek dosyasının kendisi değiştirilmez. Ancak yeni sürüm mevcut verilerin saklanma biçimini değiştirdiyse bazı içerikler yanlış içe aktarılabilir.\n\nÖnce Hub\'yu güncellemek daha güvenli bir seçimdir.';
+    return 'Bu yedek, SuperApp\'nun daha yeni bir sürümü tarafından oluşturulmuş (veri biçimi $backupVersion; bu sürüm $currentVersion destekliyor) ve eski sürümlerin okuyup okuyamayacağı belirtilmemiş.\n\nDevam edebilirsiniz: bu sürümün tanımadığı her şey atlanır ve yedek dosyasının kendisi değiştirilmez. Ancak yeni sürüm mevcut verilerin saklanma biçimini değiştirdiyse bazı içerikler yanlış içe aktarılabilir.\n\nÖnce SuperApp\'yu güncellemek daha güvenli bir seçimdir.';
   }
 
   @override
@@ -2148,7 +2148,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupPageSchemaTooNewMessage =>
-      'Bu yedek, Hub\'nun daha yeni bir sürümü tarafından oluşturulmuş ve bu sürüm tarafından okunamıyor. Lütfen Hub\'yu güncelleyip tekrar deneyin.';
+      'Bu yedek, SuperApp\'nun daha yeni bir sürümü tarafından oluşturulmuş ve bu sürüm tarafından okunamıyor. Lütfen SuperApp\'yu güncelleyip tekrar deneyin.';
 
   @override
   String get backupPageBackupUploaded => 'Yedek yüklendi';
@@ -2296,7 +2296,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupPageImportFromOtherAppsSubtitle =>
-      'Yeni Chatbox ve Cherry Studio 2.x yedekleri ile ChatGPT, Claude, DeepSeek, Gemini, Grok, Open WebUI, NextChat ve LobeChat. Tarayıcınızda yerel olarak Hub yedeğine dönüştürülür; dosya yüklenmez.';
+      'Yeni Chatbox ve Cherry Studio 2.x yedekleri ile ChatGPT, Claude, DeepSeek, Gemini, Grok, Open WebUI, NextChat ve LobeChat. Tarayıcınızda yerel olarak SuperApp yedeğine dönüştürülür; dosya yüklenmez.';
 
   @override
   String get backupPageOpenImportToolbox => 'Araç Kutusunu Aç';
@@ -2389,19 +2389,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupPageIosSystemBackupNote =>
-      'Hub\'nun yerel verileri iCloud cihaz yedeklemelerine dahil edilmez. Cihaz değiştirmeden veya uygulamayı silmeden önce iCloud Drive\'a ya da Hub dışında bir klasöre yedekleyin. \"iPhone\'um > Hub\" içindeki dosyalar uygulamayla birlikte silinir.';
+      'SuperApp\'nun yerel verileri iCloud cihaz yedeklemelerine dahil edilmez. Cihaz değiştirmeden veya uygulamayı silmeden önce iCloud Drive\'a ya da SuperApp dışında bir klasöre yedekleyin. \"iPhone\'um > SuperApp\" içindeki dosyalar uygulamayla birlikte silinir.';
 
   @override
   String get backupPageImportFromCherryStudio => 'Cherry Studio\'dan İçe Aktar';
 
   @override
   String backupPageCherryStudioUnsupportedBackupVersion(String version) {
-    return 'Bu bir Cherry Studio 2.x yedeği (biçim sürümü $version) ve uygulamada doğrudan içe aktarılamaz. Resmi araç kutusuyla Hub yedeğine dönüştürün, ardından Yedek Dosyasını İçe Aktar\'ı kullanıp Birleştir\'i seçin. Dönüştürme tarayıcınızda gerçekleşir; dosya yüklenmez.';
+    return 'Bu bir Cherry Studio 2.x yedeği (biçim sürümü $version) ve uygulamada doğrudan içe aktarılamaz. Resmi araç kutusuyla SuperApp yedeğine dönüştürün, ardından Yedek Dosyasını İçe Aktar\'ı kullanıp Birleştir\'i seçin. Dönüştürme tarayıcınızda gerçekleşir; dosya yüklenmez.';
   }
 
   @override
   String backupPageChatboxUnsupportedBackupVersion(String version) {
-    return 'Bu daha yeni bir Chatbox yedeği (biçim sürümü $version) ve uygulamada doğrudan içe aktarılamaz. Resmi araç kutusuyla Hub yedeğine dönüştürün, ardından Yedek Dosyasını İçe Aktar\'ı kullanıp Birleştir\'i seçin. Dönüştürme tarayıcınızda gerçekleşir; dosya yüklenmez.';
+    return 'Bu daha yeni bir Chatbox yedeği (biçim sürümü $version) ve uygulamada doğrudan içe aktarılamaz. Resmi araç kutusuyla SuperApp yedeğine dönüştürün, ardından Yedek Dosyasını İçe Aktar\'ı kullanıp Birleştir\'i seçin. Dönüştürme tarayıcınızda gerçekleşir; dosya yüklenmez.';
   }
 
   @override
@@ -5681,7 +5681,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu kapıdan zaten geçtiniz.';
 
   @override
-  String get aboutPageAppName => 'Hub';
+  String get aboutPageAppName => 'SuperApp';
 
   @override
   String get aboutPageAppDescription => 'Açık kaynaklı AI asistanı';
@@ -5739,13 +5739,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aboutPageJoinQQGroup => 'QQ Grubumuza katılın';
 
   @override
-  String get aboutPageQQGroupOne => 'Hub Grup 1';
+  String get aboutPageQQGroupOne => 'SuperApp Grup 1';
 
   @override
-  String get aboutPageQQGroupTwo => 'Hub Grup 2';
+  String get aboutPageQQGroupTwo => 'SuperApp Grup 2';
 
   @override
-  String get aboutPageQQGroupThree => 'Hub Grup 3';
+  String get aboutPageQQGroupThree => 'SuperApp Grup 3';
 
   @override
   String get aboutPageJoinDiscord => 'Discord\'da bize katılın';
@@ -6120,14 +6120,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get macosDockIconFollowsAppearanceDescription =>
-      'Hub çalışırken Dock simgesi macOS ile birlikte açık ve koyu arasında geçiş yapar.';
+      'SuperApp çalışırken Dock simgesi macOS ile birlikte açık ve koyu arasında geçiş yapar.';
 
   @override
   String get desktopShowWindowPinButton => 'Pencere sabitleme düğmesini göster';
 
   @override
   String get desktopShowWindowPinButtonDescription =>
-      'Sabitleme, düğmeyi gizleseniz bile siz sabitlemeyi kaldırana veya Hub\'dan çıkana kadar sürer.';
+      'Sabitleme, düğmeyi gizleseniz bile siz sabitlemeyi kaldırana veya SuperApp\'dan çıkana kadar sürer.';
 
   @override
   String get desktopPinWindow => 'Pencereyi üstte tut';
@@ -6932,7 +6932,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get settingsShare => 'Hub - Açık Kaynak AI Asistanı';
+  String get settingsShare => 'SuperApp - Açık Kaynak AI Asistanı';
 
   @override
   String get searchProviderBingLocalDescription =>
@@ -7163,7 +7163,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Maksimum token 1024 ile 32768 arasında olmalıdır.';
 
   @override
-  String get searchServiceNameKelivo => 'Hub';
+  String get searchServiceNameKelivo => 'SuperApp';
 
   @override
   String get searchServicesDialogCountryOptional => 'Ülke/bölge (isteğe bağlı)';
@@ -7450,7 +7450,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get healthDataSettingsDescription =>
-      'Geçerli asistanın günlük sohbette kullanabileceği HealthKit sinyalleri. Anahtarlar Hub\'nun hangi aralığı okumayı deneyebileceğini belirler; gerçek Health erişimini yine iOS yönetir.';
+      'Geçerli asistanın günlük sohbette kullanabileceği HealthKit sinyalleri. Anahtarlar SuperApp\'nun hangi aralığı okumayı deneyebileceğini belirler; gerçek Health erişimini yine iOS yönetir.';
 
   @override
   String healthDataSettingsBadge(int selected, int total) {
@@ -8828,7 +8828,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get legacyMemoryExport => 'Dışa aktar';
 
   @override
-  String get legacyMemoryExportTitle => 'Hub eski anı dışa aktarımı';
+  String get legacyMemoryExportTitle => 'SuperApp eski anı dışa aktarımı';
 
   @override
   String legacyMemoryAssistantHeader(String name) {
@@ -9459,11 +9459,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get migrationIntroSubtitle =>
-      'Hub sohbet geçmişini daha hızlı bir SQLite veritabanına taşıyor. Verilerinizin tutarlı kalması için yükseltme uygulama açılmadan önce çalışır.';
+      'SuperApp sohbet geçmişini daha hızlı bir SQLite veritabanına taşıyor. Verilerinizin tutarlı kalması için yükseltme uygulama açılmadan önce çalışır.';
 
   @override
   String get migrationBackupNote =>
-      'Geçiş başlamadan önce Hub; ayarlar, sohbet geçmişi ve yerel dosyaları içeren bir ZIP yedeği dışa aktarır.';
+      'Geçiş başlamadan önce SuperApp; ayarlar, sohbet geçmişi ve yerel dosyaları içeren bir ZIP yedeği dışa aktarır.';
 
   @override
   String get migrationPerformanceNote =>
@@ -9503,14 +9503,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get migrationBackingUpSubtitle =>
-      'Ayarlar, sohbet geçmişi, yüklenen dosyalar, görseller ve yazı tipleri dışa aktarılıyor. Bu işlem bitene kadar Hub\'yu açık tutun.';
+      'Ayarlar, sohbet geçmişi, yüklenen dosyalar, görseller ve yazı tipleri dışa aktarılıyor. Bu işlem bitene kadar SuperApp\'yu açık tutun.';
 
   @override
   String get migrationMigratingTitle => 'SQLite\'a Geçiliyor';
 
   @override
   String get migrationMigratingSubtitle =>
-      'Büyük geçmişlerin belleği aşırı yüklememesi için sohbetler ve mesajlar toplu olarak yazılıyor. Geçiş bitene kadar Hub\'yu ön planda tutun.';
+      'Büyük geçmişlerin belleği aşırı yüklememesi için sohbetler ve mesajlar toplu olarak yazılıyor. Geçiş bitene kadar SuperApp\'yu ön planda tutun.';
 
   @override
   String migrationBackingUpDetail(String fileName) {
@@ -9571,7 +9571,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get migrationCompleteSubtitle =>
-      'Sohbet geçmişiniz artık SQLite\'ta saklanıyor. Yükseltilmiş uygulamaya girmek için Hub\'yu yeniden başlatın.';
+      'Sohbet geçmişiniz artık SQLite\'ta saklanıyor. Yükseltilmiş uygulamaya girmek için SuperApp\'yu yeniden başlatın.';
 
   @override
   String get migrationConversationCount => 'Sohbetler';
@@ -9589,7 +9589,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get migrationMissingFilesCount => 'Eksik dosyalar';
 
   @override
-  String get migrationRestartButton => 'Hub\'yu Yeniden Başlat';
+  String get migrationRestartButton => 'SuperApp\'yu Yeniden Başlat';
 
   @override
   String get migrationFailedTitle => 'Geçiş Başarısız';
@@ -9615,7 +9615,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get migrationSkipDialogMessage =>
-      'Hub boş bir sohbet veritabanıyla başlayacak. Eski sohbet geçmişiniz diskte kalır (.retired sonekiyle yeniden adlandırılır) ancak geçiş yapılmaz ve uygulamada görünmez. Daha sonra kurtarmanız gerekirse yedek ZIP dosyanızı kullanın.';
+      'SuperApp boş bir sohbet veritabanıyla başlayacak. Eski sohbet geçmişiniz diskte kalır (.retired sonekiyle yeniden adlandırılır) ancak geçiş yapılmaz ve uygulamada görünmez. Daha sonra kurtarmanız gerekirse yedek ZIP dosyanızı kullanın.';
 
   @override
   String get migrationSkipDialogCancel => 'İptal';
@@ -10063,7 +10063,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get localSnapshotEnabledSubtitle =>
-      'Hub veritabanının bir kopyasını düzenli olarak bu cihazda kaydeder, böylece verileriniz tek bir yerde kalmaz.';
+      'SuperApp veritabanının bir kopyasını düzenli olarak bu cihazda kaydeder, böylece verileriniz tek bir yerde kalmaz.';
 
   @override
   String get localSnapshotIntervalTitle => 'Sıklık';
@@ -10178,7 +10178,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get localSnapshotCopiesScopeNote =>
-      'Yerel kopyalar yalnızca bu cihazda bulunur. Uygulama içindeki verilerinizin zarar görmesine karşı korur; cihazın kaybolmasına veya Hub\'nun kaldırılmasına karşı korumaz — bunun için WebDAV veya S3 yedeğini kullanın.';
+      'Yerel kopyalar yalnızca bu cihazda bulunur. Uygulama içindeki verilerinizin zarar görmesine karşı korur; cihazın kaybolmasına veya SuperApp\'nun kaldırılmasına karşı korumaz — bunun için WebDAV veya S3 yedeğini kullanın.';
 
   @override
   String get localSnapshotOriginAutomatic => 'Otomatik';
@@ -10227,7 +10227,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get localSnapshotPreviewTooNew =>
-      'Bu kopyayı görüntülemek için Hub\'yu güncelleyin.';
+      'Bu kopyayı görüntülemek için SuperApp\'yu güncelleyin.';
 
   @override
   String get localSnapshotPreviewInvalid => 'Bu kopya doğrulanamadı.';
@@ -11036,7 +11036,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get workspaceEnvRestartBanner =>
-      'Tamamlamak için Hub\'yu yeniden başlatın';
+      'Tamamlamak için SuperApp\'yu yeniden başlatın';
 
   @override
   String get workspaceEnvDetectingMirrors => 'En hızlı yansılar algılanıyor…';
@@ -11135,7 +11135,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get workspaceEnvRepairRestartBanner =>
-      'Sandbox onarımının zaman sınırı içinde durduğu doğrulanamadı. Yeniden denemeden önce Hub\'yu tamamen kapatıp yeniden açın. Mevcut sandbox korundu.';
+      'Sandbox onarımının zaman sınırı içinde durduğu doğrulanamadı. Yeniden denemeden önce SuperApp\'yu tamamen kapatıp yeniden açın. Mevcut sandbox korundu.';
 
   @override
   String get workspaceEnvErrorCancelled => 'Yükleme iptal edildi.';
@@ -11163,7 +11163,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get workspaceEnvNativeExplanation =>
-      'Masaüstünde Hub, Linux sandbox yerine sistem kabuğunuzu kullanır.';
+      'Masaüstünde SuperApp, Linux sandbox yerine sistem kabuğunuzu kullanır.';
 
   @override
   String workspaceEnvNativeShellPath(String path) {
@@ -12100,7 +12100,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get workspaceDesktopManagedHint =>
-      'Hub bu proje için bir klasör oluşturur ve yönetir.';
+      'SuperApp bu proje için bir klasör oluşturur ve yönetir.';
 
   @override
   String get workspaceDesktopHostHint =>
@@ -12390,7 +12390,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get workspaceExternalStorageMessage =>
-      'Çalışma alanında ve Shell\'de harici klasörleri okuyup yazmak için Android ayarlarından Hub\'nun dosyaları yönetmesine izin verin. Android 11 veya üzerinde tüm dosyalara erişimi etkinleştirin. Ardından bağlamak için cihazdaki bir klasörü seçin.';
+      'Çalışma alanında ve Shell\'de harici klasörleri okuyup yazmak için Android ayarlarından SuperApp\'nun dosyaları yönetmesine izin verin. Android 11 veya üzerinde tüm dosyalara erişimi etkinleştirin. Ardından bağlamak için cihazdaki bir klasörü seçin.';
 
   @override
   String get workspaceExternalGrantAccess => 'Erişim ver';
@@ -12615,7 +12615,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backgroundSettingsTitle => 'Arka plan görevleri';
 
   @override
-  String get backgroundTaskTitle => 'Hub görevi';
+  String get backgroundTaskTitle => 'SuperApp görevi';
 
   @override
   String get backgroundCompleted => 'Oluşturma tamamlandı';
@@ -12751,7 +12751,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backgroundOverlayIcon => 'Yüzen simge';
 
   @override
-  String get backgroundIconDefault => 'Hub simgesi';
+  String get backgroundIconDefault => 'SuperApp simgesi';
 
   @override
   String get backgroundIconImage => 'Görsel seç';
@@ -12972,7 +12972,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get startupRecoverySnapshotBody =>
-      'Veritabanı açılamasa bile sohbetlerinizi ve ayarlarınızı kurtarmak için bu cihazdaki bir anlık görüntüyü seçin. Hub\'yu kaldırmayın: kaldırmak bu anlık görüntüleri de siler.';
+      'Veritabanı açılamasa bile sohbetlerinizi ve ayarlarınızı kurtarmak için bu cihazdaki bir anlık görüntüyü seçin. SuperApp\'yu kaldırmayın: kaldırmak bu anlık görüntüleri de siler.';
 
   @override
   String get startupRecoverySnapshotEmpty =>
@@ -12983,7 +12983,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String startupRecoverySnapshotConfirm(String when) {
-    return 'Sohbetler ve ayarlar $when anlık görüntüsünden geri yüklensin mi? Bu anlık görüntüden sonra yapılan değişiklikler dahil edilmez. Mevcut ek dosyaları ve anlık görüntü korunur. Geri yüklemeyi tamamlamak için Hub yeniden başlatılacak.';
+    return 'Sohbetler ve ayarlar $when anlık görüntüsünden geri yüklensin mi? Bu anlık görüntüden sonra yapılan değişiklikler dahil edilmez. Mevcut ek dosyaları ve anlık görüntü korunur. Geri yüklemeyi tamamlamak için SuperApp yeniden başlatılacak.';
   }
 
   @override
@@ -12993,7 +12993,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get startupRecoverySnapshotReady =>
-      'Anlık görüntü hazır. Geri yüklemeyi tamamlamak için Hub\'yu yeniden başlatın.';
+      'Anlık görüntü hazır. Geri yüklemeyi tamamlamak için SuperApp\'yu yeniden başlatın.';
 
   @override
   String get scheduledTasksTitle => 'Zamanlanmış görevler';
@@ -13067,7 +13067,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get scheduledTasksReliability =>
-      'Daha güvenilir çalıştırma için Hub\'yu pil ayarlarında kısıtlamasız tutun. Uygulamayı zorla durdurmak, yeniden açana kadar alarmları iptal eder. Kaçırılan çalıştırmalar atlanır; görevler cihazın saat dilimini izler.';
+      'Daha güvenilir çalıştırma için SuperApp\'yu pil ayarlarında kısıtlamasız tutun. Uygulamayı zorla durdurmak, yeniden açana kadar alarmları iptal eder. Kaçırılan çalıştırmalar atlanır; görevler cihazın saat dilimini izler.';
 
   @override
   String get scheduledTasksExecutionDetail =>
@@ -13255,7 +13255,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get scheduledTasksDesktopReliability =>
-      'Görevler yalnızca Hub çalışırken yürütülür; simge durumuna küçültüldüğünde veya sistem tepsisindeyken de devam eder. Uygulamadan çıkıldıktan veya bilgisayar uykuya geçtikten sonra kaçırılan zamanlar atlanır. Hub otomatik olarak başlamaz.';
+      'Görevler yalnızca SuperApp çalışırken yürütülür; simge durumuna küçültüldüğünde veya sistem tepsisindeyken de devam eder. Uygulamadan çıkıldıktan veya bilgisayar uykuya geçtikten sonra kaçırılan zamanlar atlanır. SuperApp otomatik olarak başlamaz.';
 
   @override
   String get scheduledTasksDesktopExecutionDetail =>
@@ -13654,7 +13654,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get scheduledTasksIOSDetail =>
-      'iOS arka plan kısıtlamaları, Hub\'nun belirlenen saatte uyanıp model çalıştırmasını engeller. Bunun yerine, uygulama çalışabildiğinde içerik hazırlanır ve sistem planlanan saatte bir bildirim gösterir. Yalnızca bir sonraki tekrar hazırlanır. Uygulamadan ayrıldıktan sonra hazırlık tamamlanmayabilir; sonraki tekrarları hazırlamak için Hub\'yu yeniden açın.';
+      'iOS arka plan kısıtlamaları, SuperApp\'nun belirlenen saatte uyanıp model çalıştırmasını engeller. Bunun yerine, uygulama çalışabildiğinde içerik hazırlanır ve sistem planlanan saatte bir bildirim gösterir. Yalnızca bir sonraki tekrar hazırlanır. Uygulamadan ayrıldıktan sonra hazırlık tamamlanmayabilir; sonraki tekrarları hazırlamak için SuperApp\'yu yeniden açın.';
 
   @override
   String get scheduledTasksContextPolicy => 'Sohbet bağlamı';
@@ -13721,7 +13721,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get scheduledTasksReminderBody =>
-      'Planlanmış görevinizin zamanı geldi. Devam etmek için Hub\'yu açın.';
+      'Planlanmış görevinizin zamanı geldi. Devam etmek için SuperApp\'yu açın.';
 
   @override
   String get scheduledTasksResultBody => 'Planlanmış görevinizin sonucu hazır.';
@@ -13736,7 +13736,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get scheduledTasksAllowPreparationTip =>
-      'Hub çalışabildiğinde bir sonraki sonucu planlanan saatinden önce oluşturun. Sonuç, zamanı gelene kadar sohbette görünmez. Hazırlık yalnızca metin kullanır; araç, ek veya özel istek gövdesi kullanmaz. Model ücretlerine yol açabilir.';
+      'SuperApp çalışabildiğinde bir sonraki sonucu planlanan saatinden önce oluşturun. Sonuç, zamanı gelene kadar sohbette görünmez. Hazırlık yalnızca metin kullanır; araç, ek veya özel istek gövdesi kullanmaz. Model ücretlerine yol açabilir.';
 
   @override
   String get scheduledTasksContextPolicyTip =>
@@ -13744,7 +13744,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get scheduledTasksPreparationWindowTip =>
-      'Hazırlığın planlanan saatten en fazla ne kadar önce başlayabileceği, en fazla 24 saat. Örneğin öğlen Hub\'yu açmak ertesi sabahki hatırlatmayı hazırlayabilir. Daha geniş bir aralık daha fazla hazırlama şansı verir, ancak sonuç daha eski olabilir. Planlanan saati değiştirmez ve arka planda çalışmayı garanti etmez. Şimdi hazırla bu otomatik bekleme süresini ve tüm deneme sınırlarını atlar.';
+      'Hazırlığın planlanan saatten en fazla ne kadar önce başlayabileceği, en fazla 24 saat. Örneğin öğlen SuperApp\'yu açmak ertesi sabahki hatırlatmayı hazırlayabilir. Daha geniş bir aralık daha fazla hazırlama şansı verir, ancak sonuç daha eski olabilir. Planlanan saati değiştirmez ve arka planda çalışmayı garanti etmez. Şimdi hazırla bu otomatik bekleme süresini ve tüm deneme sınırlarını atlar.';
 
   @override
   String get scheduledTasksPreparationAttemptsTip =>
@@ -13756,7 +13756,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get scheduledTasksUnavailableTip =>
-      'Hazır bir sonuç yoksa ve görev zamanı geldiğinde çalıştırılamıyorsa, bir hatırlatma gönder veya bu tekrarı atla. Hatırlatma oluşturulmuş bir yanıt içermez ve bildirimlerin etkin olmasını gerektirir. Görev zamanı geldiğinde Hub açıksa görevi o anda çalıştırabilir.';
+      'Hazır bir sonuç yoksa ve görev zamanı geldiğinde çalıştırılamıyorsa, bir hatırlatma gönder veya bu tekrarı atla. Hatırlatma oluşturulmuş bir yanıt içermez ve bildirimlerin etkin olmasını gerektirir. Görev zamanı geldiğinde SuperApp açıksa görevi o anda çalıştırabilir.';
 
   @override
   String get scheduledTasksNotifyTip =>
@@ -13962,7 +13962,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get phoneControlAssistantHint =>
-      'Her iki izin de gereklidir: sistem Erişilebilirlik ayarlarında Hub telefon kontrolünü etkinleştirin, ardından asistanınızın Yerel Araçlar bölümünde Telefon Kontrolü\'nü açın (sohbet araçları menüsünden de erişilebilir). Her asistan ayrı ayrı yapılandırılır. Görev çalışırken telefonun kilidini açık tutun.';
+      'Her iki izin de gereklidir: sistem Erişilebilirlik ayarlarında SuperApp telefon kontrolünü etkinleştirin, ardından asistanınızın Yerel Araçlar bölümünde Telefon Kontrolü\'nü açın (sohbet araçları menüsünden de erişilebilir). Her asistan ayrı ayrı yapılandırılır. Görev çalışırken telefonun kilidini açık tutun.';
 
   @override
   String get phoneControlRestrictedTitle =>
@@ -13970,7 +13970,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get phoneControlRestrictedHint =>
-      'Bazı indirilen APK\'ler için Android önce uygulama bilgisi menüsünde \"Kısıtlı ayarlara izin ver\" seçeneğini gerektirir. Hub\'nun uygulama bilgilerini açmak için dokunun, ardından Erişilebilirlik ayarlarına dönün.';
+      'Bazı indirilen APK\'ler için Android önce uygulama bilgisi menüsünde \"Kısıtlı ayarlara izin ver\" seçeneğini gerektirir. SuperApp\'nun uygulama bilgilerini açmak için dokunun, ardından Erişilebilirlik ayarlarına dönün.';
 
   @override
   String get phoneControlEnableAssistant =>
@@ -14170,7 +14170,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get recoveryMissingDataBody =>
-      'Hub mevcut sohbet veritabanını bulamadı. Yüklemeyi duraklattı ve boş bir veritabanı oluşturmadı. Aşağıda önceki kopyaları arayacağız; mevcut dosyalar korunacak.';
+      'SuperApp mevcut sohbet veritabanını bulamadı. Yüklemeyi duraklattı ve boş bir veritabanı oluşturmadı. Aşağıda önceki kopyaları arayacağız; mevcut dosyalar korunacak.';
 
   @override
   String get recoveryEmptyDataTitle => 'Mevcut sohbet geçmişi boş';
@@ -14214,7 +14214,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get recoveryStorageFailureBody =>
-      'Veri güncellemesi tamamlanamadı. Orijinal veriler korundu. Hub\'yu yeniden açmayı deneyin veya kurtarmak için aşağıdan yerel bir kopya seçin.';
+      'Veri güncellemesi tamamlanamadı. Orijinal veriler korundu. SuperApp\'yu yeniden açmayı deneyin veya kurtarmak için aşağıdan yerel bir kopya seçin.';
 
   @override
   String get recoveryProtectingTitle => 'Sohbet veritabanı korunuyor';
@@ -14240,7 +14240,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get recoveryStorageInsufficientSpaceBody =>
-      'Verilerinizi güvenli şekilde hazırlamak için yeterli depolama alanı yok. Sistem ayarlarından alan boşaltın, ardından Hub\'yu yeniden açın veya aşağıdaki kopyaları yeniden kontrol edin. Hub\'yu yüklü tutun ve verilerini ve yerel kopyalarını yerinde bırakın.';
+      'Verilerinizi güvenli şekilde hazırlamak için yeterli depolama alanı yok. Sistem ayarlarından alan boşaltın, ardından SuperApp\'yu yeniden açın veya aşağıdaki kopyaları yeniden kontrol edin. SuperApp\'yu yüklü tutun ve verilerini ve yerel kopyalarını yerinde bırakın.';
 
   @override
   String get migrationFreshStartTitle => 'Yeni başlangıç hazır';
@@ -14325,7 +14325,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupEncryptionUnsupported =>
-      'Bu şifreli yedek, Hub\'nun daha yeni bir sürümünü gerektiriyor.';
+      'Bu şifreli yedek, SuperApp\'nun daha yeni bir sürümünü gerektiriyor.';
 
   @override
   String get backupProgressEncrypting => 'Yedek şifreleniyor';
@@ -14494,7 +14494,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get browserRestoreTabsDescription =>
-      'Hub başladığında sekmelerinizi yeniden aç.';
+      'SuperApp başladığında sekmelerinizi yeniden aç.';
 
   @override
   String get browserSaveHistory => 'Geçmişi kaydet';
@@ -16244,7 +16244,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get toolPermissionRequestApprovalDesc =>
-      'Hub, çalışma alanı dışındaki dosyalara erişmeden, masaüstü komutlarını çalıştırmadan veya onay gerektiren diğer araçları kullanmadan önce soracaktır.';
+      'SuperApp, çalışma alanı dışındaki dosyalara erişmeden, masaüstü komutlarını çalıştırmadan veya onay gerektiren diğer araçları kullanmadan önce soracaktır.';
 
   @override
   String get contextLimitedInputHint =>
@@ -16305,7 +16305,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dataDirectoryMoving =>
-      'Veriler taşınıyor ve doğrulanıyor… Lütfen Hub\'yu açık tutun.';
+      'Veriler taşınıyor ve doğrulanıyor… Lütfen SuperApp\'yu açık tutun.';
 
   @override
   String get dataDirectoryStartupFailed => 'Veri dizini açılamıyor';
@@ -16351,7 +16351,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dataDirectoryGenericError =>
-      'İşlem tamamlanamadı. Kullanılabilir disk alanını, klasör izinlerini ve başka bir Hub sürecinin çalışıp çalışmadığını kontrol edip yeniden deneyin. Mevcut veriler korundu.';
+      'İşlem tamamlanamadı. Kullanılabilir disk alanını, klasör izinlerini ve başka bir SuperApp sürecinin çalışıp çalışmadığını kontrol edip yeniden deneyin. Mevcut veriler korundu.';
 
   @override
   String get dataDirectoryCancelHint =>
@@ -16597,7 +16597,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get recoveryGuideBody =>
-      'Hub verilerinizi yüklemeyi duraklattı. Kurtarmak istediklerinizi seçebilmeniz için yerel kopyaları arayacağız. Mevcut dosyalar korunacak.';
+      'SuperApp verilerinizi yüklemeyi duraklattı. Kurtarmak istediklerinizi seçebilmeniz için yerel kopyaları arayacağız. Mevcut dosyalar korunacak.';
 
   @override
   String get recoverySpaceTitle => 'Biraz boş alana ihtiyaç var';
@@ -16618,7 +16618,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get recoveryRestoreRetryBody =>
-      'Geri yükleme tamamlanamadı. Seçilen kopya korundu. Devam etmek için yerel kopyaları yeniden denetleyin veya Hub\'yu yeniden açın.';
+      'Geri yükleme tamamlanamadı. Seçilen kopya korundu. Devam etmek için yerel kopyaları yeniden denetleyin veya SuperApp\'yu yeniden açın.';
 
   @override
   String recoverySpaceAmount(String required, String available) {
@@ -16627,7 +16627,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get recoveryCopiesNeedUpdate =>
-      'Bazı kopyalar Hub\'nun daha yeni bir sürümüyle oluşturulmuş. Bunları geri yüklemeden önce Hub\'yu güncelleyin. Bu kopyalar korundu.';
+      'Bazı kopyalar SuperApp\'nun daha yeni bir sürümüyle oluşturulmuş. Bunları geri yüklemeden önce SuperApp\'yu güncelleyin. Bu kopyalar korundu.';
 
   @override
   String get imageContextAllowRecall =>
@@ -17336,22 +17336,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String requestBudgetSingleError(int index, String actual, String limit) {
-    return 'Hub yerel ön kontrolü: $index. görselin kodlanmış boyutu $actual, tek görsel sınırı olan $limit değerini aşıyor.';
+    return 'SuperApp yerel ön kontrolü: $index. görselin kodlanmış boyutu $actual, tek görsel sınırı olan $limit değerini aşıyor.';
   }
 
   @override
   String requestBudgetTotalError(String actual, String limit) {
-    return 'Hub yerel ön kontrolü: kodlanmış görseller toplam $actual, görsel bütçesi olan $limit değerini aşıyor.';
+    return 'SuperApp yerel ön kontrolü: kodlanmış görseller toplam $actual, görsel bütçesi olan $limit değerini aşıyor.';
   }
 
   @override
   String requestBudgetCountError(String actual, int limit) {
-    return 'Hub yerel ön kontrolü: istek $actual görsel içeriyor, $limit sınırını aşıyor.';
+    return 'SuperApp yerel ön kontrolü: istek $actual görsel içeriyor, $limit sınırını aşıyor.';
   }
 
   @override
   String requestBudgetBodyError(String actual, String limit) {
-    return 'Hub yerel ön kontrolü: tam istek gövdesi $actual, istek gövdesi bütçesi olan $limit değerini aşıyor.';
+    return 'SuperApp yerel ön kontrolü: tam istek gövdesi $actual, istek gövdesi bütçesi olan $limit değerini aşıyor.';
   }
 
   @override
@@ -17947,14 +17947,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get desktopAutostartDescription =>
-      'Bu bilgisayarda oturum açtığınızda Hub\'yu başlat.';
+      'Bu bilgisayarda oturum açtığınızda SuperApp\'yu başlat.';
 
   @override
   String get desktopAutostartHiddenTitle => 'Otomatik başlatmada tepsiye gizle';
 
   @override
   String get desktopAutostartHiddenDescription =>
-      'Başlangıçta başlatma ve tepsi simgesi gerektirir. Hub\'yu elle açtığınızda pencere yine görünür.';
+      'Başlangıçta başlatma ve tepsi simgesi gerektirir. SuperApp\'yu elle açtığınızda pencere yine görünür.';
 
   @override
   String get desktopAutostartUnsupported =>
@@ -18096,7 +18096,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get storageAttachmentImageCopiesPending =>
-      'Görsel silindi. Hub sohbet kopyalarını temizlemeyi yeniden deneyecek.';
+      'Görsel silindi. SuperApp sohbet kopyalarını temizlemeyi yeniden deneyecek.';
 
   @override
   String get storageAttachmentImageFrozen =>
@@ -18404,7 +18404,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupAutoEnableHint =>
-      'Planlanan saat geldiğinde Hub, uygulama ön plandayken yedekleme yapar. Uygulama kapatılır veya sonlandırılırsa yedekleme devam etmez ve kaldığı yerden sürdürülmez; uygulamayı bir sonraki açışınızda süre hâlâ dolmuşsa tek bir tam yedekleme çalışır.';
+      'Planlanan saat geldiğinde SuperApp, uygulama ön plandayken yedekleme yapar. Uygulama kapatılır veya sonlandırılırsa yedekleme devam etmez ve kaldığı yerden sürdürülmez; uygulamayı bir sonraki açışınızda süre hâlâ dolmuşsa tek bir tam yedekleme çalışır.';
 
   @override
   String get backupAutoDestinationTitle => 'Otomatik yedekleme hedefi';
@@ -18454,11 +18454,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupAutoLocalDirUnavailable =>
-      'Seçilen klasöre yazılamıyor. Hâlâ kullanılabilir olduğunu kontrol edin veya başka bir klasör seçin. Hub kayıtlı konumu kendi başına değiştirmez.';
+      'Seçilen klasöre yazılamıyor. Hâlâ kullanılabilir olduğunu kontrol edin veya başka bir klasör seçin. SuperApp kayıtlı konumu kendi başına değiştirmez.';
 
   @override
   String get backupAutoLocalDirPermission =>
-      'Seçilen klasöre yazma izniniz yok. Lütfen klasörü yeniden seçin. Hub kayıtlı konumu kendi başına değiştirmez.';
+      'Seçilen klasöre yazma izniniz yok. Lütfen klasörü yeniden seçin. SuperApp kayıtlı konumu kendi başına değiştirmez.';
 
   @override
   String get backupAutoLocalDirFull =>
@@ -18466,7 +18466,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupAutoLocalBookmarkLost =>
-      'Hub seçilen klasöre erişemiyor. Lütfen yeniden seçin. Kayıtlı konum otomatik olarak değiştirilmez.';
+      'SuperApp seçilen klasöre erişemiyor. Lütfen yeniden seçin. Kayıtlı konum otomatik olarak değiştirilmez.';
 
   @override
   String get backupAutoNextTitle => 'Sonraki otomatik yedekleme';
@@ -18491,7 +18491,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupAutoKeychainUnavailable =>
-      'Hub, yedekleme parolası için sistem anahtarlığına erişemiyor. Yine de manuel olarak yedekleme yapabilirsiniz.';
+      'SuperApp, yedekleme parolası için sistem anahtarlığına erişemiyor. Yine de manuel olarak yedekleme yapabilirsiniz.';
 
   @override
   String get backupAutoSucceeded => 'Otomatik yedekleme tamamlandı';
@@ -18533,21 +18533,21 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get backupEncryptionAlgorithmHint =>
-      'Varsayılan olarak AES-256-GCM kullanılır. ChaCha20-Poly1305 büyük yedeklemeleri hızlandırabilir. Bu yedekleri geri yüklemek için ChaCha20-Poly1305 destekleyen bir Hub sürümü kullanın.';
+      'Varsayılan olarak AES-256-GCM kullanılır. ChaCha20-Poly1305 büyük yedeklemeleri hızlandırabilir. Bu yedekleri geri yüklemek için ChaCha20-Poly1305 destekleyen bir SuperApp sürümü kullanın.';
 
   @override
   String get backupEncryptionChangePassword => 'Yedek parolasını değiştir';
 
   @override
   String get backupMacKeychainNeedsUnlock =>
-      'macOS oturum açma anahtarlığının kilidini açamadı. Anahtar Zinciri Erişimi\'ni açın, “oturum açma” anahtarlığının kilidini açın ve ardından Hub\'da tekrar deneyin.';
+      'macOS oturum açma anahtarlığının kilidini açamadı. Anahtar Zinciri Erişimi\'ni açın, “oturum açma” anahtarlığının kilidini açın ve ardından SuperApp\'da tekrar deneyin.';
 
   @override
   String get backupMacOpenKeychainAccess => 'Anahtar Zinciri Erişimi\'ni aç';
 
   @override
   String get backupMacKeychainAccessDenied =>
-      'macOS yedek parolasına erişimi reddetti. Bir sistem istemi görünürse Hub\'nun erişmesine izin verin. Ayrıca Anahtar Zinciri Erişimi\'nde varsayılan anahtar zincirini ve parola öğesinin izinlerini kontrol edebilirsiniz.';
+      'macOS yedek parolasına erişimi reddetti. Bir sistem istemi görünürse SuperApp\'nun erişmesine izin verin. Ayrıca Anahtar Zinciri Erişimi\'nde varsayılan anahtar zincirini ve parola öğesinin izinlerini kontrol edebilirsiniz.';
 
   @override
   String get worldBookGroupActions => 'Grup işlemleri';
@@ -19163,11 +19163,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get creationModelKnown =>
-      'Varsayılanlar Hub’nun yerleşik model verilerinden gelir. Değişiklikler yalnızca bu modeli etkiler.';
+      'Varsayılanlar SuperApp’nun yerleşik model verilerinden gelir. Değişiklikler yalnızca bu modeli etkiler.';
 
   @override
   String get creationModelUnknown =>
-      'Hub yaygın parametreleri doldurdu. Sağlayıcınızın belgelerine göre bunları düzenleyebilirsiniz.';
+      'SuperApp yaygın parametreleri doldurdu. Sağlayıcınızın belgelerine göre bunları düzenleyebilirsiniz.';
 
   @override
   String get creationMaxPerRequest => 'İstek başına en fazla';
@@ -20084,7 +20084,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appUpdateStoreHint => 'App Store\'dan güncelle';
 
   @override
-  String get appUpdateReleaseHint => 'Hub web sitesinden güncelleyin';
+  String get appUpdateReleaseHint => 'SuperApp web sitesinden güncelleyin';
 
   @override
   String appUpdateDownloading(String version) {
@@ -20173,14 +20173,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appUpdateResumeDownload => 'İndirmeye devam et';
 
   @override
-  String get appUpdateReleaseLink => 'Hub web sitesinden indirin';
+  String get appUpdateReleaseLink => 'SuperApp web sitesinden indirin';
 
   @override
   String get appUpdateManual => 'Otomatik kurulum kullanılamıyor';
 
   @override
   String get appUpdateManualMac =>
-      'İndirilen disk imajını açın ve Hub\'yu Applications klasörüne sürükleyin.';
+      'İndirilen disk imajını açın ve SuperApp\'yu Applications klasörüne sürükleyin.';
 
   @override
   String get appUpdateManualDesktop =>
@@ -20195,19 +20195,19 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get appUpdateReopen => 'Hub otomatik olarak yeniden açılacak';
+  String get appUpdateReopen => 'SuperApp otomatik olarak yeniden açılacak';
 
   @override
   String get appUpdateAndroidHint =>
-      'Sorulursa Paket yükleyiciyi seçin. Hub kurulum sırasında kapanacaktır. Kurulum tamamlandıktan sonra sohbetinize dönmek için Aç\'a dokunun.';
+      'Sorulursa Paket yükleyiciyi seçin. SuperApp kurulum sırasında kapanacaktır. Kurulum tamamlandıktan sonra sohbetinize dönmek için Aç\'a dokunun.';
 
   @override
   String get appUpdatePermission =>
-      'Hub\'nun güncellemeleri yüklemesine izin verin';
+      'SuperApp\'nun güncellemeleri yüklemesine izin verin';
 
   @override
   String get appUpdatePermissionHint =>
-      'Android, Hub\'nun kendi güncellemelerini yüklemesi için “Bilinmeyen uygulamaları yükle” iznini gerektirir.';
+      'Android, SuperApp\'nun kendi güncellemelerini yüklemesi için “Bilinmeyen uygulamaları yükle” iznini gerektirir.';
 
   @override
   String get appUpdatePermissionOpen => 'Ayarları aç';
@@ -20228,7 +20228,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get appUpdateBusyHint =>
-      'Şimdi yeniden başlatmak yanıtları kesintiye uğratır. Hub, yanıtlar bitene kadar bekleyip ardından yeniden başlatıp güncelleyebilir.';
+      'Şimdi yeniden başlatmak yanıtları kesintiye uğratır. SuperApp, yanıtlar bitene kadar bekleyip ardından yeniden başlatıp güncelleyebilir.';
 
   @override
   String get appUpdateRestartNow => 'Yine de yeniden başlat';
@@ -20249,7 +20249,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String appUpdateNotes(String version) {
-    return 'Hub $version sürümündeki yenilikler';
+    return 'SuperApp $version sürümündeki yenilikler';
   }
 
   @override
@@ -20279,7 +20279,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get appUpdateManualLinux =>
-      'Klasörü açın ve yeni AppImage dosyasını Hub\'yu sakladığınız yazılabilir bir konuma taşıyın. Oradan başlatın.';
+      'Klasörü açın ve yeni AppImage dosyasını SuperApp\'yu sakladığınız yazılabilir bir konuma taşıyın. Oradan başlatın.';
 
   @override
   String get appUpdateOpenFolder => 'Klasörü aç';

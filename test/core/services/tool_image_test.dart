@@ -82,7 +82,7 @@ void main() {
           isA<ToolImageException>().having(
             (error) => error.message,
             'message',
-            contains('Return to Hub'),
+            contains('Return to SuperApp'),
           ),
         ),
       );

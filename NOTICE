@@ -1,7 +1,7 @@
-Hub — modification notice
+SuperApp — modification notice
 =========================
 
-Hub is a modified version of Kelivo.
+SuperApp is a modified version of Kelivo.
 
 Upstream
 --------
@@ -17,7 +17,7 @@ Modifications made in this fork
 Representative changes, all dated 2026-12-09 onwards. `FORK.md` holds the
 detailed engineering notes and file-level list.
 
-- Rebrand: application id `com.tangbamiinh.hub`, launcher label `Hub`, own
+- Rebrand: application id `com.tangbamiinh.hub`, launcher label `SuperApp`, own
   launcher icon, splash, default palette and About-page identity. The Dart
   package name stays `Kelivo`.
 - Media lane: in-chat image, video and music generation, plus a generations
@@ -30,7 +30,7 @@ detailed engineering notes and file-level list.
 
 Statement required by AGPL-3.0 section 5(a)
 -------------------------------------------
-Hub is not Kelivo. It is a modified copy, distributed under AGPL-3.0, with the
+SuperApp is not Kelivo. It is a modified copy, distributed under AGPL-3.0, with the
 changes listed above and in `FORK.md`. The source of this modified version is
 this repository. If you run a modified version as a network service, section 13
 requires you to offer its source to the users of that service.
@@ -39,7 +39,7 @@ Trademarks
 ----------
 The name "Kelivo", the Kelivo logo and the Kelivo project marks belong to the
 upstream authors. This fork does not claim them and does not imply endorsement
-by the upstream project. Hub is a separate name with a separate icon.
+by the upstream project. SuperApp is a separate name with a separate icon.
 
 No warranty
 -----------
