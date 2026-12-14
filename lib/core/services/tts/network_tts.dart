@@ -1586,7 +1586,7 @@ class NetworkTtsService {
               ..headers['Content-Type'] = 'application/ssml+xml'
               ..headers['X-Microsoft-OutputFormat'] =
                   'audio-24khz-96kbitrate-mono-mp3'
-              ..headers['User-Agent'] = 'Hub'
+              ..headers['User-Agent'] = 'SuperApp'
               ..body = body;
         resp = await c.send(req);
         if (await cancellationRequested()) {

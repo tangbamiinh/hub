@@ -154,7 +154,7 @@ jobs:
       # arm64 only: this APK goes to one phone. Three ABI splits triple the
       # build output and are what filled the runner disk on the first attempt.
       # Only the APK output directory is cleared, so a warm build/ and .dart_tool
-      # survive and stale Hub_android_*.apk files cannot reach the release glob.
+      # survive and stale SuperApp_android_*.apk files cannot reach the release glob.
       - name: Clear previous APK outputs
         run: rm -rf build/app/outputs/flutter-apk
 
@@ -174,7 +174,7 @@ jobs:
           APK_SIGNER="$BUILD_TOOLS/apksigner"
           export APK_SIGNER
           cd build/app/outputs/flutter-apk
-          out="Hub_android_${{ steps.version.outputs.name }}+${{ steps.version.outputs.build }}_arm64-v8a.apk"
+          out="SuperApp_android_${{ steps.version.outputs.name }}+${{ steps.version.outputs.build }}_arm64-v8a.apk"
           mv app-release.apk "$out"
           ls -lh
           printf '%s\n' "--- apksigner ---"
@@ -198,16 +198,16 @@ jobs:
             Install:
             ```
             gh release download <tag> --pattern '*arm64-v8a.apk' --repo ${{ github.repository }}
-            adb install -r Hub_android_*arm64-v8a.apk
+            adb install -r SuperApp_android_*arm64-v8a.apk
             ```
-          files: build/app/outputs/flutter-apk/Hub_android_*.apk
+          files: build/app/outputs/flutter-apk/SuperApp_android_*.apk
           fail_on_unmatched_files: true
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Hub-apk-${{ steps.version.outputs.build }}
-          path: build/app/outputs/flutter-apk/Hub_android_*.apk
+          name: SuperApp-apk-${{ steps.version.outputs.build }}
+          path: build/app/outputs/flutter-apk/SuperApp_android_*.apk
           retention-days: 30
 
       # Self-hosted only: keep an eye on the box root filesystem (~88% full).

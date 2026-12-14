@@ -817,7 +817,7 @@ class SkillsService extends ChangeNotifier {
   }
 
   static const Map<String, String> _githubHeaders = {
-    'User-Agent': 'Hub',
+    'User-Agent': 'SuperApp',
     'Accept': 'application/vnd.github+json',
   };
 }
