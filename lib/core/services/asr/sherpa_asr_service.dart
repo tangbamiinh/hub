@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:math' as math;
@@ -77,7 +78,7 @@ final class SherpaAsrService {
       decoderFile: model.decoderFile,
       joinerFile: model.joinerFile,
     );
-    return Isolate.run(() => _recognize(request));
+    return _SherpaWorker.transcribe(request);
   }
 
   static Float32List pcm16ToFloat32(Uint8List pcm16) {
@@ -197,39 +198,236 @@ final class _SherpaRecognitionRequest {
   final String? joinerFile;
 }
 
-String _recognize(_SherpaRecognitionRequest request) {
-  sherpa.initBindings();
-  final samples = SherpaAsrService.pcm16ToFloat32(request.pcm16);
-  return switch (request.architecture) {
-    SherpaModelArchitecture.paraformer => _recognizeParaformer(
-      request,
-      samples,
-    ),
-    SherpaModelArchitecture.senseVoice => _recognizeSenseVoice(
-      request,
-      samples,
-    ),
-    SherpaModelArchitecture.streamingZipformer => _recognizeZipformer(
-      request,
-      samples,
-    ),
-    SherpaModelArchitecture.offlineTransducer => _recognizeOfflineTransducer(
-      request,
-      samples,
-    ),
-  };
+/// The native recognizer for one model configuration, kept alive between
+/// utterances.
+///
+/// Creating an `OfflineRecognizer` means building a fresh ONNX session for a
+/// ~71 MB encoder: measured at ~3.2 s per call on a Galaxy S23, against an RTF
+/// of ~0.03 for the decode itself. Paying that on every sentence is what makes
+/// a per-utterance interpreter feel broken, so the worker below holds the
+/// recognizer and only rebuilds it when the model, directory or thread count
+/// changes.
+final class _CachedRecognizer {
+  _CachedRecognizer(this.key, this.recognizer);
+
+  final String key;
+  final Object recognizer;
+
+  void free() {
+    switch (recognizer) {
+      case final sherpa.OfflineRecognizer offline:
+        offline.free();
+      case final sherpa.OnlineRecognizer online:
+        online.free();
+    }
+  }
 }
 
-String _recognizeParaformer(
+String _recognizerKey(_SherpaRecognitionRequest request) {
+  final language = request.architecture == SherpaModelArchitecture.senseVoice
+      ? request.language
+      : '';
+  return [
+    request.architecture.name,
+    request.directoryPath,
+    request.numThreads.toString(),
+    language,
+  ].join('|');
+}
+
+_CachedRecognizer _buildRecognizer(_SherpaRecognitionRequest request) {
+  final key = _recognizerKey(request);
+  final recognizer = switch (request.architecture) {
+    SherpaModelArchitecture.paraformer => _buildParaformer(request),
+    SherpaModelArchitecture.senseVoice => _buildSenseVoice(request),
+    SherpaModelArchitecture.offlineTransducer => _buildOfflineTransducer(
+      request,
+    ),
+    SherpaModelArchitecture.streamingZipformer => _buildZipformer(request),
+  };
+  return _CachedRecognizer(key, recognizer);
+}
+
+String _decode(
+  _CachedRecognizer cached,
   _SherpaRecognitionRequest request,
   Float32List samples,
 ) {
+  return switch (cached.recognizer) {
+    final sherpa.OfflineRecognizer recognizer => _decodeOffline(
+      recognizer,
+      request,
+      samples,
+    ),
+    final sherpa.OnlineRecognizer recognizer => _decodeOnline(
+      recognizer,
+      request,
+      samples,
+    ),
+    _ => throw StateError('Unsupported recognizer: ${cached.recognizer}'),
+  };
+}
+
+String _decodeOffline(
+  sherpa.OfflineRecognizer recognizer,
+  _SherpaRecognitionRequest request,
+  Float32List samples,
+) {
+  final stream = recognizer.createStream();
+  try {
+    stream.acceptWaveform(samples: samples, sampleRate: request.sampleRate);
+    recognizer.decode(stream);
+    return recognizer.getResult(stream).text.trim();
+  } finally {
+    stream.free();
+  }
+}
+
+String _decodeOnline(
+  sherpa.OnlineRecognizer recognizer,
+  _SherpaRecognitionRequest request,
+  Float32List samples,
+) {
+  final stream = recognizer.createStream();
+  try {
+    final chunkSize = (request.sampleRate ~/ 10).clamp(1, samples.length);
+    for (var offset = 0; offset < samples.length; offset += chunkSize) {
+      final end = (offset + chunkSize).clamp(0, samples.length);
+      stream.acceptWaveform(
+        samples: Float32List.sublistView(samples, offset, end),
+        sampleRate: request.sampleRate,
+      );
+      while (recognizer.isReady(stream)) {
+        recognizer.decode(stream);
+      }
+    }
+    // Streaming transducers need trailing silence to emit their last tokens.
+    stream.acceptWaveform(
+      samples: Float32List(request.sampleRate ~/ 2),
+      sampleRate: request.sampleRate,
+    );
+    stream.inputFinished();
+    while (recognizer.isReady(stream)) {
+      recognizer.decode(stream);
+    }
+    return recognizer.getResult(stream).text.trim();
+  } finally {
+    stream.free();
+  }
+}
+
+/// One long-lived isolate that owns the native recognizer.
+final class _SherpaWorker {
+  _SherpaWorker._(this._isolate, this._commands, this._exit);
+
+  /// How long the recognizer may sit unused before its weights are freed.
+  static const Duration idleTimeout = Duration(seconds: 90);
+
+  static _SherpaWorker? _instance;
+  static Future<_SherpaWorker>? _starting;
+  static Timer? _idleTimer;
+
+  final Isolate _isolate;
+  final SendPort _commands;
+  final ReceivePort _exit;
+
+  static Future<String> transcribe(_SherpaRecognitionRequest request) async {
+    final worker = await _acquire();
+    _idleTimer?.cancel();
+    _idleTimer = Timer(idleTimeout, close);
+    final reply = ReceivePort();
+    try {
+      worker._commands.send(<Object?>[request, reply.sendPort]);
+      final message = await reply.first;
+      if (message is! List<Object?>) {
+        throw StateError('Sherpa worker returned ${message.runtimeType}');
+      }
+      final error = message[1];
+      if (error != null) throw StateError('$error');
+      return message[0]! as String;
+    } finally {
+      reply.close();
+    }
+  }
+
+  static Future<_SherpaWorker> _acquire() async {
+    final existing = _instance;
+    if (existing != null) return existing;
+    return _starting ??= _spawn().whenComplete(() => _starting = null);
+  }
+
+  static Future<_SherpaWorker> _spawn() async {
+    final ready = ReceivePort();
+    final exit = ReceivePort();
+    final isolate = await Isolate.spawn(
+      _workerMain,
+      ready.sendPort,
+      onExit: exit.sendPort,
+      debugName: 'sherpa-asr',
+      errorsAreFatal: false,
+    );
+    final commands = await ready.first as SendPort;
+    ready.close();
+    final worker = _SherpaWorker._(isolate, commands, exit);
+    _instance = worker;
+    exit.listen((_) {
+      if (identical(_instance, worker)) _instance = null;
+    });
+    return worker;
+  }
+
+  static Future<void> close() async {
+    _idleTimer?.cancel();
+    _idleTimer = null;
+    final worker = _instance;
+    _instance = null;
+    if (worker == null) return;
+    worker._exit.close();
+    worker._isolate.kill(priority: Isolate.immediate);
+  }
+}
+
+Future<void> _workerMain(SendPort ready) async {
+  sherpa.initBindings();
+  final commands = ReceivePort();
+  ready.send(commands.sendPort);
+  _CachedRecognizer? cached;
+  try {
+    await for (final message in commands) {
+      if (message is! List<Object?>) continue;
+      final request = message[0]! as _SherpaRecognitionRequest;
+      final reply = message[1]! as SendPort;
+      try {
+        final key = _recognizerKey(request);
+        if (cached == null || cached.key != key) {
+          cached?.free();
+          cached = _buildRecognizer(request);
+        }
+        reply.send(<Object?>[
+          _decode(
+            cached,
+            request,
+            SherpaAsrService.pcm16ToFloat32(request.pcm16),
+          ),
+          null,
+        ]);
+      } catch (error) {
+        reply.send(<Object?>[null, '$error']);
+      }
+    }
+  } finally {
+    cached?.free();
+    commands.close();
+  }
+}
+
+sherpa.OfflineRecognizer _buildParaformer(_SherpaRecognitionRequest request) {
   final modelPath = _requiredModelPath(
     request.directoryPath,
     request.modelFile,
     'Paraformer model',
   );
-  final recognizer = sherpa.OfflineRecognizer(
+  return sherpa.OfflineRecognizer(
     sherpa.OfflineRecognizerConfig(
       model: sherpa.OfflineModelConfig(
         paraformer: sherpa.OfflineParaformerModelConfig(model: modelPath),
@@ -240,28 +438,15 @@ String _recognizeParaformer(
       ),
     ),
   );
-  sherpa.OfflineStream? stream;
-  try {
-    stream = recognizer.createStream();
-    stream.acceptWaveform(samples: samples, sampleRate: request.sampleRate);
-    recognizer.decode(stream);
-    return recognizer.getResult(stream).text.trim();
-  } finally {
-    stream?.free();
-    recognizer.free();
-  }
 }
 
-String _recognizeSenseVoice(
-  _SherpaRecognitionRequest request,
-  Float32List samples,
-) {
+sherpa.OfflineRecognizer _buildSenseVoice(_SherpaRecognitionRequest request) {
   final modelPath = _requiredModelPath(
     request.directoryPath,
     request.modelFile,
     'SenseVoice model',
   );
-  final recognizer = sherpa.OfflineRecognizer(
+  return sherpa.OfflineRecognizer(
     sherpa.OfflineRecognizerConfig(
       model: sherpa.OfflineModelConfig(
         senseVoice: sherpa.OfflineSenseVoiceModelConfig(
@@ -275,16 +460,6 @@ String _recognizeSenseVoice(
       ),
     ),
   );
-  sherpa.OfflineStream? stream;
-  try {
-    stream = recognizer.createStream();
-    stream.acceptWaveform(samples: samples, sampleRate: request.sampleRate);
-    recognizer.decode(stream);
-    return recognizer.getResult(stream).text.trim();
-  } finally {
-    stream?.free();
-    recognizer.free();
-  }
 }
 
 /// Whole-utterance zipformer2 transducer (Gipformer and friends).
@@ -292,11 +467,10 @@ String _recognizeSenseVoice(
 /// No `modelType` is passed on purpose: the export carries
 /// `model_type=zipformer2` in its ONNX metadata, which the bundled runtime does
 /// not accept as a config value but does read from the file when asked to sniff.
-String _recognizeOfflineTransducer(
+sherpa.OfflineRecognizer _buildOfflineTransducer(
   _SherpaRecognitionRequest request,
-  Float32List samples,
 ) {
-  final recognizer = sherpa.OfflineRecognizer(
+  return sherpa.OfflineRecognizer(
     sherpa.OfflineRecognizerConfig(
       model: sherpa.OfflineModelConfig(
         transducer: sherpa.OfflineTransducerModelConfig(
@@ -322,23 +496,10 @@ String _recognizeOfflineTransducer(
       ),
     ),
   );
-  sherpa.OfflineStream? stream;
-  try {
-    stream = recognizer.createStream();
-    stream.acceptWaveform(samples: samples, sampleRate: request.sampleRate);
-    recognizer.decode(stream);
-    return recognizer.getResult(stream).text.trim();
-  } finally {
-    stream?.free();
-    recognizer.free();
-  }
 }
 
-String _recognizeZipformer(
-  _SherpaRecognitionRequest request,
-  Float32List samples,
-) {
-  final recognizer = sherpa.OnlineRecognizer(
+sherpa.OnlineRecognizer _buildZipformer(_SherpaRecognitionRequest request) {
+  return sherpa.OnlineRecognizer(
     sherpa.OnlineRecognizerConfig(
       model: sherpa.OnlineModelConfig(
         transducer: sherpa.OnlineTransducerModelConfig(
@@ -365,35 +526,6 @@ String _recognizeZipformer(
       enableEndpoint: false,
     ),
   );
-  sherpa.OnlineStream? stream;
-  try {
-    stream = recognizer.createStream();
-    final chunkSize = (request.sampleRate ~/ 10).clamp(1, samples.length);
-    for (var offset = 0; offset < samples.length; offset += chunkSize) {
-      final end = (offset + chunkSize).clamp(0, samples.length);
-      stream.acceptWaveform(
-        samples: Float32List.sublistView(samples, offset, end),
-        sampleRate: request.sampleRate,
-      );
-      while (recognizer.isReady(stream)) {
-        recognizer.decode(stream);
-      }
-    }
-
-    // Streaming transducers need trailing silence to emit their last tokens.
-    stream.acceptWaveform(
-      samples: Float32List(request.sampleRate ~/ 2),
-      sampleRate: request.sampleRate,
-    );
-    stream.inputFinished();
-    while (recognizer.isReady(stream)) {
-      recognizer.decode(stream);
-    }
-    return recognizer.getResult(stream).text.trim();
-  } finally {
-    stream?.free();
-    recognizer.free();
-  }
 }
 
 String _requiredModelPath(
