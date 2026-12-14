@@ -5973,5 +5973,13 @@
   "interpreterPageSwap": "afce70570b5fc1407dfaa8b902a5a9b4e6cf1922a7080b10a7b83142369993e4",
   "interpreterPageNeedsSpeechService": "71391a7180c41c2b3e43cc1ebca55921ffca37735a2b97901430c3500e83ac0f",
   "interpreterPageNoSpeech": "889af6c1076b066cf49759c00b0e9e9862b7c01e3e3ab0b2e8a07c877c6efab9",
-  "languageDisplayVietnamese": "b08ed8dd17ab1736f19b5fe8ed342ac808e929934adad67338ecc5d305a25483"
+  "languageDisplayVietnamese": "b08ed8dd17ab1736f19b5fe8ed342ac808e929934adad67338ecc5d305a25483",
+  "asrModelParaformerName": "b2b9d66a3456d6a216f54f9e0e0af83ec56e0253c883f5aaf2acb6c8cdf24b46",
+  "asrModelParaformerDescription": "41853b8889a8947069ed065d3344ad4f4ad7313511086c17216c0f1c8f7f8bda",
+  "asrModelSenseVoiceName": "c908c14b388e018c07643a2de1168e591568ec5a97119c23308e1bbec2720ebf",
+  "asrModelSenseVoiceDescription": "613a688d09d034954c31f6884322a011701f9f95396ae0c3a435f1207ddd9358",
+  "asrModelZipformerName": "53195a4b807aeac1f3740b7b313eec08b877257fb2969a4e964d06e78fd058c0",
+  "asrModelZipformerDescription": "7adad77a09a855fd679c1917774e8404602c67669736053edd81121bc6e93bfe",
+  "asrModelGipformerName": "4600a4e50dc9086574fc221041d6d0750a59a13bb835f83ef0512959eeadc55b",
+  "asrModelGipformerDescription": "95da63abcf81f5365949d5adf8036d9dbc3e4c4755dfba3bd58088db567c41b0"
 }

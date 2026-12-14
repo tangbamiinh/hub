@@ -6263,6 +6263,30 @@ class AppLocalizationsKo extends AppLocalizations {
   String get asrServicesModelNotDownloadedLabel => '다운로드되지 않음';
 
   @override
+  String get asrModelParaformerName => 'Paraformer 중국어 소형';
+
+  @override
+  String get asrModelParaformerDescription => '중국어 우선, 간단한 영어 지원.';
+
+  @override
+  String get asrModelSenseVoiceName => 'SenseVoice int8 다국어';
+
+  @override
+  String get asrModelSenseVoiceDescription => '중국어, 영어, 광둥어, 일본어, 한국어 지원.';
+
+  @override
+  String get asrModelZipformerName => 'Zipformer 중영문 Mobile';
+
+  @override
+  String get asrModelZipformerDescription => '중국어와 영어 스트리밍 인식.';
+
+  @override
+  String get asrModelGipformerName => 'Gipformer 1.5 베트남어 int8';
+
+  @override
+  String get asrModelGipformerDescription => '베트남어 전용, 오프라인 문장 단위 인식.';
+
+  @override
   String asrServicesDownloadFailed(String error) {
     return '모델 다운로드 실패: $error';
   }

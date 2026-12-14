@@ -6500,6 +6500,34 @@ class AppLocalizationsTr extends AppLocalizations {
   String get asrServicesModelNotDownloadedLabel => 'İndirilmedi';
 
   @override
+  String get asrModelParaformerName => 'Paraformer Çince küçük';
+
+  @override
+  String get asrModelParaformerDescription =>
+      'Önce Çince, basit İngilizce de desteklenir.';
+
+  @override
+  String get asrModelSenseVoiceName => 'SenseVoice int8 çok dilli';
+
+  @override
+  String get asrModelSenseVoiceDescription =>
+      'Çince, İngilizce, Kantonca, Japonca ve Korece.';
+
+  @override
+  String get asrModelZipformerName => 'Zipformer Çince-İngilizce Mobile';
+
+  @override
+  String get asrModelZipformerDescription =>
+      'Çince ve İngilizce için akışlı tanıma.';
+
+  @override
+  String get asrModelGipformerName => 'Gipformer 1.5 Vietnamca int8';
+
+  @override
+  String get asrModelGipformerDescription =>
+      'Yalnızca Vietnamca, çevrimdışı tam cümle tanıma.';
+
+  @override
   String asrServicesDownloadFailed(String error) {
     return 'Model indirilemedi: $error';
   }

@@ -6537,6 +6537,34 @@ class AppLocalizationsRu extends AppLocalizations {
   String get asrServicesModelNotDownloadedLabel => 'Не загружено';
 
   @override
+  String get asrModelParaformerName => 'Paraformer — китайский, малая';
+
+  @override
+  String get asrModelParaformerDescription =>
+      'Сначала китайский, затем простой английский.';
+
+  @override
+  String get asrModelSenseVoiceName => 'SenseVoice int8, многоязычная';
+
+  @override
+  String get asrModelSenseVoiceDescription =>
+      'Китайский, английский, кантонский, японский и корейский.';
+
+  @override
+  String get asrModelZipformerName => 'Zipformer китайский-английский Mobile';
+
+  @override
+  String get asrModelZipformerDescription =>
+      'Потоковое распознавание китайского и английского.';
+
+  @override
+  String get asrModelGipformerName => 'Gipformer 1.5 вьетнамский int8';
+
+  @override
+  String get asrModelGipformerDescription =>
+      'Только вьетнамский, офлайн-распознавание целыми фразами.';
+
+  @override
   String asrServicesDownloadFailed(String error) {
     return 'Не удалось загрузить модель: $error';
   }

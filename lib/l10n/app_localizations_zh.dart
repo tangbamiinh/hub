@@ -6154,6 +6154,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get asrServicesModelNotDownloadedLabel => '未下载';
 
   @override
+  String get asrModelParaformerName => 'Paraformer 中文小模型';
+
+  @override
+  String get asrModelParaformerDescription => '中文优先，兼顾简单英文';
+
+  @override
+  String get asrModelSenseVoiceName => 'SenseVoice int8 多语模型';
+
+  @override
+  String get asrModelSenseVoiceDescription => '支持中文、英文、粤语、日语和韩语';
+
+  @override
+  String get asrModelZipformerName => 'Zipformer 中英 Mobile';
+
+  @override
+  String get asrModelZipformerDescription => '中英双语流式识别';
+
+  @override
+  String get asrModelGipformerName => 'Gipformer 1.5 越南语 int8';
+
+  @override
+  String get asrModelGipformerDescription => '越南语专用，离线整句识别';
+
+  @override
   String asrServicesDownloadFailed(String error) {
     return '模型下载失败：$error';
   }
@@ -25668,6 +25692,30 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get asrServicesModelNotDownloadedLabel => '未下载';
+
+  @override
+  String get asrModelParaformerName => 'Paraformer 中文小模型';
+
+  @override
+  String get asrModelParaformerDescription => '中文优先，兼顾简单英文';
+
+  @override
+  String get asrModelSenseVoiceName => 'SenseVoice int8 多语模型';
+
+  @override
+  String get asrModelSenseVoiceDescription => '支持中文、英文、粤语、日语和韩语';
+
+  @override
+  String get asrModelZipformerName => 'Zipformer 中英 Mobile';
+
+  @override
+  String get asrModelZipformerDescription => '中英双语流式识别';
+
+  @override
+  String get asrModelGipformerName => 'Gipformer 1.5 越南语 int8';
+
+  @override
+  String get asrModelGipformerDescription => '越南语专用，离线整句识别';
 
   @override
   String asrServicesDownloadFailed(String error) {
@@ -45197,6 +45245,30 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get asrServicesModelNotDownloadedLabel => '未下載';
+
+  @override
+  String get asrModelParaformerName => 'Paraformer 中文小模型';
+
+  @override
+  String get asrModelParaformerDescription => '中文優先，兼顧簡單英文';
+
+  @override
+  String get asrModelSenseVoiceName => 'SenseVoice int8 多語模型';
+
+  @override
+  String get asrModelSenseVoiceDescription => '支援中文、英文、粵語、日語和韓語';
+
+  @override
+  String get asrModelZipformerName => 'Zipformer 中英 Mobile';
+
+  @override
+  String get asrModelZipformerDescription => '中英雙語串流識別';
+
+  @override
+  String get asrModelGipformerName => 'Gipformer 1.5 越南語 int8';
+
+  @override
+  String get asrModelGipformerDescription => '越南語專用，離線整句識別';
 
   @override
   String asrServicesDownloadFailed(String error) {

@@ -80,8 +80,8 @@ abstract final class SherpaModelCatalog {
   static final List<SherpaModelDefinition> models = List.unmodifiable([
     SherpaModelDefinition(
       id: 'paraformer-zh-small-2024-03-09',
-      name: 'Paraformer 中文小模型',
-      description: '中文优先，兼顾简单英文，下载约 78 MB',
+      name: 'Paraformer Chinese small',
+      description: 'Chinese first, then simple English.',
       architecture: SherpaModelArchitecture.paraformer,
       archiveUri: Uri.parse(
         'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/'
@@ -94,8 +94,9 @@ abstract final class SherpaModelCatalog {
     ),
     SherpaModelDefinition(
       id: 'sense-voice-multilingual-int8-2025-09-09',
-      name: 'SenseVoice int8 多语模型',
-      description: '支持中文、英文、粤语、日语和韩语，下载约 166 MB',
+      name: 'SenseVoice int8 multilingual',
+      description:
+          'Chinese, English, Cantonese, Japanese and Korean.',
       architecture: SherpaModelArchitecture.senseVoice,
       archiveUri: Uri.parse(
         'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/'
@@ -108,8 +109,9 @@ abstract final class SherpaModelCatalog {
     ),
     SherpaModelDefinition(
       id: 'zipformer-zh-en-mobile-2023-02-20',
-      name: 'Zipformer 中英 Mobile',
-      description: '中英双语流式识别，下载约 347 MB',
+      name: 'Zipformer Chinese-English Mobile',
+      description:
+          'Streaming recognition for Chinese and English.',
       architecture: SherpaModelArchitecture.streamingZipformer,
       archiveUri: Uri.parse(
         'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/'
@@ -131,8 +133,9 @@ abstract final class SherpaModelCatalog {
     ),
     SherpaModelDefinition(
       id: 'gipformer1.5-68m-rnnt-vi-int8',
-      name: 'Gipformer 1.5 越南语 int8',
-      description: '越南语专用，离线整句识别，下载约 73 MB',
+      name: 'Gipformer 1.5 Vietnamese int8',
+      description:
+          'Vietnamese only, whole-sentence offline recognition.',
       architecture: SherpaModelArchitecture.offlineTransducer,
       downloadBytes: 73244313,
       requiredFiles: [
