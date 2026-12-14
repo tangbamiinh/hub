@@ -110,12 +110,11 @@ class _InterpreterPageState extends State<InterpreterPage> {
     return null;
   }
 
+  /// The chip draws the flag itself, so this is the name only -- prefixing it
+  /// here is how the flag ended up rendered twice.
   String _languageName(LanguageOption language) {
-    final l10n = AppLocalizations.of(context)!;
-    if (language.code == 'auto') {
-      return '${language.flag} ${language.displayName}';
-    }
-    return '${language.flag} ${languageDisplayName(l10n, language)}';
+    if (language.code == 'auto') return language.displayName;
+    return languageDisplayName(AppLocalizations.of(context)!, language);
   }
 
   Future<void> _start() async {
