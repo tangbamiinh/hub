@@ -20817,6 +20817,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get interpreterPageAlternate => 'Dilleri değiştir';
 
   @override
+  String get interpreterPageCarryContext => 'Önceki cümleler';
+
+  @override
   String get interpreterPageSwap => 'Dilleri yer değiştir';
 
   @override

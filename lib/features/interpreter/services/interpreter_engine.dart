@@ -49,6 +49,9 @@ class InterpreterEngine extends ChangeNotifier {
     required this.recognize,
     required this.translate,
     required this.speak,
+    this.contextTurns = 3,
+    this.contextCharacters = 800,
+    this.microphoneWatchdog = const Duration(seconds: 4),
     this.sampleRate = 16000,
     this.speechThreshold = 0.012,
     this.silenceHold = const Duration(milliseconds: 700),
@@ -61,8 +64,27 @@ class InterpreterEngine extends ChangeNotifier {
   final InterpreterPcmSource openMicrophone;
   final Future<void> Function() closeMicrophone;
   final Future<String> Function(Uint8List pcm16) recognize;
-  final Stream<String> Function(String text, String targetLanguage) translate;
+  final Stream<String> Function(
+    String text,
+    String targetLanguage,
+    List<InterpreterTurn> recent,
+  )
+  translate;
   final Future<void> Function(String text) speak;
+
+  /// How many finished turns ride along as context, and how much of them.
+  /// Context is dropped oldest first once the character budget is hit, so a
+  /// long sentence cannot push the prompt past what the model wants to read.
+  final int contextTurns;
+  final int contextCharacters;
+
+  /// How long the capture stream may stay silent before it is reopened.
+  ///
+  /// A live recorder delivers silence too, so "no chunks" means the stream is
+  /// gone -- which is what happens on Android when the TTS player takes audio
+  /// focus: playback finishes, the focus is not handed back, and the session
+  /// keeps looking healthy while nothing is captured.
+  final Duration microphoneWatchdog;
 
   final int sampleRate;
   final double speechThreshold;
@@ -132,6 +154,9 @@ class InterpreterEngine extends ChangeNotifier {
   int _echoSamplesLeft = 0;
   bool _finishing = false;
   bool _disposed = false;
+  bool _rearming = false;
+  DateTime _lastChunkAt = DateTime.now();
+  Timer? _watchdog;
   int _turnSeq = 0;
   Future<void> _queue = Future<void>.value();
 
@@ -156,11 +181,59 @@ class InterpreterEngine extends ChangeNotifier {
         cancelOnError: false,
       );
       _phase = InterpreterPhase.listening;
+      _lastChunkAt = DateTime.now();
+      _watchdog ??= Timer.periodic(
+        microphoneWatchdog,
+        (_) => _checkMicrophone(),
+      );
       _notify();
     } catch (e) {
       _error = '$e';
       _phase = InterpreterPhase.failed;
       _notify();
+    }
+  }
+
+  void _checkMicrophone() {
+    if (!isRunning || _rearming || _phase == InterpreterPhase.speaking) return;
+    if (DateTime.now().difference(_lastChunkAt) < microphoneWatchdog) return;
+    unawaited(_rearmMicrophone());
+  }
+
+  /// Reopens the capture stream, keeping the rest of the session intact.
+  ///
+  /// Segmentation state is dropped: whatever was half-captured when the stream
+  /// died belongs to a sentence nobody will finish.
+  Future<void> _rearmMicrophone() async {
+    if (_rearming || _disposed || !isRunning) return;
+    _rearming = true;
+    try {
+      await _pcm?.cancel();
+      _pcm = null;
+      try {
+        await closeMicrophone();
+      } catch (_) {
+        // Reopening is the point; a recorder that refuses to stop is replaced
+        // by the reopen below anyway.
+      }
+      final stream = await openMicrophone();
+      if (_disposed || !isRunning) return;
+      _pcm = stream.listen(
+        _onPcm,
+        onError: (Object e) {
+          _error = 'microphone: $e';
+          _phase = InterpreterPhase.failed;
+          _notify();
+        },
+        cancelOnError: false,
+      );
+      _resetSegmentation();
+      _lastChunkAt = DateTime.now();
+    } catch (e) {
+      _error = 'microphone: $e';
+      _notify();
+    } finally {
+      _rearming = false;
     }
   }
 
@@ -179,6 +252,8 @@ class InterpreterEngine extends ChangeNotifier {
     // A turn in flight may be waiting on a model or a TTS reply; the stop button
     // must not wait for either.
     await _queue.timeout(const Duration(seconds: 2), onTimeout: () {});
+    _watchdog?.cancel();
+    _watchdog = null;
     _finishing = false;
     _phase = InterpreterPhase.idle;
     _level = 0;
@@ -204,6 +279,7 @@ class InterpreterEngine extends ChangeNotifier {
 
   void _onPcm(Uint8List chunk) {
     if (_disposed || chunk.length < 2) return;
+    _lastChunkAt = DateTime.now();
     // While our own translation is playing the microphone hears the phone's
     // speaker, not the room. Feeding that into the recognizer is how a
     // translator ends up talking to itself.
@@ -305,6 +381,7 @@ class InterpreterEngine extends ChangeNotifier {
     }
     if (heard.isEmpty) return;
     if (_disposed) return;
+    _error = null;
 
     final sourceLanguage = _sourceLanguage;
     final targetLanguage = _targetLanguage;
@@ -314,13 +391,14 @@ class InterpreterEngine extends ChangeNotifier {
       sourceLanguage: sourceLanguage,
       targetLanguage: targetLanguage,
     );
+    final recent = _contextBefore(turn);
     _turns.add(turn);
     if (_turns.length > 200) _turns.removeAt(0);
     _phase = InterpreterPhase.translating;
     _notify();
 
     try {
-      await for (final delta in translate(heard, targetLanguage)) {
+      await for (final delta in translate(heard, targetLanguage, recent)) {
         if (_disposed) return;
         if (delta.isEmpty) continue;
         turn.target += delta;
@@ -355,11 +433,49 @@ class InterpreterEngine extends ChangeNotifier {
       } catch (e) {
         _error = 'voice: $e';
       }
-      _echoSamplesLeft = echoTail.inMicroseconds * sampleRate ~/ 1000000;
+      final tail = echoTail.inMicroseconds * sampleRate ~/ 1000000;
+      _echoSamplesLeft = tail;
+      // The TTS player holds audio focus while it speaks and the recorder does
+      // not reliably get it back, so capture is reopened before listening again.
+      // The echo tail is restored afterwards: the reopen resets segmentation.
+      if (!_disposed) {
+        unawaited(
+          _rearmMicrophone().then((_) {
+            if (!_disposed) {
+              _echoSamplesLeft = math.max(_echoSamplesLeft, tail);
+            }
+          }),
+        );
+      }
     }
     if (_disposed) return;
     _phase = _finishing ? InterpreterPhase.idle : InterpreterPhase.listening;
     _notify();
+  }
+
+  /// The conversation so far, oldest first, for the translator's prompt.
+  ///
+  /// Every direction is kept on purpose: in a two-way session the turn before
+  /// this one is the opposite pair, and seeing what was just said in both
+  /// languages is what keeps names, pronouns and terminology stable when the
+  /// pair swaps back. Failed and empty turns carry nothing worth sending.
+  List<InterpreterTurn> _contextBefore(InterpreterTurn current) {
+    final picked = <InterpreterTurn>[];
+    var budget = contextCharacters;
+    for (
+      var i = _turns.length - 1;
+      i >= 0 && picked.length < contextTurns;
+      i--
+    ) {
+      final candidate = _turns[i];
+      if (identical(candidate, current)) continue;
+      if (candidate.failed || candidate.target.trim().isEmpty) continue;
+      final cost = candidate.source.length + candidate.target.trim().length;
+      if (cost > budget) break;
+      budget -= cost;
+      picked.insert(0, candidate);
+    }
+    return picked;
   }
 
   double _rms(Uint8List pcm16) {
@@ -381,6 +497,8 @@ class InterpreterEngine extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _watchdog?.cancel();
+    _watchdog = null;
     unawaited(_pcm?.cancel());
     _pcm = null;
     unawaited(closeMicrophone());

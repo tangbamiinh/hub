@@ -19457,6 +19457,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get interpreterPageAlternate => '交替语言';
 
   @override
+  String get interpreterPageCarryContext => '上文衔接';
+
+  @override
   String get interpreterPageSwap => '交换语言';
 
   @override
@@ -38918,6 +38921,9 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get interpreterPageAlternate => '交替语言';
+
+  @override
+  String get interpreterPageCarryContext => '上文衔接';
 
   @override
   String get interpreterPageSwap => '交换语言';
@@ -58490,6 +58496,9 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get interpreterPageAlternate => '交替語言';
+
+  @override
+  String get interpreterPageCarryContext => '上文銜接';
 
   @override
   String get interpreterPageSwap => '交換語言';

@@ -5954,6 +5954,7 @@
   "interpreterPageSpeaking": "正在朗讀…",
   "interpreterPageSpeakReplies": "朗讀譯文",
   "interpreterPageAlternate": "交替語言",
+  "interpreterPageCarryContext": "上文銜接",
   "interpreterPageSwap": "交換語言",
   "interpreterPageNeedsSpeechService": "請在「設定 → 語音」中加入 Sherpa 或雲端語音服務，才能翻譯語音。",
   "interpreterPageNoSpeech": "沒有辨識到內容。請靠近麥克風再試一次。"

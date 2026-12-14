@@ -26843,8 +26843,12 @@
     "description": "Switch label that controls whether translations are spoken aloud instead of only shown."
   },
   "interpreterPageAlternate": "Alternate languages",
+  "interpreterPageCarryContext": "Earlier turns",
   "@interpreterPageAlternate": {
     "description": "Switch label that swaps the language pair after every translated sentence, for two-way conversation."
+  },
+  "@interpreterPageCarryContext": {
+    "description": "Toggle label: hand the earlier turns of the conversation to the translator as context, so names and terms stay consistent."
   },
   "interpreterPageSwap": "Swap languages",
   "@interpreterPageSwap": {
