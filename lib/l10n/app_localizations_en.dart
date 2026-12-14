@@ -20679,4 +20679,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaProviderTest => 'Test credentials';
+
+  @override
+  String get interpreterPageTitle => 'Interpreter';
+
+  @override
+  String get interpreterPageHint =>
+      'Tap the microphone and speak. Each sentence is translated and spoken back.';
+
+  @override
+  String get interpreterPageStart => 'Start listening';
+
+  @override
+  String get interpreterPageStop => 'Stop listening';
+
+  @override
+  String get interpreterPageListening => 'Listening…';
+
+  @override
+  String get interpreterPageSpeaking => 'Speaking…';
+
+  @override
+  String get interpreterPageSpeakReplies => 'Speak translations';
+
+  @override
+  String get interpreterPageAlternate => 'Alternate languages';
+
+  @override
+  String get interpreterPageSwap => 'Swap languages';
+
+  @override
+  String get interpreterPageNeedsSpeechService =>
+      'Add a Sherpa or cloud speech service in Settings → Speech to translate speech.';
+
+  @override
+  String get interpreterPageNoSpeech =>
+      'Nothing was recognized. Try again a little closer to the microphone.';
 }

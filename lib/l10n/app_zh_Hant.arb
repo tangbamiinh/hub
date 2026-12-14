@@ -5945,5 +5945,16 @@
   "assistantMediaImageToolSubtitle": "依提示詞生成圖片並顯示在對話中。",
   "assistantMediaVideoToolSubtitle": "依提示詞渲染短片，本地 GPU 需要幾分鐘。",
   "assistantMediaMusicToolSubtitle": "依風格與可選歌詞創作一段短音樂。",
-  "mediaProviderTest": "測試憑證"
+  "mediaProviderTest": "測試憑證",
+  "interpreterPageTitle": "同步口譯",
+  "interpreterPageHint": "點擊麥克風後說話。每句話都會被翻譯並朗讀出來。",
+  "interpreterPageStart": "開始聆聽",
+  "interpreterPageStop": "停止聆聽",
+  "interpreterPageListening": "正在聆聽…",
+  "interpreterPageSpeaking": "正在朗讀…",
+  "interpreterPageSpeakReplies": "朗讀譯文",
+  "interpreterPageAlternate": "交替語言",
+  "interpreterPageSwap": "交換語言",
+  "interpreterPageNeedsSpeechService": "請在「設定 → 語音」中加入 Sherpa 或雲端語音服務，才能翻譯語音。",
+  "interpreterPageNoSpeech": "沒有辨識到內容。請靠近麥克風再試一次。"
 }

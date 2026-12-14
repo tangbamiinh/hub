@@ -21082,4 +21082,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mediaProviderTest => 'Проверить ключ';
+
+  @override
+  String get interpreterPageTitle => 'Синхронный перевод';
+
+  @override
+  String get interpreterPageHint =>
+      'Нажмите на микрофон и говорите. Каждое предложение переводится и озвучивается.';
+
+  @override
+  String get interpreterPageStart => 'Начать прослушивание';
+
+  @override
+  String get interpreterPageStop => 'Остановить прослушивание';
+
+  @override
+  String get interpreterPageListening => 'Слушаю…';
+
+  @override
+  String get interpreterPageSpeaking => 'Говорю…';
+
+  @override
+  String get interpreterPageSpeakReplies => 'Озвучивать перевод';
+
+  @override
+  String get interpreterPageAlternate => 'Чередовать языки';
+
+  @override
+  String get interpreterPageSwap => 'Поменять языки';
+
+  @override
+  String get interpreterPageNeedsSpeechService =>
+      'Чтобы переводить речь, добавьте Sherpa или облачный сервис распознавания в Настройки → Речь.';
+
+  @override
+  String get interpreterPageNoSpeech =>
+      'Ничего не распознано. Попробуйте ещё раз ближе к микрофону.';
 }

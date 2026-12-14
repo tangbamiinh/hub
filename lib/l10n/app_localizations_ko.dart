@@ -20035,4 +20035,39 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mediaProviderTest => '자격 증명 테스트';
+
+  @override
+  String get interpreterPageTitle => '통역';
+
+  @override
+  String get interpreterPageHint => '마이크를 누르고 말하세요. 문장마다 번역되어 읽힙니다.';
+
+  @override
+  String get interpreterPageStart => '듣기 시작';
+
+  @override
+  String get interpreterPageStop => '듣기 중지';
+
+  @override
+  String get interpreterPageListening => '듣는 중…';
+
+  @override
+  String get interpreterPageSpeaking => '읽는 중…';
+
+  @override
+  String get interpreterPageSpeakReplies => '번역 읽기';
+
+  @override
+  String get interpreterPageAlternate => '언어 교대';
+
+  @override
+  String get interpreterPageSwap => '언어 바꾸기';
+
+  @override
+  String get interpreterPageNeedsSpeechService =>
+      '음성을 번역하려면 설정 → 음성에서 Sherpa 또는 클라우드 음성 서비스를 추가하세요.';
+
+  @override
+  String get interpreterPageNoSpeech =>
+      '인식된 내용이 없습니다. 마이크에 조금 더 가까이서 다시 시도하세요.';
 }

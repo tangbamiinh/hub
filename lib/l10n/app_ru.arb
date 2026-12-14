@@ -5945,5 +5945,16 @@
   "assistantMediaImageToolSubtitle": "Нарисует изображение по запросу и покажет его в чате.",
   "assistantMediaVideoToolSubtitle": "Отрендерит короткий клип по запросу. На локальном GPU это минуты.",
   "assistantMediaMusicToolSubtitle": "Сочинит короткий трек по стилю и необязательному тексту.",
-  "mediaProviderTest": "Проверить ключ"
+  "mediaProviderTest": "Проверить ключ",
+  "interpreterPageTitle": "Синхронный перевод",
+  "interpreterPageHint": "Нажмите на микрофон и говорите. Каждое предложение переводится и озвучивается.",
+  "interpreterPageStart": "Начать прослушивание",
+  "interpreterPageStop": "Остановить прослушивание",
+  "interpreterPageListening": "Слушаю…",
+  "interpreterPageSpeaking": "Говорю…",
+  "interpreterPageSpeakReplies": "Озвучивать перевод",
+  "interpreterPageAlternate": "Чередовать языки",
+  "interpreterPageSwap": "Поменять языки",
+  "interpreterPageNeedsSpeechService": "Чтобы переводить речь, добавьте Sherpa или облачный сервис распознавания в Настройки → Речь.",
+  "interpreterPageNoSpeech": "Ничего не распознано. Попробуйте ещё раз ближе к микрофону."
 }

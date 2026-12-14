@@ -35816,6 +35816,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Test credentials'**
   String get mediaProviderTest;
+
+  /// Title of the live speech-to-speech interpreter screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Interpreter'**
+  String get interpreterPageTitle;
+
+  /// Empty-state hint telling the user to tap the microphone and speak; each sentence is translated and read aloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the microphone and speak. Each sentence is translated and spoken back.'**
+  String get interpreterPageHint;
+
+  /// Accessibility label and tooltip for the button that starts continuous listening in the interpreter.
+  ///
+  /// In en, this message translates to:
+  /// **'Start listening'**
+  String get interpreterPageStart;
+
+  /// Accessibility label and tooltip for the button that stops continuous listening in the interpreter.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get interpreterPageStop;
+
+  /// Status line shown while the interpreter is waiting for the speaker to finish a sentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get interpreterPageListening;
+
+  /// Status line shown while the interpreter is playing the translated sentence aloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking…'**
+  String get interpreterPageSpeaking;
+
+  /// Switch label that controls whether translations are spoken aloud instead of only shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak translations'**
+  String get interpreterPageSpeakReplies;
+
+  /// Switch label that swaps the language pair after every translated sentence, for two-way conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternate languages'**
+  String get interpreterPageAlternate;
+
+  /// Tooltip for the button that swaps the source and target languages.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap languages'**
+  String get interpreterPageSwap;
+
+  /// Shown when no speech recognition service supports continuous translation; points at Settings → Speech.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Sherpa or cloud speech service in Settings → Speech to translate speech.'**
+  String get interpreterPageNeedsSpeechService;
+
+  /// Shown when a captured segment produced no text, usually because the speaker was too far from the microphone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was recognized. Try again a little closer to the microphone.'**
+  String get interpreterPageNoSpeech;
 }
 
 class _AppLocalizationsDelegate

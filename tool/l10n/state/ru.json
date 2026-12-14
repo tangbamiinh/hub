@@ -5945,5 +5945,16 @@
   "assistantMediaImageToolSubtitle": "bb32bf7b1e788f05beb1adfabeb5953a491ae3e6d8367e57d514e46f18c9d308",
   "assistantMediaVideoToolSubtitle": "1d766b0668decffc5e3b156cb69895a75554dd5653334d516280579b97699275",
   "assistantMediaMusicToolSubtitle": "ebf08ff5823e1c4de8b055de2c056649a43b5c31fe5ba8e761aea6068e0650e8",
-  "mediaProviderTest": "384a314c8ca05fe6365160577c3ae4848a08bce0915bdc3684614bd3e87c0c42"
+  "mediaProviderTest": "384a314c8ca05fe6365160577c3ae4848a08bce0915bdc3684614bd3e87c0c42",
+  "interpreterPageTitle": "8d4db921fbcd9afd0900d3cf590ca9dbdc7fa56d2068b11864d71622cd3e4c9a",
+  "interpreterPageHint": "5632039921b2c856d1124ff0a401aedc6e63bf1f25fc5e7e4bb745df31d87bd5",
+  "interpreterPageStart": "43d69db69eb4538670f3e85f30a9d1051e9afea1362063247f0f09982ca4dd40",
+  "interpreterPageStop": "df69684f3ca359ff990ecc0c580d61b57c9896b2872143d759c9f02081f3239b",
+  "interpreterPageListening": "2a8deaaadabbc1ef95b27c05b9180047cadd9bc23047bfdea2163052b80e1122",
+  "interpreterPageSpeaking": "08d3dd7b22cf96fe560796be5a16f9ee11bf1809002b88a41ce6710de15d97d8",
+  "interpreterPageSpeakReplies": "057424067a7c5fef2baaba4656904f24950b52da37c63b383631f93d49aebbe8",
+  "interpreterPageAlternate": "24338d60b2a78001dcbff560ed1766a91c06e04ad14e310b6b789d9c0d1bad20",
+  "interpreterPageSwap": "3e12082367e98dcc56a9b5bc1f34ff8febf6f15a2909ae44bada14e486ba3e5e",
+  "interpreterPageNeedsSpeechService": "e7d78f6fcdaeac84907d9bfd6b182d9ed65cce00c7a3bfc4d6ca491edccae481",
+  "interpreterPageNoSpeech": "5069d06c78bef229f7a47ff372de0a5992a64d49a9521bba16c7de12012ec60c"
 }
