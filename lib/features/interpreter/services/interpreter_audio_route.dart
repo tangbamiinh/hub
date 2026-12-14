@@ -76,16 +76,21 @@ class InterpreterAudioRoute {
       if (raw == null) return const InterpreterAudioSnapshot.empty();
       List<InterpreterAudioDevice> parse(Object? value, {required bool input}) {
         final items = value is List ? value : const [];
+        final seen = <String>{};
         return [
           for (final item in items)
             if (item is Map)
-              InterpreterAudioDevice(
-                id: (item['id'] as num?)?.toInt() ?? 0,
-                label: '${item['label'] ?? ''}',
-                type: '${item['type'] ?? ''}',
-                isInput: input,
-                isOutput: !input,
-              ),
+              // The phone reports the same microphone under two ids (built-in
+              // and "audio device N"); one row per entry keeps the picker
+              // honest without hiding a genuinely different endpoint.
+              if (seen.add('${item['type']}|${item['label']}'))
+                InterpreterAudioDevice(
+                  id: (item['id'] as num?)?.toInt() ?? 0,
+                  label: '${item['label'] ?? ''}',
+                  type: '${item['type'] ?? ''}',
+                  isInput: input,
+                  isOutput: !input,
+                ),
         ];
       }
 

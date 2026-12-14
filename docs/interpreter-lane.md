@@ -213,6 +213,11 @@ session) and capture opens as `VOICE_COMMUNICATION`, so both follow the chosen
 device. Below Android 12 only the legacy speakerphone flag exists; the settings
 screen says so instead of pretending.
 
+The TTS player re-prepares itself for every reply, which drops the audio
+attributes, so the context is applied again right before each source is set --
+setting it once at session start is silently lost and replies fall back to
+`USAGE_MEDIA`.
+
 When the chosen output is a headset (Bluetooth, wired, USB, hearing aid) the echo
 tail collapses to **zero**: the speaker can no longer reach the microphone, so
 there is nothing to wait out after a reply. On the speaker it stays at 450 ms.
