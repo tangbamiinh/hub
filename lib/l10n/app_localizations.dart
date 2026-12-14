@@ -457,7 +457,7 @@ abstract class AppLocalizations {
   /// Warning dialog body when deleting set-aside databases, noting they may be the only surviving copy of chats/settings and deletion is irreversible.
   ///
   /// In en, this message translates to:
-  /// **'Delete these set-aside databases? Kelivo kept them when it rebuilt its database, and they may be the only surviving copy of those chats and settings. This cannot be undone.'**
+  /// **'Delete these set-aside databases? Hub kept them when it rebuilt its database, and they may be the only surviving copy of those chats and settings. This cannot be undone.'**
   String get storageSpaceClearDisplacedDatabasesConfirmMessage;
 
   /// Hint under the restore-traces category explaining these are old snapshots from completed restores and clearing them won't affect current app data.
@@ -3157,7 +3157,7 @@ abstract class AppLocalizations {
   /// Error shown when an iOS local backup destination is inside the app container. No file is copied and the backup is not counted as successful. Ask the user to choose a folder that survives deleting Kelivo.
   ///
   /// In en, this message translates to:
-  /// **'Choose iCloud Drive or a folder outside On My iPhone > Kelivo. Files in the Kelivo folder are deleted with the app. The backup was not saved.'**
+  /// **'Choose iCloud Drive or a folder outside On My iPhone > Hub. Files in the Hub folder are deleted with the app. The backup was not saved.'**
   String get backupPageChooseExternalFolder;
 
   /// Error during a local backup export when the selected Android document already contains data or the file provider cannot confirm it is empty. Ask the user to select a fresh destination.
@@ -3307,19 +3307,19 @@ abstract class AppLocalizations {
   /// Dialog body shown after a successful import, instructing the user to restart Kelivo to apply changes safely.
   ///
   /// In en, this message translates to:
-  /// **'Import successful. Restart Kelivo to apply it safely.'**
+  /// **'Import successful. Restart Hub to apply it safely.'**
   String get backupPageRestartContent;
 
   /// Dialog body after import when some conversations were skipped due to invalid message ordering; {count} is the number skipped.
   ///
   /// In en, this message translates to:
-  /// **'Import completed, but {count} conversations with invalid message ordering were skipped. Restart Kelivo to apply the imported data safely.'**
+  /// **'Import completed, but {count} conversations with invalid message ordering were skipped. Restart Hub to apply the imported data safely.'**
   String backupPageRestartContentWithSkipped(int count);
 
   /// Error message shown when automatic app restart fails, asking the user to fully close and reopen Kelivo.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo could not restart automatically. Fully close it, then open it again.'**
+  /// **'Hub could not restart automatically. Fully close it, then open it again.'**
   String get restartAppFailedMessage;
 
   /// Dialog title indicating a restore was rolled back.
@@ -3331,7 +3331,7 @@ abstract class AppLocalizations {
   /// Dialog body explaining the restore could not complete and previous data was verified and kept.
   ///
   /// In en, this message translates to:
-  /// **'The restore could not be completed. Kelivo verified and kept your previous data.'**
+  /// **'The restore could not be completed. Hub verified and kept your previous data.'**
   String get backupRestoreRolledBackContent;
 
   /// Restore failure screen title shown when a folder is locked and cannot be moved.
@@ -3361,19 +3361,19 @@ abstract class AppLocalizations {
   /// Body text explaining Kelivo could not verify complete old or new data, so chat data was not opened, and advising restart and keeping the diagnostic code.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo could not verify a complete old or new data set, so chat data was not opened. Close Kelivo and try again. If this repeats, keep the diagnostic code for support.'**
+  /// **'Hub could not verify a complete old or new data set, so chat data was not opened. Close Hub and try again. If this repeats, keep the diagnostic code for support.'**
   String get backupRestoreFailureContent;
 
   /// Restore failure title shown when another Kelivo process holds the data lock.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo is already running'**
+  /// **'Hub is already running'**
   String get backupRestoreBusinessLeaseUnavailableTitle;
 
   /// Body explaining Kelivo's data is in use by another process, asking to close other windows and restart, noting chat data was not opened.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo\'s data is still in use by another app process. Close any other Kelivo window, then restart. Your chat data has not been opened by this process.'**
+  /// **'Hub\'s data is still in use by another app process. Close any other Hub window, then restart. Your chat data has not been opened by this process.'**
   String get backupRestoreBusinessLeaseUnavailableContent;
 
   /// Title of the startup progress screen during a chat database upgrade, including recovery from an interrupted upgrade.
@@ -3409,13 +3409,13 @@ abstract class AppLocalizations {
   /// Final stage of the startup database upgrade screen after the database is ready and before the main app opens.
   ///
   /// In en, this message translates to:
-  /// **'Opening Kelivo'**
+  /// **'Opening Hub'**
   String get databaseUpgradeStageOpen;
 
   /// Reassurance on the startup database upgrade screen explaining the wait for a large chat history and asking the user to keep the app open.
   ///
   /// In en, this message translates to:
-  /// **'Large chat histories can take a while. Please keep Kelivo open.'**
+  /// **'Large chat histories can take a while. Please keep Hub open.'**
   String get databaseUpgradeKeepOpen;
 
   /// Title on the restore progress screen shown while a backup is being restored.
@@ -3427,7 +3427,7 @@ abstract class AppLocalizations {
   /// Warning on the restore progress screen telling the user to keep Kelivo open or the restore restarts on next launch.
   ///
   /// In en, this message translates to:
-  /// **'Keep Kelivo open until this finishes. If you close it now, the next launch starts this over.'**
+  /// **'Keep Hub open until this finishes. If you close it now, the next launch starts this over.'**
   String get restoreProgressWarning;
 
   /// Progress stage label indicating the backup is being verified.
@@ -3469,7 +3469,7 @@ abstract class AppLocalizations {
   /// Button on the restore failure screen that restarts Kelivo; shown instead of the continue button when the restore cannot be resumed.
   ///
   /// In en, this message translates to:
-  /// **'Restart Kelivo'**
+  /// **'Restart Hub'**
   String get backupRestoreFailureRestartButton;
 
   /// Button label for copying the restore failure diagnostic code to the clipboard.
@@ -3589,7 +3589,7 @@ abstract class AppLocalizations {
   /// Error message shown when resetting after a startup failure fails; instructs the user to fully close and reopen Kelivo.
   ///
   /// In en, this message translates to:
-  /// **'Reset failed. Fully close Kelivo, then open it again.'**
+  /// **'Reset failed. Fully close Hub, then open it again.'**
   String get startupRecoveryResetFailed;
 
   /// Title of the confirmation dialog for starting with an empty chat list.
@@ -3601,7 +3601,7 @@ abstract class AppLocalizations {
   /// Dialog body warning that resetting will not recover previous chats but keeps the current database and copies; suggests canceling to restore a local copy.
   ///
   /// In en, this message translates to:
-  /// **'This will not recover your previous chats. Kelivo will keep the current database and existing copies, and start a new empty chat list. To get your chats back, cancel and choose a local copy.'**
+  /// **'This will not recover your previous chats. Hub will keep the current database and existing copies, and start a new empty chat list. To get your chats back, cancel and choose a local copy.'**
   String get startupRecoveryResetDialogContent;
 
   /// Confirm button in the reset dialog that keeps existing copies and starts with a fresh empty chat list.
@@ -3799,7 +3799,7 @@ abstract class AppLocalizations {
   /// Warning paragraph in the restore-failure screen's danger section explaining that a fresh start hides current data while old database and copies are preserved for recovery.
   ///
   /// In en, this message translates to:
-  /// **'A fresh start removes the current data from view. Kelivo will preserve the old database and existing copies for recovery. Export a data copy first if possible.'**
+  /// **'A fresh start removes the current data from view. Hub will preserve the old database and existing copies for recovery. Export a data copy first if possible.'**
   String get startupRecoveryDangerBody;
 
   /// Checkbox label on the restore-failure screen confirming the user accepts continuing with an empty chat list without restoring now.
@@ -3811,13 +3811,13 @@ abstract class AppLocalizations {
   /// Headline on the update-required screen shown at startup when the local database was created by a newer Kelivo version.
   ///
   /// In en, this message translates to:
-  /// **'Update Kelivo to continue'**
+  /// **'Update Hub to continue'**
   String get startupDatabaseUpdateRequiredTitle;
 
   /// Body text on the update-required screen explaining the database is from a newer version, data is unchanged, and the user should install the latest Kelivo.
   ///
   /// In en, this message translates to:
-  /// **'The chat database on this device was created by a newer version of Kelivo and cannot be opened by this version. Your data has not been changed. Install the latest version of Kelivo, then open it again.'**
+  /// **'The chat database on this device was created by a newer version of Hub and cannot be opened by this version. Your data has not been changed. Install the latest version of Hub, then open it again.'**
   String get startupDatabaseUpdateRequiredContent;
 
   /// Section heading on the update-required screen introducing instructions for users who must stay on an older version.
@@ -3835,7 +3835,7 @@ abstract class AppLocalizations {
   /// First numbered step on the update-required screen: install latest Kelivo and export a backup from Settings → Backup.
   ///
   /// In en, this message translates to:
-  /// **'Install and open the latest Kelivo, then export a backup from Settings → Backup.'**
+  /// **'Install and open the latest Hub, then export a backup from Settings → Backup.'**
   String get startupDatabaseUpdateRequiredDowngradeStep1;
 
   /// Second numbered step on the update-required screen; {url} is the conversion tool address inserted into the sentence.
@@ -3931,7 +3931,7 @@ abstract class AppLocalizations {
   /// Long warning in the forward-compatibility dialog; {backupVersion} and {currentVersion} are schema version numbers, explaining risks of importing a newer backup.
   ///
   /// In en, this message translates to:
-  /// **'This backup was created by a newer version of Kelivo (data format {backupVersion}; this version supports {currentVersion}), and it does not say whether older versions can read it.\n\nYou can continue: anything this version does not recognise will be skipped, and the backup file itself is not modified. But if the newer version changed how existing data is stored, some content may be imported incorrectly.\n\nUpdating Kelivo first is the safer choice.'**
+  /// **'This backup was created by a newer version of Hub (data format {backupVersion}; this version supports {currentVersion}), and it does not say whether older versions can read it.\n\nYou can continue: anything this version does not recognise will be skipped, and the backup file itself is not modified. But if the newer version changed how existing data is stored, some content may be imported incorrectly.\n\nUpdating Hub first is the safer choice.'**
   String backupPageForwardCompatBody(int backupVersion, int currentVersion);
 
   /// Destructive-styled button in the forward-compatibility dialog that proceeds with importing the newer backup anyway.
@@ -3949,7 +3949,7 @@ abstract class AppLocalizations {
   /// Message shown when a backup's schema is too new to read, advising the user to update Kelivo and retry.
   ///
   /// In en, this message translates to:
-  /// **'This backup was created by a newer version of Kelivo and cannot be read by this version. Please update Kelivo and try again.'**
+  /// **'This backup was created by a newer version of Hub and cannot be read by this version. Please update Hub and try again.'**
   String get backupPageSchemaTooNewMessage;
 
   /// Fallback success notification shown after a backup is uploaded to a remote provider when no provider message is supplied.
@@ -4195,7 +4195,7 @@ abstract class AppLocalizations {
   /// Subtitle of Import from Other Apps in Local Backup. List every supported app by its product name and explain that the official toolbox converts the file privately in the browser.
   ///
   /// In en, this message translates to:
-  /// **'Newer Chatbox and Cherry Studio 2.x backups, plus ChatGPT, Claude, DeepSeek, Gemini, Grok, Open WebUI, NextChat, and LobeChat. Converts locally in your browser into a Kelivo backup; the file is not uploaded.'**
+  /// **'Newer Chatbox and Cherry Studio 2.x backups, plus ChatGPT, Claude, DeepSeek, Gemini, Grok, Open WebUI, NextChat, and LobeChat. Converts locally in your browser into a Hub backup; the file is not uploaded.'**
   String get backupPageImportFromOtherAppsSubtitle;
 
   /// Action in the backup import failure dialog and notification. Opens the official Kelivo conversion toolbox in the system browser.
@@ -4369,7 +4369,7 @@ abstract class AppLocalizations {
   /// Note below Local Backup on iOS. Distinguishes iCloud device backups from an exported backup in iCloud Drive, and explains that the app-owned Kelivo folder is deleted when the app is deleted.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo\'s local data is excluded from iCloud device backups. Before changing devices or deleting the app, back up to iCloud Drive or another folder outside Kelivo. Files in On My iPhone > Kelivo are deleted with the app.'**
+  /// **'Hub\'s local data is excluded from iCloud device backups. Before changing devices or deleting the app, back up to iCloud Drive or another folder outside Hub. Files in On My iPhone > Hub are deleted with the app.'**
   String get backupPageIosSystemBackupNote;
 
   /// Button label and task title for importing data from a Cherry Studio backup.
@@ -4381,13 +4381,13 @@ abstract class AppLocalizations {
   /// Shown in the import progress dialog and notification for a Cherry Studio 2.x backup. {version} is the file format version. Refer to the official browser toolbox and the Import Backup File and Merge actions in the app.
   ///
   /// In en, this message translates to:
-  /// **'This is a Cherry Studio 2.x backup (format version {version}) and can’t be imported in the app directly. Convert it with the official toolbox into a Kelivo backup, then use Import Backup File and choose Merge. Conversion happens in your browser; the file is not uploaded.'**
+  /// **'This is a Cherry Studio 2.x backup (format version {version}) and can’t be imported in the app directly. Convert it with the official toolbox into a Hub backup, then use Import Backup File and choose Merge. Conversion happens in your browser; the file is not uploaded.'**
   String backupPageCherryStudioUnsupportedBackupVersion(String version);
 
   /// Shown in the import progress dialog and notification for an unsupported Chatbox backup. {version} is the file format version. Refer to the official browser toolbox and the Import Backup File and Merge actions in the app.
   ///
   /// In en, this message translates to:
-  /// **'This is a newer Chatbox backup (format version {version}) and can’t be imported in the app directly. Convert it with the official toolbox into a Kelivo backup, then use Import Backup File and choose Merge. Conversion happens in your browser; the file is not uploaded.'**
+  /// **'This is a newer Chatbox backup (format version {version}) and can’t be imported in the app directly. Convert it with the official toolbox into a Hub backup, then use Import Backup File and choose Merge. Conversion happens in your browser; the file is not uploaded.'**
   String backupPageChatboxUnsupportedBackupVersion(String version);
 
   /// Button label and task title for importing data from a Chatbox backup.
@@ -10298,19 +10298,19 @@ abstract class AppLocalizations {
   /// Name of the first QQ group entry in the join sheet.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo Group 1'**
+  /// **'Hub Group 1'**
   String get aboutPageQQGroupOne;
 
   /// Name of the second QQ group entry in the join sheet.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo Group 2'**
+  /// **'Hub Group 2'**
   String get aboutPageQQGroupTwo;
 
   /// Name of the third QQ group entry in the join sheet.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo Group 3'**
+  /// **'Hub Group 3'**
   String get aboutPageQQGroupThree;
 
   /// Row label linking to the Kelivo Discord server invite.
@@ -10904,7 +10904,7 @@ abstract class AppLocalizations {
   /// Tooltip for the macOS Dock icon switch in display settings. It explains that the icon follows the operating system appearance while the app is running.
   ///
   /// In en, this message translates to:
-  /// **'While Kelivo is running, its Dock icon switches between light and dark with macOS.'**
+  /// **'While Hub is running, its Dock icon switches between light and dark with macOS.'**
   String get macosDockIconFollowsAppearanceDescription;
 
   /// Switch in Windows and macOS display settings controlling the visibility of the button that keeps the Kelivo window above other windows.
@@ -10916,7 +10916,7 @@ abstract class AppLocalizations {
   /// Help text for the window pin button visibility switch in desktop display settings. Hiding the control preserves the current session's window stacking order.
   ///
   /// In en, this message translates to:
-  /// **'Pinning lasts until you unpin or quit Kelivo, even if you hide the button.'**
+  /// **'Pinning lasts until you unpin or quit Hub, even if you hide the button.'**
   String get desktopShowWindowPinButtonDescription;
 
   /// Tooltip and accessibility label on the desktop window pin button when the window is unpinned. Activating it keeps Kelivo above other windows.
@@ -12320,7 +12320,7 @@ abstract class AppLocalizations {
   /// Share message text for the app (Kelivo - Open Source AI Assistant); its share button usage is commented out in settings.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo - Open Source AI Assistant'**
+  /// **'Hub - Open Source AI Assistant'**
   String get settingsShare;
 
   /// Description under the Bing (Local) search provider option explaining it scrapes Bing without an API key and may be unstable.
@@ -12722,7 +12722,7 @@ abstract class AppLocalizations {
   /// Display name for the built-in Kelivo search provider, returned by a switch on the service type in the search services settings pane and editor page.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo'**
+  /// **'Hub'**
   String get searchServiceNameKelivo;
 
   /// Text field label for an optional country/region filter (gl parameter) in the search service settings.
@@ -13244,7 +13244,7 @@ abstract class AppLocalizations {
   /// Introductory description on the Health Data settings page explaining the switches control what Kelivo may try to read while iOS manages actual access.
   ///
   /// In en, this message translates to:
-  /// **'HealthKit signals available to the current assistant in daily conversation. Switches control what Kelivo may try to read; iOS still manages actual Health access.'**
+  /// **'HealthKit signals available to the current assistant in daily conversation. Switches control what Hub may try to read; iOS still manages actual Health access.'**
   String get healthDataSettingsDescription;
 
   /// Status badge on the Health Data page showing how many data types are enabled out of the total; {selected} and {total} are counts.
@@ -15698,7 +15698,7 @@ abstract class AppLocalizations {
   /// Heading line written at the top of the exported legacy memory text file.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo legacy memory export'**
+  /// **'Hub legacy memory export'**
   String get legacyMemoryExportTitle;
 
   /// Section header grouping legacy memories by assistant; {name} is the assistant's name.
@@ -16736,13 +16736,13 @@ abstract class AppLocalizations {
   /// Subtitle explaining chat history is moving to SQLite and the upgrade runs before the app opens.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo is moving chat history to a faster SQLite database. The upgrade runs before the app opens so your data stays consistent.'**
+  /// **'Hub is moving chat history to a faster SQLite database. The upgrade runs before the app opens so your data stays consistent.'**
   String get migrationIntroSubtitle;
 
   /// Info note on the migration page stating a ZIP backup of settings, chats, and local files is exported first.
   ///
   /// In en, this message translates to:
-  /// **'Before migration starts, Kelivo exports a ZIP backup with settings, chat history, and local files.'**
+  /// **'Before migration starts, Hub exports a ZIP backup with settings, chat history, and local files.'**
   String get migrationBackupNote;
 
   /// Info note on the migration page describing faster startup, history loading, and search after migration.
@@ -16814,7 +16814,7 @@ abstract class AppLocalizations {
   /// Header subtitle during backup listing what is exported and asking the user to keep the app open.
   ///
   /// In en, this message translates to:
-  /// **'Exporting settings, chat history, uploaded files, images, and fonts. Keep Kelivo open until this finishes.'**
+  /// **'Exporting settings, chat history, uploaded files, images, and fonts. Keep Hub open until this finishes.'**
   String get migrationBackingUpSubtitle;
 
   /// Header title on the migration page shown while data is being migrated to SQLite.
@@ -16826,7 +16826,7 @@ abstract class AppLocalizations {
   /// Header subtitle during migration explaining batched writes and asking to keep the app in the foreground.
   ///
   /// In en, this message translates to:
-  /// **'Writing conversations and messages in batches so large histories do not overload memory. Keep Kelivo in the foreground until migration finishes.'**
+  /// **'Writing conversations and messages in batches so large histories do not overload memory. Keep Hub in the foreground until migration finishes.'**
   String get migrationMigratingSubtitle;
 
   /// Progress detail line during backup; {fileName} is the file currently being backed up.
@@ -16934,7 +16934,7 @@ abstract class AppLocalizations {
   /// Header subtitle after completion telling the user to restart Kelivo to enter the upgraded app.
   ///
   /// In en, this message translates to:
-  /// **'Your chat history is now stored in SQLite. Restart Kelivo to enter the upgraded app.'**
+  /// **'Your chat history is now stored in SQLite. Restart Hub to enter the upgraded app.'**
   String get migrationCompleteSubtitle;
 
   /// Stat label in the migration summary showing the number of conversations.
@@ -16970,7 +16970,7 @@ abstract class AppLocalizations {
   /// Primary button on the Hive-to-SQLite migration page that restarts Kelivo; disabled when the onRestart callback is null.
   ///
   /// In en, this message translates to:
-  /// **'Restart Kelivo'**
+  /// **'Restart Hub'**
   String get migrationRestartButton;
 
   /// Heading shown on the migration page when the migration fails (unless the fresh-start path is selected, which uses a different title).
@@ -17018,7 +17018,7 @@ abstract class AppLocalizations {
   /// Dialog body warning that Kelivo will start with an empty chat database, old history is kept on disk with a .retired suffix but not migrated, and a backup ZIP is needed to recover.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo will start with an empty chat database. Your old chat history stays on disk (renamed with a .retired suffix) but will NOT be migrated and will not appear in the app. Use your backup ZIP if you need to recover it later.'**
+  /// **'Hub will start with an empty chat database. Your old chat history stays on disk (renamed with a .retired suffix) but will NOT be migrated and will not appear in the app. Use your backup ZIP if you need to recover it later.'**
   String get migrationSkipDialogMessage;
 
   /// Cancel button in the skip-migration confirmation dialog; closes it without skipping.
@@ -17828,7 +17828,7 @@ abstract class AppLocalizations {
   /// Explanation that Kelivo periodically saves a local database copy so data is never stored only once.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo periodically saves a copy of its database on this device, so it is never the only one.'**
+  /// **'Hub periodically saves a copy of its database on this device, so it is never the only one.'**
   String get localSnapshotEnabledSubtitle;
 
   /// Row label and picker title for how often local snapshots are taken.
@@ -17984,7 +17984,7 @@ abstract class AppLocalizations {
   /// Note explaining that local copies only protect against in-app data damage, not device loss or uninstall; suggests WebDAV/S3 for that. Shown on the copies page and as backup subtitle when disabled.
   ///
   /// In en, this message translates to:
-  /// **'Local copies live on this device only. They protect against damage to your data inside the app, not against losing the device or uninstalling Kelivo — use WebDAV or S3 backup for that.'**
+  /// **'Local copies live on this device only. They protect against damage to your data inside the app, not against losing the device or uninstalling Hub — use WebDAV or S3 backup for that.'**
   String get localSnapshotCopiesScopeNote;
 
   /// Label for a copy created automatically by the scheduler, shown in the copy's origin line.
@@ -18050,7 +18050,7 @@ abstract class AppLocalizations {
   /// Read-only viewer error when this local copy requires a newer database or archive format.
   ///
   /// In en, this message translates to:
-  /// **'Update Kelivo to view this copy.'**
+  /// **'Update Hub to view this copy.'**
   String get localSnapshotPreviewTooNew;
 
   /// Read-only viewer error when a local copy fails its archive or database integrity checks.
@@ -19430,7 +19430,7 @@ abstract class AppLocalizations {
   /// Banner text prompting the user to restart Kelivo to complete sandbox installation.
   ///
   /// In en, this message translates to:
-  /// **'Restart Kelivo to finish'**
+  /// **'Restart Hub to finish'**
   String get workspaceEnvRestartBanner;
 
   /// Status text shown while probing mirrors for speed, used on download and mirror pages.
@@ -19586,7 +19586,7 @@ abstract class AppLocalizations {
   /// Banner in iOS workspace environment details when a cancelled or timed-out repair command has not confirmed it stopped. Requires a full app restart before retrying so package transactions cannot overlap, and reassures that the existing filesystem was retained. No placeholders.
   ///
   /// In en, this message translates to:
-  /// **'Could not confirm that sandbox repair stopped within the time limit. Fully close and reopen Kelivo before retrying. The existing sandbox has been kept.'**
+  /// **'Could not confirm that sandbox repair stopped within the time limit. Fully close and reopen Hub before retrying. The existing sandbox has been kept.'**
   String get workspaceEnvRepairRestartBanner;
 
   /// Message for the 'cancelled' code and cancelled dependency installs, stating installation was cancelled.
@@ -19634,7 +19634,7 @@ abstract class AppLocalizations {
   /// Section footer in the environment pane explaining that on desktop Kelivo uses the system shell rather than a Linux sandbox.
   ///
   /// In en, this message translates to:
-  /// **'On desktop, Kelivo uses your system shell instead of a Linux sandbox.'**
+  /// **'On desktop, Hub uses your system shell instead of a Linux sandbox.'**
   String get workspaceEnvNativeExplanation;
 
   /// Label showing the detected system shell path on desktop; {path} is the shell executable location.
@@ -21298,7 +21298,7 @@ abstract class AppLocalizations {
   /// Hint in the create dialog explaining Kelivo creates and manages a folder for a managed project.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo creates and manages a folder for this project.'**
+  /// **'Hub creates and manages a folder for this project.'**
   String get workspaceDesktopManagedHint;
 
   /// Subtitle indicating files and commands run on this computer, shown for desktop-target workspaces.
@@ -21790,7 +21790,7 @@ abstract class AppLocalizations {
   /// Dialog body explaining that Android file access (All files access on Android 11+) is needed to read/write external folders, then a local folder is selected to mount. Also returned as an error message for the external_storage_permission code.
   ///
   /// In en, this message translates to:
-  /// **'To read and write external folders in the workspace and Shell, allow Kelivo to manage files in Android settings. On Android 11 or later, enable All files access. Then select an on-device folder to mount.'**
+  /// **'To read and write external folders in the workspace and Shell, allow Hub to manage files in Android settings. On Android 11 or later, enable All files access. Then select an on-device folder to mount.'**
   String get workspaceExternalStorageMessage;
 
   /// Confirm button label in the file-access dialog; tapping it proceeds to grant access and pick a folder.
@@ -22192,7 +22192,7 @@ abstract class AppLocalizations {
   /// Generic task title used in background notifications when privacy mode is on or the task has no title.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo task'**
+  /// **'Hub task'**
   String get backgroundTaskTitle;
 
   /// Background task outcome text indicating generation finished successfully.
@@ -22438,7 +22438,7 @@ abstract class AppLocalizations {
   /// Row action that resets the overlay icon to the default Kelivo app icon.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo icon'**
+  /// **'Hub icon'**
   String get backgroundIconDefault;
 
   /// Row action that opens an image picker to use a custom image as the overlay icon; shows ellipsis while importing.
@@ -22846,7 +22846,7 @@ abstract class AppLocalizations {
   /// Explanatory text describing snapshot recovery and warning that uninstalling Kelivo deletes the snapshots.
   ///
   /// In en, this message translates to:
-  /// **'Choose a snapshot on this device to recover your chats and settings, even when the database cannot open. Do not uninstall Kelivo: uninstalling also removes these snapshots.'**
+  /// **'Choose a snapshot on this device to recover your chats and settings, even when the database cannot open. Do not uninstall Hub: uninstalling also removes these snapshots.'**
   String get startupRecoverySnapshotBody;
 
   /// Message shown when no database snapshots are found on the device, advising exporting data first.
@@ -22864,7 +22864,7 @@ abstract class AppLocalizations {
   /// Confirmation dialog text asking to restore chats and settings from a snapshot at {when}, noting later changes are excluded and Kelivo will restart.
   ///
   /// In en, this message translates to:
-  /// **'Restore chats and settings from {when}? Changes made after this snapshot will not be included. Existing attachment files and the snapshot will be kept. Kelivo will restart to complete the restore.'**
+  /// **'Restore chats and settings from {when}? Changes made after this snapshot will not be included. Existing attachment files and the snapshot will be kept. Hub will restart to complete the restore.'**
   String startupRecoverySnapshotConfirm(String when);
 
   /// Error message shown when preparing a snapshot restore fails, with {reason} describing the cause.
@@ -22876,7 +22876,7 @@ abstract class AppLocalizations {
   /// Status message indicating the snapshot is prepared and Kelivo must restart to finish restoring.
   ///
   /// In en, this message translates to:
-  /// **'The snapshot is ready. Restart Kelivo to complete the restore.'**
+  /// **'The snapshot is ready. Restart Hub to complete the restore.'**
   String get startupRecoverySnapshotReady;
 
   /// Page title and settings menu label for the scheduled tasks feature.
@@ -23014,7 +23014,7 @@ abstract class AppLocalizations {
   /// Section footer warning to keep the app unrestricted in battery settings; notes force-stop cancels alarms, missed runs are skipped, and tasks use device time zone.
   ///
   /// In en, this message translates to:
-  /// **'Keep Kelivo unrestricted in battery settings for more reliable execution. Force stopping the app cancels alarms until you reopen it. Missed runs are skipped; tasks follow the device time zone.'**
+  /// **'Keep Hub unrestricted in battery settings for more reliable execution. Force stopping the app cancels alarms until you reopen it. Missed runs are skipped; tasks follow the device time zone.'**
   String get scheduledTasksReliability;
 
   /// Help text (non-desktop/iOS default) explaining results are saved in chats, a completion notification previews the reply, and runs stop after 10 minutes or when input/tool approval is needed.
@@ -23356,7 +23356,7 @@ abstract class AppLocalizations {
   /// Informational note on the desktop scheduled-tasks page explaining that tasks run only while Kelivo is running (including minimized/tray), missed times are skipped, and the app does not auto-start.
   ///
   /// In en, this message translates to:
-  /// **'Tasks run only while Kelivo is running, including when minimized or in the system tray. Missed times are skipped after quitting or computer sleep. Kelivo will not start automatically.'**
+  /// **'Tasks run only while Hub is running, including when minimized or in the system tray. Missed times are skipped after quitting or computer sleep. Hub will not start automatically.'**
   String get scheduledTasksDesktopReliability;
 
   /// Help text in the scheduled-task editor on desktop platforms describing where results are saved and that runs stop after 10 minutes or when user input or tool approval is needed.
@@ -24028,7 +24028,7 @@ abstract class AppLocalizations {
   /// Explanation shown on iOS that background limits prevent timed model runs, so results are prepared in advance and delivered via notification.
   ///
   /// In en, this message translates to:
-  /// **'iOS background limits prevent Kelivo from waking at a set time to run a model. Instead, content is prepared while the app can run, and the system shows a notification at the scheduled time. Only the next occurrence is prepared. Preparation may not finish after leaving the app; reopen Kelivo to prepare subsequent occurrences.'**
+  /// **'iOS background limits prevent Hub from waking at a set time to run a model. Instead, content is prepared while the app can run, and the system shows a notification at the scheduled time. Only the next occurrence is prepared. Preparation may not finish after leaving the app; reopen Hub to prepare subsequent occurrences.'**
   String get scheduledTasksIOSDetail;
 
   /// Option label in the task editor for choosing which conversation context preparation uses.
@@ -24154,7 +24154,7 @@ abstract class AppLocalizations {
   /// Notification body text sent when a scheduled task is due, prompting the user to open Kelivo.
   ///
   /// In en, this message translates to:
-  /// **'Your scheduled task is due. Open Kelivo to continue.'**
+  /// **'Your scheduled task is due. Open Hub to continue.'**
   String get scheduledTasksReminderBody;
 
   /// Notification body text indicating a scheduled task's prepared result is ready.
@@ -24178,7 +24178,7 @@ abstract class AppLocalizations {
   /// Tooltip on the advance preparation toggle explaining it generates results early, text-only, and may incur model charges.
   ///
   /// In en, this message translates to:
-  /// **'Generate the next result before its scheduled time, while Kelivo can run. The result stays out of the chat until it is due. Preparation uses text only, without tools, attachments or custom request bodies. It may incur model charges.'**
+  /// **'Generate the next result before its scheduled time, while Hub can run. The result stays out of the chat until it is due. Preparation uses text only, without tools, attachments or custom request bodies. It may incur model charges.'**
   String get scheduledTasksAllowPreparationTip;
 
   /// Long help text under the context-policy option in the scheduled task editor, explaining 'follow latest conversation' vs 'preparation snapshot' modes and their effect on prepared results and charges.
@@ -24190,7 +24190,7 @@ abstract class AppLocalizations {
   /// Help tip for the preparation-window option (max 24h) in the scheduled task editor; explains how early preparation may start and that it neither changes the schedule nor guarantees background execution.
   ///
   /// In en, this message translates to:
-  /// **'How far ahead of the scheduled time preparation may begin, up to 24 hours. For example, opening Kelivo at noon can prepare the next morning’s reminder. A larger window gives more chances to prepare, but the result may be less current. It does not change the scheduled time or guarantee background execution. Prepare now bypasses this automatic waiting period and all attempt limits.'**
+  /// **'How far ahead of the scheduled time preparation may begin, up to 24 hours. For example, opening Hub at noon can prepare the next morning’s reminder. A larger window gives more chances to prepare, but the result may be less current. It does not change the scheduled time or guarantee background execution. Prepare now bypasses this automatic waiting period and all attempt limits.'**
   String get scheduledTasksPreparationWindowTip;
 
   /// Help tip for the preparation attempt-limit option; explains that all attempts count, that Prepare now bypasses the limit, and that it is not a spending cap.
@@ -24208,7 +24208,7 @@ abstract class AppLocalizations {
   /// Help tip for the unavailable-policy option; explains sending a reminder (no generated answer, needs notifications) or skipping when no prepared result exists and the task cannot run.
   ///
   /// In en, this message translates to:
-  /// **'If no prepared result is available and the task cannot run when due, send a reminder or skip the occurrence. A reminder contains no generated answer and requires notifications to be enabled. If Kelivo is open when the task is due, it can run the task then.'**
+  /// **'If no prepared result is available and the task cannot run when due, send a reminder or skip the occurrence. A reminder contains no generated answer and requires notifications to be enabled. If Hub is open when the task is due, it can run the task then.'**
   String get scheduledTasksUnavailableTip;
 
   /// Help tip for the notification toggle; notes that disabling it does not stop task execution or model charges, and system permission is still required.
@@ -24511,7 +24511,7 @@ abstract class AppLocalizations {
   /// Body text under the assistant heading explaining the two required permissions and that each assistant is configured separately.
   ///
   /// In en, this message translates to:
-  /// **'Both permissions are required: enable Kelivo phone control in system Accessibility settings, then enable Phone Control under your assistant’s Local Tools (also available in the chat tools menu). Each assistant is configured separately. Keep the phone unlocked while running a task.'**
+  /// **'Both permissions are required: enable Hub phone control in system Accessibility settings, then enable Phone Control under your assistant’s Local Tools (also available in the chat tools menu). Each assistant is configured separately. Keep the phone unlocked while running a task.'**
   String get phoneControlAssistantHint;
 
   /// Tappable list item label in phone control settings for users who cannot enable the accessibility switch, opening app info.
@@ -24523,7 +24523,7 @@ abstract class AppLocalizations {
   /// Subtitle under the restricted-settings item explaining Android's 'Allow restricted settings' step for sideloaded APKs.
   ///
   /// In en, this message translates to:
-  /// **'For some downloaded APKs, Android requires “Allow restricted settings” in the app info menu first. Tap to open Kelivo’s app info, then return to Accessibility settings.'**
+  /// **'For some downloaded APKs, Android requires “Allow restricted settings” in the app info menu first. Tap to open Hub’s app info, then return to Accessibility settings.'**
   String get phoneControlRestrictedHint;
 
   /// Centered button text in phone control settings that enables phone control for the current assistant.
@@ -24889,7 +24889,7 @@ abstract class AppLocalizations {
   /// Recovery screen body explaining the chat database is missing, loading is paused, and old copies will be searched while files are kept.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo could not find the current chat database. It has paused loading and has not created an empty database. We’ll look for previous copies below; existing files will be kept.'**
+  /// **'Hub could not find the current chat database. It has paused loading and has not created an empty database. We’ll look for previous copies below; existing files will be kept.'**
   String get recoveryMissingDataBody;
 
   /// Recovery screen title shown when the current chat history is empty.
@@ -24955,7 +24955,7 @@ abstract class AppLocalizations {
   /// Recovery screen body explaining the data update could not finish, original data kept, and suggesting reopening or choosing a local copy.
   ///
   /// In en, this message translates to:
-  /// **'The data update could not finish. The original data has been kept. Try reopening Kelivo, or choose a local copy below to recover.'**
+  /// **'The data update could not finish. The original data has been kept. Try reopening Hub, or choose a local copy below to recover.'**
   String get recoveryStorageFailureBody;
 
   /// Progress screen title shown during the protecting-data stage of startup recovery.
@@ -24997,7 +24997,7 @@ abstract class AppLocalizations {
   /// Warning that storage is insufficient to prepare data, advising freeing space and keeping Kelivo data and copies intact.
   ///
   /// In en, this message translates to:
-  /// **'There is not enough storage to safely prepare your data. Free space in system settings, then reopen Kelivo or recheck the copies below. Keep Kelivo installed and leave its data and local copies in place.'**
+  /// **'There is not enough storage to safely prepare your data. Free space in system settings, then reopen Hub or recheck the copies below. Keep Hub installed and leave its data and local copies in place.'**
   String get recoveryStorageInsufficientSpaceBody;
 
   /// Migration page header title shown when a fresh start has completed.
@@ -25141,7 +25141,7 @@ abstract class AppLocalizations {
   /// Error shown when the backup's encryption version is newer than this app supports.
   ///
   /// In en, this message translates to:
-  /// **'This encrypted backup requires a newer version of Kelivo.'**
+  /// **'This encrypted backup requires a newer version of Hub.'**
   String get backupEncryptionUnsupported;
 
   /// Progress dialog status label for the backup encrypting phase.
@@ -25453,7 +25453,7 @@ abstract class AppLocalizations {
   /// Subtitle under the restore-tabs switch explaining tabs reopen when Kelivo starts.
   ///
   /// In en, this message translates to:
-  /// **'Reopen your tabs when Kelivo starts.'**
+  /// **'Reopen your tabs when Hub starts.'**
   String get browserRestoreTabsDescription;
 
   /// Settings switch label controlling whether visited pages are recorded locally.
@@ -28297,7 +28297,7 @@ abstract class AppLocalizations {
   /// Description of the approval-required permission mode: tools accessing files outside the workspace or running desktop commands ask before executing.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo will ask before accessing files outside the workspace, running desktop commands, or using other tools that need approval.'**
+  /// **'Hub will ask before accessing files outside the workspace, running desktop commands, or using other tools that need approval.'**
   String get toolPermissionRequestApprovalDesc;
 
   /// Hint explaining only the selected character range is read into the summary; remaining replaced history is excluded but original messages remain viewable.
@@ -28405,7 +28405,7 @@ abstract class AppLocalizations {
   /// Progress message shown during startup while data is being moved and verified, asking the user to keep Kelivo open.
   ///
   /// In en, this message translates to:
-  /// **'Moving and verifying data… Please keep Kelivo open.'**
+  /// **'Moving and verifying data… Please keep Hub open.'**
   String get dataDirectoryMoving;
 
   /// Startup error title shown when the data directory cannot be opened.
@@ -28477,7 +28477,7 @@ abstract class AppLocalizations {
   /// Fallback error message for a failed data directory operation; suggests checking disk space, permissions, and other Kelivo processes, noting data was kept.
   ///
   /// In en, this message translates to:
-  /// **'The operation could not finish. Check available disk space, folder permissions and whether another Kelivo process is running, then retry. Existing data has been kept.'**
+  /// **'The operation could not finish. Check available disk space, folder permissions and whether another Hub process is running, then retry. Existing data has been kept.'**
   String get dataDirectoryGenericError;
 
   /// Hint shown in the directory-move cancel dialog explaining that cancelling keeps already-copied files in the destination for manual cleanup.
@@ -28903,7 +28903,7 @@ abstract class AppLocalizations {
   /// Explanatory body on the restore failure screen; states loading paused and local copies will be searched, existing files kept.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo paused loading your data. We’ll look for local copies so you can choose what to recover. Existing files will be kept.'**
+  /// **'Hub paused loading your data. We’ll look for local copies so you can choose what to recover. Existing files will be kept.'**
   String get recoveryGuideBody;
 
   /// Header title on the restore failure screen shown when insufficient storage space blocks recovery.
@@ -28939,7 +28939,7 @@ abstract class AppLocalizations {
   /// Message on the restore failure screen when a restore did not complete; the selected copy is kept and user can recheck or reopen.
   ///
   /// In en, this message translates to:
-  /// **'The restore could not be completed. The selected copy has been kept. Check local copies again or reopen Kelivo to continue.'**
+  /// **'The restore could not be completed. The selected copy has been kept. Check local copies again or reopen Hub to continue.'**
   String get recoveryRestoreRetryBody;
 
   /// Message on the restore failure screen showing available space and required free space; {available} and {required} are formatted byte strings.
@@ -28951,7 +28951,7 @@ abstract class AppLocalizations {
   /// Message on the restore failure screen warning some copies come from a newer Kelivo version and require an app update; copies kept.
   ///
   /// In en, this message translates to:
-  /// **'Some copies were made by a newer version of Kelivo. Update Kelivo before restoring them. These copies have been kept.'**
+  /// **'Some copies were made by a newer version of Hub. Update Hub before restoring them. These copies have been kept.'**
   String get recoveryCopiesNeedUpdate;
 
   /// Switch in the Image Context panel that lets the model retrieve historical images from this conversation using view_image.
@@ -30109,25 +30109,25 @@ abstract class AppLocalizations {
   /// Preflight error stating that a specific image's encoded size exceeds the single-image budget.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo local preflight: image {index} has an encoded size of {actual}, exceeding the single-image limit of {limit}.'**
+  /// **'Hub local preflight: image {index} has an encoded size of {actual}, exceeding the single-image limit of {limit}.'**
   String requestBudgetSingleError(int index, String actual, String limit);
 
   /// Preflight error stating that the combined encoded size of images exceeds the total image budget.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo local preflight: encoded images total {actual}, exceeding the image budget of {limit}.'**
+  /// **'Hub local preflight: encoded images total {actual}, exceeding the image budget of {limit}.'**
   String requestBudgetTotalError(String actual, String limit);
 
   /// Preflight error stating that the request contains more images than the allowed count.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo local preflight: the request contains {actual} images, exceeding the limit of {limit}.'**
+  /// **'Hub local preflight: the request contains {actual} images, exceeding the limit of {limit}.'**
   String requestBudgetCountError(String actual, int limit);
 
   /// Preflight error stating that the complete request body exceeds the request body budget.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo local preflight: the complete request body is {actual}, exceeding the request budget of {limit}.'**
+  /// **'Hub local preflight: the complete request body is {actual}, exceeding the request budget of {limit}.'**
   String requestBudgetBodyError(String actual, String limit);
 
   /// Additional line in a budget error noting that the offending image is pinned.
@@ -31146,7 +31146,7 @@ abstract class AppLocalizations {
   /// Tooltip for the desktop launch-at-startup switch. This is a device-local operating system setting.
   ///
   /// In en, this message translates to:
-  /// **'Start Kelivo when you sign in to this computer.'**
+  /// **'Start Hub when you sign in to this computer.'**
   String get desktopAutostartDescription;
 
   /// Desktop display settings, tray section: switch to keep the main window hidden only when the system starts Kelivo at login.
@@ -31158,7 +31158,7 @@ abstract class AppLocalizations {
   /// Tooltip for hiding the desktop window on automatic startup. Explains prerequisites and that manual launches remain visible.
   ///
   /// In en, this message translates to:
-  /// **'Requires launch at startup and the tray icon. Opening Kelivo manually still shows the window.'**
+  /// **'Requires launch at startup and the tray icon. Opening Hub manually still shows the window.'**
   String get desktopAutostartHiddenDescription;
 
   /// Desktop startup switch tooltip when the current macOS version does not support the system login-item API.
@@ -31350,7 +31350,7 @@ abstract class AppLocalizations {
   /// Storage Space notification after the original was removed but a conversation copy could not be cleaned. Cleanup is retried during attachment maintenance.
   ///
   /// In en, this message translates to:
-  /// **'Image deleted. Kelivo will retry cleaning up its conversation copies.'**
+  /// **'Image deleted. Hub will retry cleaning up its conversation copies.'**
   String get storageAttachmentImageCopiesPending;
 
   /// Storage Space notice when an active compressed chat context retains the image and would otherwise keep sending its stored pixels.
@@ -31836,7 +31836,7 @@ abstract class AppLocalizations {
   /// Shown in external backup settings or completion notifications. When the scheduled time arrives, Kelivo backs up while the app is in the foreground. If the app is closed or killed, the backup does not keep running and is not resumed; the next time you open the app, a single full backup runs if it is still due.
   ///
   /// In en, this message translates to:
-  /// **'When the scheduled time arrives, Kelivo backs up while the app is in the foreground. If the app is closed or killed, the backup does not keep running and is not resumed; the next time you open the app, a single full backup runs if it is still due.'**
+  /// **'When the scheduled time arrives, Hub backs up while the app is in the foreground. If the app is closed or killed, the backup does not keep running and is not resumed; the next time you open the app, a single full backup runs if it is still due.'**
   String get backupAutoEnableHint;
 
   /// Shown in external backup settings or completion notifications. Automatic backup destination
@@ -31926,13 +31926,13 @@ abstract class AppLocalizations {
   /// Desktop automatic backup folder settings or write result. Can't write to the chosen folder. Check that it is still available, or choose another one. Kelivo won't change the saved location on its own.
   ///
   /// In en, this message translates to:
-  /// **'Can\'t write to the chosen folder. Check that it is still available, or choose another one. Kelivo won\'t change the saved location on its own.'**
+  /// **'Can\'t write to the chosen folder. Check that it is still available, or choose another one. Hub won\'t change the saved location on its own.'**
   String get backupAutoLocalDirUnavailable;
 
   /// Desktop automatic backup folder settings or write result. You don't have permission to write to the chosen folder. Please choose the folder again. Kelivo won't change the saved location on its own.
   ///
   /// In en, this message translates to:
-  /// **'You don\'t have permission to write to the chosen folder. Please choose the folder again. Kelivo won\'t change the saved location on its own.'**
+  /// **'You don\'t have permission to write to the chosen folder. Please choose the folder again. Hub won\'t change the saved location on its own.'**
   String get backupAutoLocalDirPermission;
 
   /// Desktop automatic backup folder settings or write result. There isn't enough disk space, so the backup didn't finish. Your earlier backups are still there.
@@ -31944,7 +31944,7 @@ abstract class AppLocalizations {
   /// Desktop automatic backup folder settings or write result. Kelivo can't access the chosen folder. Please choose it again. The saved location won't be changed automatically.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo can\'t access the chosen folder. Please choose it again. The saved location won\'t be changed automatically.'**
+  /// **'Hub can\'t access the chosen folder. Please choose it again. The saved location won\'t be changed automatically.'**
   String get backupAutoLocalBookmarkLost;
 
   /// Shown in external backup settings or completion notifications. Next automatic backup
@@ -31986,7 +31986,7 @@ abstract class AppLocalizations {
   /// Backup settings or automatic backup failure when access to the device credential store is unavailable. Manual backups can still prompt for the password.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo can’t access the system keychain for the backup password. You can still back up manually.'**
+  /// **'Hub can’t access the system keychain for the backup password. You can still back up manually.'**
   String get backupAutoKeychainUnavailable;
 
   /// Shown in external backup settings or completion notifications. Automatic backup finished
@@ -32052,7 +32052,7 @@ abstract class AppLocalizations {
   /// Footer in the backup encryption algorithm picker. Explains the default and why someone might choose the faster option. Keep both algorithm names unchanged. The restore requirement applies to backups created with ChaCha20-Poly1305.
   ///
   /// In en, this message translates to:
-  /// **'AES-256-GCM is the default. ChaCha20-Poly1305 can speed up large backups. To restore them, use a version of Kelivo that supports ChaCha20-Poly1305.'**
+  /// **'AES-256-GCM is the default. ChaCha20-Poly1305 can speed up large backups. To restore them, use a version of Hub that supports ChaCha20-Poly1305.'**
   String get backupEncryptionAlgorithmHint;
 
   /// Action in backup encryption settings to choose a new password for future external backups while keeping encryption enabled.
@@ -32064,7 +32064,7 @@ abstract class AppLocalizations {
   /// Shown after macOS denies authorization for the local backup password. Keychain Access is the name of the macOS utility. The user should unlock their login keychain there and retry.
   ///
   /// In en, this message translates to:
-  /// **'macOS couldn’t unlock the login keychain. Open Keychain Access, unlock “login”, then try again in Kelivo.'**
+  /// **'macOS couldn’t unlock the login keychain. Open Keychain Access, unlock “login”, then try again in Hub.'**
   String get backupMacKeychainNeedsUnlock;
 
   /// Button on a backup-password authorization error that opens Apple’s Keychain Access app on macOS so the user can unlock their default keychain.
@@ -32076,7 +32076,7 @@ abstract class AppLocalizations {
   /// Backup password error when macOS denied access even though the default keychain was reported unlocked. Covers access denied by item permissions or an unusable login keychain without assuming that the user cancelled.
   ///
   /// In en, this message translates to:
-  /// **'macOS denied access to the backup password. If a system prompt appears, allow Kelivo to access it. You can also check the default keychain and the password item’s permissions in Keychain Access.'**
+  /// **'macOS denied access to the backup password. If a system prompt appears, allow Hub to access it. You can also check the default keychain and the password item’s permissions in Keychain Access.'**
   String get backupMacKeychainAccessDenied;
 
   /// Tooltip for a group-related action menu in World Book settings. A group header shows actions for its folder, and the main menu shows actions across folders.
@@ -33132,13 +33132,13 @@ abstract class AppLocalizations {
   /// Status banner in the generation options section when Kelivo knows the model schema.
   ///
   /// In en, this message translates to:
-  /// **'Defaults come from Kelivo’s built-in model data. Changes apply to this model only.'**
+  /// **'Defaults come from Hub’s built-in model data. Changes apply to this model only.'**
   String get creationModelKnown;
 
   /// Status banner for a manually added media model without a built-in schema.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo filled in common parameters. You can adjust them using your provider’s documentation.'**
+  /// **'Hub filled in common parameters. You can adjust them using your provider’s documentation.'**
   String get creationModelUnknown;
 
   /// Model editor field for the number of images a single API request can produce.
@@ -34614,7 +34614,7 @@ abstract class AppLocalizations {
   /// Update card subtitle when the user can download an installer from the official Kelivo website.
   ///
   /// In en, this message translates to:
-  /// **'Update from the Kelivo website'**
+  /// **'Update from the Hub website'**
   String get appUpdateReleaseHint;
 
   /// Sidebar title with the version currently being downloaded.
@@ -34764,7 +34764,7 @@ abstract class AppLocalizations {
   /// Update details button that opens the official Kelivo downloads page for a manual download.
   ///
   /// In en, this message translates to:
-  /// **'Download from the Kelivo website'**
+  /// **'Download from the Hub website'**
   String get appUpdateReleaseLink;
 
   /// Heading explaining that a downloaded package needs manual installation.
@@ -34776,7 +34776,7 @@ abstract class AppLocalizations {
   /// Instructions when the current Mac app cannot be replaced.
   ///
   /// In en, this message translates to:
-  /// **'Open the downloaded disk image and drag Kelivo into Applications.'**
+  /// **'Open the downloaded disk image and drag Hub into Applications.'**
   String get appUpdateManualMac;
 
   /// Manual installation instructions for desktop packages.
@@ -34800,25 +34800,25 @@ abstract class AppLocalizations {
   /// Desktop status while handing off installation.
   ///
   /// In en, this message translates to:
-  /// **'Kelivo will reopen automatically'**
+  /// **'Hub will reopen automatically'**
   String get appUpdateReopen;
 
   /// Android ready state explaining the system handoff.
   ///
   /// In en, this message translates to:
-  /// **'If asked, choose Package installer. Kelivo will close during installation. Once installed, tap Open to return to your chat.'**
+  /// **'If asked, choose Package installer. Hub will close during installation. Once installed, tap Open to return to your chat.'**
   String get appUpdateAndroidHint;
 
   /// Android permission explanation title before opening system settings.
   ///
   /// In en, this message translates to:
-  /// **'Allow Kelivo to install updates'**
+  /// **'Allow Hub to install updates'**
   String get appUpdatePermission;
 
   /// Explanation of the Android per-app installation permission.
   ///
   /// In en, this message translates to:
-  /// **'Android requires the “Install unknown apps” permission for Kelivo to install its own updates.'**
+  /// **'Android requires the “Install unknown apps” permission for Hub to install its own updates.'**
   String get appUpdatePermissionHint;
 
   /// Open the Android permission screen for Kelivo.
@@ -34842,7 +34842,7 @@ abstract class AppLocalizations {
   /// Desktop confirmation explaining what happens to active replies.
   ///
   /// In en, this message translates to:
-  /// **'Restarting now will interrupt the replies. Kelivo can wait until they finish, then restart and update.'**
+  /// **'Restarting now will interrupt the replies. Hub can wait until they finish, then restart and update.'**
   String get appUpdateBusyHint;
 
   /// Restart immediately despite active replies.
@@ -34878,7 +34878,7 @@ abstract class AppLocalizations {
   /// Heading above release notes for the newly installed version.
   ///
   /// In en, this message translates to:
-  /// **'What’s new in Kelivo {version}'**
+  /// **'What’s new in Hub {version}'**
   String appUpdateNotes(String version);
 
   /// Post-update notes link to the release on GitHub.
@@ -34926,7 +34926,7 @@ abstract class AppLocalizations {
   /// Manual Linux installation instructions for a downloaded AppImage that cannot replace the currently installed file.
   ///
   /// In en, this message translates to:
-  /// **'Open the folder and move the new AppImage to a writable location where you keep Kelivo. Launch it from there.'**
+  /// **'Open the folder and move the new AppImage to a writable location where you keep Hub. Launch it from there.'**
   String get appUpdateManualLinux;
 
   /// Linux update detail button that opens the directory containing the downloaded AppImage.
