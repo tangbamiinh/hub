@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/services/asr/asr_service_options.dart';
@@ -58,9 +60,17 @@ class _InterpreterSettingsPageState extends State<InterpreterSettingsPage> {
     });
   }
 
-  Future<void> _save() async {
-    await _settings.save();
-    if (!mounted) return;
+  /// A change is written the moment it is made.
+  ///
+  /// The screen used to persist only on OK, so flipping a toggle and then using
+  /// the system back gesture silently threw the change away -- which reads as
+  /// "this screen does not remember anything".
+  void _apply(VoidCallback mutate) {
+    setState(mutate);
+    unawaited(_settings.save());
+  }
+
+  void _close() {
     Navigator.of(context).pop(_settings);
   }
 
@@ -106,7 +116,7 @@ class _InterpreterSettingsPageState extends State<InterpreterSettingsPage> {
       ),
     );
     if (picked == null || !mounted) return;
-    setState(() {
+    _apply(() {
       if (input) {
         _settings.inputDeviceId = picked < 0 ? null : picked;
         _settings.inputDeviceLabel = picked < 0
@@ -131,7 +141,7 @@ class _InterpreterSettingsPageState extends State<InterpreterSettingsPage> {
       supported: supported,
     );
     if (result == null || !mounted) return;
-    setState(() {
+    _apply(() {
       _settings.languages = InterpreterLanguagePool.sanitize(result);
     });
   }
@@ -151,7 +161,7 @@ class _InterpreterSettingsPageState extends State<InterpreterSettingsPage> {
         title: Text(l10n.interpreterSettingsTitle),
         actions: [
           TextButton(
-            onPressed: _save,
+            onPressed: _close,
             child: Text(MaterialLocalizations.of(context).okButtonLabel),
           ),
         ],
@@ -200,24 +210,22 @@ class _InterpreterSettingsPageState extends State<InterpreterSettingsPage> {
           SwitchListTile.adaptive(
             value: _settings.speakReplies,
             title: Text(l10n.interpreterPageSpeakReplies),
-            onChanged: (value) =>
-                setState(() => _settings.speakReplies = value),
+            onChanged: (value) => _apply(() => _settings.speakReplies = value),
           ),
           SwitchListTile.adaptive(
             value: _settings.alternate,
             title: Text(l10n.interpreterPageAlternate),
-            onChanged: (value) => setState(() => _settings.alternate = value),
+            onChanged: (value) => _apply(() => _settings.alternate = value),
           ),
           SwitchListTile.adaptive(
             value: _settings.carryContext,
             title: Text(l10n.interpreterPageCarryContext),
-            onChanged: (value) =>
-                setState(() => _settings.carryContext = value),
+            onChanged: (value) => _apply(() => _settings.carryContext = value),
           ),
           SwitchListTile.adaptive(
             value: _settings.showSource,
             title: Text(l10n.interpreterPageShowSource),
-            onChanged: (value) => setState(() => _settings.showSource = value),
+            onChanged: (value) => _apply(() => _settings.showSource = value),
           ),
           _SectionHeader(l10n.interpreterPageLanguages),
           ListTile(

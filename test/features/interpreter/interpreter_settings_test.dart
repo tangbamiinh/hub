@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:Kelivo/features/interpreter/services/interpreter_audio_route.dart';
 import 'package:Kelivo/features/interpreter/services/interpreter_settings.dart';
 
@@ -60,6 +61,41 @@ void main() {
       final copy = settings.copy()..languages.add('en');
       expect(settings.languages.length, 3);
       expect(copy.languages.length, 4);
+    });
+  });
+
+  group('persistence', () {
+    setUp(() => SharedPreferences.setMockInitialValues({}));
+
+    test('saves and loads the whole screen', () async {
+      final settings = InterpreterSettings(
+        speakReplies: false,
+        alternate: true,
+        carryContext: false,
+        showSource: false,
+        languages: const ['vi', 'zh'],
+        outputDeviceId: 7,
+        outputDeviceLabel: 'Earpiece · SM-S911B',
+      );
+      await settings.save();
+
+      final loaded = await InterpreterSettings.load();
+      expect(loaded.speakReplies, isFalse);
+      expect(loaded.alternate, isTrue);
+      expect(loaded.carryContext, isFalse);
+      expect(loaded.showSource, isFalse);
+      expect(loaded.languages, ['vi', 'zh']);
+      expect(loaded.outputDeviceId, 7);
+      expect(loaded.outputDeviceLabel, 'Earpiece · SM-S911B');
+    });
+
+    test('a corrupt value does not stop the interpreter', () async {
+      SharedPreferences.setMockInitialValues({
+        InterpreterSettings.storageKey: '{"speakReplies": fal',
+      });
+      final loaded = await InterpreterSettings.load();
+      expect(loaded.speakReplies, isTrue);
+      expect(loaded.languages, ['en', 'vi', 'zh']);
     });
   });
 
