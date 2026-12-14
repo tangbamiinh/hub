@@ -1684,6 +1684,7 @@ class _HomePageState extends State<HomePage>
           child: ChatSuggestionBubbles(
             suggestions: suggestions,
             maxSuggestions: maxCount,
+            maxLines: 6,
             alignment: WrapAlignment.center,
             onTap: (suggestion) => _controller.sendSuggestion(suggestion),
           ),
