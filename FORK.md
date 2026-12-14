@@ -5,7 +5,7 @@ Base: upstream `master` at `7ec5edd7` — v1.3.9 plus nine commits. It was merge
 `minh`. `pubspec.yaml` reads `1.3.9+92`; the build number stays the fork's own.
 Branch `minh` holds the rebrand.
 
-Remotes: `origin` → `git@github.com:tangbamiinh/kelivo.git` (**private**, default branch `minh`),
+Remotes: `origin` → `git@github.com:tangbamiinh/hub.git` (**private**, default branch `minh`),
 `upstream` → `https://github.com/chevey339/kelivo.git` (fetch only). The clone was originally shallow, so
 the first push to `origin` was rejected (`remote unpack failed … did not receive expected object`);
 `git fetch --unshallow upstream master` is the fix and only needs doing once.
