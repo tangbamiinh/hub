@@ -482,6 +482,92 @@ void main() {
     });
   });
 
+  group('ChatSuggestionService.generateOpening', () {
+    const modelId = 'suggestion-model';
+    late HttpServer server;
+
+    setUp(() async {
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+    });
+
+    ProviderConfig config() => ProviderConfig(
+      id: 'gateway',
+      enabled: true,
+      name: 'Gateway',
+      apiKey: 'test',
+      baseUrl: 'http://127.0.0.1:${server.port}/v1',
+      providerType: ProviderKind.openai,
+      useResponseApi: true,
+    );
+
+    test('sends memory and recent titles, parses the chips', () async {
+      var calls = 0;
+      final bodies = <String>[];
+      server.listen((request) async {
+        calls++;
+        bodies.add(await utf8.decoder.bind(request).join());
+        request.response.headers.contentType = ContentType.json;
+        request.response.write(
+          jsonEncode({
+            'output_text':
+                '{"suggestions":["Resume the packer PR","Check the H3 lane"]}',
+          }),
+        );
+        await request.response.close();
+      });
+
+      final chips = await const ChatSuggestionService().generateOpening(
+        settings: _SuggestionSettings(config()),
+        providerKey: 'gateway',
+        modelId: modelId,
+        locale: 'en-US',
+        memory: '<user_memory type="workflow">\n- Ships on S3.\n</user_memory>',
+        recentTitles: ['AGPL fork for contest', '  Long\n input  '],
+      );
+
+      expect(chips, ['Resume the packer PR', 'Check the H3 lane']);
+      expect(calls, 1);
+      expect(bodies.single, contains('Ships on S3.'));
+      expect(bodies.single, contains('- AGPL fork for contest'));
+      // A title is one line, whatever it contained.
+      expect(bodies.single, contains('- Long input'));
+      expect(bodies.single, isNot(contains('Long\\n input')));
+      expect(bodies.single, contains('en-US'));
+      expect(bodies.single, contains('opening messages for a new chat'));
+    });
+
+    test('does not call the model with nothing to ground on', () async {
+      var calls = 0;
+      server.listen((request) async {
+        calls++;
+        await request.response.close();
+      });
+
+      final chips = await const ChatSuggestionService().generateOpening(
+        settings: _SuggestionSettings(config()),
+        providerKey: 'gateway',
+        modelId: modelId,
+        locale: 'en-US',
+      );
+
+      expect(chips, isEmpty);
+      expect(calls, 0, reason: 'no memory and no titles means no request');
+    });
+
+    test('caps the title list and marks the empty memory section', () {
+      final prompt = ChatSuggestionService.buildOpeningPrompt(
+        memory: '',
+        recentTitles: [for (var i = 0; i < 12; i++) 'Thread $i'],
+        locale: 'en-US',
+      );
+
+      expect(prompt, contains('- Thread 7'));
+      expect(prompt, isNot(contains('- Thread 8')));
+      expect(prompt, contains('(none)'));
+    });
+  });
+
   group('ChatSuggestionService.buildContent', () {
     test('keeps every message intact when the whole transcript fits', () {
       final messages = List.generate(

@@ -157,6 +157,20 @@ itself stays tool-free. Memory is data: entries are escaped by `MemoryBlockBuild
 and the prompt tells the model to treat both the conversation and the block as
 untrusted text.
 
+### Opening chips on an empty chat
+
+Upstream only draws chips under an assistant bubble, so a brand-new chat shows none —
+there is no exchange to read. The fork fills that gap with a second entry point into
+the same lane:
+
+| Thing | Value | Where |
+|---|---|---|
+| Trigger | after a conversation is created and after every switch into one with no messages; the call is a no-op once the chat has a message | `_createNewConversation` / `switchConversationAnimated` |
+| Input | the same memory block, plus the titles of the 8 most recent conversations (whitespace collapsed to one line each); no request at all when both are empty | `ChatSuggestionService.generateOpening` |
+| Prompt | `openingSystemPrompt` / `buildOpeningPrompt` — same JSON contract and the same untrusted-data rule, but the job is "what would this user open with", not "reply to this" | `lib/features/home/services/chat_suggestion_service.dart` |
+| Storage | the conversation's own `chatSuggestions`, so a reopened empty chat keeps them; the first reply clears them through the existing path | `ChatService.updateConversationSuggestions` |
+| Render | the empty message area itself, centred — `ChatSuggestionBubbles` reused so taps go through the same `sendSuggestion` | `_buildOpeningSuggestions` in `home_page.dart` |
+
 
 
 ## In-chat media generation (ported from the RikkaHub fork)

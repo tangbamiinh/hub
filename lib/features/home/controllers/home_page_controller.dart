@@ -2207,6 +2207,9 @@ class HomePageController extends ChangeNotifier {
         _inputFocus.requestFocus();
       });
     }
+    // Covers every way of opening an empty chat, not just the New Chat button;
+    // the call is a no-op once the conversation has messages.
+    unawaited(_viewModel.ensureOpeningSuggestions(id));
     if (_composerDrafts == null) _appendPendingBrowserTaskDraft(id);
   }
 
@@ -2294,6 +2297,9 @@ class HomePageController extends ChangeNotifier {
     }
     notifyListeners();
     _scrollToBottomSoon(animate: false);
+    // A fresh chat has nothing to read, so its chips come from memory and
+    // recent thread titles instead of an exchange.
+    unawaited(_viewModel.ensureOpeningSuggestions(conversation.id));
     return conversation;
   }
 
