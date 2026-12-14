@@ -168,6 +168,31 @@ label, leaving just the translation -- the card is half as tall, so twice as man
 turns fit on screen. The strip itself is icon-only (34x30 targets) because four
 labelled toggles wrapped to two rows and pushed the microphone down the screen.
 
+## Auto detect must not swap the pair
+
+The first version swapped source and target after *every* successful reply. With
+source on `auto` that meant: Vietnamese in, chip jumps to English, and every
+following Vietnamese utterance is then translated English-to-English while being
+labelled `EN`. The label was never a detection result -- it was the current value
+of the chip.
+
+Two rules replaced it:
+
+- **Auto never rotates the pair.** The chip stays on `Auto detect`; each turn is
+  labelled with the language actually heard (`detectTranscriptLanguage`, falling
+  back to `auto` when the script is ambiguous).
+- **The answer language is chosen per utterance.** In auto mode the language just
+  heard is remembered as the counterpart; if the counterpart speaks, the reply
+  goes back to the previous language, otherwise the configured target is used.
+
+With an explicit source the pair still rotates, but only when the heard language
+is the current target -- i.e. only when the other side actually spoke. Rotating on
+every reply made a monolingual meeting translate into itself.
+
+The echo tail is 450 ms rather than 260 ms: Whisper hallucinates a short sentence
+("先嚼，先嚼。") out of the 0.3 s of speaker tail it can still hear, and that turn
+was showing up as a stray Chinese line right after every spoken reply.
+
 ## What this lane does not do yet
 
 - No streaming ASR: recognition starts after the segment ends, so the perceived

@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
+import 'interpreter_languages.dart';
+
 /// A microphone boundary the engine can drive without knowing which recorder is
 /// behind it.
 typedef InterpreterPcmSource = Future<Stream<Uint8List>> Function();
@@ -60,7 +62,7 @@ class InterpreterEngine extends ChangeNotifier {
     this.minSpeech = const Duration(milliseconds: 280),
     this.preRoll = const Duration(milliseconds: 320),
     this.maxUtterance = const Duration(seconds: 7),
-    this.echoTail = const Duration(milliseconds: 260),
+    this.echoTail = const Duration(milliseconds: 450),
   });
 
   final InterpreterPcmSource openMicrophone;
@@ -130,6 +132,29 @@ class InterpreterEngine extends ChangeNotifier {
     if (_targetLanguage == value) return;
     _targetLanguage = value;
     notifyListeners();
+  }
+
+  /// The language the other side last spoke, used as the answer language when
+  /// the source is on auto and the pair is not swapped.
+  String? _counterpartLanguage;
+
+  /// Which language this utterance has to be translated into.
+  ///
+  /// With an explicit source the pair is simply swapped, which is what
+  /// "alternate languages" means. On auto the pair must NOT move -- the chip
+  /// used to jump to English after the first Vietnamese sentence and every
+  /// following utterance was then translated English-to-English. Instead the
+  /// answer language is chosen per utterance: what was just heard is the
+  /// counterpart, and if the counterpart speaks, the reply goes back to the
+  /// previous language.
+  String _targetFor(String? heardLanguage) {
+    if (_sourceLanguage != 'auto') return _targetLanguage;
+    if (heardLanguage == null) return _targetLanguage;
+    if (heardLanguage == _targetLanguage) {
+      return _counterpartLanguage ?? _targetLanguage;
+    }
+    _counterpartLanguage = heardLanguage;
+    return _targetLanguage;
   }
 
   /// Swap the pair, so the next speaker gets the answer in the other language.
@@ -428,8 +453,11 @@ class InterpreterEngine extends ChangeNotifier {
     if (_disposed) return;
     _error = null;
 
-    final sourceLanguage = _sourceLanguage;
-    final targetLanguage = _targetLanguage;
+    final heardLanguage = detectTranscriptLanguage(heard);
+    final sourceLanguage = _sourceLanguage == 'auto'
+        ? (heardLanguage ?? 'auto')
+        : _sourceLanguage;
+    final targetLanguage = _targetFor(heardLanguage);
     final turn = InterpreterTurn(
       id: 'turn-${_turnSeq++}',
       source: heard,
@@ -464,7 +492,11 @@ class InterpreterEngine extends ChangeNotifier {
       return;
     }
 
-    if (_autoSwap) {
+    // A swap is only correct when the other side spoke; rotating the pair after
+    // every reply makes a monolingual conversation translate into itself.
+    if (_autoSwap &&
+        _sourceLanguage != 'auto' &&
+        (heardLanguage == null || heardLanguage == _targetLanguage)) {
       final previous = _sourceLanguage;
       _sourceLanguage = _targetLanguage;
       _targetLanguage = previous;

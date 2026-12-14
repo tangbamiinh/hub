@@ -176,7 +176,9 @@ void main() {
     playback.complete();
     await _waitFor(() => engine.phase == InterpreterPhase.listening);
 
-    feed.speak();
+    // The echo tail swallows the first ~0.5 s after the speaker stops, so feed
+    // a longer utterance than the tail before expecting a new turn.
+    feed.speak(200);
     feed.pause(50);
     await _waitFor(() => engine.turns.length == 2);
     expect(engine.turns.last.target, 'translated turn 2');
@@ -315,6 +317,85 @@ void main() {
     final seconds = sizes.first / (2 * _rate);
     expect(seconds, lessThan(8));
     expect(seconds, greaterThan(6));
+  });
+
+  test('never moves the pair when the source is on auto', () async {
+    final feed = _Feed();
+    final heard = <String>[];
+    final engine = InterpreterEngine(
+      sampleRate: _rate,
+      openMicrophone: () async => feed.stream,
+      closeMicrophone: () async {},
+      recognize: (_) async => 'Cho tôi một bàn bốn người',
+      translate: (text, target, _) async* {
+        heard.add(target);
+        yield 'ok';
+      },
+      speak: (_) async {},
+    )..speakReplies = false;
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+    engine
+      ..sourceLanguage = 'auto'
+      ..targetLanguage = 'en';
+
+    await engine.start();
+    feed.pause();
+    feed.speak(120);
+    feed.pause(30);
+    await _waitFor(() => engine.turns.length == 1);
+    feed.speak(120);
+    feed.pause(30);
+    await _waitFor(() => engine.turns.length == 2);
+    await feed.close();
+
+    expect(engine.sourceLanguage, 'auto', reason: 'the chip must stay on auto');
+    expect(engine.targetLanguage, 'en', reason: 'the answer language is fixed');
+    expect(engine.turns.first.sourceLanguage, 'vi', reason: 'labelled by ear');
+    expect(heard, ['en', 'en']);
+  });
+
+  test('swaps only when the other side speaks', () async {
+    final feed = _Feed();
+    final replies = ['Cho tôi một bàn', 'A table for four, please'];
+    var call = 0;
+    final engine = InterpreterEngine(
+      sampleRate: _rate,
+      openMicrophone: () async => feed.stream,
+      closeMicrophone: () async {},
+      recognize: (_) async => replies[call++ % replies.length],
+      translate: (_, _, _) async* {
+        yield 'ok';
+      },
+      speak: (_) async {},
+    )..speakReplies = false;
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+    engine
+      ..sourceLanguage = 'vi'
+      ..targetLanguage = 'en';
+
+    await engine.start();
+    feed.pause();
+    feed.speak(120);
+    feed.pause(30);
+    await _waitFor(() => engine.turns.length == 1);
+    // Vietnamese in, Vietnamese out: nobody else spoke, so nothing rotates.
+    expect(engine.sourceLanguage, 'vi');
+    expect(engine.targetLanguage, 'en');
+
+    feed.speak(120);
+    feed.pause(30);
+    await _waitFor(() => engine.turns.length == 2);
+    await feed.close();
+
+    // English heard while the target is English: the pair rotates for the reply.
+    expect(engine.sourceLanguage, 'en');
+    expect(engine.targetLanguage, 'vi');
   });
 
   test('hands the earlier turns to the translator as context', () async {
