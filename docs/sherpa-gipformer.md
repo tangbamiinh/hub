@@ -110,11 +110,36 @@ network, and the interpreter uploads a clip per sentence.
 this only if Vietnamese is the primary audience; the catalogue download in (A)
 gets the same result without the size cost.
 
+## Measured on a Galaxy S23 (arm64, release APK)
+
+| | |
+|---|---|
+| first utterance | 3.0–3.4 s for 3.7–13.4 s of audio |
+| later utterances, same model | **54–151 ms** (RTF 0.023–0.033) |
+| peak RSS, recognizer loaded | ~700–970 MB with the Flutter engine |
+
+The first number is **not** decoding: building an `OfflineRecognizer` creates a
+fresh ONNX session for a 71 MB encoder and costs ~3.2 s on this phone. Decoding
+itself is ~28 ms per second of audio. So the recognizer is kept alive in a worker
+isolate, keyed by model/directory/threads, and freed after 90 s idle; the first
+utterance after launch or a model change pays the session build, everything after
+it is essentially free.
+
+## Capture source
+
+The interpreter opened the microphone as `VOICE_COMMUNICATION` so capture follows
+the chosen input route. On a phone that is fine; with a talker at normal distance
+it is not, because call-mode suppression treats their voice as background noise —
+the same clip decoded as noise in call mode and word-for-word in
+`VOICE_RECOGNITION`, and recognition mode did not pick up the app's own spoken
+reply, so the half-duplex loop still works.
+
 ## Risks and open questions
 
-- **Phone latency and memory are unmeasured.** Desktop RTF 0.013 at 2 threads
-  suggests a 3–7 s chunk decodes in ~100–200 ms on a Snapdragon-class core, but
-  that needs a device run before promising it.
+- **Memory.** ~0.7 GB resident with the model loaded is acceptable on a flagship
+  and tight on a 4 GB device; the idle timeout exists for that reason.
+- **Cold start.** The first sentence of a session still costs ~3 s before the
+  recognizer exists. Pre-warming when the interpreter screen opens would hide it.
 - **No streaming partials.** This is a non-streaming export; the interpreter
   already works in whole chunks, but nothing here can power a “live caption”
   view. A streaming zipformer would be a separate model.
