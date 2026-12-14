@@ -227,6 +227,19 @@ class _InterpreterSettingsPageState extends State<InterpreterSettingsPage> {
             title: Text(l10n.interpreterPageShowSource),
             onChanged: (value) => _apply(() => _settings.showSource = value),
           ),
+          SwitchListTile.adaptive(
+            value: _settings.modelThinking,
+            title: Text(l10n.interpreterSettingsThinking),
+            subtitle: Text(
+              l10n.interpreterSettingsThinkingHint,
+              style: TextStyle(
+                fontSize: 12,
+                height: 1.3,
+                color: cs.onSurface.withValues(alpha: 0.55),
+              ),
+            ),
+            onChanged: (value) => _apply(() => _settings.modelThinking = value),
+          ),
           _SectionHeader(l10n.interpreterPageLanguages),
           ListTile(
             title: Text(l10n.interpreterPageLanguages),

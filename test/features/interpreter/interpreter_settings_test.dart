@@ -14,6 +14,7 @@ void main() {
       expect(settings.carryContext, isTrue);
       expect(settings.showSource, isTrue);
       expect(settings.languages, ['en', 'vi', 'zh']);
+      expect(settings.modelThinking, isFalse);
       expect(settings.inputDeviceId, isNull);
       expect(settings.outputDeviceId, isNull);
     });
@@ -24,6 +25,7 @@ void main() {
         alternate: true,
         carryContext: false,
         showSource: false,
+        modelThinking: true,
         languages: const ['vi'],
         inputDeviceId: 12,
         inputDeviceLabel: 'Bluetooth headset · AirPods',
@@ -35,6 +37,7 @@ void main() {
       expect(restored.alternate, isTrue);
       expect(restored.carryContext, isFalse);
       expect(restored.showSource, isFalse);
+      expect(restored.modelThinking, isTrue);
       expect(restored.languages, ['vi']);
       expect(restored.inputDeviceId, 12);
       expect(restored.outputDeviceLabel, 'Bluetooth headset · AirPods');
@@ -73,6 +76,7 @@ void main() {
         alternate: true,
         carryContext: false,
         showSource: false,
+        modelThinking: true,
         languages: const ['vi', 'zh'],
         outputDeviceId: 7,
         outputDeviceLabel: 'Earpiece · SM-S911B',
@@ -84,6 +88,7 @@ void main() {
       expect(loaded.alternate, isTrue);
       expect(loaded.carryContext, isFalse);
       expect(loaded.showSource, isFalse);
+      expect(loaded.modelThinking, isTrue);
       expect(loaded.languages, ['vi', 'zh']);
       expect(loaded.outputDeviceId, 7);
       expect(loaded.outputDeviceLabel, 'Earpiece · SM-S911B');

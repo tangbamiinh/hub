@@ -5969,6 +5969,8 @@
   "interpreterSettingsHeadsetHint": "Kulaklık, telefonun kendi sesini mikrofona geçirmez; yanıttan sonra yankı beklenmez.",
   "interpreterSettingsRouteUnsupported": "Belirli bir aygıt seçmek Android 12 veya üstünü gerektirir; bu sürüm sistem yolunu kullanır.",
   "interpreterSettingsBehaviour": "Oturum sırasında",
+  "interpreterSettingsThinking": "Model düşünmesi",
+  "interpreterSettingsThinkingHint": "Model çeviriden önce akıl yürütür. Daha yavaş, düşünce metni çeviriye karışabilir.",
   "interpreterPageSwap": "Dilleri yer değiştir",
   "interpreterPageNeedsSpeechService": "Konuşmayı çevirmek için Ayarlar → Konuşma bölümüne bir Sherpa veya bulut konuşma servisi ekleyin.",
   "interpreterPageNoSpeech": "Hiçbir şey tanınmadı. Mikrofona biraz daha yaklaşarak tekrar deneyin."

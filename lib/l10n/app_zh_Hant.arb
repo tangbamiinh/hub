@@ -5969,6 +5969,8 @@
   "interpreterSettingsHeadsetHint": "使用耳機會把手機自己的聲音隔在麥克風之外，回覆結束後不再需要等待回音。",
   "interpreterSettingsRouteUnsupported": "選擇特定裝置需要 Android 12 以上；目前版本會使用系統預設路由。",
   "interpreterSettingsBehaviour": "工作階段中",
+  "interpreterSettingsThinking": "模型思考",
+  "interpreterSettingsThinkingHint": "翻譯前先讓模型推理。速度較慢，思考內容可能混入譯文。",
   "interpreterPageSwap": "交換語言",
   "interpreterPageNeedsSpeechService": "請在「設定 → 語音」中加入 Sherpa 或雲端語音服務，才能翻譯語音。",
   "interpreterPageNoSpeech": "沒有辨識到內容。請靠近麥克風再試一次。"

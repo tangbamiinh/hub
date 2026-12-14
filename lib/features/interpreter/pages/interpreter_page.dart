@@ -5,6 +5,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/models/reasoning_request.dart';
 import '../../../core/models/translation_language.dart';
 import '../../../core/providers/assistant_provider.dart';
 import '../../../core/providers/settings_provider.dart';
@@ -257,9 +258,12 @@ class _InterpreterPageState extends State<InterpreterPage> {
       config: settings.getProviderConfig(providerKey),
       modelId: modelId,
       messages: _messagesFor(prompt, recent),
-      reasoning: settings.translateGenerationReasoningFor(
-        context.read<AssistantProvider>().currentAssistant,
-      ),
+      // The interpreter decides for itself: a translation is a rewrite, and a
+      // reasoning pass costs seconds per sentence in a live conversation.
+      reasoning: _settings.modelThinking
+          ? (context.read<AssistantProvider>().currentAssistant?.reasoning ??
+                ReasoningRequest.auto)
+          : ReasoningRequest.off,
       requestId: requestId,
       textOnly: true,
       parseMarkdownImageLinks: false,
@@ -429,7 +433,7 @@ class _InterpreterPageState extends State<InterpreterPage> {
       if (mounted) setState(() {});
     }
     if (!mounted) return;
-    final result = await Navigator.of(context).push<InterpreterSettings>(
+    await Navigator.of(context).push<InterpreterSettings>(
       MaterialPageRoute(
         builder: (_) => InterpreterSettingsPage(
           settings: _settings,
@@ -437,9 +441,15 @@ class _InterpreterPageState extends State<InterpreterPage> {
         ),
       ),
     );
-    if (result == null || !mounted) return;
+    if (!mounted) return;
+    // Always re-read storage instead of trusting the route's result: the
+    // settings screen saves as you change it, and closing it with the system
+    // back gesture returns nothing at all. Trusting the result left the live
+    // page -- and every later visit to the screen -- on the stale copy.
+    final saved = await InterpreterSettings.load();
+    if (!mounted) return;
     setState(() {
-      _settings = result;
+      _settings = saved;
       // The recognizer carries the language pool, and the engine carries the
       // toggles, so both are rebuilt on the next start.
       _recognizer = null;

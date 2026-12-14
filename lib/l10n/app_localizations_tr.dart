@@ -20867,6 +20867,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get interpreterSettingsBehaviour => 'Oturum sırasında';
 
   @override
+  String get interpreterSettingsThinking => 'Model düşünmesi';
+
+  @override
+  String get interpreterSettingsThinkingHint =>
+      'Model çeviriden önce akıl yürütür. Daha yavaş, düşünce metni çeviriye karışabilir.';
+
+  @override
   String get interpreterPageSwap => 'Dilleri yer değiştir';
 
   @override

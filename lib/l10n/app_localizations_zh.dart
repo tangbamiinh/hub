@@ -19504,6 +19504,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get interpreterSettingsBehaviour => '会话中';
 
   @override
+  String get interpreterSettingsThinking => '模型思考';
+
+  @override
+  String get interpreterSettingsThinkingHint => '翻译前先让模型推理。速度更慢，思考内容可能混进译文。';
+
+  @override
   String get interpreterPageSwap => '交换语言';
 
   @override
@@ -39012,6 +39018,12 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get interpreterSettingsBehaviour => '会话中';
+
+  @override
+  String get interpreterSettingsThinking => '模型思考';
+
+  @override
+  String get interpreterSettingsThinkingHint => '翻译前先让模型推理。速度更慢，思考内容可能混进译文。';
 
   @override
   String get interpreterPageSwap => '交换语言';
@@ -58631,6 +58643,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get interpreterSettingsBehaviour => '工作階段中';
+
+  @override
+  String get interpreterSettingsThinking => '模型思考';
+
+  @override
+  String get interpreterSettingsThinkingHint => '翻譯前先讓模型推理。速度較慢，思考內容可能混入譯文。';
 
   @override
   String get interpreterPageSwap => '交換語言';

@@ -20109,6 +20109,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get interpreterSettingsBehaviour => '세션 중';
 
   @override
+  String get interpreterSettingsThinking => '모델 사고';
+
+  @override
+  String get interpreterSettingsThinkingHint =>
+      '번역 전에 모델이 추론합니다. 느려지고 사고 내용이 번역문에 섞일 수 있습니다.';
+
+  @override
   String get interpreterPageSwap => '언어 바꾸기';
 
   @override

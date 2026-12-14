@@ -35955,6 +35955,18 @@ abstract class AppLocalizations {
   /// **'During a session'**
   String get interpreterSettingsBehaviour;
 
+  /// Toggle: allow model reasoning before the interpreter translates.
+  ///
+  /// In en, this message translates to:
+  /// **'Model thinking'**
+  String get interpreterSettingsThinking;
+
+  /// Explains the cost of enabling model thinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the model reason before translating. Slower, and thinking can leak into the translation.'**
+  String get interpreterSettingsThinkingHint;
+
   /// Tooltip for the button that swaps the source and target languages.
   ///
   /// In en, this message translates to:

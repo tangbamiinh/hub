@@ -26861,6 +26861,8 @@
   "interpreterSettingsHeadsetHint": "A headset keeps the phone's own voice out of the microphone, so replies no longer wait out an echo before listening again.",
   "interpreterSettingsRouteUnsupported": "Choosing a specific device needs Android 12 or newer; on this version the session uses the system route.",
   "interpreterSettingsBehaviour": "During a session",
+  "interpreterSettingsThinking": "Model thinking",
+  "interpreterSettingsThinkingHint": "Let the model reason before translating. Slower, and thinking can leak into the translation.",
   "@interpreterPageAlternate": {
     "description": "Switch label that swaps the language pair after every translated sentence, for two-way conversation."
   },
@@ -26905,6 +26907,12 @@
   },
   "@interpreterSettingsBehaviour": {
     "description": "Section header grouping the runtime toggles."
+  },
+  "@interpreterSettingsThinking": {
+    "description": "Toggle: allow model reasoning before the interpreter translates."
+  },
+  "@interpreterSettingsThinkingHint": {
+    "description": "Explains the cost of enabling model thinking."
   },
   "interpreterPageSwap": "Swap languages",
   "@interpreterPageSwap": {
