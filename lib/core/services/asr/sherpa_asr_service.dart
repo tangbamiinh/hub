@@ -46,6 +46,49 @@ final class SherpaAsrService {
     // brief burst of room noise. Do not load the model unless there is enough
     // sustained speech-like energy to decode.
     if (speechPcm16 == null) return '';
+    final request = await _requestFor(
+      modelId: modelId,
+      pcm16: speechPcm16,
+      sampleRate: sampleRate,
+      language: language,
+      modelDirectory: modelDirectory,
+      modelDirectoryPath: modelDirectoryPath,
+    );
+    return _SherpaWorker.transcribe(request);
+  }
+
+  /// Builds the native recognizer before the first utterance.
+  ///
+  /// That build costs roughly three seconds on a phone (an ONNX session over a
+  /// ~71 MB encoder), while decoding the sentence itself costs tens of
+  /// milliseconds. Warming up when the interpreter opens moves the cost off the
+  /// first translation.
+  Future<void> warmUp({
+    required String modelId,
+    int sampleRate = 16000,
+    String language = 'auto',
+    Directory? modelDirectory,
+    String? modelDirectoryPath,
+  }) async {
+    final request = await _requestFor(
+      modelId: modelId,
+      pcm16: Uint8List(0),
+      sampleRate: sampleRate,
+      language: language,
+      modelDirectory: modelDirectory,
+      modelDirectoryPath: modelDirectoryPath,
+    );
+    await _SherpaWorker.warm(request);
+  }
+
+  Future<_SherpaRecognitionRequest> _requestFor({
+    required String modelId,
+    required Uint8List pcm16,
+    required int sampleRate,
+    required String language,
+    Directory? modelDirectory,
+    String? modelDirectoryPath,
+  }) async {
     final configuredDirectoryPath = modelDirectoryPath?.trim();
     final hasConfiguredDirectoryPath =
         configuredDirectoryPath != null && configuredDirectoryPath.isNotEmpty;
@@ -65,10 +108,10 @@ final class SherpaAsrService {
       throw StateError('Sherpa-onnx model is not installed: $modelId');
     }
 
-    final request = _SherpaRecognitionRequest(
+    return _SherpaRecognitionRequest(
       architecture: model.architecture,
       directoryPath: directory.path,
-      pcm16: speechPcm16,
+      pcm16: pcm16,
       sampleRate: sampleRate,
       language: language.trim().isEmpty ? 'auto' : language.trim(),
       numThreads: numThreads,
@@ -78,7 +121,6 @@ final class SherpaAsrService {
       decoderFile: model.decoderFile,
       joinerFile: model.joinerFile,
     );
-    return _SherpaWorker.transcribe(request);
   }
 
   static Float32List pcm16ToFloat32(Uint8List pcm16) {
@@ -331,20 +373,30 @@ final class _SherpaWorker {
   final SendPort _commands;
   final ReceivePort _exit;
 
-  static Future<String> transcribe(_SherpaRecognitionRequest request) async {
+  static Future<String> transcribe(_SherpaRecognitionRequest request) =>
+      _send(request, decode: true);
+
+  /// Builds the recognizer without decoding anything.
+  static Future<void> warm(_SherpaRecognitionRequest request) =>
+      _send(request, decode: false);
+
+  static Future<String> _send(
+    _SherpaRecognitionRequest request, {
+    required bool decode,
+  }) async {
     final worker = await _acquire();
     _idleTimer?.cancel();
     _idleTimer = Timer(idleTimeout, close);
     final reply = ReceivePort();
     try {
-      worker._commands.send(<Object?>[request, reply.sendPort]);
+      worker._commands.send(<Object?>[request, reply.sendPort, decode]);
       final message = await reply.first;
       if (message is! List<Object?>) {
         throw StateError('Sherpa worker returned ${message.runtimeType}');
       }
       final error = message[1];
       if (error != null) throw StateError('$error');
-      return message[0]! as String;
+      return (message[0] as String?) ?? '';
     } finally {
       reply.close();
     }
@@ -397,11 +449,16 @@ Future<void> _workerMain(SendPort ready) async {
       if (message is! List<Object?>) continue;
       final request = message[0]! as _SherpaRecognitionRequest;
       final reply = message[1]! as SendPort;
+      final decode = message.length > 2 && message[2] == true;
       try {
         final key = _recognizerKey(request);
         if (cached == null || cached.key != key) {
           cached?.free();
           cached = _buildRecognizer(request);
+        }
+        if (!decode) {
+          reply.send(<Object?>['', null]);
+          continue;
         }
         reply.send(<Object?>[
           _decode(

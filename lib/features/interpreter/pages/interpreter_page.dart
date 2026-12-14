@@ -11,6 +11,8 @@ import '../../../core/providers/assistant_provider.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/providers/tts_provider.dart';
 import '../../../core/services/api/chat_api_service.dart';
+import '../../../core/services/asr/asr_service_options.dart';
+import '../../../core/services/asr/sherpa_asr_service.dart';
 import '../../../core/services/api/stream/stream_chunk.dart';
 import '../../../core/services/screen_wakelock.dart';
 import '../../../icons/lucide_adapter.dart' as lucide;
@@ -60,6 +62,7 @@ class _InterpreterPageState extends State<InterpreterPage> {
   void initState() {
     super.initState();
     unawaited(_loadSettings());
+    unawaited(_prewarmAsr());
     final settings = context.read<SettingsProvider>();
     final assistant = context.read<AssistantProvider>().currentAssistant;
     _source = _autoLanguage;
@@ -387,6 +390,29 @@ class _InterpreterPageState extends State<InterpreterPage> {
     });
   }
 
+  /// Builds the local recognizer while the user is still getting ready.
+  ///
+  /// Only local models pay a session-build cost (~3 s on a phone); cloud
+  /// services are network-bound and have nothing to warm. Failures are
+  /// swallowed here and surface normally when the user actually speaks.
+  Future<void> _prewarmAsr() async {
+    if (!mounted) return;
+    final service = context.read<SettingsProvider>().selectedAsrService;
+    if (service is! SherpaOnnxAsrOptions) return;
+    try {
+      await SherpaAsrService().warmUp(
+        modelId: service.modelId,
+        sampleRate: service.sampleRate,
+        language: service.language,
+        modelDirectoryPath: service.modelDirectory.trim().isEmpty
+            ? null
+            : service.modelDirectory,
+      );
+    } catch (_) {
+      // Missing or unreadable models are reported when a session starts.
+    }
+  }
+
   bool get _outputIsHeadset =>
       _audio.output(_settings.outputDeviceId)?.isHeadset ?? false;
 
@@ -456,6 +482,8 @@ class _InterpreterPageState extends State<InterpreterPage> {
       _engine?.dispose();
       _engine = null;
     });
+    // The pool or the model may have changed while the screen was open.
+    unawaited(_prewarmAsr());
   }
 
   Future<void> _pickModel() async {

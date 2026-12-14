@@ -1,11 +1,52 @@
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:Kelivo/core/services/asr/sherpa_asr_service.dart';
+import 'package:Kelivo/core/services/asr/sherpa_model_manager.dart';
 
 void main() {
+  group('SherpaAsrService.warmUp', () {
+    test('refuses to warm a model that is not installed', () async {
+      final root = await Directory.systemTemp.createTemp('sherpa-warm');
+      addTearDown(() => root.delete(recursive: true));
+      final service = SherpaAsrService(
+        modelManager: SherpaModelManager(
+          modelsRoot: root,
+          catalog: [
+            SherpaModelDefinition(
+              id: 'not-downloaded',
+              name: 'Not downloaded',
+              description: 'Not downloaded',
+              architecture: SherpaModelArchitecture.offlineTransducer,
+              downloadBytes: 10,
+              requiredFiles: const ['encoder.int8.onnx'],
+              files: {
+                'encoder.int8.onnx': Uri.parse('https://example.test/encoder'),
+              },
+            ),
+          ],
+        ),
+      );
+
+      // Fails on validation, before any native call or isolate spawn.
+      await expectLater(
+        service.warmUp(modelId: 'not-downloaded'),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('rejects an unknown model identifier', () async {
+      final service = SherpaAsrService();
+      await expectLater(
+        service.warmUp(modelId: 'does-not-exist'),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
+  });
+
   group('SherpaAsrService.pcm16ToFloat32', () {
     test('decodes signed little-endian mono samples', () {
       final samples = SherpaAsrService.pcm16ToFloat32(
