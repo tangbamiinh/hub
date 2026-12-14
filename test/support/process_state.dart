@@ -19,6 +19,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// `test/flutter_test_config.dart` calls this in a `tearDownAll`, so every
 /// file starts from the same clean process state under either runner.
 Future<void> resetProcessState() async {
+  // Initialize the binding first: `imageCache` below reads
+  // `PaintingBinding.instance`, which throws for a test file that never
+  // created a binding (pure logic tests with no testWidgets call).
+  final binding = TestWidgetsFlutterBinding.ensureInitialized();
   debugDefaultTargetPlatformOverride = null;
   HttpOverrides.global = null;
   IOOverrides.global = null;
@@ -31,7 +35,6 @@ Future<void> resetProcessState() async {
     ..clear()
     ..clearLiveImages();
 
-  final binding = TestWidgetsFlutterBinding.ensureInitialized();
   binding.platformDispatcher.clearAllTestValues();
 }
 

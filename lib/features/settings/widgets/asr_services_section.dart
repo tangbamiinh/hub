@@ -458,7 +458,9 @@ class _ServiceSubtitle extends StatelessWidget {
           final status = snapshot.data == true
               ? l10n.asrServicesModelDownloadedLabel
               : l10n.asrServicesModelNotDownloadedLabel;
-          final name = model?.name ?? l10n.asrServicesLocalSubtitle;
+          final name = model == null
+              ? l10n.asrServicesLocalSubtitle
+              : _modelLabels(l10n, model).name;
           return Text(
             '$name · $status',
             maxLines: 1,
@@ -1827,7 +1829,7 @@ class _ModelRow extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  model.name,
+                  _modelLabels(l10n, model).name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -1853,7 +1855,7 @@ class _ModelRow extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           Text(
-            model.description,
+            _modelLabels(l10n, model).description,
             style: TextStyle(
               fontSize: 12,
               height: 1.35,
@@ -2482,6 +2484,35 @@ String _defaultResourceId(AsrServiceKind kind) {
 String _valueOrDefault(String value, String fallback) {
   final trimmed = value.trim();
   return trimmed.isEmpty ? fallback : trimmed;
+}
+
+/// Localized name and description for an on-device model.
+///
+/// The catalog carries English defaults; these keys exist so the card reads in
+/// the user's language, and an unknown id still falls back to the catalog text.
+({String name, String description}) _modelLabels(
+  AppLocalizations l10n,
+  SherpaModelDefinition model,
+) {
+  return switch (model.id) {
+    'paraformer-zh-small-2024-03-09' => (
+      name: l10n.asrModelParaformerName,
+      description: l10n.asrModelParaformerDescription,
+    ),
+    'sense-voice-multilingual-int8-2025-09-09' => (
+      name: l10n.asrModelSenseVoiceName,
+      description: l10n.asrModelSenseVoiceDescription,
+    ),
+    'zipformer-zh-en-mobile-2023-02-20' => (
+      name: l10n.asrModelZipformerName,
+      description: l10n.asrModelZipformerDescription,
+    ),
+    'gipformer1.5-68m-rnnt-vi-int8' => (
+      name: l10n.asrModelGipformerName,
+      description: l10n.asrModelGipformerDescription,
+    ),
+    _ => (name: model.name, description: model.description),
+  };
 }
 
 String _formatBytes(int bytes) {

@@ -30,6 +30,7 @@ import '../../../core/services/logging/flutter_logger.dart';
 import '../../../core/services/model_spec/model_spec_resolver.dart';
 import '../../../core/services/memory/memory_pipeline.dart';
 import '../../../core/services/memory/memory_trace.dart';
+import '../../../core/services/memory/suggestion_memory_block.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../chat/widgets/chat_message_widget.dart' show ToolUIPart;
 import '../services/context_usage_service.dart';
@@ -2115,6 +2116,9 @@ class HomeViewModel extends ChangeNotifier {
 
   final Map<String, Object> _suggestionRequests = {};
 
+  /// Conversations whose opening chips are being generated right now.
+  final Set<String> _openingSuggestionRequests = <String>{};
+
   Future<void> _clearSuggestionsFor(String conversationId) async {
     _suggestionRequests.remove(conversationId);
     final convo = _chatService.getConversation(conversationId);
@@ -2172,6 +2176,8 @@ class HomeViewModel extends ChangeNotifier {
     try {
       final source = await loadSource();
       if (!isCurrent() || source == null) return;
+      final memory = await _suggestionMemoryBlock(settings, assistant);
+      if (!isCurrent()) return;
       await _chatService.clearConversationSuggestions(conversationId);
       if (!isCurrent()) return;
       final suggestions = await _suggestionService.generate(
@@ -2181,6 +2187,7 @@ class HomeViewModel extends ChangeNotifier {
         modelId: mdlId,
         content: source.content,
         locale: locale,
+        memory: memory,
         reasoning: reasoning,
       );
       // An empty array is a valid decision to offer no suggestions.
@@ -2213,10 +2220,113 @@ class HomeViewModel extends ChangeNotifier {
     }
   }
 
+  /// Memory is optional context: a failed read must not cost the user the
+  /// suggestions they would otherwise get.
+  Future<String> _suggestionMemoryBlock(
+    SettingsProvider settings,
+    Assistant? assistant,
+  ) async {
+    if (!settings.suggestionGroundInMemory) return '';
+    final repository = _chatService.chatRepositoryOrNull;
+    if (repository == null || assistant == null) return '';
+    try {
+      return await readSuggestionMemoryBlock(
+        repository: repository,
+        assistant: assistant,
+        lang: settings.resolvedMemoryPromptLang,
+        fallbackMaxItems: settings.memoryInjectionMaxItems,
+      );
+    } catch (e) {
+      FlutterLogger.log(
+        '[SuggestionGen] Memory read failed: $e',
+        tag: 'HomeViewModel',
+      );
+      return '';
+    }
+  }
+
+  /// Opening chips for an empty chat: there is no exchange to read, so this
+  /// grounds on the memory block plus recent conversation titles. Runs once per
+  /// conversation; anything missing (model, memory, titles) simply yields none.
+  Future<void> ensureOpeningSuggestions(String conversationId) async {
+    final settings = _contextProvider.read<SettingsProvider>();
+    if (!settings.isSuggestionGenerationEnabled) return;
+    if (!_openingSuggestionRequests.add(conversationId)) return;
+    // Read context-dependent inputs before the first async gap.
+    final locale = Localizations.localeOf(_contextProvider).toLanguageTag();
+    final assistantProvider = _contextProvider.read<AssistantProvider>();
+    final convo = _chatService.getConversation(conversationId);
+
+    try {
+      if (convo == null) return;
+      // Stored chips double as the cache: a chat that already holds as many as
+      // the setting asks for is left alone, but raising the count refills it.
+      if (convo.chatSuggestions.length >= settings.suggestionOpeningCount) {
+        return;
+      }
+      if (await _chatService.resolveMessageCount(conversationId) > 0) return;
+
+      final assistant = assistantProvider.resolveConversationAssistant(
+        convo.assistantId,
+      );
+      final chatModel = resolveChatModel(
+        settings,
+        conversation: convo,
+        assistant: assistant,
+      );
+      final provKey = settings.suggestionModelProvider ?? chatModel.providerKey;
+      final mdlId = settings.suggestionModelId ?? chatModel.modelId;
+      if (provKey == null || mdlId == null) return;
+
+      final memory = await _suggestionMemoryBlock(settings, assistant);
+      final titles = _chatService
+          .getAllConversations()
+          .where((c) => c.id != conversationId && c.title.trim().isNotEmpty)
+          .take(ChatSuggestionService.openingRecentTitleLimit)
+          .map((c) => c.title)
+          .toList();
+      if (memory.isEmpty && titles.isEmpty) return;
+
+      final openingCount = settings.suggestionOpeningCount;
+      final suggestions = await _suggestionService.generateOpening(
+        conversationId: conversationId,
+        settings: settings,
+        providerKey: provKey,
+        modelId: mdlId,
+        locale: locale,
+        memory: memory,
+        recentTitles: titles,
+        reasoning: settings.suggestionGenerationReasoningFor(assistant),
+        maxCount: openingCount,
+      );
+      if (suggestions.isEmpty) return;
+      // The user may have typed while this was in flight.
+      if (await _chatService.resolveMessageCount(conversationId) > 0) return;
+
+      await _chatService.updateConversationSuggestions(
+        conversationId,
+        suggestions,
+        maxCount: openingCount,
+      );
+      if (currentConversation?.id == conversationId) {
+        _chatController.updateCurrentConversation(
+          _chatService.getConversation(conversationId),
+        );
+        notifyListeners();
+      }
+    } catch (e) {
+      FlutterLogger.log(
+        '[SuggestionGen] Opening generation failed: $e',
+        tag: 'HomeViewModel',
+      );
+    } finally {
+      _openingSuggestionRequests.remove(conversationId);
+    }
+  }
+
   // ============================================================================
   // Model Capability Checks
   // ============================================================================
-
   bool isReasoningModel(String providerKey, String modelId) {
     return _generationController.isReasoningModel(providerKey, modelId);
   }

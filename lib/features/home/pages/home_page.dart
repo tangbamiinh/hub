@@ -17,6 +17,7 @@ import '../../chat/models/conversation_find_candidate.dart';
 import '../../chat/services/conversation_find_service.dart';
 import '../../chat/services/conversation_find_worker.dart';
 import '../../chat/widgets/conversation_find_bar.dart';
+import '../../chat/widgets/chat_suggestion_bubbles.dart';
 import '../../../shared/widgets/app_selection_area.dart';
 import '../../../shared/widgets/source_rect_scroll.dart';
 import '../../../shared/markdown/kelivo_markdown_extensions.dart';
@@ -1669,6 +1670,29 @@ class _HomePageState extends State<HomePage>
     return kToolbarHeight + MediaQuery.paddingOf(context).top;
   }
 
+  Widget _buildOpeningSuggestions(
+    List<String> suggestions, {
+    required int maxCount,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: ChatLayoutConstants.maxContentWidth,
+          ),
+          child: ChatSuggestionBubbles(
+            suggestions: suggestions,
+            maxSuggestions: maxCount,
+            maxLines: 6,
+            alignment: WrapAlignment.center,
+            onTap: (suggestion) => _controller.sendSuggestion(suggestion),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildMessageListView(
     BuildContext context, {
     bool fullWidth = false,
@@ -1724,6 +1748,18 @@ class _HomePageState extends State<HomePage>
           ? (chat.getConversation(conversationId)?.chatSuggestions ?? const [])
           : const [],
     );
+    // A new chat has no bubble to hang follow-ups under, so its chips sit in the
+    // empty space itself. Only shown once a conversation is loaded and empty:
+    // a switching conversation has no messages yet either.
+    if (suggestions.isNotEmpty &&
+        !_controller.isTemporaryConversation &&
+        !_controller.isCurrentConversationLoading &&
+        _controller.chatController.collapsedMessages.isEmpty) {
+      return _buildOpeningSuggestions(
+        suggestions,
+        maxCount: settings.suggestionOpeningCount,
+      );
+    }
     return MessageListView(
       contextTask: compression,
       contextTaskRevision: compression == null

@@ -69,6 +69,12 @@ final class BusinessKeyRegistry {
     'ollama_model_metadata_v1',
     codexClientVersionCacheKey,
     modelListMetadataCacheKey,
+    // Which languages the interpreter listens for: a property of the phone
+    // and the person holding it, not of the account. Anything not registered
+    // here is treated as business data and deleted from prefs at boot by the
+    // migration, which silently reset this setting on every launch.
+    'interpreter_language_pool_v1',
+    'interpreter_settings_v1',
   };
 
   static const discardedKeys = <String>{

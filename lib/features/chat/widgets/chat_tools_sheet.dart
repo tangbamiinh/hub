@@ -378,8 +378,10 @@ class _LocalToolsGroup extends StatelessWidget {
     if (assistant == null) return const SizedBox.shrink();
     final ids = availableLocalToolIds();
     final hasImageModel = watchHasDefaultImageModel(context);
+    final hasVideoModel = watchHasVideoProvider(context);
     final enabled = assistant.localToolIds.toSet();
     if (!hasImageModel) enabled.remove(LocalToolNames.generateImage);
+    if (!hasVideoModel) enabled.remove(LocalToolNames.generateVideo);
     final enabledCount = ids.where(enabled.contains).length;
 
     return _ToolsGroup(
@@ -397,6 +399,8 @@ class _LocalToolsGroup extends StatelessWidget {
             label: localToolTitle(l10n, id),
             subtitle: id == LocalToolNames.generateImage && !hasImageModel
                 ? l10n.creationSelectDefaultImage
+                : id == LocalToolNames.generateVideo && !hasVideoModel
+                ? l10n.creationAddVideoProvider
                 : null,
             selected: enabled.contains(id),
             onTap: () => unawaited(

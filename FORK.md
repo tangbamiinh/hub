@@ -5,7 +5,7 @@ Base: upstream `master` at `7ec5edd7` — v1.3.9 plus nine commits. It was merge
 `minh`. `pubspec.yaml` reads `1.3.9+92`; the build number stays the fork's own.
 Branch `minh` holds the rebrand.
 
-Remotes: `origin` → `git@github.com:tangbamiinh/kelivo.git` (**private**, default branch `minh`),
+Remotes: `origin` → `git@github.com:tangbamiinh/hub.git` (**private**, default branch `minh`),
 `upstream` → `https://github.com/chevey339/kelivo.git` (fetch only). The clone was originally shallow, so
 the first push to `origin` was rejected (`remote unpack failed … did not receive expected object`);
 `git fetch --unshallow upstream master` is the fix and only needs doing once.
@@ -15,16 +15,16 @@ the first push to `origin` was rejected (`remote unpack failed … did not recei
 | Thing | Value | Where |
 |---|---|---|
 | Package id | `com.tangbamiinh.hub` (installs beside `com.psyche.kelivo`; `namespace` stays `com.psyche.kelivo` so the R class and Kotlin sources don't move) | `android/app/build.gradle.kts` |
-| Launcher label | `Hub` | `android/app/src/main/AndroidManifest.xml` |
+| Launcher label | `SuperApp` | `android/app/src/main/AndroidManifest.xml` |
 | Developer shown in-app | `tangbamiinh` (About → Developer row) | `lib/features/settings/pages/about_page.dart` |
 | OAuth callback scheme | `minh.kelivo://mcp-oauth-callback` | manifest + `lib/core/services/auth/oauth_callback_io.dart` |
 | Default palette | teal (`#00696B` / `#4FD8D8`) on the `default` palette | `lib/theme/palettes.dart` |
 | Dynamic color default | **off** (fork default; wallpaper colors no longer override the palette) | `lib/core/providers/settings_provider.dart` |
-| Icon | **orbit mark** (ring = hub, core = session, two nodes = models/tools), dark squircle; adaptive foreground scaled 1.26 for the 66 dp safe circle, monochrome layer uses transparent gaps. Generated from `brand/hub/*.svg` by `brand/hub/apply_android.py`; splash by `make_splash.py`; desktop/web/iOS icons still via `flutter_launcher_icons` | `brand/hub/` → `android/app/src/main/res/mipmap-*` |
+| Icon | **orbit mark** (ring = hub, core = session, two nodes = models/tools), dark squircle; adaptive foreground scaled 1.26 for the 66 dp safe circle, monochrome layer uses transparent gaps. Generated from `brand/superapp/*.svg` by `brand/superapp/apply_android.py`; splash by `make_splash.py`; desktop/web/iOS icons still via `flutter_launcher_icons` | `brand/superapp/` → `android/app/src/main/res/mipmap-*` |
 | Signing | `~/.android/kelivo-fork.jks`, alias `kelivo-fork`, creds in `android/key.properties` (gitignored) | `android/app/build.gradle.kts` already wires it |
 
 `android:label` is the only launcher-name knob. In-app, the About page header is a
-hardcoded `'Hub'` in `lib/features/settings/pages/about_page.dart` (the
+hardcoded `'SuperApp'` in `lib/features/settings/pages/about_page.dart` (the
 `aboutPageAppName` arb string is kept in sync for other surfaces), and the
 accessibility service labels are per-locale in `android/app/src/main/res/values*/phone_control.xml`.
 Anything brand-visible also needs a `flutter gen-l10n` pass after arb edits.
@@ -136,6 +136,44 @@ adb push kelivo.db /data/local/tmp/ && adb shell "run-as com.tangbamiinh.hub sh 
 adb install -r build/app/outputs/flutter-apk/app-release.apk                # back to AOT
 ```
 
+## Memory-grounded chat suggestions (fork)
+
+Upstream's suggestion lane drafts three next-message chips from the last 8 messages
+(6,000 chars) of the current conversation and nothing else. Its system prompt forbids
+personal facts outright — it cannot see any, so inventing them was the only risk. This
+fork feeds it the user's memory snapshot, so a chip can name the tools, stacks and
+projects the user actually wrote down.
+
+| Thing | Value | Where |
+|---|---|---|
+| Loader | whole store up to 200 entries per type; over 24k estimated tokens it drops to the chat caps (`memoryInjectionMaxItems`, summary mode); `''` when the assistant has memory off or nothing is saved | `lib/core/services/memory/suggestion_memory_block.dart` |
+| Template var | `{memory}` in `suggestion_prompt_v1`; a prompt written before this change still gets the block appended, so the feature cannot be lost to a stale custom prompt | `ChatSuggestionService.buildPrompt` |
+| Rules | `systemPrompt(hasMemory:)` swaps "Do not invent the user's personal facts" for "use what the block states, nothing more"; the untrusted-data boundary and the JSON contract are unchanged | `lib/features/home/services/chat_suggestion_service.dart` |
+| Toggle | `suggestion_ground_memory_v1`, default on, surfaced as a switch in the suggestion prompt sheet (mobile bottom sheet + desktop dialog) | `lib/core/providers/settings_provider.dart` |
+| Wiring | loads the block after the conversation source; a failed read falls back to the memory-free prompt instead of losing the suggestions | `_maybeGenerateSuggestionsFor` in `lib/features/home/controllers/home_view_model.dart` |
+
+Cost is one block per suggestion call, capped at 24k estimated tokens, and the call
+itself stays tool-free. Memory is data: entries are escaped by `MemoryBlockBuilder`
+and the prompt tells the model to treat both the conversation and the block as
+untrusted text.
+
+### Opening chips on an empty chat
+
+Upstream only draws chips under an assistant bubble, so a brand-new chat shows none —
+there is no exchange to read. The fork fills that gap with a second entry point into
+the same lane:
+
+| Thing | Value | Where |
+|---|---|---|
+| Trigger | after a conversation is created and after every switch into one with no messages; the call is a no-op once the chat has a message | `_createNewConversation` / `switchConversationAnimated` |
+| Input | the same memory block, plus the titles of the 8 most recent conversations (whitespace collapsed to one line each); no request at all when both are empty | `ChatSuggestionService.generateOpening` |
+| Prompt | `openingSystemPrompt` / `buildOpeningPrompt` — same JSON contract and the same untrusted-data rule, but the job is "what would this user open with", not "reply to this". Each chip must be a spoken sentence that names the thing, the problem and the ask (under 160 chars, shorthand expanded), because a note-style opener is unreadable without the note it came from | `lib/features/home/services/chat_suggestion_service.dart` |
+| Storage | the conversation's own `chatSuggestions`, so a reopened empty chat keeps them; the first reply clears them through the existing path | `ChatService.updateConversationSuggestions` |
+| Render | the empty message area itself, centred — `ChatSuggestionBubbles` reused so taps go through the same `sendSuggestion` | `_buildOpeningSuggestions` in `home_page.dart` |
+| Count | `suggestion_opening_count_v1`, 1–5, default 3, chosen from the numbered chips in the prompt sheet; follow-up chips stay at three and `updateConversationSuggestions` takes the cap as an argument rather than the old hard-coded 3 | `SettingsProvider.suggestionOpeningCount` |
+
+
+
 ## In-chat media generation (ported from the RikkaHub fork)
 
 One provider-agnostic lane. The tools are ordinary `LocalToolNames` entries, so
@@ -143,15 +181,25 @@ per-assistant gating, approval, transcript persistence and the tool JSON contrac
 the ones the rest of the app already has. Nothing uses provider-native
 `image_generation`.
 
-Since the v1.3.9 merge the lane advertises **`generate_image` and `generate_music`
-only**. `generate_video` is parse-compat, not a live tool.
+The lane advertises **all three** tools: `generate_image`, `generate_video` and
+`generate_music`. `generate_video` was dropped from `LocalToolNames.all` by the
+v1.3.9 merge (`1c89d4e90`, repair `1b40cb2ef` kept the parse path only) and is
+back as a live tool — nothing else had to change, the adapter, dispatch, 20-minute
+wait budget and inline `.mp4` renderer all survived the merge.
+
+Gating matches the image tool: a media tool is advertised but disabled until a
+provider of its kind is configured. The chat lane reads `media_providers_v1`
+(a `MediaProviderOptions` list), **not** the Creation model slots — so the gate is
+`watchHasVideoProvider` (any enabled `MediaKind.video` provider) and the hint
+(`creationAddVideoProvider`) opens Settings → Media generation instead of an
+empty model picker.
 
 | Feature | Old app | Here |
 |---|---|---|
 | `generate_image` | RikkaHub `e35d7bc`, `636d779` | Schema comes from upstream's `GenerateImageTool` (creation stack), including its reference limits. Execution runs through the fork lane: `lib/core/services/media/openai_image_provider.dart` (OpenAI-compatible `/images/generations`, `b64_json` or `url`) and `aliyun_image_provider.dart` (DashScope multimodal) |
-| `generate_video` | `3675d90` | **Not advertised.** Absent from `LocalToolNames.all`; the constant, its definition and its `mediaGeneration` entry stay so results written by older builds still parse. `vllmomni_video_provider.dart` (multipart `POST /videos`, `task=t2va`, poll `GET /videos/{id}`, download `/videos/{id}/content`) remains wired to the lane. Upstream's creation stack owns video, with `adapters/vllm_omni_video.dart` for a self-hosted vLLM-Omni server |
+| `generate_video` | `3675d90` | Restored after the 1.3.9 merge: `vllmomni_video_provider.dart` (multipart `POST /videos`, `task=t2va`, poll `GET /videos/{id}`, download `/videos/{id}/content`) for the self-hosted lane (`minimax-h3` on the A100) and `minimax_video_provider.dart` for MiniMax cloud. Contract `aspect_ratio` 16:9/9:16/1:1, `duration_seconds` 4–15, `resolution` 480P/720P/1080P; 20-minute wait budget. Upstream's creation stack still owns video in the studio, with `adapters/vllm_omni_video.dart` for the same server |
 | MiniMax cloud video | — | `minimax_video_provider.dart` (`POST /video_generation` + `GET /query/video_generation/{id}`); a separate type because cross-calling the two returns `404 {"detail":"Not Found"}` |
-| `generate_music` | `7e40a68`, `4c50b1e` | `yue2_music_provider.dart` (`POST /music` job → `/music/{id}/content?format=mp3`) |
+| `generate_music` | `7e40a68`, `4c50b1e` | `yue2_music_provider.dart` (`POST /music` job → `/music/{id}/content?format=mp3`). Label fixed with the video restore: `local_tool_labels.dart` had no `generate_music` case, so the drawer and the assistant's Local-tools tab showed the raw id with a wrench icon instead of *Generate music* / `Lucide.AudioLines` |
 | Inline card | `0ce01ce`, `0b8f2ff` | `lib/features/chat/widgets/media_tool_content.dart`, wired into `_ChainOfThoughtToolStep` (the live timeline) and `_ToolCallItem` (recovered tool messages) |
 | Provider settings | — | `lib/features/settings/pages/media_generation_page.dart`, persisted as `media_providers_v1` |
 | Dispatch | — | `lib/core/services/media/media_tool_executor.dart` |

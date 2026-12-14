@@ -11,45 +11,84 @@ import 'package:Kelivo/core/services/asr/sherpa_model_manager.dart';
 
 void main() {
   group('SherpaModelCatalog', () {
-    test('contains the three official downloadable model variants', () {
-      expect(SherpaModelCatalog.models, hasLength(3));
+    test(
+      'contains the official archives and the Vietnamese loose-file model',
+      () {
+        expect(SherpaModelCatalog.models, hasLength(4));
 
-      final paraformer = SherpaModelCatalog.byId(
-        'paraformer-zh-small-2024-03-09',
-      )!;
-      expect(paraformer.downloadBytes, 77920048);
-      expect(
-        paraformer.archiveUri.toString(),
-        'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/'
-        'sherpa-onnx-paraformer-zh-small-2024-03-09.tar.bz2',
-      );
-      expect(paraformer.requiredFiles, ['model.int8.onnx', 'tokens.txt']);
+        final paraformer = SherpaModelCatalog.byId(
+          'paraformer-zh-small-2024-03-09',
+        )!;
+        expect(paraformer.downloadBytes, 77920048);
+        expect(
+          paraformer.archiveUri.toString(),
+          'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/'
+          'sherpa-onnx-paraformer-zh-small-2024-03-09.tar.bz2',
+        );
+        expect(paraformer.requiredFiles, ['model.int8.onnx', 'tokens.txt']);
 
-      final senseVoice = SherpaModelCatalog.byId(
-        'sense-voice-multilingual-int8-2025-09-09',
-      )!;
-      expect(senseVoice.downloadBytes, 165783878);
-      expect(senseVoice.requiredFiles, ['model.int8.onnx', 'tokens.txt']);
+        final senseVoice = SherpaModelCatalog.byId(
+          'sense-voice-multilingual-int8-2025-09-09',
+        )!;
+        expect(senseVoice.downloadBytes, 165783878);
+        expect(senseVoice.requiredFiles, ['model.int8.onnx', 'tokens.txt']);
 
-      final zipformer = SherpaModelCatalog.byId(
-        'zipformer-zh-en-mobile-2023-02-20',
-      )!;
-      expect(zipformer.downloadBytes, 346965352);
-      expect(zipformer.requiredFiles, [
-        'encoder-epoch-99-avg-1.int8.onnx',
-        'decoder-epoch-99-avg-1.onnx',
-        'joiner-epoch-99-avg-1.int8.onnx',
-        'tokens.txt',
-      ]);
-      expect(
-        SherpaModelCatalog.models.every(
-          (model) =>
-              model.archiveUri.host == 'github.com' &&
-              model.archiveUri.path.contains('/k2-fsa/sherpa-onnx/'),
-        ),
-        isTrue,
-      );
-    });
+        final zipformer = SherpaModelCatalog.byId(
+          'zipformer-zh-en-mobile-2023-02-20',
+        )!;
+        expect(zipformer.downloadBytes, 346965352);
+        expect(zipformer.requiredFiles, [
+          'encoder-epoch-99-avg-1.int8.onnx',
+          'decoder-epoch-99-avg-1.onnx',
+          'joiner-epoch-99-avg-1.int8.onnx',
+          'tokens.txt',
+        ]);
+        final archives = SherpaModelCatalog.models.where(
+          (model) => !model.usesLooseFiles,
+        );
+        expect(archives, hasLength(3));
+        expect(
+          archives.every(
+            (model) =>
+                model.archiveUri?.host == 'github.com' &&
+                model.archiveUri!.path.contains('/k2-fsa/sherpa-onnx/'),
+          ),
+          isTrue,
+        );
+
+        final gipformer = SherpaModelCatalog.byId(
+          'gipformer1.5-68m-rnnt-vi-int8',
+        )!;
+        expect(
+          gipformer.architecture,
+          SherpaModelArchitecture.offlineTransducer,
+        );
+        expect(gipformer.usesLooseFiles, isTrue);
+        expect(gipformer.languages, ['vi']);
+        expect(gipformer.requiredFiles, [
+          'encoder.int8.onnx',
+          'decoder.int8.onnx',
+          'joiner.int8.onnx',
+          'tokens.txt',
+        ]);
+        expect(gipformer.files.keys, gipformer.requiredFiles);
+        expect(
+          gipformer.files.values.every(
+            (uri) =>
+                uri.host == 'huggingface.co' &&
+                uri.path.contains('/g-group-ai-lab/gipformer1.5-68M-rnnt/'),
+          ),
+          isTrue,
+        );
+        // The zh/en bundles must never claim Vietnamese.
+        expect(
+          SherpaModelCatalog.models
+              .where((model) => model.id != gipformer.id)
+              .every((model) => !model.languages.contains('vi')),
+          isTrue,
+        );
+      },
+    );
   });
 
   group('SherpaModelDownloadProgress', () {
@@ -179,6 +218,117 @@ void main() {
       expect(progress.last.fraction, 1);
       expect(await _temporaryArtifacts(root), isEmpty);
     });
+
+    test('downloads loose files one by one with cumulative progress', () async {
+      final model = _looseFixtureModel();
+      final requested = <String>[];
+      final manager = SherpaModelManager(
+        httpClient: MockClient((request) async {
+          requested.add(request.url.pathSegments.last);
+          final name = request.url.pathSegments.last;
+          return http.Response.bytes(
+            List<int>.filled(name == 'encoder.int8.onnx' ? 6 : 2, 1),
+            HttpStatus.ok,
+          );
+        }),
+        modelsRoot: root,
+        catalog: [model],
+      );
+      addTearDown(manager.dispose);
+      final progress = <SherpaModelDownloadProgress>[];
+
+      final installed = await manager.download(
+        model.id,
+        onProgress: progress.add,
+      );
+
+      expect(requested, model.requiredFiles);
+      expect(await manager.isInstalled(model.id), isTrue);
+      expect(
+        await File(p.join(installed.path, 'joiner.int8.onnx')).length(),
+        2,
+      );
+      // One bar across every file: the total never changes and only grows.
+      final downloading = progress.where(
+        (event) => event.phase == SherpaModelDownloadPhase.downloading,
+      );
+      expect(
+        downloading.every((event) => event.totalBytes == model.downloadBytes),
+        isTrue,
+      );
+      expect(
+        _isNonDecreasing(
+          downloading.map((event) => event.bytesReceived.toDouble()).toList(),
+        ),
+        isTrue,
+      );
+      expect(downloading.last.bytesReceived, model.downloadBytes);
+      expect(progress.last.phase, SherpaModelDownloadPhase.installing);
+      expect(await _temporaryArtifacts(root), isEmpty);
+    });
+
+    test('a loose file that fails leaves nothing installed', () async {
+      final model = _looseFixtureModel();
+      final manager = SherpaModelManager(
+        httpClient: MockClient((request) async {
+          if (request.url.pathSegments.last == 'joiner.int8.onnx') {
+            return http.Response('', HttpStatus.notFound);
+          }
+          return http.Response.bytes([1, 2], HttpStatus.ok);
+        }),
+        modelsRoot: root,
+        catalog: [model],
+      );
+      addTearDown(manager.dispose);
+
+      await expectLater(
+        manager.download(model.id),
+        throwsA(isA<HttpException>()),
+      );
+
+      expect(await manager.isInstalled(model.id), isFalse);
+      expect(
+        (await manager.statusFor(model.id)).state,
+        SherpaModelInstallState.failed,
+      );
+      expect(await _temporaryArtifacts(root), isEmpty);
+    });
+
+    test(
+      'a loose file without a URL is rejected before any download',
+      () async {
+        final manager = SherpaModelManager(modelsRoot: root, catalog: const []);
+        addTearDown(manager.dispose);
+        var requested = 0;
+        final broken = SherpaModelManager(
+          httpClient: MockClient((_) async {
+            requested++;
+            return http.Response.bytes([1], HttpStatus.ok);
+          }),
+          modelsRoot: root,
+          catalog: [
+            SherpaModelDefinition(
+              id: 'broken-loose',
+              name: 'Broken',
+              description: 'Broken',
+              architecture: SherpaModelArchitecture.offlineTransducer,
+              downloadBytes: 10,
+              requiredFiles: const ['encoder.int8.onnx', 'tokens.txt'],
+              files: {
+                'encoder.int8.onnx': Uri.parse('https://example.test/enc'),
+              },
+            ),
+          ],
+        );
+        addTearDown(broken.dispose);
+
+        await expectLater(
+          broken.download('broken-loose'),
+          throwsA(isA<ArgumentError>()),
+        );
+        expect(requested, 0);
+      },
+    );
 
     test(
       'prefers the response total and reports monotonic chunk progress',
@@ -589,6 +739,32 @@ SherpaModelDefinition _fixtureModel({
     archiveRoot: 'fixture-package',
     requiredFiles: const ['model.int8.onnx', 'tokens.txt'],
     modelFile: 'model.int8.onnx',
+  );
+}
+
+SherpaModelDefinition _looseFixtureModel() {
+  return SherpaModelDefinition(
+    id: 'loose-fixture',
+    name: 'Loose fixture',
+    description: 'Loose fixture',
+    architecture: SherpaModelArchitecture.offlineTransducer,
+    downloadBytes: 12,
+    requiredFiles: const [
+      'encoder.int8.onnx',
+      'decoder.int8.onnx',
+      'joiner.int8.onnx',
+      'tokens.txt',
+    ],
+    files: {
+      'encoder.int8.onnx': Uri.parse('https://example.test/encoder.int8.onnx'),
+      'decoder.int8.onnx': Uri.parse('https://example.test/decoder.int8.onnx'),
+      'joiner.int8.onnx': Uri.parse('https://example.test/joiner.int8.onnx'),
+      'tokens.txt': Uri.parse('https://example.test/tokens.txt'),
+    },
+    encoderFile: 'encoder.int8.onnx',
+    decoderFile: 'decoder.int8.onnx',
+    joinerFile: 'joiner.int8.onnx',
+    languages: const ['vi'],
   );
 }
 

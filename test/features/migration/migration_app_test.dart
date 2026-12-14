@@ -124,7 +124,7 @@ void main() {
             findsOneWidget,
           );
           expect(find.text('已新建空数据库，旧数据已保留。请重启 App 后继续使用。'), findsOneWidget);
-          expect(find.text('Kelivo 无法自动重启，请完全关闭后重新打开。'), findsOneWidget);
+          expect(find.text('SuperApp 无法自动重启，请完全关闭后重新打开。'), findsOneWidget);
           expect(find.text('重试迁移'), findsNothing);
           expect(find.text('跳过迁移并全新开始'), findsNothing);
           expect(find.byType(MigrationBackupOptions), findsNothing);
@@ -481,7 +481,7 @@ void main() {
     expect(restartCall?.method, 'restartApp');
     expect(restartCall?.arguments, containsPair('mode', 'process'));
     expect(reportedErrors, hasLength(1));
-    expect(find.text('Kelivo 无法自动重启，请完全关闭后重新打开。'), findsOneWidget);
+    expect(find.text('SuperApp 无法自动重启，请完全关闭后重新打开。'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();

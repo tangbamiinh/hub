@@ -1,11 +1,78 @@
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:Kelivo/core/services/asr/sherpa_asr_service.dart';
+import 'package:Kelivo/core/services/asr/sherpa_model_manager.dart';
 
 void main() {
+  group('SherpaAsrService.warmUp', () {
+    test('refuses to warm a model that is not installed', () async {
+      final root = await Directory.systemTemp.createTemp('sherpa-warm');
+      addTearDown(() => root.delete(recursive: true));
+      final service = SherpaAsrService(
+        modelManager: SherpaModelManager(
+          modelsRoot: root,
+          catalog: [
+            SherpaModelDefinition(
+              id: 'not-downloaded',
+              name: 'Not downloaded',
+              description: 'Not downloaded',
+              architecture: SherpaModelArchitecture.offlineTransducer,
+              downloadBytes: 10,
+              requiredFiles: const ['encoder.int8.onnx'],
+              files: {
+                'encoder.int8.onnx': Uri.parse('https://example.test/encoder'),
+              },
+            ),
+          ],
+        ),
+      );
+
+      // Fails on validation, before any native call or isolate spawn.
+      await expectLater(
+        service.warmUp(modelId: 'not-downloaded'),
+        throwsA(isA<StateError>()),
+      );
+    });
+
+    test('rejects an unknown model identifier', () async {
+      final service = SherpaAsrService();
+      await expectLater(
+        service.warmUp(modelId: 'does-not-exist'),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
+  });
+
+  group('SherpaAsrService.sentenceCase', () {
+    test('lowercases an uppercase-only transcript and closes it', () {
+      expect(
+        SherpaAsrService.sentenceCase(
+          'CHO TÔI ĐẶT MỘT BÀN BỐN NGƯỜI LÚC BẢY GIỜ TỐI NAY',
+        ),
+        'Cho tôi đặt một bàn bốn người lúc bảy giờ tối nay.',
+      );
+    });
+
+    test('keeps a closing mark the model already produced', () {
+      expect(SherpaAsrService.sentenceCase('XIN CHÀO!'), 'Xin chào!');
+      expect(SherpaAsrService.sentenceCase('CẢM ƠN?'), 'Cảm ơn?');
+    });
+
+    test('handles one-letter and empty input', () {
+      expect(SherpaAsrService.sentenceCase('Ừ'), 'Ừ.');
+      expect(SherpaAsrService.sentenceCase('   '), '');
+      expect(SherpaAsrService.sentenceCase(''), '');
+    });
+
+    test('trims stray whitespace around the utterance', () {
+      expect(SherpaAsrService.sentenceCase('  CẢM ƠN BẠN  '), 'Cảm ơn bạn.');
+    });
+  });
+
   group('SherpaAsrService.pcm16ToFloat32', () {
     test('decodes signed little-endian mono samples', () {
       final samples = SherpaAsrService.pcm16ToFloat32(

@@ -18,8 +18,21 @@ abstract interface class AsrAudioCapture {
 }
 
 final class RecordAsrAudioCapture implements AsrAudioCapture {
-  RecordAsrAudioCapture({AudioRecorder? recorder})
-    : _recorder = recorder ?? AudioRecorder();
+  RecordAsrAudioCapture({
+    AudioRecorder? recorder,
+    this.communicationSource = false,
+  }) : _recorder = recorder ?? AudioRecorder();
+
+  /// Open the input as a communication source, so capture follows the audio
+  /// route chosen with `AudioManager.setCommunicationDevice` instead of always
+  /// coming from the built-in microphone.
+  ///
+  /// `voiceRecognition`, not `voiceCommunication`: the latter is tuned for a
+  /// phone held to the ear — it suppresses a talker half a metre away as
+  /// background noise. Measured on a Galaxy S23 with the same clip, call mode
+  /// transcribed noise while recognition mode was word-perfect, and the
+  /// interpreter still does not pick up its own spoken reply.
+  final bool communicationSource;
 
   final AudioRecorder _recorder;
   bool _started = false;
@@ -50,6 +63,11 @@ final class RecordAsrAudioCapture implements AsrAudioCapture {
         echoCancel: false,
         noiseSuppress: false,
         streamBufferSize: 4096,
+        androidConfig: AndroidRecordConfig(
+          audioSource: communicationSource
+              ? AndroidAudioSource.voiceRecognition
+              : AndroidAudioSource.mic,
+        ),
       ),
     );
     _started = true;

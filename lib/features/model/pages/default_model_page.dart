@@ -686,7 +686,10 @@ class DefaultModelPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 _ThinkingSwitchRow(task: _BackgroundModelTask.suggestion),
-                const SizedBox(height: 18),
+                const SizedBox(height: 4),
+                const _MemorySwitchRow(),
+                const _OpeningCountRow(),
+                const SizedBox(height: 14),
                 Text(
                   l10n.defaultModelPagePromptLabel,
                   style: TextStyle(
@@ -748,7 +751,11 @@ class DefaultModelPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  l10n.defaultModelPageSuggestionVars('{content}', '{locale}'),
+                  l10n.defaultModelPageSuggestionVars(
+                    '{content}',
+                    '{locale}',
+                    '{memory}',
+                  ),
                   style: TextStyle(
                     color: cs.onSurface.withValues(alpha: 0.6),
                     fontSize: 12,
@@ -1089,6 +1096,147 @@ class _ThinkingSwitchRow extends StatelessWidget {
                     value: value,
                     semanticLabel: l10n.titleModelThinkingTitle,
                     onChanged: setValue,
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _OpeningCountRow extends StatelessWidget {
+  const _OpeningCountRow();
+
+  /// A fresh chat has no reply to hang chips under, so how many it offers is
+  /// its own choice; follow-ups stay at three so replies do not turn into a menu.
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    return Consumer<SettingsProvider>(
+      builder: (context, settings, _) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.defaultModelPageSuggestionOpeningCount,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: AppFontWeights.medium,
+                    color: cs.onSurface.withValues(alpha: 0.92),
+                  ),
+                ),
+              ),
+              for (
+                var n = SettingsProvider.minSuggestionOpeningCount;
+                n <= SettingsProvider.maxSuggestionOpeningCount;
+                n++
+              )
+                _OpeningCountChip(
+                  count: n,
+                  selected: settings.suggestionOpeningCount == n,
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _OpeningCountChip extends StatelessWidget {
+  const _OpeningCountChip({required this.count, required this.selected});
+
+  final int count;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(left: 6),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: '$count',
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: () =>
+              context.read<SettingsProvider>().setSuggestionOpeningCount(count),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            width: 32,
+            height: 32,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected
+                  ? cs.primary
+                  : cs.onSurface.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              '$count',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: AppFontWeights.semibold,
+                color: selected
+                    ? cs.onPrimary
+                    : cs.onSurface.withValues(alpha: 0.8),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MemorySwitchRow extends StatelessWidget {
+  const _MemorySwitchRow();
+
+  /// Memory is a different axis from reasoning: it decides what the suggestion
+  /// model is allowed to know, not how hard it thinks.
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final cs = Theme.of(context).colorScheme;
+    return Consumer<SettingsProvider>(
+      builder: (context, settings, _) {
+        return _TactileRow(
+          onTap: () => settings.setSuggestionGroundInMemory(
+            !settings.suggestionGroundInMemory,
+          ),
+          builder: (_) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.defaultModelPageSuggestionMemory,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: AppFontWeights.medium,
+                        color: cs.onSurface.withValues(alpha: 0.92),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  IosSwitch(
+                    value: settings.suggestionGroundInMemory,
+                    semanticLabel: l10n.defaultModelPageSuggestionMemory,
+                    onChanged: (value) =>
+                        settings.setSuggestionGroundInMemory(value),
                   ),
                 ],
               ),

@@ -1057,6 +1057,12 @@ class TtsProvider extends ChangeNotifier {
     chunk.future.ignore(); // A decoder error can arrive during preparation.
     _networkChunkCompleter = chunk;
     try {
+      final playbackContext = _playbackContext;
+      if (playbackContext != null) {
+        try {
+          await _player.setAudioContext(playbackContext);
+        } catch (_) {}
+      }
       try {
         await _player.setSource(DeviceFileSource(file.path));
       } catch (error) {
@@ -1405,6 +1411,23 @@ class TtsProvider extends ChangeNotifier {
     return lang;
   }
 
+  /// Route spoken audio somewhere specific (the interpreter pins replies to
+  /// its own output device). Null restores the app default.
+  ///
+  /// Applied on the spot and again before each reply: a reply is played by
+  /// re-preparing the shared player, which resets its attributes, so a context
+  /// set once at session start would be silently lost.
+  Future<void> setPlaybackContext(AudioContext? context) async {
+    _playbackContext = context;
+    try {
+      await _player.setAudioContext(context ?? AudioContext());
+    } catch (_) {
+      // A route change must never break playback.
+    }
+  }
+
+  AudioContext? _playbackContext;
+
   Future<void> _playAudioBytes(Uint8List bytes, {String? mime}) async {
     final session = _sessionId;
     try {
@@ -1427,6 +1450,14 @@ class TtsProvider extends ChangeNotifier {
         return;
       }
       _previewPlaying = true;
+      final context = _playbackContext;
+      if (context != null) {
+        try {
+          await _player.setAudioContext(context);
+        } catch (_) {
+          // Fall back to the default route rather than failing the reply.
+        }
+      }
       await _player.play(DeviceFileSource(path));
     } catch (e) {
       _releaseSpeechWork();

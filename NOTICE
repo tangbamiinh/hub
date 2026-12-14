@@ -1,0 +1,48 @@
+SuperApp — modification notice
+=========================
+
+SuperApp is a modified version of Kelivo.
+
+Upstream
+--------
+Kelivo, https://github.com/Chevey339/kelivo
+Copyright (C) the Kelivo authors.
+Licensed under the GNU Affero General Public License v3.0 (see LICENSE).
+
+This repository is a fork. The full upstream history is an ancestor of the
+default branch `minh`, so the original authorship is preserved in git.
+
+Modifications made in this fork
+-------------------------------
+Representative changes, all dated 2026-12-09 onwards. `FORK.md` holds the
+detailed engineering notes and file-level list.
+
+- Rebrand: application id `com.tangbamiinh.hub`, launcher label `SuperApp`, own
+  launcher icon, splash, default palette and About-page identity. The Dart
+  package name stays `Kelivo`.
+- Media lane: in-chat image, video and music generation, plus a generations
+  root for browsing produced media.
+- Import tools: RikkaHub provider, assistant and chat-history import.
+- Provider presets: Subquadratic SubQ endpoints (`https://api.subq.ai/v1`)
+  in the base-URL inference for custom providers.
+- CI: sharded pull-request gate, self-hosted signed APK build, actionlint
+  configuration.
+
+Statement required by AGPL-3.0 section 5(a)
+-------------------------------------------
+SuperApp is not Kelivo. It is a modified copy, distributed under AGPL-3.0, with the
+changes listed above and in `FORK.md`. The source of this modified version is
+this repository. If you run a modified version as a network service, section 13
+requires you to offer its source to the users of that service.
+
+Trademarks
+----------
+The name "Kelivo", the Kelivo logo and the Kelivo project marks belong to the
+upstream authors. This fork does not claim them and does not imply endorsement
+by the upstream project. SuperApp is a separate name with a separate icon.
+
+No warranty
+-----------
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Affero General Public License for details.

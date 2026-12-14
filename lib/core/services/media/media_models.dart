@@ -65,6 +65,9 @@ MediaModelChoice? resolveDefaultImageModel(SettingsProvider settings) {
   return resolveMediaModel(provider, selection.modelId, MediaMode.image);
 }
 
+// no video default model resolver here: the chat generate_video tool runs on
+// `settings.mediaProviders` (media_providers_v1), not on a Creation model slot.
+
 ({ProviderConfig provider, ModelSpec spec})? resolvePromptEnhancementModel(
   SettingsProvider settings,
 ) {

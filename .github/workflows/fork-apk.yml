@@ -1,10 +1,14 @@
 name: Fork APK
 
-# Signed release APK for private distribution.
+# Signed release APK for the fork's own builds.
 #
-# Distribution model: the repository is private, so its Releases and Actions
-# artifacts are visible only to the owner and collaborators. Nothing is uploaded
-# to Google Play or to any public store.
+# Distribution model: Releases and Actions artifacts belong to this repository.
+# Nothing is uploaded to Google Play or to any app store.
+#
+# SECURITY: this job runs on a self-hosted runner. Never trigger it from
+# pull_request or any event an outside contributor can cause. Only `push` on a
+# version tag and `workflow_dispatch` (= write access) reach it, and the job
+# checks the repository name as a second gate.
 #
 # Cut a version:   git tag v1.3.9-93 && git push origin v1.3.9-93
 # Manual build:    Actions -> Fork APK -> Run workflow
@@ -35,14 +39,38 @@ concurrency:
 jobs:
   apk:
     name: Signed release APK
-    runs-on: ubuntu-latest
+    # Second gate: refuse to run on a fork or mirror of this repository.
+    if: github.repository == 'tangbamiinh/hub'
+    # Self-hosted runner on LIBKIPOS (48 cores, no billed minutes). Keep pr-check
+    # on GitHub-hosted; never give that runner this job.
+    runs-on: [self-hosted, linux, x64, kelivo-android]
     timeout-minutes: 45
+    env:
+      ANDROID_SDK_ROOT: /opt/android-sdk
+      ANDROID_HOME: /opt/android-sdk
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          # Keep build/ and .dart_tool between runs on the self-hosted runner.
+          # The default `git clean -ffdx` wipes them, which forces a full cold
+          # Gradle plus Dart AOT build every time (~16 min instead of ~6 min).
+          clean: false
+
+      # GitHub-hosted only: the image ships ~14 GB free and a release build with
+      # NDK 28 fills it, killing the runner with "No space left on device".
+      # The self-hosted user ghrunner has no passwordless sudo.
+      - name: Free disk space
+        if: runner.environment == 'github-hosted'
+        run: |
+          set -euo pipefail
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/share/boost /opt/ghc \
+            /opt/hostedtoolcache/CodeQL /usr/local/lib/android/sdk/ndk/2[0-7]* || true
+          sudo docker image prune -af || true
+          df -h /
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -123,11 +151,21 @@ jobs:
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
           echo "Building $NAME ($BUILD)"
 
+      # arm64 only: this APK goes to one phone. Three ABI splits triple the
+      # build output and are what filled the runner disk on the first attempt.
+      # Only the APK output directory is cleared, so a warm build/ and .dart_tool
+      # survive and stale SuperApp_android_*.apk files cannot reach the release glob.
+      - name: Clear previous APK outputs
+        run: rm -rf build/app/outputs/flutter-apk
+
       - name: Build APK
+        env:
+          GRADLE_OPTS: '-Dorg.gradle.jvmargs=-Xmx4g'
         run: |
-          flutter build apk --release --split-per-abi \
+          flutter build apk --release --target-platform android-arm64 \
             --build-name "${{ steps.version.outputs.name }}" \
             --build-number "${{ steps.version.outputs.build }}"
+          df -h /
 
       - name: Rename and verify signature
         run: |
@@ -136,18 +174,13 @@ jobs:
           APK_SIGNER="$BUILD_TOOLS/apksigner"
           export APK_SIGNER
           cd build/app/outputs/flutter-apk
-          for file in app-*-release.apk; do
-            abi="$(echo "$file" | sed -E 's/app-(.*)-release\.apk/\1/')"
-            out="Hub_android_${{ steps.version.outputs.name }}+${{ steps.version.outputs.build }}_${abi}.apk"
-            mv "$file" "$out"
-            printf '%s\n' "--- $out ---"
-            "$APK_SIGNER" verify --print-certs "$out" | head -5
-            if ! "$APK_SIGNER" verify "$out"; then
-              echo "::error::$out is not signed correctly"
-              exit 1
-            fi
-          done
+          out="SuperApp_android_${{ steps.version.outputs.name }}+${{ steps.version.outputs.build }}_arm64-v8a.apk"
+          mv app-release.apk "$out"
           ls -lh
+          printf '%s\n' "--- apksigner ---"
+          "$APK_SIGNER" verify --print-certs "$out"
+          echo "--- arm64 libs present ---"
+          unzip -l "$out" | grep -c 'lib/arm64-v8a/' | sed 's/^/  arm64 entries: /'
 
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/') || inputs.publish_release
@@ -165,14 +198,21 @@ jobs:
             Install:
             ```
             gh release download <tag> --pattern '*arm64-v8a.apk' --repo ${{ github.repository }}
-            adb install -r Hub_android_*arm64-v8a.apk
+            adb install -r SuperApp_android_*arm64-v8a.apk
             ```
-          files: build/app/outputs/flutter-apk/Hub_android_*.apk
+          files: build/app/outputs/flutter-apk/SuperApp_android_*.apk
           fail_on_unmatched_files: true
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Hub-apk-${{ steps.version.outputs.build }}
-          path: build/app/outputs/flutter-apk/Hub_android_*.apk
+          name: SuperApp-apk-${{ steps.version.outputs.build }}
+          path: build/app/outputs/flutter-apk/SuperApp_android_*.apk
           retention-days: 30
+
+      # Self-hosted only: keep an eye on the box root filesystem (~88% full).
+      # Do NOT run `flutter clean` or `rm -rf build` here: those caches are what
+      # make the next build fast. Stale APKs are cleared before the build.
+      - name: Report disk usage
+        if: always() && runner.environment == 'self-hosted'
+        run: df -h /

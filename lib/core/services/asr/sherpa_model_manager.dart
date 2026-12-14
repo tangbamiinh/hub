@@ -9,7 +9,15 @@ import 'package:path/path.dart' as p;
 
 import '../../../utils/app_directories.dart';
 
-enum SherpaModelArchitecture { paraformer, senseVoice, streamingZipformer }
+enum SherpaModelArchitecture {
+  paraformer,
+  senseVoice,
+  streamingZipformer,
+
+  /// Non-streaming zipformer2 transducer: encoder/decoder/joiner decoded as a
+  /// whole utterance. This is what the Vietnamese Gipformer export needs.
+  offlineTransducer,
+}
 
 /// A downloadable model published by sherpa-onnx's official `asr-models`
 /// GitHub release.
@@ -19,39 +27,61 @@ final class SherpaModelDefinition {
     required this.name,
     required this.description,
     required this.architecture,
-    required this.archiveUri,
     required this.downloadBytes,
-    required this.archiveRoot,
     required this.requiredFiles,
+    this.archiveUri,
+    this.archiveRoot = '',
+    this.files = const <String, Uri>{},
     this.modelFile,
     this.tokensFile = 'tokens.txt',
     this.encoderFile,
     this.decoderFile,
     this.joinerFile,
+    this.languages = const <String>['zh', 'en'],
+    this.emitsUppercaseOnly = false,
   });
 
   final String id;
   final String name;
   final String description;
   final SherpaModelArchitecture architecture;
-  final Uri archiveUri;
   final int downloadBytes;
-  final String archiveRoot;
   final List<String> requiredFiles;
+
+  /// A single `.tar.bz2` release archive. Null for models published as loose
+  /// files (Hugging Face hosts one URL per file).
+  final Uri? archiveUri;
+  final String archiveRoot;
+
+  /// Loose files to fetch, keyed by their path inside the model directory.
+  /// When this is non-empty the model is downloaded file by file and nothing
+  /// is extracted.
+  final Map<String, Uri> files;
 
   final String? modelFile;
   final String tokensFile;
   final String? encoderFile;
   final String? decoderFile;
   final String? joinerFile;
+
+  /// Whether the model can only emit uppercase, unpunctuated text (a small
+  /// transducer over a normalized corpus). Recognizers then render its output
+  /// as ordinary prose instead of shouting it.
+  final bool emitsUppercaseOnly;
+
+  /// Languages the model can actually hear. The interpreter's language pool
+  /// follows this, so a Vietnamese-only model cannot be asked for English.
+  final List<String> languages;
+
+  bool get usesLooseFiles => files.isNotEmpty;
 }
 
 abstract final class SherpaModelCatalog {
   static final List<SherpaModelDefinition> models = List.unmodifiable([
     SherpaModelDefinition(
       id: 'paraformer-zh-small-2024-03-09',
-      name: 'Paraformer 中文小模型',
-      description: '中文优先，兼顾简单英文，下载约 78 MB',
+      name: 'Paraformer Chinese small',
+      description: 'Chinese first, then simple English.',
       architecture: SherpaModelArchitecture.paraformer,
       archiveUri: Uri.parse(
         'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/'
@@ -64,8 +94,8 @@ abstract final class SherpaModelCatalog {
     ),
     SherpaModelDefinition(
       id: 'sense-voice-multilingual-int8-2025-09-09',
-      name: 'SenseVoice int8 多语模型',
-      description: '支持中文、英文、粤语、日语和韩语，下载约 166 MB',
+      name: 'SenseVoice int8 multilingual',
+      description: 'Chinese, English, Cantonese, Japanese and Korean.',
       architecture: SherpaModelArchitecture.senseVoice,
       archiveUri: Uri.parse(
         'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/'
@@ -78,8 +108,8 @@ abstract final class SherpaModelCatalog {
     ),
     SherpaModelDefinition(
       id: 'zipformer-zh-en-mobile-2023-02-20',
-      name: 'Zipformer 中英 Mobile',
-      description: '中英双语流式识别，下载约 347 MB',
+      name: 'Zipformer Chinese-English Mobile',
+      description: 'Streaming recognition for Chinese and English.',
       architecture: SherpaModelArchitecture.streamingZipformer,
       archiveUri: Uri.parse(
         'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/'
@@ -98,6 +128,42 @@ abstract final class SherpaModelCatalog {
       encoderFile: 'encoder-epoch-99-avg-1.int8.onnx',
       decoderFile: 'decoder-epoch-99-avg-1.onnx',
       joinerFile: 'joiner-epoch-99-avg-1.int8.onnx',
+    ),
+    SherpaModelDefinition(
+      id: 'gipformer1.5-68m-rnnt-vi-int8',
+      name: 'Gipformer 1.5 Vietnamese int8',
+      description: 'Vietnamese only, whole-sentence offline recognition.',
+      architecture: SherpaModelArchitecture.offlineTransducer,
+      downloadBytes: 73244313,
+      requiredFiles: [
+        'encoder.int8.onnx',
+        'decoder.int8.onnx',
+        'joiner.int8.onnx',
+        'tokens.txt',
+      ],
+      files: {
+        'encoder.int8.onnx': Uri.parse(
+          'https://huggingface.co/g-group-ai-lab/gipformer1.5-68M-rnnt/'
+          'resolve/main/encoder.int8.onnx',
+        ),
+        'decoder.int8.onnx': Uri.parse(
+          'https://huggingface.co/g-group-ai-lab/gipformer1.5-68M-rnnt/'
+          'resolve/main/decoder.int8.onnx',
+        ),
+        'joiner.int8.onnx': Uri.parse(
+          'https://huggingface.co/g-group-ai-lab/gipformer1.5-68M-rnnt/'
+          'resolve/main/joiner.int8.onnx',
+        ),
+        'tokens.txt': Uri.parse(
+          'https://huggingface.co/g-group-ai-lab/gipformer1.5-68M-rnnt/'
+          'resolve/main/tokens.txt',
+        ),
+      },
+      encoderFile: 'encoder.int8.onnx',
+      decoderFile: 'decoder.int8.onnx',
+      joinerFile: 'joiner.int8.onnx',
+      languages: ['vi'],
+      emitsUppercaseOnly: true,
     ),
   ]);
 
@@ -368,27 +434,42 @@ final class SherpaModelManager {
       await downloads.create(recursive: true);
       await _deleteFileIfPresent(partFile);
       await _deleteFileIfPresent(archiveFile);
-      final downloadedBytes = await _downloadArchive(
-        model,
-        partFile,
-        token,
-        onProgress: onProgress,
-      );
-      token.throwIfCancelled();
-      await partFile.rename(archiveFile.path);
+      final int downloadedBytes;
+      final Directory extractedModel;
+      if (model.usesLooseFiles) {
+        downloadedBytes = await _downloadLooseFiles(
+          model,
+          staging,
+          token,
+          onProgress: onProgress,
+        );
+        extractedModel = staging;
+      } else {
+        downloadedBytes = await _downloadFile(
+          model,
+          model.archiveUri!,
+          partFile,
+          token,
+          byteOffset: 0,
+          totalBytes: _positiveBytesOrNull(model.downloadBytes),
+          preferResponseTotal: true,
+          onProgress: onProgress,
+        );
+        token.throwIfCancelled();
+        await partFile.rename(archiveFile.path);
 
-      final extracting = SherpaModelDownloadProgress(
-        modelId: modelId,
-        phase: SherpaModelDownloadPhase.extracting,
-        receivedBytes: downloadedBytes,
-        totalBytes: downloadedBytes,
-      );
-      _publishProgress(extracting, onProgress);
-      await staging.create(recursive: true);
-      await _extractTarBz2Cancellable(archiveFile.path, staging.path, token);
-      token.throwIfCancelled();
-
-      final extractedModel = Directory(p.join(staging.path, model.archiveRoot));
+        final extracting = SherpaModelDownloadProgress(
+          modelId: modelId,
+          phase: SherpaModelDownloadPhase.extracting,
+          receivedBytes: downloadedBytes,
+          totalBytes: downloadedBytes,
+        );
+        _publishProgress(extracting, onProgress);
+        await staging.create(recursive: true);
+        await _extractTarBz2Cancellable(archiveFile.path, staging.path, token);
+        token.throwIfCancelled();
+        extractedModel = Directory(p.join(staging.path, model.archiveRoot));
+      }
       if (!await validateModelDirectory(model, extractedModel)) {
         throw const FormatException(
           'Downloaded archive does not contain all required model files',
@@ -444,15 +525,52 @@ final class SherpaModelManager {
     if (_ownsHttpClient) _httpClient.close();
   }
 
-  Future<int> _downloadArchive(
+  /// Downloads every loose file of [model] into [staging].
+  ///
+  /// Progress is reported across the whole model, not per file, so the UI keeps
+  /// one monotonic bar: [byteOffset] carries what earlier files already added.
+  Future<int> _downloadLooseFiles(
     SherpaModelDefinition model,
+    Directory staging,
+    SherpaDownloadCancellationToken token, {
+    SherpaModelProgressCallback? onProgress,
+  }) async {
+    await staging.create(recursive: true);
+    final totalBytes = _positiveBytesOrNull(model.downloadBytes);
+    var receivedBytes = 0;
+    for (final entry in model.files.entries) {
+      token.throwIfCancelled();
+      final destination = File(
+        p.joinAll([staging.path, ...entry.key.split('/')]),
+      );
+      await destination.parent.create(recursive: true);
+      final bytes = await _downloadFile(
+        model,
+        entry.value,
+        destination,
+        token,
+        byteOffset: receivedBytes,
+        totalBytes: totalBytes,
+        onProgress: onProgress,
+      );
+      receivedBytes += bytes;
+    }
+    return receivedBytes;
+  }
+
+  Future<int> _downloadFile(
+    SherpaModelDefinition model,
+    Uri uri,
     File destination,
     SherpaDownloadCancellationToken token, {
+    required int byteOffset,
+    required int? totalBytes,
+    bool preferResponseTotal = false,
     SherpaModelProgressCallback? onProgress,
   }) async {
     final request = http.AbortableRequest(
       'GET',
-      model.archiveUri,
+      uri,
       abortTrigger: token.whenCancelled,
     );
     late final http.StreamedResponse response;
@@ -465,13 +583,16 @@ final class SherpaModelManager {
       await response.stream.drain<void>();
       throw HttpException(
         'Model download failed with HTTP ${response.statusCode}',
-        uri: model.archiveUri,
+        uri: uri,
       );
     }
 
-    final expectedBytes =
-        _positiveBytesOrNull(response.contentLength) ??
-        _positiveBytesOrNull(model.downloadBytes);
+    final responseBytes = _positiveBytesOrNull(response.contentLength);
+    // A single archive reports its own length, which is the honest total. Loose
+    // files report per file, so the catalogue total covers the whole model.
+    final expectedBytes = preferResponseTotal
+        ? (responseBytes ?? totalBytes)
+        : (totalBytes ?? responseBytes);
     var receivedBytes = 0;
     final sink = destination.openWrite(mode: FileMode.writeOnly);
     final iterator = StreamIterator<List<int>>(response.stream);
@@ -480,7 +601,7 @@ final class SherpaModelManager {
         SherpaModelDownloadProgress(
           modelId: model.id,
           phase: SherpaModelDownloadPhase.downloading,
-          receivedBytes: 0,
+          receivedBytes: byteOffset,
           totalBytes: expectedBytes,
         ),
         onProgress,
@@ -493,7 +614,7 @@ final class SherpaModelManager {
           SherpaModelDownloadProgress(
             modelId: model.id,
             phase: SherpaModelDownloadPhase.downloading,
-            receivedBytes: receivedBytes,
+            receivedBytes: byteOffset + receivedBytes,
             totalBytes: expectedBytes,
           ),
           onProgress,
@@ -541,12 +662,26 @@ final class SherpaModelManager {
   }
 
   static void _validateDefinition(SherpaModelDefinition model) {
-    if (!_isSafeSegment(model.id) || !_isSafeSegment(model.archiveRoot)) {
+    if (!_isSafeSegment(model.id)) {
       throw ArgumentError('Unsafe sherpa-onnx model identifier');
     }
     if (model.requiredFiles.isEmpty ||
         model.requiredFiles.any((path) => !_isSafeRelativePath(path))) {
       throw ArgumentError('Unsafe or empty sherpa-onnx required file list');
+    }
+    if (model.usesLooseFiles) {
+      if (model.files.keys.any((path) => !_isSafeRelativePath(path))) {
+        throw ArgumentError('Unsafe sherpa-onnx file list');
+      }
+      for (final path in model.requiredFiles) {
+        if (!model.files.containsKey(path)) {
+          throw ArgumentError('No download URL for required file $path');
+        }
+      }
+      return;
+    }
+    if (model.archiveUri == null || !_isSafeSegment(model.archiveRoot)) {
+      throw ArgumentError('Unsafe sherpa-onnx model identifier');
     }
   }
 }

@@ -13,12 +13,14 @@ class ChatSuggestionBubbles extends StatelessWidget {
     required this.onTap,
     this.maxSuggestions = 3,
     this.alignment = WrapAlignment.start,
+    this.maxLines = 4,
   });
 
   final List<String> suggestions;
   final ValueChanged<String> onTap;
   final int maxSuggestions;
   final WrapAlignment alignment;
+  final int maxLines;
 
   Future<void> _copySuggestion(BuildContext context, String suggestion) async {
     var copied = true;
@@ -76,7 +78,7 @@ class ChatSuggestionBubbles extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Text(
                 suggestion,
-                maxLines: 4,
+                maxLines: maxLines,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: textColor,

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Apply the Hub brand pack to the Android resources.
+"""Apply the SuperApp brand pack to the Android resources.
 
 Reproducible: every PNG under android/app/src/main/res is regenerated from the SVGs in this
-directory, so `python3 brand/hub/apply_android.py` is the single source of truth for launcher art.
+directory, so `python3 brand/superapp/apply_android.py` is the single source of truth for launcher art.
 
 What it writes
   mipmap-<dpi>/ic_launcher.png              48 dp  legacy launcher icon (dark squircle plate)
@@ -31,9 +31,9 @@ def render(svg: str, px: int, out_png: str) -> None:
 
 
 def main() -> int:
-    icon_svg = os.path.join(HERE, "hub-icon.svg")
-    fg_svg = os.path.join(HERE, "hub-adaptive-foreground.svg")
-    mono_svg = os.path.join(HERE, "hub-adaptive-monochrome.svg")
+    icon_svg = os.path.join(HERE, "superapp-icon.svg")
+    fg_svg = os.path.join(HERE, "superapp-adaptive-foreground.svg")
+    mono_svg = os.path.join(HERE, "superapp-adaptive-monochrome.svg")
     for p in (icon_svg, fg_svg, mono_svg):
         if not os.path.exists(p):
             sys.exit(f"missing {p} — run the brand pack first")
@@ -53,7 +53,7 @@ def main() -> int:
         for theme in ("", "-night"):
             out = os.path.join(RES, f"drawable{theme}-{dpi}", "android12splash.png")
             if os.path.isdir(os.path.dirname(out)):
-                render(fg_svg if theme else os.path.join(HERE, "hub-splash-light.svg"),
+                render(fg_svg if theme else os.path.join(HERE, "superapp-splash-light.svg"),
                        int(288 * scale), out)
                 written.append(out)
 
