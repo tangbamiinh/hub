@@ -47,6 +47,32 @@ void main() {
     });
   });
 
+  group('SherpaAsrService.sentenceCase', () {
+    test('lowercases an uppercase-only transcript and closes it', () {
+      expect(
+        SherpaAsrService.sentenceCase(
+          'CHO TÔI ĐẶT MỘT BÀN BỐN NGƯỜI LÚC BẢY GIỜ TỐI NAY',
+        ),
+        'Cho tôi đặt một bàn bốn người lúc bảy giờ tối nay.',
+      );
+    });
+
+    test('keeps a closing mark the model already produced', () {
+      expect(SherpaAsrService.sentenceCase('XIN CHÀO!'), 'Xin chào!');
+      expect(SherpaAsrService.sentenceCase('CẢM ƠN?'), 'Cảm ơn?');
+    });
+
+    test('handles one-letter and empty input', () {
+      expect(SherpaAsrService.sentenceCase('Ừ'), 'Ừ.');
+      expect(SherpaAsrService.sentenceCase('   '), '');
+      expect(SherpaAsrService.sentenceCase(''), '');
+    });
+
+    test('trims stray whitespace around the utterance', () {
+      expect(SherpaAsrService.sentenceCase('  CẢM ƠN BẠN  '), 'Cảm ơn bạn.');
+    });
+  });
+
   group('SherpaAsrService.pcm16ToFloat32', () {
     test('decodes signed little-endian mono samples', () {
       final samples = SherpaAsrService.pcm16ToFloat32(

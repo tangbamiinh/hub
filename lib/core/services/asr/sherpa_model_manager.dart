@@ -38,6 +38,7 @@ final class SherpaModelDefinition {
     this.decoderFile,
     this.joinerFile,
     this.languages = const <String>['zh', 'en'],
+    this.emitsUppercaseOnly = false,
   });
 
   final String id;
@@ -62,6 +63,11 @@ final class SherpaModelDefinition {
   final String? encoderFile;
   final String? decoderFile;
   final String? joinerFile;
+
+  /// Whether the model can only emit uppercase, unpunctuated text (a small
+  /// transducer over a normalized corpus). Recognizers then render its output
+  /// as ordinary prose instead of shouting it.
+  final bool emitsUppercaseOnly;
 
   /// Languages the model can actually hear. The interpreter's language pool
   /// follows this, so a Vietnamese-only model cannot be asked for English.
@@ -157,6 +163,7 @@ abstract final class SherpaModelCatalog {
       decoderFile: 'decoder.int8.onnx',
       joinerFile: 'joiner.int8.onnx',
       languages: ['vi'],
+      emitsUppercaseOnly: true,
     ),
   ]);
 

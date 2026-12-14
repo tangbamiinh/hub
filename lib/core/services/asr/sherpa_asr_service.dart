@@ -54,8 +54,26 @@ final class SherpaAsrService {
       modelDirectory: modelDirectory,
       modelDirectoryPath: modelDirectoryPath,
     );
-    return _SherpaWorker.transcribe(request);
+    final text = await _SherpaWorker.transcribe(request);
+    return modelManager.modelById(modelId).emitsUppercaseOnly
+        ? sentenceCase(text)
+        : text;
   }
+
+  /// Renders uppercase-only output as prose: one capital at the start of the
+  /// utterance and one closing full stop.
+  ///
+  /// It invents nothing — a vocabulary that has no lowercase letters and no
+  /// punctuation cannot tell us where the commas were, so none are added.
+  static String sentenceCase(String text) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return trimmed;
+    final lower = trimmed.toLowerCase();
+    final body = lower[0].toUpperCase() + lower.substring(1);
+    return _terminators.contains(body[body.length - 1]) ? body : '$body.';
+  }
+
+  static const String _terminators = '.!?…:;';
 
   /// Builds the native recognizer before the first utterance.
   ///
