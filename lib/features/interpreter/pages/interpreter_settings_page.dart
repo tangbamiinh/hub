@@ -131,6 +131,53 @@ class _InterpreterSettingsPageState extends State<InterpreterSettingsPage> {
     });
   }
 
+  Future<void> _pickContextTurns() async {
+    final l10n = AppLocalizations.of(context)!;
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  l10n.interpreterPageCarryContext,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: AppFontWeights.semibold,
+                  ),
+                ),
+              ),
+            ),
+            for (final turns in InterpreterSettings.contextChoices)
+              ListTile(
+                title: Text(
+                  turns <= 0
+                      ? l10n.interpreterSettingsContextOff
+                      : l10n.interpreterSettingsContextTurns(turns),
+                ),
+                trailing: turns == _settings.contextTurns
+                    ? Icon(
+                        Icons.check,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.primary,
+                      )
+                    : null,
+                onTap: () => Navigator.of(sheetContext).pop(turns),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    _apply(() => _settings.contextTurns = picked);
+  }
+
   Future<void> _pickLanguages() async {
     final supported = widget.asrService == null
         ? InterpreterLanguagePool.all
@@ -217,10 +264,17 @@ class _InterpreterSettingsPageState extends State<InterpreterSettingsPage> {
             title: Text(l10n.interpreterPageAlternate),
             onChanged: (value) => _apply(() => _settings.alternate = value),
           ),
-          SwitchListTile.adaptive(
-            value: _settings.carryContext,
+          ListTile(
             title: Text(l10n.interpreterPageCarryContext),
-            onChanged: (value) => _apply(() => _settings.carryContext = value),
+            subtitle: Text(
+              _settings.contextTurns <= 0
+                  ? l10n.interpreterSettingsContextOff
+                  : l10n.interpreterSettingsContextTurns(
+                      _settings.contextTurns,
+                    ),
+            ),
+            trailing: const Icon(Icons.chevron_right, size: 18),
+            onTap: _pickContextTurns,
           ),
           SwitchListTile.adaptive(
             value: _settings.showSource,

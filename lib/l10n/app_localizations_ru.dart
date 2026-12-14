@@ -21143,6 +21143,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get interpreterPageCarryContext => 'Учитывать прошлые реплики';
 
   @override
+  String get interpreterSettingsContextOff => 'Выкл.';
+
+  @override
+  String interpreterSettingsContextTurns(int count) {
+    return 'Последние $count реплик';
+  }
+
+  @override
   String get interpreterPageShowSource => 'Исходный текст';
 
   @override

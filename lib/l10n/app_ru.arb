@@ -5964,6 +5964,8 @@
   "interpreterPageSpeakReplies": "Озвучивать перевод",
   "interpreterPageAlternate": "Чередовать языки",
   "interpreterPageCarryContext": "Учитывать прошлые реплики",
+  "interpreterSettingsContextOff": "Выкл.",
+  "interpreterSettingsContextTurns": "Последние {count} реплик",
   "interpreterPageShowSource": "Исходный текст",
   "interpreterPageLanguages": "Распознаваемые языки",
   "interpreterPageLanguagesHint": "Добавьте или уберите языки, которые распознаёт переводчик. Один язык жёстко фиксирует распознавание.",

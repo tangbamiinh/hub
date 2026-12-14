@@ -11,6 +11,7 @@ import '../../../core/providers/assistant_provider.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/providers/tts_provider.dart';
 import '../../../core/services/api/chat_api_service.dart';
+import '../services/interpreter_prompt.dart';
 import '../../../core/services/asr/asr_service_options.dart';
 import '../../../core/services/asr/sherpa_asr_service.dart';
 import '../../../core/services/api/stream/stream_chunk.dart';
@@ -197,7 +198,8 @@ class _InterpreterPageState extends State<InterpreterPage> {
             recognize: recognizer.transcribe,
             translate: _translate,
             speak: _speak,
-            contextTurns: _settings.carryContext ? 3 : 0,
+            contextTurns: _settings.contextTurns,
+            contextCharacters: _settings.contextCharacters,
             // A headset physically breaks the loop between the speaker and the
             // microphone, so there is nothing to wait out after a reply.
             echoTail: _outputIsHeadset
@@ -239,9 +241,14 @@ class _InterpreterPageState extends State<InterpreterPage> {
     });
   }
 
+  /// How long a single sentence may take before the turn is abandoned.
+  ///
+  /// Without a deadline a stalled provider leaves the session "translating"
+  /// forever while the microphone keeps queueing sentences behind it.
+  static const Duration _translationTimeout = Duration(seconds: 30);
+
   Stream<String> _translate(
-    String text,
-    String targetCode,
+    InterpreterTurn turn,
     List<InterpreterTurn> recent,
   ) async* {
     final settings = context.read<SettingsProvider>();
@@ -250,23 +257,29 @@ class _InterpreterPageState extends State<InterpreterPage> {
     if (providerKey == null || modelId == null) {
       throw StateError('no translation model');
     }
-    final l10n = AppLocalizations.of(context)!;
-    final language = _languageForCode(targetCode) ?? _defaultTarget;
-    final prompt = settings.translatePrompt
-        .replaceAll('{source_text}', text)
-        .replaceAll('{target_lang}', languageDisplayName(l10n, language));
+    final language = _languageForCode(turn.targetLanguage) ?? _defaultTarget;
+    final prompt = renderInterpreterPrompt(
+      interpreterPrompt,
+      sourceText: turn.source,
+      sourceLanguage: turn.sourceLanguage,
+      targetLanguage: language.code,
+    );
     final requestId = 'interpreter-${DateTime.now().microsecondsSinceEpoch}';
     _requestId = requestId;
     final stream = ChatApiService.sendMessageStream(
       config: settings.getProviderConfig(providerKey),
       modelId: modelId,
-      messages: _messagesFor(prompt, recent),
+      messages: buildInterpreterMessages(prompt: prompt, recent: recent),
       // The interpreter decides for itself: a translation is a rewrite, and a
       // reasoning pass costs seconds per sentence in a live conversation.
       reasoning: _settings.modelThinking
-          ? (context.read<AssistantProvider>().currentAssistant?.reasoning ??
-                ReasoningRequest.auto)
+          ? ReasoningRequest.auto
           : ReasoningRequest.off,
+      // A translation should not drift between two similar sentences, and a
+      // chatty model must not stall the queue behind a paragraph of notes.
+      temperature: 0.2,
+      maxTokens: _replyTokenCeiling(turn.source),
+      requestTimeout: _translationTimeout,
       requestId: requestId,
       textOnly: true,
       parseMarkdownImageLinks: false,
@@ -280,49 +293,10 @@ class _InterpreterPageState extends State<InterpreterPage> {
     }
   }
 
-  /// The translator sees the earlier turns as a system message, never inside
-  /// the user message: the default translate prompt ends in "translate the
-  /// `<source_text>` section", so anything else in that message risks being
-  /// translated too. The block carries both languages of each past turn, which
-  /// is what lets names and terminology survive a language swap.
-  List<Map<String, String>> _messagesFor(
-    String prompt,
-    List<InterpreterTurn> recent,
-  ) {
-    if (!_settings.carryContext || recent.isEmpty) {
-      return [
-        {'role': 'user', 'content': prompt},
-      ];
-    }
-    final l10n = AppLocalizations.of(context)!;
-    final block = StringBuffer()
-      ..writeln(
-        'Earlier turns from the same live interpretation session, oldest first.',
-      )
-      ..writeln(
-        'Use them only for terminology, names, pronouns and register. '
-        'Translate nothing from this block and do not mention it.',
-      )
-      ..writeln('<recent_turns>');
-    for (final turn in recent) {
-      block.writeln(
-        '${_contextLabel(turn.sourceLanguage, l10n)}: ${turn.source}',
-      );
-      block.writeln(
-        '${_contextLabel(turn.targetLanguage, l10n)}: ${turn.target.trim()}',
-      );
-    }
-    block.write('</recent_turns>');
-    return [
-      {'role': 'system', 'content': block.toString()},
-      {'role': 'user', 'content': prompt},
-    ];
-  }
-
-  String _contextLabel(String code, AppLocalizations l10n) {
-    final language = _languageForCode(code);
-    if (language == null) return code.isEmpty ? 'source' : code;
-    return languageDisplayName(l10n, language);
+  /// Room for a translation a little longer than what was said, never more.
+  static int _replyTokenCeiling(String source) {
+    final estimate = (source.length * 1.6).ceil() + 48;
+    return estimate.clamp(96, 800);
   }
 
   Future<void> _speak(String text) {

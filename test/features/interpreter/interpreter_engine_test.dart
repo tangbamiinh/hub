@@ -80,7 +80,7 @@ void main() {
         heard.add('${pcm16.length}');
         return 'hello there';
       },
-      translate: (text, target, _) async* {
+      translate: (turn, _) async* {
         yield 'xin chào';
       },
       speak: (text) async => spoken.add(text),
@@ -115,7 +115,7 @@ void main() {
         recognized++;
         return 'noise';
       },
-      translate: (_, _, _) async* {
+      translate: (_, __) async* {
         yield 'noise';
       },
       speak: (_) async {},
@@ -148,8 +148,8 @@ void main() {
         recognized++;
         return 'turn $recognized';
       },
-      translate: (text, _, _) async* {
-        yield 'translated $text';
+      translate: (turn, _) async* {
+        yield 'translated ${turn.source}';
       },
       speak: (text) async {
         spoken.add(text);
@@ -192,7 +192,7 @@ void main() {
       openMicrophone: () async => feed.stream,
       closeMicrophone: () async {},
       recognize: (_) async => 'hi',
-      translate: (_, _, _) async* {
+      translate: (_, __) async* {
         yield 'chào';
       },
       speak: (_) async {},
@@ -227,7 +227,7 @@ void main() {
         sizes.add(pcm16.length);
         return 'part ${sizes.length}';
       },
-      translate: (_, _, _) async* {
+      translate: (_, __) async* {
         yield 'ok';
       },
       speak: (_) async {},
@@ -264,7 +264,7 @@ void main() {
         sizes.add(pcm16.length);
         return 'part ${sizes.length}';
       },
-      translate: (_, _, _) async* {
+      translate: (_, __) async* {
         yield 'ok';
       },
       speak: (_) async {},
@@ -298,7 +298,7 @@ void main() {
         sizes.add(pcm16.length);
         return 'part ${sizes.length}';
       },
-      translate: (_, _, _) async* {
+      translate: (_, __) async* {
         yield 'ok';
       },
       speak: (_) async {},
@@ -327,8 +327,8 @@ void main() {
       openMicrophone: () async => feed.stream,
       closeMicrophone: () async {},
       recognize: (_) async => 'Cho tôi một bàn bốn người',
-      translate: (text, target, _) async* {
-        heard.add(target);
+      translate: (turn, _) async* {
+        heard.add(turn.targetLanguage);
         yield 'ok';
       },
       speak: (_) async {},
@@ -366,7 +366,7 @@ void main() {
       openMicrophone: () async => feed.stream,
       closeMicrophone: () async {},
       recognize: (_) async => replies[call++ % replies.length],
-      translate: (_, _, _) async* {
+      translate: (_, __) async* {
         yield 'ok';
       },
       speak: (_) async {},
@@ -407,9 +407,9 @@ void main() {
       openMicrophone: () async => feed.stream,
       closeMicrophone: () async {},
       recognize: (_) async => 'line ${++count}',
-      translate: (text, target, recent) async* {
+      translate: (turn, recent) async* {
         seen.add(List.of(recent));
-        yield '$text ok';
+        yield '${turn.source} ok';
       },
       speak: (_) async {},
     )..speakReplies = false;
@@ -444,10 +444,10 @@ void main() {
       closeMicrophone: () async {},
       recognize: (_) async => 'line ${++count}',
       contextTurns: 2,
-      translate: (text, target, recent) async* {
+      translate: (turn, recent) async* {
         seen.add([for (final turn in recent) turn.source]);
-        if (text == 'line 2') throw StateError('model down');
-        yield '$text ok';
+        if (turn.source == 'line 2') throw StateError('model down');
+        yield '${turn.source} ok';
       },
       speak: (_) async {},
     )..speakReplies = false;
@@ -483,7 +483,7 @@ void main() {
       },
       closeMicrophone: () async {},
       recognize: (_) async => 'heard ${++recognized}',
-      translate: (_, _, _) async* {
+      translate: (_, __) async* {
         yield 'ok';
       },
       speak: (_) async {},
@@ -512,6 +512,71 @@ void main() {
     feeds.last.pause(50);
     await _waitFor(() => engine.turns.length == 2);
     expect(engine.turns.last.source, 'heard 2');
+  });
+
+  test('speaks each sentence as soon as the translator finishes it', () async {
+    final feed = _Feed();
+    final spoken = <String>[];
+    final engine = InterpreterEngine(
+      sampleRate: _rate,
+      openMicrophone: () async => feed.stream,
+      closeMicrophone: () async {},
+      recognize: (_) async => 'hello there',
+      translate: (_, __) async* {
+        yield 'Please reserve a table';
+        yield ' for four tonight. ';
+        yield 'Thank you very much.';
+      },
+      speak: (text) async => spoken.add(text),
+      echoTail: Duration.zero,
+    );
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+
+    await engine.start();
+    feed.pause();
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => spoken.length >= 2);
+
+    // Two sentences out of three deltas: the voice does not wait for the end
+    // of the reply, and the tail without a terminator is still spoken.
+    expect(spoken, [
+      'Please reserve a table for four tonight.',
+      'Thank you very much.',
+    ]);
+  });
+
+  test('tells the translator which language it heard', () async {
+    final feed = _Feed();
+    String? heardLanguage;
+    final engine = InterpreterEngine(
+      sampleRate: _rate,
+      openMicrophone: () async => feed.stream,
+      closeMicrophone: () async {},
+      recognize: (_) async => 'cho tôi một bàn',
+      translate: (turn, _) async* {
+        heardLanguage = turn.sourceLanguage;
+        yield 'a table for me';
+      },
+      speak: (_) async {},
+      echoTail: Duration.zero,
+    );
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+
+    await engine.start();
+    feed.pause();
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => heardLanguage != null);
+
+    expect(heardLanguage, 'vi');
+    expect(engine.turns.single.targetLanguage, 'en');
   });
 
   test('refuses the system recognizer for continuous translation', () {

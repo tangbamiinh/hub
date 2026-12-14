@@ -35925,6 +35925,18 @@ abstract class AppLocalizations {
   /// **'Earlier turns'**
   String get interpreterPageCarryContext;
 
+  /// Context size option that turns the earlier-turns context off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get interpreterSettingsContextOff;
+
+  /// Context size option naming how many earlier turns are sent to the translator; {count} is that number.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} turns'**
+  String interpreterSettingsContextTurns(int count);
+
   /// Toggle label: show the recognized source sentence above each translation. Off shows translations only.
   ///
   /// In en, this message translates to:

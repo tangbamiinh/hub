@@ -95,8 +95,7 @@ abstract final class SherpaModelCatalog {
     SherpaModelDefinition(
       id: 'sense-voice-multilingual-int8-2025-09-09',
       name: 'SenseVoice int8 multilingual',
-      description:
-          'Chinese, English, Cantonese, Japanese and Korean.',
+      description: 'Chinese, English, Cantonese, Japanese and Korean.',
       architecture: SherpaModelArchitecture.senseVoice,
       archiveUri: Uri.parse(
         'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/'
@@ -110,8 +109,7 @@ abstract final class SherpaModelCatalog {
     SherpaModelDefinition(
       id: 'zipformer-zh-en-mobile-2023-02-20',
       name: 'Zipformer Chinese-English Mobile',
-      description:
-          'Streaming recognition for Chinese and English.',
+      description: 'Streaming recognition for Chinese and English.',
       architecture: SherpaModelArchitecture.streamingZipformer,
       archiveUri: Uri.parse(
         'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/'
@@ -134,8 +132,7 @@ abstract final class SherpaModelCatalog {
     SherpaModelDefinition(
       id: 'gipformer1.5-68m-rnnt-vi-int8',
       name: 'Gipformer 1.5 Vietnamese int8',
-      description:
-          'Vietnamese only, whole-sentence offline recognition.',
+      description: 'Vietnamese only, whole-sentence offline recognition.',
       architecture: SherpaModelArchitecture.offlineTransducer,
       downloadBytes: 73244313,
       requiredFiles: [
