@@ -117,8 +117,12 @@ class InterpreterRecognizerUnsupported implements Exception {
 
 /// The recorder the interpreter holds open for the whole session.
 class InterpreterMicrophone {
-  InterpreterMicrophone({AsrAudioCapture? capture})
-    : _capture = capture ?? RecordAsrAudioCapture();
+  InterpreterMicrophone({
+    AsrAudioCapture? capture,
+    bool communicationSource = false,
+  }) : _capture =
+           capture ??
+           RecordAsrAudioCapture(communicationSource: communicationSource);
 
   final AsrAudioCapture _capture;
 

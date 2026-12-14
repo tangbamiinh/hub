@@ -1,0 +1,116 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'interpreter_languages.dart';
+
+/// Everything the realtime interpreter remembers between sessions.
+///
+/// These used to be toggles pinned to the bottom of the live screen, where they
+/// competed for space with the microphone and were impossible to reach mid
+/// conversation. They live on their own settings screen now, and they persist.
+class InterpreterSettings {
+  InterpreterSettings({
+    this.speakReplies = true,
+    this.alternate = false,
+    this.carryContext = true,
+    this.showSource = true,
+    this.languages = const ['en', 'vi', 'zh'],
+    this.inputDeviceId,
+    this.inputDeviceLabel,
+    this.outputDeviceId,
+    this.outputDeviceLabel,
+  });
+
+  static const String storageKey = 'interpreter_settings_v1';
+
+  /// Read the replies out loud. Off is a text-only session.
+  bool speakReplies;
+
+  /// Rotate source and target when the other side speaks.
+  bool alternate;
+
+  /// Carry the earlier turns into the translation prompt.
+  bool carryContext;
+
+  /// Show the recognised sentence above each translation.
+  bool showSource;
+
+  /// The languages the recogniser is allowed to hear.
+  List<String> languages;
+
+  int? inputDeviceId;
+  String? inputDeviceLabel;
+  int? outputDeviceId;
+  String? outputDeviceLabel;
+
+  InterpreterSettings copy() => InterpreterSettings(
+    speakReplies: speakReplies,
+    alternate: alternate,
+    carryContext: carryContext,
+    showSource: showSource,
+    languages: List<String>.of(languages),
+    inputDeviceId: inputDeviceId,
+    inputDeviceLabel: inputDeviceLabel,
+    outputDeviceId: outputDeviceId,
+    outputDeviceLabel: outputDeviceLabel,
+  );
+
+  Map<String, Object?> toJson() => {
+    'speakReplies': speakReplies,
+    'alternate': alternate,
+    'carryContext': carryContext,
+    'showSource': showSource,
+    'languages': languages,
+    'inputDeviceId': inputDeviceId,
+    'inputDeviceLabel': inputDeviceLabel,
+    'outputDeviceId': outputDeviceId,
+    'outputDeviceLabel': outputDeviceLabel,
+  };
+
+  factory InterpreterSettings.fromJson(Map<String, Object?> json) {
+    List<String> codes(Object? value) {
+      if (value is List) {
+        return InterpreterLanguagePool.sanitize(value.map((e) => '$e'));
+      }
+      return List<String>.of(InterpreterLanguagePool.defaults);
+    }
+
+    int? deviceId(Object? value) => value is num ? value.toInt() : null;
+    String? deviceLabel(Object? value) =>
+        value is String && value.trim().isNotEmpty ? value : null;
+
+    return InterpreterSettings(
+      speakReplies: json['speakReplies'] != false,
+      alternate: json['alternate'] == true,
+      carryContext: json['carryContext'] != false,
+      showSource: json['showSource'] != false,
+      languages: codes(json['languages']),
+      inputDeviceId: deviceId(json['inputDeviceId']),
+      inputDeviceLabel: deviceLabel(json['inputDeviceLabel']),
+      outputDeviceId: deviceId(json['outputDeviceId']),
+      outputDeviceLabel: deviceLabel(json['outputDeviceLabel']),
+    );
+  }
+
+  static Future<InterpreterSettings> load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(storageKey);
+      if (raw == null || raw.isEmpty) return InterpreterSettings();
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return InterpreterSettings();
+      return InterpreterSettings.fromJson(
+        decoded.map((key, value) => MapEntry('$key', value)),
+      );
+    } catch (_) {
+      // A corrupt or half-migrated value must not stop the interpreter.
+      return InterpreterSettings();
+    }
+  }
+
+  Future<void> save() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(storageKey, jsonEncode(toJson()));
+  }
+}

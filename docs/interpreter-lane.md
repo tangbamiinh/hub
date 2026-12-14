@@ -193,6 +193,33 @@ The echo tail is 450 ms rather than 260 ms: Whisper hallucinates a short sentenc
 ("先嚼，先嚼。") out of the 0.3 s of speaker tail it can still hear, and that turn
 was showing up as a stray Chinese line right after every spoken reply.
 
+## Routing the session (input and output)
+
+The live screen used to carry four toggles under the microphone. They were
+unreachable mid-sentence and they competed with the button that matters, so they
+moved to an **Interpreter settings** screen together with the audio route:
+
+| Setting | What it does |
+|---|---|
+| Microphone | which input the session records from |
+| Speaker | which output replies are spoken to |
+| Speak translations, Alternate languages, Earlier turns, Source text | the four runtime toggles |
+| Heard languages | the recognition pool |
+
+Device selection goes through Android's *communication* route
+(`AudioManager.setCommunicationDevice`, API 31+): replies play with
+`USAGE_VOICE_COMMUNICATION` (set on the TTS player for the duration of the
+session) and capture opens as `VOICE_COMMUNICATION`, so both follow the chosen
+device. Below Android 12 only the legacy speakerphone flag exists; the settings
+screen says so instead of pretending.
+
+When the chosen output is a headset (Bluetooth, wired, USB, hearing aid) the echo
+tail collapses to **zero**: the speaker can no longer reach the microphone, so
+there is nothing to wait out after a reply. On the speaker it stays at 450 ms.
+
+Devices are re-read every time the screen opens; a device that was unplugged in
+the meantime falls back to the system default rather than failing the session.
+
 ## What this lane does not do yet
 
 - No streaming ASR: recognition starts after the segment ends, so the perceived

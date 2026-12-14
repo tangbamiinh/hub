@@ -20080,6 +20080,35 @@ class AppLocalizationsKo extends AppLocalizations {
   String get interpreterPageLanguagesUnsupported => '현재 음성 인식 서비스에서 지원하지 않음';
 
   @override
+  String get interpreterSettingsTitle => '통역 설정';
+
+  @override
+  String get interpreterSettingsAudio => '오디오';
+
+  @override
+  String get interpreterSettingsInput => '마이크';
+
+  @override
+  String get interpreterSettingsOutput => '스피커';
+
+  @override
+  String get interpreterSettingsDefaultDevice => '시스템 기본값';
+
+  @override
+  String get interpreterSettingsDeviceUnavailable => '이 종류의 장치가 연결되어 있지 않습니다.';
+
+  @override
+  String get interpreterSettingsHeadsetHint =>
+      '헤드셋을 쓰면 휴대폰 소리가 마이크로 들어가지 않아, 응답 후 메아리를 기다릴 필요가 없습니다.';
+
+  @override
+  String get interpreterSettingsRouteUnsupported =>
+      '특정 장치 선택은 Android 12 이상에서만 가능합니다. 이 버전에서는 시스템 경로를 사용합니다.';
+
+  @override
+  String get interpreterSettingsBehaviour => '세션 중';
+
+  @override
   String get interpreterPageSwap => '언어 바꾸기';
 
   @override

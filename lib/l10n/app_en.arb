@@ -26852,6 +26852,15 @@
   "interpreterPageLanguages": "Heard languages",
   "interpreterPageLanguagesHint": "Add or remove the languages the interpreter may recognise. One language locks the recogniser to it.",
   "interpreterPageLanguagesUnsupported": "Not supported by this ASR service",
+  "interpreterSettingsTitle": "Interpreter settings",
+  "interpreterSettingsAudio": "Audio",
+  "interpreterSettingsInput": "Microphone",
+  "interpreterSettingsOutput": "Speaker",
+  "interpreterSettingsDefaultDevice": "System default",
+  "interpreterSettingsDeviceUnavailable": "No device of this kind is connected.",
+  "interpreterSettingsHeadsetHint": "A headset keeps the phone's own voice out of the microphone, so replies no longer wait out an echo before listening again.",
+  "interpreterSettingsRouteUnsupported": "Choosing a specific device needs Android 12 or newer; on this version the session uses the system route.",
+  "interpreterSettingsBehaviour": "During a session",
   "@interpreterPageAlternate": {
     "description": "Switch label that swaps the language pair after every translated sentence, for two-way conversation."
   },
@@ -26869,6 +26878,33 @@
   },
   "@interpreterPageLanguagesUnsupported": {
     "description": "Shown under a language the configured ASR service cannot recognise."
+  },
+  "@interpreterSettingsTitle": {
+    "description": "Title of the realtime interpreter settings screen."
+  },
+  "@interpreterSettingsAudio": {
+    "description": "Section header for audio routing on the interpreter settings screen."
+  },
+  "@interpreterSettingsInput": {
+    "description": "Row label: which microphone the interpreter records from."
+  },
+  "@interpreterSettingsOutput": {
+    "description": "Row label: which output the interpreter speaks to."
+  },
+  "@interpreterSettingsDefaultDevice": {
+    "description": "Option that clears a device choice and uses the system route."
+  },
+  "@interpreterSettingsDeviceUnavailable": {
+    "description": "Shown when no device of the selected kind is connected."
+  },
+  "@interpreterSettingsHeadsetHint": {
+    "description": "Explains why a headset removes the echo wait."
+  },
+  "@interpreterSettingsRouteUnsupported": {
+    "description": "Explains the Android 12 requirement for device selection."
+  },
+  "@interpreterSettingsBehaviour": {
+    "description": "Section header grouping the runtime toggles."
   },
   "interpreterPageSwap": "Swap languages",
   "@interpreterPageSwap": {

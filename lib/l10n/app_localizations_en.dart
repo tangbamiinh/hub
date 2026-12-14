@@ -20726,6 +20726,36 @@ class AppLocalizationsEn extends AppLocalizations {
       'Not supported by this ASR service';
 
   @override
+  String get interpreterSettingsTitle => 'Interpreter settings';
+
+  @override
+  String get interpreterSettingsAudio => 'Audio';
+
+  @override
+  String get interpreterSettingsInput => 'Microphone';
+
+  @override
+  String get interpreterSettingsOutput => 'Speaker';
+
+  @override
+  String get interpreterSettingsDefaultDevice => 'System default';
+
+  @override
+  String get interpreterSettingsDeviceUnavailable =>
+      'No device of this kind is connected.';
+
+  @override
+  String get interpreterSettingsHeadsetHint =>
+      'A headset keeps the phone\'s own voice out of the microphone, so replies no longer wait out an echo before listening again.';
+
+  @override
+  String get interpreterSettingsRouteUnsupported =>
+      'Choosing a specific device needs Android 12 or newer; on this version the session uses the system route.';
+
+  @override
+  String get interpreterSettingsBehaviour => 'During a session';
+
+  @override
   String get interpreterPageSwap => 'Swap languages';
 
   @override

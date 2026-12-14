@@ -74,6 +74,7 @@ final class BusinessKeyRegistry {
     // here is treated as business data and deleted from prefs at boot by the
     // migration, which silently reset this setting on every launch.
     'interpreter_language_pool_v1',
+    'interpreter_settings_v1',
   };
 
   static const discardedKeys = <String>{

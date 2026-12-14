@@ -1405,6 +1405,14 @@ class TtsProvider extends ChangeNotifier {
     return lang;
   }
 
+  /// Route spoken audio somewhere specific (the interpreter pins replies to
+  /// its own output device). Null restores the app default.
+  void setPlaybackContext(AudioContext? context) {
+    _playbackContext = context;
+  }
+
+  AudioContext? _playbackContext;
+
   Future<void> _playAudioBytes(Uint8List bytes, {String? mime}) async {
     final session = _sessionId;
     try {
@@ -1427,6 +1435,14 @@ class TtsProvider extends ChangeNotifier {
         return;
       }
       _previewPlaying = true;
+      final context = _playbackContext;
+      if (context != null) {
+        try {
+          await _player.setAudioContext(context);
+        } catch (_) {
+          // Fall back to the default route rather than failing the reply.
+        }
+      }
       await _player.play(DeviceFileSource(path));
     } catch (e) {
       _releaseSpeechWork();

@@ -34,6 +34,7 @@ class MainActivity : FlutterActivity() {
     private val highRefreshRate by lazy { HighRefreshRateController(window) }
     private var selectionMenu: AndroidSelectionMenu? = null
     private var flutterEditorInput: FlutterEditorInputPlugin? = null
+    private var audioRoutePlugin: AudioRoutePlugin? = null
 
     override fun provideFlutterEngine(context: android.content.Context): FlutterEngine {
         reusedEngine = kelivo.hasEngine
@@ -210,6 +211,7 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        audioRoutePlugin = AudioRoutePlugin(this, flutterEngine.dartExecutor.binaryMessenger)
         deviceStorageChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, deviceStorageChannelName)
         deviceStorageChannel?.setMethodCallHandler { call, result ->
             when (call.method) {

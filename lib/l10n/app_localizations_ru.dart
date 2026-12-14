@@ -21129,6 +21129,36 @@ class AppLocalizationsRu extends AppLocalizations {
       'Эта служба распознавания не поддерживает';
 
   @override
+  String get interpreterSettingsTitle => 'Настройки переводчика';
+
+  @override
+  String get interpreterSettingsAudio => 'Звук';
+
+  @override
+  String get interpreterSettingsInput => 'Микрофон';
+
+  @override
+  String get interpreterSettingsOutput => 'Динамик';
+
+  @override
+  String get interpreterSettingsDefaultDevice => 'Системное устройство';
+
+  @override
+  String get interpreterSettingsDeviceUnavailable =>
+      'Устройства такого типа не подключены.';
+
+  @override
+  String get interpreterSettingsHeadsetHint =>
+      'Гарнитура не даёт голосу телефона попадать в микрофон, поэтому после ответа не нужно ждать затухания эха.';
+
+  @override
+  String get interpreterSettingsRouteUnsupported =>
+      'Выбор конкретного устройства требует Android 12 или новее; эта версия использует системный маршрут.';
+
+  @override
+  String get interpreterSettingsBehaviour => 'Во время сеанса';
+
+  @override
   String get interpreterPageSwap => 'Поменять языки';
 
   @override
