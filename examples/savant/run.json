@@ -1,0 +1,19 @@
+{
+  "question": "Using only this packed source, cite file paths in two short lines: (1) In settings_provider.dart, what two substrings trigger the SubQ base URL and what exact URL is returned? (2) In workspace_packer.dart, what default byte cap would normally exclude that settings file, and what byte cap applies to explicitly selected full paths? Write NOT FOUND if absent.",
+  "answer": "`core/providers/settings_provider.dart` \u2014 substrings `subq` or `subquadratic` return exactly `https://api.subq.ai/v1`.\n\n`core/services/workspace/workspace_packer.dart` \u2014 the default `maxFileBytes = 256 * 1024` (256 KiB) excludes the ~319 KiB settings file; explicitly selected `fullPaths` get `1024 * 1024` (1 MiB).",
+  "usage": {
+    "prompt_tokens": 3346923,
+    "completion_tokens": 578,
+    "total_tokens": 3347501,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 480
+    }
+  },
+  "sha256": "7c059e7692e3a87e4259050144867d4f65014b46f3f731244b952afb9e817dbf",
+  "first_delta_s": 96.25,
+  "total_s": 97.03,
+  "estimated_usd": 0.33498130000000004
+}

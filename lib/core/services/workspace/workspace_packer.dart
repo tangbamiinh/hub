@@ -103,6 +103,7 @@ class PackedWorkspace {
 /// counts alone (or nothing) when the budget leaves no room for it.
 class WorkspacePacker {
   const WorkspacePacker({
+    this.fullPaths = const {},
     this.maxFileBytes = 256 * 1024,
     this.maxTotalTokens = 3800000,
     this.elideAbove = 24 * 1024,
@@ -114,7 +115,11 @@ class WorkspacePacker {
   /// Paths listed per skip reason in the trailer.
   static const int trailerPathsPerReason = 40;
 
-  /// Files larger than this are skipped instead of elided.
+  /// Explicit workspace-relative text files to keep intact, up to 1 MiB.
+  /// These files still count against the same total budget.
+  final Set<String> fullPaths;
+
+  /// Default size limit for files not explicitly selected.
   final int maxFileBytes;
 
   /// Hard ceiling for the packed text, counted with [estimateTokens].
@@ -164,14 +169,16 @@ class WorkspacePacker {
         );
         continue;
       }
-      if (length > maxFileBytes) {
+      final full = fullPaths.contains(rel);
+      final limit = full ? 1024 * 1024 : maxFileBytes;
+      if (length > limit) {
         files.add(
           PackedFile(
             path: rel,
             bytes: length,
             includedBytes: 0,
             estimatedTokens: 0,
-            skipReason: 'larger than $maxFileBytes bytes',
+            skipReason: 'larger than $limit bytes',
           ),
         );
         continue;
@@ -190,7 +197,7 @@ class WorkspacePacker {
         continue;
       }
       final body = _decode(bytes);
-      final elided = body.length > elideAbove
+      final elided = !full && body.length > elideAbove
           ? body.length - elideHead - elideTail
           : 0;
       final shaped = elided > 0
@@ -225,6 +232,12 @@ class WorkspacePacker {
           elidedChars: elided,
         ),
       );
+    }
+
+    final included = files.where((f) => f.included).map((f) => f.path).toSet();
+    final missing = fullPaths.difference(included).toList()..sort();
+    if (missing.isNotEmpty) {
+      throw StateError('Cannot include selected files: ${missing.join(', ')}');
     }
 
     final skipped = files.where((f) => !f.included).toList(growable: false);
