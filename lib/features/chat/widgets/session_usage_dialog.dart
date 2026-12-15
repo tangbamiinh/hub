@@ -47,9 +47,9 @@ class SessionUsageButton extends StatelessWidget {
       size: size,
       padding: padding,
       icon: Lucide.ChartColumnBig,
-      color: color ?? Theme.of(context).colorScheme.onSurface.withValues(
-        alpha: 0.9,
-      ),
+      color:
+          color ??
+          Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.9),
       tooltip: l10n.tokenUsageDetails,
       semanticLabel: l10n.tokenUsageDetails,
       onTap: () =>

@@ -223,10 +223,7 @@ void main() {
     expect(empty.costMicros, isNull);
 
     await ledger.insertAll([event(cost: null)]);
-    final partial = await ledger.conversationUsage(
-      'c1',
-      const UsageCurrency(),
-    );
+    final partial = await ledger.conversationUsage('c1', const UsageCurrency());
     expect(partial.requests, 3);
     expect(partial.costMicros, 700);
     expect(partial.partial, isTrue);
