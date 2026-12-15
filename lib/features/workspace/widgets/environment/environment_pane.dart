@@ -40,6 +40,7 @@ import 'package:Kelivo/shared/widgets/section_card.dart';
 import 'package:Kelivo/shared/widgets/snackbar.dart';
 import 'package:Kelivo/theme/app_font_weights.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// Embeddable environment body for the Environment page and desktop settings.
 class EnvironmentPane extends StatefulWidget {
@@ -426,7 +427,9 @@ class _EnvironmentPaneState extends State<EnvironmentPane> {
       ),
       KeyedSubtree(
         key: EnvironmentPane.nativeExplanationKey,
-        child: IosSectionFooter(text: l10n.workspaceEnvNativeExplanation),
+        child: IosSectionFooter(
+          text: l10n.workspaceEnvNativeExplanation(kAppName),
+        ),
       ),
       IosSectionFooter(text: l10n.workspaceEnvNativeUnsandboxed),
       SectionCard(
@@ -1058,7 +1061,7 @@ class _RestartBanner extends StatelessWidget {
               Expanded(
                 child: Text(
                   repairInterrupted
-                      ? l10n.workspaceEnvRepairRestartBanner
+                      ? l10n.workspaceEnvRepairRestartBanner(kAppName)
                       : l10n.workspaceEnvRestartDoneBanner,
                   style: TextStyle(
                     fontSize: 14,

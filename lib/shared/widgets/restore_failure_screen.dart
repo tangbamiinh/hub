@@ -20,6 +20,7 @@ import '../../core/services/storage/storage_space.dart';
 import '../../icons/lucide_adapter.dart';
 import '../../l10n/app_localizations.dart';
 import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 export '../../core/database/startup_failure_report.dart'
     show
@@ -521,7 +522,10 @@ class _RestoreFailureScreenState extends State<RestoreFailureScreen> {
       builder: (context) => AlertDialog(
         title: Text(l10n.localSnapshotRestoreTitle),
         content: Text(
-          l10n.startupRecoverySnapshotConfirm(_localCopyDate(selected)),
+          l10n.startupRecoverySnapshotConfirm(
+            _localCopyDate(selected),
+            kAppName,
+          ),
         ),
         actions: [
           TextButton(
@@ -568,8 +572,8 @@ class _RestoreFailureScreenState extends State<RestoreFailureScreen> {
         _recoveryBusy = false;
         _restoringSnapshot = false;
         _snapshotError = InsufficientStorageSpace.causedBy(error)
-            ? l10n.recoveryStorageInsufficientSpaceBody
-            : l10n.recoveryRestoreRetryBody;
+            ? l10n.recoveryStorageInsufficientSpaceBody(kAppName)
+            : l10n.recoveryRestoreRetryBody(kAppName);
         _validationNeedsSpace = InsufficientStorageSpace.causedBy(error);
         _copyErrors[selected.file.path] = error.toString();
       });
@@ -582,7 +586,7 @@ class _RestoreFailureScreenState extends State<RestoreFailureScreen> {
       _snapshotPrepared = true;
       _restoringSnapshot = false;
     });
-    _finishRecovery(l10n.startupRecoverySnapshotReady);
+    _finishRecovery(l10n.startupRecoverySnapshotReady(kAppName));
     await _restart();
   }
 
@@ -640,7 +644,7 @@ class _RestoreFailureScreenState extends State<RestoreFailureScreen> {
       });
     } catch (error, stackTrace) {
       _reportError(error, stackTrace, 'while resetting after startup failure');
-      _finishRecovery(l10n.startupRecoveryResetFailed, isError: true);
+      _finishRecovery(l10n.startupRecoveryResetFailed(kAppName), isError: true);
     }
   }
 
@@ -692,21 +696,25 @@ class _RestoreFailureScreenState extends State<RestoreFailureScreen> {
                       : _blockedDirectory != null
                       ? l10n.backupRestoreDirectoryBlockedTitle
                       : _isLeaseUnavailable
-                      ? l10n.backupRestoreBusinessLeaseUnavailableTitle
+                      ? l10n.backupRestoreBusinessLeaseUnavailableTitle(
+                          kAppName,
+                        )
                       : l10n.recoveryGuideTitle,
                   body: _needsSpace
-                      ? l10n.recoveryStorageInsufficientSpaceBody
+                      ? l10n.recoveryStorageInsufficientSpaceBody(kAppName)
                       : _blockedDirectory != null
                       ? l10n.backupRestoreDirectoryBlockedContent
                       : _isLeaseUnavailable
-                      ? l10n.backupRestoreBusinessLeaseUnavailableContent
+                      ? l10n.backupRestoreBusinessLeaseUnavailableContent(
+                          kAppName,
+                        )
                       : _isStorageActivationFailure
-                      ? l10n.recoveryStorageFailureBody
+                      ? l10n.recoveryStorageFailureBody(kAppName)
                       : _isMissingDatabase
-                      ? l10n.recoveryMissingDataBody
+                      ? l10n.recoveryMissingDataBody(kAppName)
                       : _isEmptyDatabase
                       ? l10n.recoveryEmptyDataBody
-                      : l10n.recoveryGuideBody,
+                      : l10n.recoveryGuideBody(kAppName),
                 ),
                 if (_needsSpace && _report.storageSpace != null) ...[
                   const SizedBox(height: 12),
@@ -744,7 +752,7 @@ class _RestoreFailureScreenState extends State<RestoreFailureScreen> {
                         : _copySearchFailed
                         ? l10n.recoverySearchFailed
                         : _newerCopies.isNotEmpty
-                        ? l10n.recoveryCopiesNeedUpdate
+                        ? l10n.recoveryCopiesNeedUpdate(kAppName)
                         : _invalidCopies.isNotEmpty
                         ? l10n.recoveryNoValidCopies
                         : l10n.startupRecoverySnapshotEmpty,
@@ -794,7 +802,7 @@ class _RestoreFailureScreenState extends State<RestoreFailureScreen> {
                                 _validationNeedsSpace ||
                                 _unavailableCopies.isNotEmpty ||
                                 _copySearchFailed))
-                          Text(l10n.recoveryCopiesNeedUpdate),
+                          Text(l10n.recoveryCopiesNeedUpdate(kAppName)),
                         if (_unavailableCopies.isNotEmpty &&
                             _verifiedCopies.isNotEmpty)
                           Text(
@@ -818,7 +826,7 @@ class _RestoreFailureScreenState extends State<RestoreFailureScreen> {
                         _Notice(text: _snapshotError!, isError: true),
                       ],
                       if (_snapshotPrepared)
-                        Text(l10n.startupRecoverySnapshotReady),
+                        Text(l10n.startupRecoverySnapshotReady(kAppName)),
                     ],
                   ),
                   const SizedBox(height: 20),
@@ -853,13 +861,16 @@ class _RestoreFailureScreenState extends State<RestoreFailureScreen> {
                     label: Text(
                       _canContinueRestore
                           ? l10n.backupRestoreContinueButton
-                          : l10n.backupRestoreFailureRestartButton,
+                          : l10n.backupRestoreFailureRestartButton(kAppName),
                     ),
                   ),
                 ),
                 if (_restartFailed) ...[
                   const SizedBox(height: 10),
-                  _Notice(text: l10n.restartAppFailedMessage, isError: true),
+                  _Notice(
+                    text: l10n.restartAppFailedMessage(kAppName),
+                    isError: true,
+                  ),
                 ],
                 if (showRecoveryActions) ...[
                   const SizedBox(height: 24),
@@ -1436,7 +1447,7 @@ class _DangerZone extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.startupRecoveryDangerBody,
+                  l10n.startupRecoveryDangerBody(kAppName),
                   style: textTheme.bodySmall?.copyWith(
                     color: colors.onSurface,
                     height: 1.45,
@@ -1531,7 +1542,7 @@ class _ResetConfirmationDialogState extends State<_ResetConfirmationDialog> {
           Text(
             widget.keepCurrent
                 ? l10n.recoveryKeepCurrentConfirm
-                : l10n.startupRecoveryResetDialogContent,
+                : l10n.startupRecoveryResetDialogContent(kAppName),
           ),
           const SizedBox(height: 8),
           CheckboxListTile(

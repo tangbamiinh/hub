@@ -22,6 +22,7 @@ import '../../../../theme/app_font_weights.dart';
 import '../../../../theme/app_semantic_colors.dart';
 import '../../../../utils/platform_utils.dart';
 import 'model_spec_form_controller.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class MediaOptionsSection extends StatelessWidget {
   const MediaOptionsSection({super.key, required this.controller});
@@ -84,7 +85,9 @@ class MediaOptionsSection extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    known ? l10n.creationModelKnown : l10n.creationModelUnknown,
+                    known
+                        ? l10n.creationModelKnown(kAppName)
+                        : l10n.creationModelUnknown(kAppName),
                     style: const TextStyle(fontSize: 12.5),
                   ),
                 ),

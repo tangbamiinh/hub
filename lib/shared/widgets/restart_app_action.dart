@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import 'snackbar.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// Requests a process restart and keeps the current retry surface visible when
 /// the platform cannot schedule it.
@@ -24,7 +25,9 @@ Future<bool> requestAppRestart(
     if (context.mounted) {
       showAppSnackBar(
         context,
-        message: AppLocalizations.of(context)!.restartAppFailedMessage,
+        message: AppLocalizations.of(
+          context,
+        )!.restartAppFailedMessage(kAppName),
         type: NotificationType.error,
       );
     }

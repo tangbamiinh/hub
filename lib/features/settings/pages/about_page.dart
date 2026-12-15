@@ -21,6 +21,7 @@ import '../../dev/pages/markdown_playground_page.dart';
 import 'log_viewer_page.dart';
 import 'package:Kelivo/shared/widgets/section_card.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class AboutPage extends StatefulWidget {
   const AboutPage({super.key});
@@ -451,7 +452,7 @@ class _AboutPageState extends State<AboutPage> {
                             behavior: HitTestBehavior.opaque,
                             onTap: _onAppNameTap,
                             child: Text(
-                              'SuperApp',
+                              kAppName,
                               key: const ValueKey('about-page-app-name'),
                               style: TextStyle(
                                 fontSize: 16,

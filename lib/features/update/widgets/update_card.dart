@@ -12,6 +12,7 @@ import '../../../shared/widgets/ios_tactile.dart';
 import '../pages/update_details.dart';
 import '../pages/update_install_action.dart';
 import 'update_controls.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class UpdateCard extends StatelessWidget {
   const UpdateCard({super.key, required this.desktop});
@@ -84,7 +85,7 @@ class _CardContentState extends State<_CardContent> {
         external
             ? u.platform.target == UpdateTarget.appStore
                   ? l.appUpdateStoreHint
-                  : l.appUpdateReleaseHint
+                  : l.appUpdateReleaseHint(kAppName)
             : '${l.appUpdateCurrent(u.currentVersion)} · ${updateSize(u.total)}',
         external ? l.appUpdateView : l.appUpdateUpdate,
         external ? details : u.download,
@@ -137,7 +138,7 @@ class _CardContentState extends State<_CardContent> {
       UpdatePhase.installing => (
         LucideIcons.refreshCw,
         l.appUpdateInstalling(version),
-        android ? l.appUpdateDownloaded : l.appUpdateReopen,
+        android ? l.appUpdateDownloaded : l.appUpdateReopen(kAppName),
         '',
         null,
       ),

@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
 import '../../support/business_test_harness.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -158,7 +159,7 @@ void main() {
       expect(notifications, [
         {
           'id': 'secret-chat',
-          'title': l10n.backgroundTaskTitle,
+          'title': l10n.backgroundTaskTitle(kAppName),
           'body': l10n.backgroundCompleted,
         },
       ]);

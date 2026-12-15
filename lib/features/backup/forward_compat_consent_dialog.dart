@@ -7,6 +7,7 @@ import '../../core/database/schema_migrations.dart';
 import '../../core/services/backup/data_sync.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_semantic_colors.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// Outcome of checking a backup file's schema before restoring it.
 enum ForwardCompatDecision {
@@ -97,6 +98,7 @@ Future<ForwardCompatDecision> decideForwardCompatibility(
                 l10n.backupPageForwardCompatBody(
                   compatibility.schemaVersion,
                   AppDatabase.currentSchemaVersion,
+                  kAppName,
                 ),
               ),
             ),
@@ -131,7 +133,7 @@ Future<void> _showUnreadableDialog(BuildContext context) {
         backgroundColor: dialogContext.overlaySurface,
         title: Text(l10n.backupPageForwardCompatTitle),
         content: SingleChildScrollView(
-          child: Text(l10n.backupPageSchemaTooNewMessage),
+          child: Text(l10n.backupPageSchemaTooNewMessage(kAppName)),
         ),
         actions: [
           TextButton(

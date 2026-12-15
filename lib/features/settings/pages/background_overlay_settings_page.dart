@@ -19,6 +19,7 @@ import '../../../shared/widgets/section_card.dart';
 import '../../../shared/widgets/segmented_tabs.dart';
 import '../../../shared/widgets/snackbar.dart';
 import '../widgets/background_status_preview.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// Android's overlay editor stays on its own page so permissions and actual
 /// background-runtime state remain easy to scan on the parent settings page.
@@ -172,7 +173,7 @@ class _BackgroundOverlaySettingsPageState
                               width: constraints.maxWidth,
                               child: Center(
                                 child: BackgroundStatusPreview(
-                                  title: l.backgroundTaskTitle,
+                                  title: l.backgroundTaskTitle(kAppName),
                                   detail: l.backgroundGenerating,
                                   artwork: _artwork(value),
                                   appearance: a,
@@ -350,7 +351,7 @@ class _BackgroundOverlaySettingsPageState
                       ),
                       IosNavRow(
                         icon: LucideIcons.rotateCcw,
-                        label: l.backgroundIconDefault,
+                        label: l.backgroundIconDefault(kAppName),
                         onTap: () => unawaited(_setIcon('app', '')),
                       ),
                     ],

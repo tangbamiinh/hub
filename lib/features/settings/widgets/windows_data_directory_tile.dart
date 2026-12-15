@@ -11,6 +11,7 @@ import '../../../shared/widgets/ios_tile_button.dart';
 import '../../../shared/widgets/restart_app_action.dart';
 import '../../../utils/platform_utils.dart';
 import 'custom_theme_widgets.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 String dataDirectoryErrorMessage(AppLocalizations l10n, Object error) {
   final code = error is StateError ? error.message : '';
@@ -24,7 +25,7 @@ String dataDirectoryErrorMessage(AppLocalizations l10n, Object error) {
     'data_directory_pending_restore' => l10n.dataDirectoryPendingRestore,
     'data_directory_source_changed' => l10n.dataDirectorySourceChanged,
     'data_directory_copy_changed' => l10n.dataDirectoryCopyChanged,
-    _ => l10n.dataDirectoryGenericError,
+    _ => l10n.dataDirectoryGenericError(kAppName),
   };
 }
 

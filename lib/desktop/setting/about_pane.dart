@@ -19,6 +19,7 @@ import '../../shared/widgets/qq_group_join_sheet.dart';
 import '../../shared/widgets/snackbar.dart';
 import '../../theme/app_font_weights.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class DesktopAboutPane extends StatefulWidget {
   const DesktopAboutPane({super.key});
@@ -334,7 +335,7 @@ class _AppHeaderCardState extends State<_AppHeaderCard> {
                           behavior: HitTestBehavior.opaque,
                           onTap: widget.onNameTap,
                           child: Text(
-                            l10n.aboutPageAppName,
+                            l10n.aboutPageAppName(kAppName),
                             key: const ValueKey('about-page-app-name'),
                             style: TextStyle(
                               fontSize: 16,

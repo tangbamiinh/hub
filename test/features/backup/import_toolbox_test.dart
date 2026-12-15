@@ -23,6 +23,7 @@ import 'package:url_launcher_platform_interface/url_launcher_platform_interface.
 import '../../support/backup_page_harness.dart';
 import '../../support/business_test_harness.dart';
 import '../../support/claude_test_api.dart' show FakePathProviderPlatform;
+import 'package:Kelivo/utils/app_brand.dart';
 
 class _Launcher extends UrlLauncherPlatform {
   final launches = <(String, PreferredLaunchMode)>[];
@@ -173,7 +174,7 @@ void main() {
         await openPage(tester);
         final title = desktop ? '从其他APP导入' : 'Import from Other Apps';
         expect(l10n.backupPageImportFromOtherApps, title);
-        final subtitle = l10n.backupPageImportFromOtherAppsSubtitle;
+        final subtitle = l10n.backupPageImportFromOtherAppsSubtitle(kAppName);
         expect(find.text(subtitle), findsOneWidget);
         for (final source in importToolboxSources) {
           expect(subtitle.toLowerCase().replaceAll(' ', ''), contains(source));
@@ -235,8 +236,14 @@ void main() {
           if (cherry && !desktop) await tap(tester, l10n.backupPageOK);
           await tap(tester, l10n.backupPageMergeMode);
           final error = cherry
-              ? l10n.backupPageCherryStudioUnsupportedBackupVersion('$version')
-              : l10n.backupPageChatboxUnsupportedBackupVersion('$version');
+              ? l10n.backupPageCherryStudioUnsupportedBackupVersion(
+                  '$version',
+                  kAppName,
+                )
+              : l10n.backupPageChatboxUnsupportedBackupVersion(
+                  '$version',
+                  kAppName,
+                );
           expect(
             error,
             contains(desktop ? '格式版本 $version' : 'format version $version'),

@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 
 import '../models/scheduled_task.dart';
 import '../models/scheduled_task_payload.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 abstract class ScheduledTaskNotifications {
   Future<bool> schedule(
@@ -48,7 +49,7 @@ class IosScheduledTaskNotifications implements ScheduledTaskNotifications {
     return await _channel.invokeMethod<bool>('schedule', {
           'runId': run.id,
           'at': run.scheduledFor!.millisecondsSinceEpoch,
-          'title': hideContent ? 'SuperApp' : payload?.title ?? task.name,
+          'title': hideContent ? kAppName : payload?.title ?? task.name,
           'prepared': payload != null,
           'body': payload == null
               ? reminderBody()

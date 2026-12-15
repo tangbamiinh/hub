@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/theme_factory.dart';
 import '../../theme/palettes.dart';
 import 'ios_tile_button.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// Uses no business providers: the selected database has not been opened yet.
 Future<void> initializeWindowsDataDirectory({
@@ -122,7 +123,7 @@ class _StartupScreenState extends State<_StartupScreen> {
               children: [
                 Text(
                   widget.error == null
-                      ? l10n.dataDirectoryMoving
+                      ? l10n.dataDirectoryMoving(kAppName)
                       : l10n.dataDirectoryStartupFailed,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),

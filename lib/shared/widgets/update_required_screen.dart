@@ -4,6 +4,7 @@ import '../../icons/lucide_adapter.dart';
 import '../../l10n/app_localizations.dart';
 import '../../utils/url_launcher_ext.dart';
 import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// Shown when the installed database was written by a newer app version;
 /// restarting cannot help, so the only immediate action is updating Kelivo.
@@ -63,14 +64,14 @@ class UpdateRequiredScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 20),
                       Text(
-                        l10n.startupDatabaseUpdateRequiredTitle,
+                        l10n.startupDatabaseUpdateRequiredTitle(kAppName),
                         style: textTheme.headlineSmall?.copyWith(
                           fontWeight: AppFontWeights.semibold,
                         ),
                       ),
                       const SizedBox(height: 10),
                       Text(
-                        l10n.startupDatabaseUpdateRequiredContent,
+                        l10n.startupDatabaseUpdateRequiredContent(kAppName),
                         style: textTheme.bodyLarge?.copyWith(
                           color: colors.onSurfaceVariant,
                           height: 1.45,
@@ -99,7 +100,9 @@ class UpdateRequiredScreen extends StatelessWidget {
                       const SizedBox(height: 16),
                       _NumberedStep(
                         number: 1,
-                        text: l10n.startupDatabaseUpdateRequiredDowngradeStep1,
+                        text: l10n.startupDatabaseUpdateRequiredDowngradeStep1(
+                          kAppName,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       _NumberedStep(

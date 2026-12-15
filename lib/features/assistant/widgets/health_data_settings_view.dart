@@ -9,6 +9,7 @@ import '../../../shared/widgets/section_card.dart';
 import '../../../theme/app_font_weights.dart';
 import '../../../theme/app_semantic_colors.dart';
 import '../../home/services/health_data_selection.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// Presentational Health Data settings body (mobile, desktop, and previews).
 class HealthDataSettingsView extends StatefulWidget {
@@ -133,7 +134,7 @@ class _HealthDataSettingsViewState extends State<HealthDataSettingsView> {
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
               child: Text(
-                l10n.healthDataSettingsDescription,
+                l10n.healthDataSettingsDescription(kAppName),
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.35,

@@ -40,6 +40,7 @@ import '../widgets/desktop_select_dropdown.dart';
 import '../../theme/app_font_weights.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
 import 'package:Kelivo/shared/widgets/section_card.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class DesktopBackupPane extends StatefulWidget {
   const DesktopBackupPane({super.key});
@@ -86,7 +87,10 @@ class _DesktopBackupPaneState extends State<DesktopBackupPane> {
     final decision = await resolveForwardCompatibility(context, file);
     if (!mounted || decision == ForwardCompatDecision.cancelled) return;
     if (decision == ForwardCompatDecision.unreadable) {
-      showAppSnackBar(context, message: l10n.backupPageSchemaTooNewMessage);
+      showAppSnackBar(
+        context,
+        message: l10n.backupPageSchemaTooNewMessage(kAppName),
+      );
       return;
     }
     final mergeOnly = await isToolboxChatImport(file, fileName: picked!.name);
@@ -700,7 +704,7 @@ class _DesktopBackupPaneState extends State<DesktopBackupPane> {
             Padding(
               padding: const EdgeInsets.only(top: 8, bottom: 4),
               child: Text(
-                l10n.backupPageIosSystemBackupNote,
+                l10n.backupPageIosSystemBackupNote(kAppName),
                 style: TextStyle(
                   fontSize: 12,
                   height: 1.45,
@@ -861,7 +865,7 @@ class _DesktopBackupPaneState extends State<DesktopBackupPane> {
           ),
           const SizedBox(height: 4),
           Text(
-            l10n.backupPageImportFromOtherAppsSubtitle,
+            l10n.backupPageImportFromOtherAppsSubtitle(kAppName),
             style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
           ),
         ],
@@ -919,7 +923,7 @@ class _LocalSnapshotDesktopSection extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Text(
-            l10n.localSnapshotEnabledSubtitle,
+            l10n.localSnapshotEnabledSubtitle(kAppName),
             style: TextStyle(
               fontSize: 12,
               height: 1.45,

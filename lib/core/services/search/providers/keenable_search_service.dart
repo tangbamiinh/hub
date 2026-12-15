@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../search_service.dart';
 import '../web_fetch.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class KeenableSearchService extends SearchService<KeenableOptions>
     implements WebFetchCapable<KeenableOptions> {
@@ -14,7 +15,7 @@ class KeenableSearchService extends SearchService<KeenableOptions>
   static const String publicFetchUrl =
       'https://api.keenable.ai/v1/fetch/public';
   static const String keyedFetchUrl = 'https://api.keenable.ai/v1/fetch';
-  static const String appTitle = 'SuperApp';
+  static const String appTitle = kAppName;
 
   KeenableSearchService({super.client});
 

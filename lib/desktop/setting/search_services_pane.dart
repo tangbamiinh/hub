@@ -19,6 +19,7 @@ import '../../theme/app_font_weights.dart';
 import '../widgets/desktop_select_dropdown.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
 import 'package:Kelivo/shared/widgets/section_card.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class DesktopSearchServicesPane extends StatefulWidget {
   const DesktopSearchServicesPane({super.key});
@@ -2927,7 +2928,7 @@ String _serviceTypeName(BuildContext context, String type) {
     case 'keenable':
       return l10n.searchServiceNameKeenable;
     case 'kelivo':
-      return l10n.searchServiceNameKelivo;
+      return l10n.searchServiceNameKelivo(kAppName);
     default:
       return type;
   }

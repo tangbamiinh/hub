@@ -32,6 +32,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../support/business_test_harness.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class _EditorChatService extends ChatService {
   _EditorChatService(this.repository, this.conversations);
@@ -582,7 +583,7 @@ void main() {
         // A nested info icon must own both gestures, without toggling the
         // parent switch or opening the option sheet.
         for (final message in [
-          l.scheduledTasksAllowPreparationTip,
+          l.scheduledTasksAllowPreparationTip(kAppName),
           l.scheduledTasksContextPolicyTip,
         ]) {
           final tip = find.byWidgetPredicate(
@@ -644,7 +645,7 @@ void main() {
         );
         await tester.ensureVisible(permission);
         await tester.pumpAndSettle();
-        expect(find.text(l.scheduledTasksIOSDetail), findsOneWidget);
+        expect(find.text(l.scheduledTasksIOSDetail(kAppName)), findsOneWidget);
         final footerBottom = tester
             .getBottomLeft(
               find.byKey(const ValueKey('scheduled-tasks-description')),

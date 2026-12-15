@@ -5,6 +5,7 @@ import '../../core/services/backup/backup_task_progress.dart';
 import '../../core/services/backup/restore_startup_gate.dart';
 import '../../l10n/app_localizations.dart';
 import 'startup_progress_screen.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 typedef RestoreStartupProgress = ({
   RestoreStartupStage stage,
@@ -33,7 +34,7 @@ class RestoreProgressScreen extends StatelessWidget {
             ? l10n.recoveryProtectingTitle
             : l10n.restoreProgressTitle,
         stageLabel: _stageLabel(l10n, value.stage),
-        hint: l10n.restoreProgressWarning,
+        hint: l10n.restoreProgressWarning(kAppName),
         detail: value.detail,
         elapsedKey: ValueKey((value.stage, value.detail?.phase)),
       ),

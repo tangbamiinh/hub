@@ -10,6 +10,7 @@ import '../../theme/app_font_weights.dart';
 import 'custom_bottom_sheet.dart';
 import 'ios_tactile.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class _QQGroupEntry {
   const _QQGroupEntry({required this.name, required this.joinUrl});
@@ -20,15 +21,15 @@ class _QQGroupEntry {
 
 List<_QQGroupEntry> _groups(AppLocalizations l10n) => <_QQGroupEntry>[
   _QQGroupEntry(
-    name: l10n.aboutPageQQGroupOne,
+    name: l10n.aboutPageQQGroupOne(kAppName),
     joinUrl: 'https://qm.qq.com/q/OQaXetKssC',
   ),
   _QQGroupEntry(
-    name: l10n.aboutPageQQGroupTwo,
+    name: l10n.aboutPageQQGroupTwo(kAppName),
     joinUrl: 'https://qm.qq.com/q/7t6VEqSXhm',
   ),
   _QQGroupEntry(
-    name: l10n.aboutPageQQGroupThree,
+    name: l10n.aboutPageQQGroupThree(kAppName),
     joinUrl: 'https://qm.qq.com/q/ebEJBgvDMs',
   ),
 ];

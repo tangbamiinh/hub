@@ -24,6 +24,7 @@ import 'package:Kelivo/shared/widgets/ios_tactile.dart';
 import 'package:Kelivo/shared/widgets/ios_tile_button.dart';
 import 'package:Kelivo/shared/widgets/section_card.dart';
 import 'package:Kelivo/shared/widgets/snackbar.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 String _mountError(AppLocalizations l10n, Object error) {
   if (error is WorkspaceChannelException) {
@@ -31,7 +32,7 @@ String _mountError(AppLocalizations l10n, Object error) {
       case 'external_folder_provider':
         return l10n.workspaceExternalLocalOnly;
       case 'external_storage_permission':
-        return l10n.workspaceExternalStorageMessage;
+        return l10n.workspaceExternalStorageMessage(kAppName);
       case 'external_mount_name':
         return l10n.workspaceMountInvalidName;
       case 'external_mount_duplicate':
@@ -57,7 +58,7 @@ Future<WorkspaceDirectory?> _pickDirectory(
     final ok = await showWorkspaceConfirm(
       context: context,
       title: l10n.workspaceExternalStorageTitle,
-      message: l10n.workspaceExternalStorageMessage,
+      message: l10n.workspaceExternalStorageMessage(kAppName),
       confirmLabel: l10n.workspaceExternalGrantAccess,
     );
     if (!ok || !context.mounted) return null;

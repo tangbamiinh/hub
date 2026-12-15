@@ -18,6 +18,7 @@ import '../../settings/widgets/custom_theme_widgets.dart';
 import '../backup_restore_error_message.dart';
 import '../backup_task_runner.dart';
 import 'backup_encryption_tile.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class ExternalBackupControls extends StatefulWidget {
   const ExternalBackupControls({super.key, required this.desktop});
@@ -152,7 +153,7 @@ class _ExternalBackupControlsState extends State<ExternalBackupControls> {
         IosNavRow(
           icon: desktop ? null : Lucide.Calendar,
           label: l10n.backupAutoEnableTitle,
-          subtitle: l10n.backupAutoEnableHint,
+          subtitle: l10n.backupAutoEnableHint(kAppName),
           subtitleMaxLines: null,
           caption: eligible
               ? null

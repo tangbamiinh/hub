@@ -25,6 +25,7 @@ import '../../../shared/widgets/snackbar.dart';
 import '../../../utils/platform_utils.dart';
 import '../../model/widgets/model_select_sheet.dart';
 import '../widgets/memory_ui.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// Browse legacy memories and clean up groups belonging to deleted assistants.
 class LegacyMemoryPage extends StatelessWidget {
@@ -103,7 +104,7 @@ class LegacyMemoryContent extends StatefulWidget {
   }) {
     final stamp = DateFormat('yyyy-MM-dd HH:mm').format(now ?? DateTime.now());
     final buf = StringBuffer()
-      ..writeln('# ${l10n.legacyMemoryExportTitle}')
+      ..writeln('# ${l10n.legacyMemoryExportTitle(kAppName)}')
       ..writeln('# $stamp')
       ..writeln();
     final byAssistant = <String, List<AssistantMemory>>{};

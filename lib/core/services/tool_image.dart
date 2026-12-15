@@ -8,6 +8,7 @@ import 'package:image/image.dart' as img;
 
 import '../models/request_budget.dart';
 import 'api/tool_call_cancellation.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// A static, bounded image snapshot for tool results and later history replay.
 class ToolImage {
@@ -107,8 +108,8 @@ class ToolImage {
     if (state == ui.AppLifecycleState.hidden ||
         state == ui.AppLifecycleState.paused) {
       // Impeller queues GPU work while the iOS app is backgrounded.
-      throw const ToolImageException(
-        'Return to SuperApp to prepare this image on iOS',
+      throw ToolImageException(
+        'Return to $kAppName to prepare this image on iOS',
       );
     }
   }

@@ -11,6 +11,7 @@ import '../../../shared/widgets/section_card.dart';
 import '../../../shared/widgets/snackbar.dart';
 import '../../../theme/theme_factory.dart';
 import '../../home/services/local_tools_service.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class PhoneControlSettingsPage extends StatefulWidget {
   const PhoneControlSettingsPage({super.key, this.requestEnable = false});
@@ -206,7 +207,7 @@ class PhoneControlSettingsView extends StatelessWidget {
                 const SizedBox(height: 16),
                 info(
                   l10n.phoneControlAssistantTitle,
-                  l10n.phoneControlAssistantHint,
+                  l10n.phoneControlAssistantHint(kAppName),
                 ),
                 if (status?.enabled != true && !loading) ...[
                   const SizedBox(height: 16),
@@ -216,7 +217,7 @@ class PhoneControlSettingsView extends StatelessWidget {
                         icon: LucideIcons.info,
                         haptics: haptics,
                         label: l10n.phoneControlRestrictedTitle,
-                        subtitle: l10n.phoneControlRestrictedHint,
+                        subtitle: l10n.phoneControlRestrictedHint(kAppName),
                         subtitleMaxLines: null,
                         onTap: onOpenAppSettings,
                       ),

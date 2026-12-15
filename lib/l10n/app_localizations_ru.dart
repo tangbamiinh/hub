@@ -206,8 +206,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сохранены перед автоматическим пересозданием';
 
   @override
-  String get storageSpaceClearDisplacedDatabasesConfirmMessage =>
-      'Удалить эти отложенные базы данных? SuperApp сохранил их при пересоздании своей базы данных, и они могут быть единственной сохранившейся копией этих чатов и настроек. Это действие нельзя отменить.';
+  String storageSpaceClearDisplacedDatabasesConfirmMessage(String appName) {
+    return 'Удалить эти отложенные базы данных? $appName сохранил их при пересоздании своей базы данных, и они могут быть единственной сохранившейся копией этих чатов и настроек. Это действие нельзя отменить.';
+  }
 
   @override
   String get storageSpaceRestoreTracesHint =>
@@ -1697,8 +1698,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выберите папку для резервной копии';
 
   @override
-  String get backupPageChooseExternalFolder =>
-      'Выберите iCloud Drive или папку вне «На моём iPhone > SuperApp». Файлы в папке SuperApp удаляются вместе с приложением. Резервная копия не сохранена.';
+  String backupPageChooseExternalFolder(String appName) {
+    return 'Выберите iCloud Drive или папку вне «На моём iPhone > $appName». Файлы в папке $appName удаляются вместе с приложением. Резервная копия не сохранена.';
+  }
 
   @override
   String get backupPageChooseNewFile =>
@@ -1782,24 +1784,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backupPageRestartRequired => 'Требуется перезапуск';
 
   @override
-  String get backupPageRestartContent =>
-      'Импорт выполнен. Перезапустите SuperApp, чтобы безопасно применить изменения.';
-
-  @override
-  String backupPageRestartContentWithSkipped(int count) {
-    return 'Импорт завершён, но пропущено чатов с недопустимым порядком сообщений: $count. Перезапустите SuperApp, чтобы безопасно применить импортированные данные.';
+  String backupPageRestartContent(String appName) {
+    return 'Импорт выполнен. Перезапустите $appName, чтобы безопасно применить изменения.';
   }
 
   @override
-  String get restartAppFailedMessage =>
-      'SuperApp не удалось перезапустить автоматически. Полностью закройте приложение и откройте его снова.';
+  String backupPageRestartContentWithSkipped(int count, String appName) {
+    return 'Импорт завершён, но пропущено чатов с недопустимым порядком сообщений: $count. Перезапустите $appName, чтобы безопасно применить импортированные данные.';
+  }
+
+  @override
+  String restartAppFailedMessage(String appName) {
+    return '$appName не удалось перезапустить автоматически. Полностью закройте приложение и откройте его снова.';
+  }
 
   @override
   String get backupRestoreRolledBackTitle => 'Восстановление отменено';
 
   @override
-  String get backupRestoreRolledBackContent =>
-      'Восстановление не удалось завершить. SuperApp проверил и сохранил ваши прежние данные.';
+  String backupRestoreRolledBackContent(String appName) {
+    return 'Восстановление не удалось завершить. $appName проверил и сохранил ваши прежние данные.';
+  }
 
   @override
   String get backupRestoreDirectoryBlockedTitle =>
@@ -1816,16 +1821,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backupRestoreFailureTitle => 'Восстановление требует внимания';
 
   @override
-  String get backupRestoreFailureContent =>
-      'SuperApp не удалось проверить полноту старых или новых данных, поэтому данные чатов не были открыты. Закройте SuperApp и повторите попытку. Если проблема повторяется, сохраните диагностический код для поддержки.';
+  String backupRestoreFailureContent(String appName) {
+    return '$appName не удалось проверить полноту старых или новых данных, поэтому данные чатов не были открыты. Закройте $appName и повторите попытку. Если проблема повторяется, сохраните диагностический код для поддержки.';
+  }
 
   @override
-  String get backupRestoreBusinessLeaseUnavailableTitle =>
-      'SuperApp уже запущен';
+  String backupRestoreBusinessLeaseUnavailableTitle(String appName) {
+    return '$appName уже запущен';
+  }
 
   @override
-  String get backupRestoreBusinessLeaseUnavailableContent =>
-      'Данные SuperApp всё ещё используются другим процессом приложения. Закройте другие окна SuperApp и перезапустите. Этот процесс не открывал данные чатов.';
+  String backupRestoreBusinessLeaseUnavailableContent(String appName) {
+    return 'Данные $appName всё ещё используются другим процессом приложения. Закройте другие окна $appName и перезапустите. Этот процесс не открывал данные чатов.';
+  }
 
   @override
   String get databaseUpgradeTitle => 'Обновление базы данных чатов';
@@ -1846,18 +1854,22 @@ class AppLocalizationsRu extends AppLocalizations {
       'Восстановление резервной копии, созданной до обновления';
 
   @override
-  String get databaseUpgradeStageOpen => 'Открытие SuperApp';
+  String databaseUpgradeStageOpen(String appName) {
+    return 'Открытие $appName';
+  }
 
   @override
-  String get databaseUpgradeKeepOpen =>
-      'При большой истории чатов это может занять некоторое время. Пожалуйста, не закрывайте SuperApp.';
+  String databaseUpgradeKeepOpen(String appName) {
+    return 'При большой истории чатов это может занять некоторое время. Пожалуйста, не закрывайте $appName.';
+  }
 
   @override
   String get restoreProgressTitle => 'Восстановление резервной копии';
 
   @override
-  String get restoreProgressWarning =>
-      'Не закрывайте SuperApp до завершения. Если закрыть его сейчас, при следующем запуске восстановление начнётся заново.';
+  String restoreProgressWarning(String appName) {
+    return 'Не закрывайте $appName до завершения. Если закрыть его сейчас, при следующем запуске восстановление начнётся заново.';
+  }
 
   @override
   String get restoreProgressStageCheckingBackup => 'Проверка резервной копии';
@@ -1881,7 +1893,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get restoreProgressStageFinishing => 'Завершение';
 
   @override
-  String get backupRestoreFailureRestartButton => 'Перезапустить SuperApp';
+  String backupRestoreFailureRestartButton(String appName) {
+    return 'Перезапустить $appName';
+  }
 
   @override
   String get backupRestoreFailureCopyButton => 'Копировать диагностический код';
@@ -1947,16 +1961,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не удалось завершить исправление. Ваши данные сохранены; выберите проверенную копию или экспортируйте данные для дальнейшей диагностики.';
 
   @override
-  String get startupRecoveryResetFailed =>
-      'Не удалось выполнить сброс. Полностью закройте SuperApp и откройте его снова.';
+  String startupRecoveryResetFailed(String appName) {
+    return 'Не удалось выполнить сброс. Полностью закройте $appName и откройте его снова.';
+  }
 
   @override
   String get startupRecoveryResetDialogTitle =>
       'Начать с пустого списка чатов?';
 
   @override
-  String get startupRecoveryResetDialogContent =>
-      'Это не восстановит ваши предыдущие чаты. SuperApp сохранит текущую базу данных и существующие копии и создаст новый пустой список чатов. Чтобы вернуть чаты, отмените действие и выберите локальную копию.';
+  String startupRecoveryResetDialogContent(String appName) {
+    return 'Это не восстановит ваши предыдущие чаты. $appName сохранит текущую базу данных и существующие копии и создаст новый пустой список чатов. Чтобы вернуть чаты, отмените действие и выберите локальную копию.';
+  }
 
   @override
   String get startupRecoveryResetDialogConfirm =>
@@ -2073,20 +2089,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get startupRecoveryDangerZone => 'Другие варианты';
 
   @override
-  String get startupRecoveryDangerBody =>
-      'Новый старт скрывает текущие данные из вида. SuperApp сохранит старую базу данных и существующие копии для восстановления. Если возможно, сначала экспортируйте копию данных.';
+  String startupRecoveryDangerBody(String appName) {
+    return 'Новый старт скрывает текущие данные из вида. $appName сохранит старую базу данных и существующие копии для восстановления. Если возможно, сначала экспортируйте копию данных.';
+  }
 
   @override
   String get startupRecoveryResetAcknowledge =>
       'Я выбираю продолжить с пустым списком чатов, не восстанавливая чаты сейчас.';
 
   @override
-  String get startupDatabaseUpdateRequiredTitle =>
-      'Обновите SuperApp, чтобы продолжить';
+  String startupDatabaseUpdateRequiredTitle(String appName) {
+    return 'Обновите $appName, чтобы продолжить';
+  }
 
   @override
-  String get startupDatabaseUpdateRequiredContent =>
-      'База данных чатов на этом устройстве была создана более новой версией SuperApp, и эта версия не может её открыть. Ваши данные не изменены. Установите последнюю версию SuperApp и откройте её снова.';
+  String startupDatabaseUpdateRequiredContent(String appName) {
+    return 'База данных чатов на этом устройстве была создана более новой версией $appName, и эта версия не может её открыть. Ваши данные не изменены. Установите последнюю версию $appName и откройте её снова.';
+  }
 
   @override
   String get startupDatabaseUpdateRequiredDowngradeTitle =>
@@ -2097,8 +2116,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Эта версия не может открыть базу данных на этом устройстве. Если вам необходимо остаться на более старой версии, выполните шаги ниже. Не удаляйте и не перезаписывайте данные здесь, пока не сделаете резервную копию.';
 
   @override
-  String get startupDatabaseUpdateRequiredDowngradeStep1 =>
-      'Установите и откройте последнюю версию SuperApp, затем экспортируйте резервную копию в разделе «Настройки → Резервная копия».';
+  String startupDatabaseUpdateRequiredDowngradeStep1(String appName) {
+    return 'Установите и откройте последнюю версию $appName, затем экспортируйте резервную копию в разделе «Настройки → Резервная копия».';
+  }
 
   @override
   String startupDatabaseUpdateRequiredDowngradeStep2(String url) {
@@ -2158,8 +2178,12 @@ class AppLocalizationsRu extends AppLocalizations {
       'Резервная копия создана более новой версией';
 
   @override
-  String backupPageForwardCompatBody(int backupVersion, int currentVersion) {
-    return 'Эта резервная копия создана более новой версией SuperApp (формат данных $backupVersion; эта версия поддерживает $currentVersion), и в ней не указано, могут ли её читать более старые версии.\n\nВы можете продолжить: всё, что эта версия не распознаёт, будет пропущено, а сам файл резервной копии не изменяется. Но если более новая версия изменила способ хранения существующих данных, часть содержимого может быть импортирована неправильно.\n\nБезопаснее сначала обновить SuperApp.';
+  String backupPageForwardCompatBody(
+    int backupVersion,
+    int currentVersion,
+    String appName,
+  ) {
+    return 'Эта резервная копия создана более новой версией $appName (формат данных $backupVersion; эта версия поддерживает $currentVersion), и в ней не указано, могут ли её читать более старые версии.\n\nВы можете продолжить: всё, что эта версия не распознаёт, будет пропущено, а сам файл резервной копии не изменяется. Но если более новая версия изменила способ хранения существующих данных, часть содержимого может быть импортирована неправильно.\n\nБезопаснее сначала обновить $appName.';
   }
 
   @override
@@ -2169,8 +2193,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backupPageForwardCompatCancel => 'Отмена';
 
   @override
-  String get backupPageSchemaTooNewMessage =>
-      'Эта резервная копия создана более новой версией SuperApp, и эта версия не может её прочитать. Обновите SuperApp и повторите попытку.';
+  String backupPageSchemaTooNewMessage(String appName) {
+    return 'Эта резервная копия создана более новой версией $appName, и эта версия не может её прочитать. Обновите $appName и повторите попытку.';
+  }
 
   @override
   String get backupPageBackupUploaded => 'Резервная копия загружена';
@@ -2317,8 +2342,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backupPageImportFromOtherApps => 'Импорт из других приложений';
 
   @override
-  String get backupPageImportFromOtherAppsSubtitle =>
-      'Резервные копии новых версий Chatbox и Cherry Studio 2.x, а также ChatGPT, Claude, DeepSeek, Gemini, Grok, Open WebUI, NextChat и LobeChat. Файл конвертируется локально в браузере в резервную копию SuperApp и не загружается.';
+  String backupPageImportFromOtherAppsSubtitle(String appName) {
+    return 'Резервные копии новых версий Chatbox и Cherry Studio 2.x, а также ChatGPT, Claude, DeepSeek, Gemini, Grok, Open WebUI, NextChat и LobeChat. Файл конвертируется локально в браузере в резервную копию $appName и не загружается.';
+  }
 
   @override
   String get backupPageOpenImportToolbox => 'Открыть инструменты';
@@ -2410,20 +2436,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backupPageLocalBackup => 'Локальная резервная копия';
 
   @override
-  String get backupPageIosSystemBackupNote =>
-      'Локальные данные SuperApp не включаются в резервные копии устройств iCloud. Перед сменой устройства или удалением приложения сохраните резервную копию в iCloud Drive или другую папку вне SuperApp. Файлы в «На моём iPhone > SuperApp» удаляются вместе с приложением.';
+  String backupPageIosSystemBackupNote(String appName) {
+    return 'Локальные данные $appName не включаются в резервные копии устройств iCloud. Перед сменой устройства или удалением приложения сохраните резервную копию в iCloud Drive или другую папку вне $appName. Файлы в «На моём iPhone > $appName» удаляются вместе с приложением.';
+  }
 
   @override
   String get backupPageImportFromCherryStudio => 'Импорт из Cherry Studio';
 
   @override
-  String backupPageCherryStudioUnsupportedBackupVersion(String version) {
-    return 'Это резервная копия Cherry Studio 2.x (версия формата $version), её нельзя импортировать в приложение напрямую. Конвертируйте её официальными инструментами в резервную копию SuperApp, затем откройте «Импорт файла резервной копии» и выберите «Объединение». Конвертация выполняется локально в браузере, файл не загружается.';
+  String backupPageCherryStudioUnsupportedBackupVersion(
+    String version,
+    String appName,
+  ) {
+    return 'Это резервная копия Cherry Studio 2.x (версия формата $version), её нельзя импортировать в приложение напрямую. Конвертируйте её официальными инструментами в резервную копию $appName, затем откройте «Импорт файла резервной копии» и выберите «Объединение». Конвертация выполняется локально в браузере, файл не загружается.';
   }
 
   @override
-  String backupPageChatboxUnsupportedBackupVersion(String version) {
-    return 'Это резервная копия новой версии Chatbox (версия формата $version), её нельзя импортировать в приложение напрямую. Конвертируйте её официальными инструментами в резервную копию SuperApp, затем откройте «Импорт файла резервной копии» и выберите «Объединение». Конвертация выполняется локально в браузере, файл не загружается.';
+  String backupPageChatboxUnsupportedBackupVersion(
+    String version,
+    String appName,
+  ) {
+    return 'Это резервная копия новой версии Chatbox (версия формата $version), её нельзя импортировать в приложение напрямую. Конвертируйте её официальными инструментами в резервную копию $appName, затем откройте «Импорт файла резервной копии» и выберите «Объединение». Конвертация выполняется локально в браузере, файл не загружается.';
   }
 
   @override
@@ -5715,7 +5748,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Вы уже проходили через эту дверь.';
 
   @override
-  String get aboutPageAppName => 'SuperApp';
+  String aboutPageAppName(String appName) {
+    return '$appName';
+  }
 
   @override
   String get aboutPageAppDescription => 'Открытый ИИ-ассистент';
@@ -5773,13 +5808,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aboutPageJoinQQGroup => 'Вступить в нашу группу QQ';
 
   @override
-  String get aboutPageQQGroupOne => 'SuperApp Группа 1';
+  String aboutPageQQGroupOne(String appName) {
+    return '$appName Группа 1';
+  }
 
   @override
-  String get aboutPageQQGroupTwo => 'SuperApp Группа 2';
+  String aboutPageQQGroupTwo(String appName) {
+    return '$appName Группа 2';
+  }
 
   @override
-  String get aboutPageQQGroupThree => 'SuperApp Группа 3';
+  String aboutPageQQGroupThree(String appName) {
+    return '$appName Группа 3';
+  }
 
   @override
   String get aboutPageJoinDiscord => 'Присоединяйтесь к нам в Discord';
@@ -6153,15 +6194,17 @@ class AppLocalizationsRu extends AppLocalizations {
       'Синхронизировать значок в Dock с оформлением системы';
 
   @override
-  String get macosDockIconFollowsAppearanceDescription =>
-      'Пока SuperApp запущен, его значок в Dock переключается между светлым и тёмным оформлением вместе с macOS.';
+  String macosDockIconFollowsAppearanceDescription(String appName) {
+    return 'Пока $appName запущен, его значок в Dock переключается между светлым и тёмным оформлением вместе с macOS.';
+  }
 
   @override
   String get desktopShowWindowPinButton => 'Показывать кнопку закрепления окна';
 
   @override
-  String get desktopShowWindowPinButtonDescription =>
-      'Закрепление сохраняется, пока вы не открепите окно или не выйдете из SuperApp, даже если скроете кнопку.';
+  String desktopShowWindowPinButtonDescription(String appName) {
+    return 'Закрепление сохраняется, пока вы не открепите окно или не выйдете из $appName, даже если скроете кнопку.';
+  }
 
   @override
   String get desktopPinWindow => 'Держать окно поверх других';
@@ -6975,7 +7018,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get settingsShare => 'SuperApp — открытый ИИ-ассистент';
+  String settingsShare(String appName) {
+    return '$appName — открытый ИИ-ассистент';
+  }
 
   @override
   String get searchProviderBingLocalDescription =>
@@ -7206,7 +7251,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Максимум токенов должен быть от 1024 до 32768.';
 
   @override
-  String get searchServiceNameKelivo => 'SuperApp';
+  String searchServiceNameKelivo(String appName) {
+    return '$appName';
+  }
 
   @override
   String get searchServicesDialogCountryOptional =>
@@ -7495,8 +7542,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get healthDataSettingsTitle => 'Данные здоровья';
 
   @override
-  String get healthDataSettingsDescription =>
-      'Сигналы HealthKit, доступные текущему ассистенту в повседневном чате. Переключатели определяют, что SuperApp может попытаться прочитать; фактический доступ по-прежнему управляется iOS.';
+  String healthDataSettingsDescription(String appName) {
+    return 'Сигналы HealthKit, доступные текущему ассистенту в повседневном чате. Переключатели определяют, что $appName может попытаться прочитать; фактический доступ по-прежнему управляется iOS.';
+  }
 
   @override
   String healthDataSettingsBadge(int selected, int total) {
@@ -8885,7 +8933,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get legacyMemoryExport => 'Экспорт';
 
   @override
-  String get legacyMemoryExportTitle => 'Экспорт старых воспоминаний SuperApp';
+  String legacyMemoryExportTitle(String appName) {
+    return 'Экспорт старых воспоминаний $appName';
+  }
 
   @override
   String legacyMemoryAssistantHeader(String name) {
@@ -9529,12 +9579,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get migrationIntroTitle => 'Обновление хранилища чатов';
 
   @override
-  String get migrationIntroSubtitle =>
-      'SuperApp переносит историю чатов в более быструю базу данных SQLite. Обновление выполняется до открытия приложения, чтобы данные оставались согласованными.';
+  String migrationIntroSubtitle(String appName) {
+    return '$appName переносит историю чатов в более быструю базу данных SQLite. Обновление выполняется до открытия приложения, чтобы данные оставались согласованными.';
+  }
 
   @override
-  String get migrationBackupNote =>
-      'Перед началом миграции SuperApp экспортирует ZIP-резервную копию с настройками, историей чатов и локальными файлами.';
+  String migrationBackupNote(String appName) {
+    return 'Перед началом миграции $appName экспортирует ZIP-резервную копию с настройками, историей чатов и локальными файлами.';
+  }
 
   @override
   String get migrationPerformanceNote =>
@@ -9575,15 +9627,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get migrationBackingUpTitle => 'Создание резервной копии';
 
   @override
-  String get migrationBackingUpSubtitle =>
-      'Экспорт настроек, истории чатов, загруженных файлов, изображений и шрифтов. Не закрывайте SuperApp до завершения.';
+  String migrationBackingUpSubtitle(String appName) {
+    return 'Экспорт настроек, истории чатов, загруженных файлов, изображений и шрифтов. Не закрывайте $appName до завершения.';
+  }
 
   @override
   String get migrationMigratingTitle => 'Миграция в SQLite';
 
   @override
-  String get migrationMigratingSubtitle =>
-      'Чаты и сообщения записываются пакетами, чтобы большие истории не перегружали память. Держите SuperApp на переднем плане до завершения миграции.';
+  String migrationMigratingSubtitle(String appName) {
+    return 'Чаты и сообщения записываются пакетами, чтобы большие истории не перегружали память. Держите $appName на переднем плане до завершения миграции.';
+  }
 
   @override
   String migrationBackingUpDetail(String fileName) {
@@ -9645,8 +9699,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get migrationCompleteTitle => 'Обновление завершено';
 
   @override
-  String get migrationCompleteSubtitle =>
-      'Ваша история чатов теперь хранится в SQLite. Перезапустите SuperApp, чтобы войти в обновлённое приложение.';
+  String migrationCompleteSubtitle(String appName) {
+    return 'Ваша история чатов теперь хранится в SQLite. Перезапустите $appName, чтобы войти в обновлённое приложение.';
+  }
 
   @override
   String get migrationConversationCount => 'Чаты';
@@ -9664,7 +9719,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get migrationMissingFilesCount => 'Отсутствующие файлы';
 
   @override
-  String get migrationRestartButton => 'Перезапустить SuperApp';
+  String migrationRestartButton(String appName) {
+    return 'Перезапустить $appName';
+  }
 
   @override
   String get migrationFailedTitle => 'Миграция не удалась';
@@ -9689,8 +9746,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get migrationSkipDialogTitle => 'Пропустить миграцию?';
 
   @override
-  String get migrationSkipDialogMessage =>
-      'SuperApp запустится с пустой базой данных чатов. Старая история чатов останется на диске (переименована с суффиксом .retired), но НЕ будет перенесена и не появится в приложении. Если позже понадобится её восстановить, используйте резервную копию ZIP.';
+  String migrationSkipDialogMessage(String appName) {
+    return '$appName запустится с пустой базой данных чатов. Старая история чатов останется на диске (переименована с суффиксом .retired), но НЕ будет перенесена и не появится в приложении. Если позже понадобится её восстановить, используйте резервную копию ZIP.';
+  }
 
   @override
   String get migrationSkipDialogCancel => 'Отмена';
@@ -10139,8 +10197,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get localSnapshotEnabledTitle => 'Хранить локальные копии';
 
   @override
-  String get localSnapshotEnabledSubtitle =>
-      'SuperApp периодически сохраняет копию своей базы данных на этом устройстве, чтобы данные не хранились только в одном месте.';
+  String localSnapshotEnabledSubtitle(String appName) {
+    return '$appName периодически сохраняет копию своей базы данных на этом устройстве, чтобы данные не хранились только в одном месте.';
+  }
 
   @override
   String get localSnapshotIntervalTitle => 'Как часто';
@@ -10260,8 +10319,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Копия сохраняется автоматически при изменении данных, а также всегда перед восстановлением.';
 
   @override
-  String get localSnapshotCopiesScopeNote =>
-      'Локальные копии хранятся только на этом устройстве. Они защищают от повреждения данных внутри приложения, но не от потери устройства или удаления SuperApp — для этого используйте резервное копирование через WebDAV или S3.';
+  String localSnapshotCopiesScopeNote(String appName) {
+    return 'Локальные копии хранятся только на этом устройстве. Они защищают от повреждения данных внутри приложения, но не от потери устройства или удаления $appName — для этого используйте резервное копирование через WebDAV или S3.';
+  }
 
   @override
   String get localSnapshotOriginAutomatic => 'Автоматически';
@@ -10313,8 +10373,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get localSnapshotNoText => 'Нет текста для предпросмотра';
 
   @override
-  String get localSnapshotPreviewTooNew =>
-      'Обновите SuperApp, чтобы просмотреть эту копию.';
+  String localSnapshotPreviewTooNew(String appName) {
+    return 'Обновите $appName, чтобы просмотреть эту копию.';
+  }
 
   @override
   String get localSnapshotPreviewInvalid => 'Не удалось проверить эту копию.';
@@ -11130,8 +11191,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get workspaceEnvUpToDate => 'У вас последняя версия';
 
   @override
-  String get workspaceEnvRestartBanner =>
-      'Перезапустите SuperApp, чтобы завершить';
+  String workspaceEnvRestartBanner(String appName) {
+    return 'Перезапустите $appName, чтобы завершить';
+  }
 
   @override
   String get workspaceEnvDetectingMirrors => 'Поиск самых быстрых зеркал…';
@@ -11232,8 +11294,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Время ожидания исправления песочницы истекло. Проверьте подключение к сети и повторите попытку. Существующая песочница сохранена.';
 
   @override
-  String get workspaceEnvRepairRestartBanner =>
-      'Не удалось подтвердить, что исправление песочницы остановилось в пределах отведённого времени. Полностью закройте и снова откройте SuperApp, прежде чем повторять попытку. Существующая песочница сохранена.';
+  String workspaceEnvRepairRestartBanner(String appName) {
+    return 'Не удалось подтвердить, что исправление песочницы остановилось в пределах отведённого времени. Полностью закройте и снова откройте $appName, прежде чем повторять попытку. Существующая песочница сохранена.';
+  }
 
   @override
   String get workspaceEnvErrorCancelled => 'Установка отменена.';
@@ -11260,8 +11323,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get workspaceEnvChipRestart => 'Требуется перезапуск';
 
   @override
-  String get workspaceEnvNativeExplanation =>
-      'На десктопе SuperApp использует системную оболочку вместо песочницы Linux.';
+  String workspaceEnvNativeExplanation(String appName) {
+    return 'На десктопе $appName использует системную оболочку вместо песочницы Linux.';
+  }
 
   @override
   String workspaceEnvNativeShellPath(String path) {
@@ -12200,8 +12264,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выберите существующую папку или введите её абсолютный путь.';
 
   @override
-  String get workspaceDesktopManagedHint =>
-      'SuperApp создаст и будет управлять папкой для этого проекта.';
+  String workspaceDesktopManagedHint(String appName) {
+    return '$appName создаст и будет управлять папкой для этого проекта.';
+  }
 
   @override
   String get workspaceDesktopHostHint =>
@@ -12491,8 +12556,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get workspaceExternalStorageTitle => 'Разрешить доступ к файлам';
 
   @override
-  String get workspaceExternalStorageMessage =>
-      'Чтобы читать и записывать внешние папки в рабочей области и Shell, разрешите SuperApp управлять файлами в настройках Android. На Android 11 и новее включите доступ ко всем файлам. Затем выберите папку на устройстве для монтирования.';
+  String workspaceExternalStorageMessage(String appName) {
+    return 'Чтобы читать и записывать внешние папки в рабочей области и Shell, разрешите $appName управлять файлами в настройках Android. На Android 11 и новее включите доступ ко всем файлам. Затем выберите папку на устройстве для монтирования.';
+  }
 
   @override
   String get workspaceExternalGrantAccess => 'Предоставить доступ';
@@ -12718,7 +12784,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backgroundSettingsTitle => 'Фоновые задачи';
 
   @override
-  String get backgroundTaskTitle => 'Задача SuperApp';
+  String backgroundTaskTitle(String appName) {
+    return 'Задача $appName';
+  }
 
   @override
   String get backgroundCompleted => 'Генерация завершена';
@@ -12855,7 +12923,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backgroundOverlayIcon => 'Значок плавающего окна';
 
   @override
-  String get backgroundIconDefault => 'Значок SuperApp';
+  String backgroundIconDefault(String appName) {
+    return 'Значок $appName';
+  }
 
   @override
   String get backgroundIconImage => 'Выбрать изображение';
@@ -13077,8 +13147,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get startupRecoverySnapshotTitle => 'Восстановить из локальной копии';
 
   @override
-  String get startupRecoverySnapshotBody =>
-      'Выберите снимок на этом устройстве, чтобы восстановить чаты и настройки, даже если база данных не открывается. Не удаляйте SuperApp: при удалении эти снимки тоже будут удалены.';
+  String startupRecoverySnapshotBody(String appName) {
+    return 'Выберите снимок на этом устройстве, чтобы восстановить чаты и настройки, даже если база данных не открывается. Не удаляйте $appName: при удалении эти снимки тоже будут удалены.';
+  }
 
   @override
   String get startupRecoverySnapshotEmpty =>
@@ -13089,8 +13160,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выбрать копию для восстановления';
 
   @override
-  String startupRecoverySnapshotConfirm(String when) {
-    return 'Восстановить чаты и настройки из снимка от $when? Изменения, сделанные после этого снимка, не будут включены. Существующие файлы вложений и снимок сохранятся. SuperApp перезапустится для завершения восстановления.';
+  String startupRecoverySnapshotConfirm(String when, String appName) {
+    return 'Восстановить чаты и настройки из снимка от $when? Изменения, сделанные после этого снимка, не будут включены. Существующие файлы вложений и снимок сохранятся. $appName перезапустится для завершения восстановления.';
   }
 
   @override
@@ -13099,8 +13170,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get startupRecoverySnapshotReady =>
-      'Снимок готов. Перезапустите SuperApp, чтобы завершить восстановление.';
+  String startupRecoverySnapshotReady(String appName) {
+    return 'Снимок готов. Перезапустите $appName, чтобы завершить восстановление.';
+  }
 
   @override
   String get scheduledTasksTitle => 'Запланированные задачи';
@@ -13173,8 +13245,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scheduledTasksPermissionAction => 'Разрешить';
 
   @override
-  String get scheduledTasksReliability =>
-      'Снимите ограничения батареи для SuperApp, чтобы задачи выполнялись надёжнее. Принудительная остановка приложения отменяет будильники до повторного открытия. Пропущенные запуски не выполняются; задачи следуют часовому поясу устройства.';
+  String scheduledTasksReliability(String appName) {
+    return 'Снимите ограничения батареи для $appName, чтобы задачи выполнялись надёжнее. Принудительная остановка приложения отменяет будильники до повторного открытия. Пропущенные запуски не выполняются; задачи следуют часовому поясу устройства.';
+  }
 
   @override
   String get scheduledTasksExecutionDetail =>
@@ -13362,8 +13435,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scheduledTasksDesktopEmpty => 'Нет запланированных задач';
 
   @override
-  String get scheduledTasksDesktopReliability =>
-      'Задачи выполняются только пока SuperApp запущен, в том числе в свёрнутом виде или в системном трее. Пропущенные моменты времени не выполняются после выхода или сна компьютера. SuperApp не запускается автоматически.';
+  String scheduledTasksDesktopReliability(String appName) {
+    return 'Задачи выполняются только пока $appName запущен, в том числе в свёрнутом виде или в системном трее. Пропущенные моменты времени не выполняются после выхода или сна компьютера. $appName не запускается автоматически.';
+  }
 
   @override
   String get scheduledTasksDesktopExecutionDetail =>
@@ -13763,8 +13837,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Заблаговременная подготовка подходит для текстовых задач, не требующих актуальной информации. Она не использует инструменты и вложения и не выполняет внешних действий.';
 
   @override
-  String get scheduledTasksIOSDetail =>
-      'Ограничения фоновой работы iOS не позволяют SuperApp просыпаться в заданное время для запуска модели. Вместо этого содержимое готовится, пока приложение может работать, а система показывает уведомление в запланированное время. Готовится только ближайший запуск. Подготовка может не завершиться после выхода из приложения; откройте SuperApp снова, чтобы подготовить последующие запуски.';
+  String scheduledTasksIOSDetail(String appName) {
+    return 'Ограничения фоновой работы iOS не позволяют $appName просыпаться в заданное время для запуска модели. Вместо этого содержимое готовится, пока приложение может работать, а система показывает уведомление в запланированное время. Готовится только ближайший запуск. Подготовка может не завершиться после выхода из приложения; откройте $appName снова, чтобы подготовить последующие запуски.';
+  }
 
   @override
   String get scheduledTasksContextPolicy => 'Контекст чата';
@@ -13834,8 +13909,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get scheduledTasksCancelled => 'Отменено';
 
   @override
-  String get scheduledTasksReminderBody =>
-      'Срок вашей запланированной задачи наступил. Откройте SuperApp, чтобы продолжить.';
+  String scheduledTasksReminderBody(String appName) {
+    return 'Срок вашей запланированной задачи наступил. Откройте $appName, чтобы продолжить.';
+  }
 
   @override
   String get scheduledTasksResultBody =>
@@ -13850,16 +13926,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Подготовка вызывает модель и может стоить дополнительно. При выборе «Следовать последнему чату» новые сообщения до наступления срока могут сделать подготовленный результат недействительным. За неиспользованный или отменённый вывод может всё равно начисляться оплата, а повторная подготовка снова вызывает модель.';
 
   @override
-  String get scheduledTasksAllowPreparationTip =>
-      'Создавать следующий результат до назначенного времени, пока SuperApp может работать. Результат не появляется в чате до наступления срока. Подготовка использует только текст, без инструментов, вложений и пользовательских тел запросов. Это может повлечь расходы на модель.';
+  String scheduledTasksAllowPreparationTip(String appName) {
+    return 'Создавать следующий результат до назначенного времени, пока $appName может работать. Результат не появляется в чате до наступления срока. Подготовка использует только текст, без инструментов, вложений и пользовательских тел запросов. Это может повлечь расходы на модель.';
+  }
 
   @override
   String get scheduledTasksContextPolicyTip =>
       'Следовать последнему чату: до наступления срока новые сообщения, правки или переключение версий сообщений аннулируют подготовленный результат; повторная подготовка расходует попытку и может стоить дополнительно. После наступления срока сохранённый результат уведомления добавляется в чат без изменений.\n\nИспользовать снимок на момент подготовки: сохранять подготовленный результат, даже если чат изменился. Он не будет учитывать последующие сообщения.';
 
   @override
-  String get scheduledTasksPreparationWindowTip =>
-      'За сколько времени до запланированного момента может начаться подготовка, максимум 24 часа. Например, открыв SuperApp в полдень, можно подготовить напоминание на следующее утро. Больший интервал даёт больше возможностей для подготовки, но результат может быть менее актуальным. Это не меняет время задачи и не гарантирует фоновое выполнение. «Подготовить сейчас» обходит этот период автоматического ожидания и все лимиты попыток.';
+  String scheduledTasksPreparationWindowTip(String appName) {
+    return 'За сколько времени до запланированного момента может начаться подготовка, максимум 24 часа. Например, открыв $appName в полдень, можно подготовить напоминание на следующее утро. Больший интервал даёт больше возможностей для подготовки, но результат может быть менее актуальным. Это не меняет время задачи и не гарантирует фоновое выполнение. «Подготовить сейчас» обходит этот период автоматического ожидания и все лимиты попыток.';
+  }
 
   @override
   String get scheduledTasksPreparationAttemptsTip =>
@@ -13870,8 +13948,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Минимальное время между началом попыток подготовки для одного и того же наступления. Более длительное ожидание сокращает повторные запросы. Повторная попытка всё равно требует, чтобы приложение могло работать; это не фоновый таймер. «Подготовить сейчас» обходит этот период автоматического ожидания и все лимиты попыток.';
 
   @override
-  String get scheduledTasksUnavailableTip =>
-      'Если подготовленный результат недоступен и задача не может выполниться в срок, отправить напоминание или пропустить это наступление. Напоминание не содержит сгенерированного ответа и требует включённых уведомлений. Если SuperApp открыт в момент наступления срока, задача может выполниться тогда.';
+  String scheduledTasksUnavailableTip(String appName) {
+    return 'Если подготовленный результат недоступен и задача не может выполниться в срок, отправить напоминание или пропустить это наступление. Напоминание не содержит сгенерированного ответа и требует включённых уведомлений. Если $appName открыт в момент наступления срока, задача может выполниться тогда.';
+  }
 
   @override
   String get scheduledTasksNotifyTip =>
@@ -14078,16 +14157,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get phoneControlAssistantTitle => 'Включите инструмент для ассистента';
 
   @override
-  String get phoneControlAssistantHint =>
-      'Требуются оба разрешения: включите SuperApp phone control в системных настройках Специальных возможностей, затем включите «Управление телефоном» в разделе «Локальные инструменты» вашего ассистента (также доступно в меню инструментов чата). Каждый ассистент настраивается отдельно. Держите телефон разблокированным во время выполнения задачи.';
+  String phoneControlAssistantHint(String appName) {
+    return 'Требуются оба разрешения: включите $appName phone control в системных настройках Специальных возможностей, затем включите «Управление телефоном» в разделе «Локальные инструменты» вашего ассистента (также доступно в меню инструментов чата). Каждый ассистент настраивается отдельно. Держите телефон разблокированным во время выполнения задачи.';
+  }
 
   @override
   String get phoneControlRestrictedTitle =>
       'Переключатель специальных возможностей недоступен?';
 
   @override
-  String get phoneControlRestrictedHint =>
-      'Для некоторых загруженных APK Android сначала требует «Разрешить ограниченные настройки» в меню информации о приложении. Нажмите, чтобы открыть информацию о приложении SuperApp, затем вернитесь в настройки Специальных возможностей.';
+  String phoneControlRestrictedHint(String appName) {
+    return 'Для некоторых загруженных APK Android сначала требует «Разрешить ограниченные настройки» в меню информации о приложении. Нажмите, чтобы открыть информацию о приложении $appName, затем вернитесь в настройки Специальных возможностей.';
+  }
 
   @override
   String get phoneControlEnableAssistant =>
@@ -14289,8 +14370,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recoveryMissingDataTitle => 'Обнаружены предыдущие данные';
 
   @override
-  String get recoveryMissingDataBody =>
-      'SuperApp не удалось найти текущую базу данных чатов. Загрузка приостановлена, пустая база данных не создавалась. Ниже мы поищем предыдущие копии; существующие файлы будут сохранены.';
+  String recoveryMissingDataBody(String appName) {
+    return '$appName не удалось найти текущую базу данных чатов. Загрузка приостановлена, пустая база данных не создавалась. Ниже мы поищем предыдущие копии; существующие файлы будут сохранены.';
+  }
 
   @override
   String get recoveryEmptyDataTitle => 'Текущая история чатов пуста';
@@ -14333,8 +14415,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Требуется проверить хранилище данных';
 
   @override
-  String get recoveryStorageFailureBody =>
-      'Не удалось завершить обновление данных. Исходные данные сохранены. Попробуйте снова открыть SuperApp или выберите локальную копию ниже для восстановления.';
+  String recoveryStorageFailureBody(String appName) {
+    return 'Не удалось завершить обновление данных. Исходные данные сохранены. Попробуйте снова открыть $appName или выберите локальную копию ниже для восстановления.';
+  }
 
   @override
   String get recoveryProtectingTitle => 'Защита базы данных чатов';
@@ -14359,8 +14442,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Копии найдены, но ни одна не прошла проверку. Оригиналы сохранены. Вы можете экспортировать данные для дальнейшей диагностики.';
 
   @override
-  String get recoveryStorageInsufficientSpaceBody =>
-      'Недостаточно места в хранилище, чтобы безопасно подготовить данные. Освободите место в системных настройках, затем снова откройте SuperApp или перепроверьте копии ниже. Не удаляйте SuperApp и оставьте его данные и локальные копии на месте.';
+  String recoveryStorageInsufficientSpaceBody(String appName) {
+    return 'Недостаточно места в хранилище, чтобы безопасно подготовить данные. Освободите место в системных настройках, затем снова откройте $appName или перепроверьте копии ниже. Не удаляйте $appName и оставьте его данные и локальные копии на месте.';
+  }
 
   @override
   String get migrationFreshStartTitle => 'Новый старт готов';
@@ -14446,8 +14530,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Зашифрованная резервная копия неполна или имеет неверный формат.';
 
   @override
-  String get backupEncryptionUnsupported =>
-      'Для этой зашифрованной резервной копии требуется более новая версия SuperApp.';
+  String backupEncryptionUnsupported(String appName) {
+    return 'Для этой зашифрованной резервной копии требуется более новая версия $appName.';
+  }
 
   @override
   String get backupProgressEncrypting => 'Шифрование резервной копии';
@@ -14615,8 +14700,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get browserRestoreTabs => 'Восстанавливать вкладки';
 
   @override
-  String get browserRestoreTabsDescription =>
-      'Снова открывать ваши вкладки при запуске SuperApp.';
+  String browserRestoreTabsDescription(String appName) {
+    return 'Снова открывать ваши вкладки при запуске $appName.';
+  }
 
   @override
   String get browserSaveHistory => 'Сохранять историю';
@@ -16428,8 +16514,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Время операции истекло; результат неизвестен. Ассистент может проверить страницу перед продолжением.';
 
   @override
-  String get toolPermissionRequestApprovalDesc =>
-      'SuperApp будет запрашивать разрешение перед доступом к файлам вне рабочей области, выполнением команд рабочего стола или использованием других инструментов, требующих одобрения.';
+  String toolPermissionRequestApprovalDesc(String appName) {
+    return '$appName будет запрашивать разрешение перед доступом к файлам вне рабочей области, выполнением команд рабочего стола или использованием других инструментов, требующих одобрения.';
+  }
 
   @override
   String get contextLimitedInputHint =>
@@ -16489,8 +16576,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Удалить сохранённую копию из указанного ниже каталога? Данные в текущем каталоге будут сохранены. Файлы, изменённые после перемещения, не будут удалены.';
 
   @override
-  String get dataDirectoryMoving =>
-      'Перемещение и проверка данных… Пожалуйста, не закрывайте SuperApp.';
+  String dataDirectoryMoving(String appName) {
+    return 'Перемещение и проверка данных… Пожалуйста, не закрывайте $appName.';
+  }
 
   @override
   String get dataDirectoryStartupFailed => 'Не удалось открыть каталог данных';
@@ -16535,8 +16623,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'В целевом каталоге обнаружены неожиданные или изменённые файлы. Исходные данные сохранены. Проверьте целевой каталог и повторите попытку.';
 
   @override
-  String get dataDirectoryGenericError =>
-      'Не удалось завершить операцию. Проверьте свободное место на диске, права доступа к папке и наличие других запущенных процессов SuperApp, затем повторите попытку. Существующие данные сохранены.';
+  String dataDirectoryGenericError(String appName) {
+    return 'Не удалось завершить операцию. Проверьте свободное место на диске, права доступа к папке и наличие других запущенных процессов $appName, затем повторите попытку. Существующие данные сохранены.';
+  }
 
   @override
   String get dataDirectoryCancelHint =>
@@ -16783,8 +16872,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recoveryGuideTitle => 'Восстановим ваши чаты';
 
   @override
-  String get recoveryGuideBody =>
-      'SuperApp приостановил загрузку данных. Мы поищем локальные копии, чтобы вы могли выбрать, что восстановить. Существующие файлы будут сохранены.';
+  String recoveryGuideBody(String appName) {
+    return '$appName приостановил загрузку данных. Мы поищем локальные копии, чтобы вы могли выбрать, что восстановить. Существующие файлы будут сохранены.';
+  }
 
   @override
   String get recoverySpaceTitle => 'Требуется свободное место';
@@ -16804,8 +16894,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recoveryCopyPreview => 'Предпросмотр копии';
 
   @override
-  String get recoveryRestoreRetryBody =>
-      'Восстановление не завершено. Выбранная копия сохранена. Проверьте локальные копии снова или перезапустите SuperApp, чтобы продолжить.';
+  String recoveryRestoreRetryBody(String appName) {
+    return 'Восстановление не завершено. Выбранная копия сохранена. Проверьте локальные копии снова или перезапустите $appName, чтобы продолжить.';
+  }
 
   @override
   String recoverySpaceAmount(String required, String available) {
@@ -16813,8 +16904,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get recoveryCopiesNeedUpdate =>
-      'Некоторые копии созданы более новой версией SuperApp. Обновите SuperApp перед их восстановлением. Эти копии сохранены.';
+  String recoveryCopiesNeedUpdate(String appName) {
+    return 'Некоторые копии созданы более новой версией $appName. Обновите $appName перед их восстановлением. Эти копии сохранены.';
+  }
 
   @override
   String get imageContextAllowRecall =>
@@ -17546,23 +17638,28 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String requestBudgetSingleError(int index, String actual, String limit) {
-    return 'Локальная проверка SuperApp: изображение $index после кодирования занимает $actual, что превышает лимит одного изображения $limit.';
+  String requestBudgetSingleError(
+    int index,
+    String actual,
+    String limit,
+    String appName,
+  ) {
+    return 'Локальная проверка $appName: изображение $index после кодирования занимает $actual, что превышает лимит одного изображения $limit.';
   }
 
   @override
-  String requestBudgetTotalError(String actual, String limit) {
-    return 'Локальная проверка SuperApp: изображения после кодирования в сумме занимают $actual, что превышает лимит изображений $limit.';
+  String requestBudgetTotalError(String actual, String limit, String appName) {
+    return 'Локальная проверка $appName: изображения после кодирования в сумме занимают $actual, что превышает лимит изображений $limit.';
   }
 
   @override
-  String requestBudgetCountError(String actual, int limit) {
-    return 'Локальная проверка SuperApp: запрос содержит изображений ($actual), что превышает лимит $limit.';
+  String requestBudgetCountError(String actual, int limit, String appName) {
+    return 'Локальная проверка $appName: запрос содержит изображений ($actual), что превышает лимит $limit.';
   }
 
   @override
-  String requestBudgetBodyError(String actual, String limit) {
-    return 'Локальная проверка SuperApp: полное тело запроса занимает $actual, что превышает лимит запроса $limit.';
+  String requestBudgetBodyError(String actual, String limit, String appName) {
+    return 'Локальная проверка $appName: полное тело запроса занимает $actual, что превышает лимит запроса $limit.';
   }
 
   @override
@@ -18158,15 +18255,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get desktopAutostartTitle => 'Запускать при входе';
 
   @override
-  String get desktopAutostartDescription =>
-      'Запускать SuperApp при входе в систему на этом компьютере.';
+  String desktopAutostartDescription(String appName) {
+    return 'Запускать $appName при входе в систему на этом компьютере.';
+  }
 
   @override
   String get desktopAutostartHiddenTitle => 'Скрывать в трей при автозапуске';
 
   @override
-  String get desktopAutostartHiddenDescription =>
-      'Требуется автозапуск и значок в трее. При ручном запуске SuperApp окно всё равно отображается.';
+  String desktopAutostartHiddenDescription(String appName) {
+    return 'Требуется автозапуск и значок в трее. При ручном запуске $appName окно всё равно отображается.';
+  }
 
   @override
   String get desktopAutostartUnsupported =>
@@ -18174,7 +18273,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get desktopAutostartError =>
-      'Не удалось применить настройку автозапуска. Проверьте SuperApp в настройках автозагрузки или элементов входа системы и повторите попытку.';
+      'Не удалось применить настройку автозапуска. Проверьте это приложение в настройках автозагрузки или элементов входа системы и повторите попытку.';
 
   @override
   String get compressionOutputBudget => 'Общий лимит вывода (токены)';
@@ -18319,8 +18418,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get storageAttachmentImageCopiesPending =>
-      'Изображение удалено. SuperApp повторит попытку очистки его копий в чате.';
+  String storageAttachmentImageCopiesPending(String appName) {
+    return 'Изображение удалено. $appName повторит попытку очистки его копий в чате.';
+  }
 
   @override
   String get storageAttachmentImageFrozen =>
@@ -18637,8 +18737,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Автоматически создавать резервную копию по расписанию';
 
   @override
-  String get backupAutoEnableHint =>
-      'Когда наступает запланированное время, SuperApp создаёт резервную копию, пока приложение на переднем плане. Если приложение закрыто или остановлено, резервное копирование не продолжается и не возобновляется; при следующем открытии приложения выполняется одна полная резервная копия, если срок всё ещё наступил.';
+  String backupAutoEnableHint(String appName) {
+    return 'Когда наступает запланированное время, $appName создаёт резервную копию, пока приложение на переднем плане. Если приложение закрыто или остановлено, резервное копирование не продолжается и не возобновляется; при следующем открытии приложения выполняется одна полная резервная копия, если срок всё ещё наступил.';
+  }
 
   @override
   String get backupAutoDestinationTitle =>
@@ -18690,20 +18791,23 @@ class AppLocalizationsRu extends AppLocalizations {
       'Создать резервную копию в этой папке сейчас';
 
   @override
-  String get backupAutoLocalDirUnavailable =>
-      'Не удаётся записать в выбранную папку. Проверьте, доступна ли она, или выберите другую. SuperApp не изменит сохранённое расположение самостоятельно.';
+  String backupAutoLocalDirUnavailable(String appName) {
+    return 'Не удаётся записать в выбранную папку. Проверьте, доступна ли она, или выберите другую. $appName не изменит сохранённое расположение самостоятельно.';
+  }
 
   @override
-  String get backupAutoLocalDirPermission =>
-      'У вас нет разрешения на запись в выбранную папку. Выберите папку снова. SuperApp не изменит сохранённое расположение самостоятельно.';
+  String backupAutoLocalDirPermission(String appName) {
+    return 'У вас нет разрешения на запись в выбранную папку. Выберите папку снова. $appName не изменит сохранённое расположение самостоятельно.';
+  }
 
   @override
   String get backupAutoLocalDirFull =>
       'Недостаточно места на диске, поэтому резервное копирование не завершилось. Ваши предыдущие резервные копии сохранены.';
 
   @override
-  String get backupAutoLocalBookmarkLost =>
-      'SuperApp не может получить доступ к выбранной папке. Выберите её снова. Сохранённое расположение не будет изменено автоматически.';
+  String backupAutoLocalBookmarkLost(String appName) {
+    return '$appName не может получить доступ к выбранной папке. Выберите её снова. Сохранённое расположение не будет изменено автоматически.';
+  }
 
   @override
   String get backupAutoNextTitle =>
@@ -18728,8 +18832,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Автоматическое резервное копирование не включено. Напоминание всё равно придёт, когда наступит срок.';
 
   @override
-  String get backupAutoKeychainUnavailable =>
-      'SuperApp не может получить доступ к системной связке ключей для пароля резервной копии. Вы по-прежнему можете создать резервную копию вручную.';
+  String backupAutoKeychainUnavailable(String appName) {
+    return '$appName не может получить доступ к системной связке ключей для пароля резервной копии. Вы по-прежнему можете создать резервную копию вручную.';
+  }
 
   @override
   String get backupAutoSucceeded =>
@@ -18772,23 +18877,26 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backupEncryptionAlgorithm => 'Алгоритм шифрования';
 
   @override
-  String get backupEncryptionAlgorithmHint =>
-      'По умолчанию используется AES-256-GCM. ChaCha20-Poly1305 может ускорить создание больших резервных копий. Для их восстановления нужна версия SuperApp, поддерживающая ChaCha20-Poly1305.';
+  String backupEncryptionAlgorithmHint(String appName) {
+    return 'По умолчанию используется AES-256-GCM. ChaCha20-Poly1305 может ускорить создание больших резервных копий. Для их восстановления нужна версия $appName, поддерживающая ChaCha20-Poly1305.';
+  }
 
   @override
   String get backupEncryptionChangePassword =>
       'Изменить пароль резервной копии';
 
   @override
-  String get backupMacKeychainNeedsUnlock =>
-      'macOS не удалось разблокировать связку ключей «login». Откройте «Связка ключей» (Keychain Access), разблокируйте «login», затем повторите попытку в SuperApp.';
+  String backupMacKeychainNeedsUnlock(String appName) {
+    return 'macOS не удалось разблокировать связку ключей «login». Откройте «Связка ключей» (Keychain Access), разблокируйте «login», затем повторите попытку в $appName.';
+  }
 
   @override
   String get backupMacOpenKeychainAccess => 'Открыть «Связку ключей»';
 
   @override
-  String get backupMacKeychainAccessDenied =>
-      'macOS запретила доступ к паролю резервной копии. Если появится системный запрос, разрешите SuperApp доступ к нему. Также можно проверить связку ключей по умолчанию и разрешения элемента пароля в «Связке ключей».';
+  String backupMacKeychainAccessDenied(String appName) {
+    return 'macOS запретила доступ к паролю резервной копии. Если появится системный запрос, разрешите $appName доступ к нему. Также можно проверить связку ключей по умолчанию и разрешения элемента пароля в «Связке ключей».';
+  }
 
   @override
   String get worldBookGroupActions => 'Действия с группой';
@@ -19418,12 +19526,14 @@ class AppLocalizationsRu extends AppLocalizations {
       'Эти значения отправляются с каждым запросом. Их можно переопределить в разделе «Дополнительно».';
 
   @override
-  String get creationModelKnown =>
-      'Значения по умолчанию взяты из встроенных данных о моделях SuperApp. Изменения применяются только к этой модели.';
+  String creationModelKnown(String appName) {
+    return 'Значения по умолчанию взяты из встроенных данных о моделях $appName. Изменения применяются только к этой модели.';
+  }
 
   @override
-  String get creationModelUnknown =>
-      'SuperApp заполнил общие параметры. Их можно настроить по документации вашего провайдера.';
+  String creationModelUnknown(String appName) {
+    return '$appName заполнил общие параметры. Их можно настроить по документации вашего провайдера.';
+  }
 
   @override
   String get creationMaxPerRequest => 'Максимум за запрос';
@@ -20362,7 +20472,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appUpdateStoreHint => 'Обновите в App Store';
 
   @override
-  String get appUpdateReleaseHint => 'Обновите с сайта SuperApp';
+  String appUpdateReleaseHint(String appName) {
+    return 'Обновите с сайта $appName';
+  }
 
   @override
   String appUpdateDownloading(String version) {
@@ -20451,14 +20563,17 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appUpdateResumeDownload => 'Продолжить загрузку';
 
   @override
-  String get appUpdateReleaseLink => 'Скачать с сайта SuperApp';
+  String appUpdateReleaseLink(String appName) {
+    return 'Скачать с сайта $appName';
+  }
 
   @override
   String get appUpdateManual => 'Автоматическая установка недоступна';
 
   @override
-  String get appUpdateManualMac =>
-      'Откройте загруженный образ диска и перетащите SuperApp в папку «Программы».';
+  String appUpdateManualMac(String appName) {
+    return 'Откройте загруженный образ диска и перетащите $appName в папку «Программы».';
+  }
 
   @override
   String get appUpdateManualDesktop =>
@@ -20473,19 +20588,24 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get appUpdateReopen => 'SuperApp перезапустится автоматически';
+  String appUpdateReopen(String appName) {
+    return '$appName перезапустится автоматически';
+  }
 
   @override
-  String get appUpdateAndroidHint =>
-      'Если появится запрос, выберите «Установщик пакетов». Во время установки SuperApp закроется. После установки нажмите «Открыть», чтобы вернуться в чат.';
+  String appUpdateAndroidHint(String appName) {
+    return 'Если появится запрос, выберите «Установщик пакетов». Во время установки $appName закроется. После установки нажмите «Открыть», чтобы вернуться в чат.';
+  }
 
   @override
-  String get appUpdatePermission =>
-      'Разрешите SuperApp устанавливать обновления';
+  String appUpdatePermission(String appName) {
+    return 'Разрешите $appName устанавливать обновления';
+  }
 
   @override
-  String get appUpdatePermissionHint =>
-      'Android требует разрешение «Установка неизвестных приложений», чтобы SuperApp мог устанавливать собственные обновления.';
+  String appUpdatePermissionHint(String appName) {
+    return 'Android требует разрешение «Установка неизвестных приложений», чтобы $appName мог устанавливать собственные обновления.';
+  }
 
   @override
   String get appUpdatePermissionOpen => 'Открыть настройки';
@@ -20507,8 +20627,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get appUpdateBusyHint =>
-      'Перезапуск сейчас прервёт ответы. SuperApp может дождаться их завершения, а затем перезапуститься и обновиться.';
+  String appUpdateBusyHint(String appName) {
+    return 'Перезапуск сейчас прервёт ответы. $appName может дождаться их завершения, а затем перезапуститься и обновиться.';
+  }
 
   @override
   String get appUpdateRestartNow => 'Всё равно перезапустить';
@@ -20528,8 +20649,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appUpdateWhatsNew => 'Что изменилось';
 
   @override
-  String appUpdateNotes(String version) {
-    return 'Что нового в SuperApp $version';
+  String appUpdateNotes(String version, String appName) {
+    return 'Что нового в $appName $version';
   }
 
   @override
@@ -20558,8 +20679,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appUpdateDownloadAgain => 'Скачать снова';
 
   @override
-  String get appUpdateManualLinux =>
-      'Откройте папку и переместите новый AppImage в доступное для записи место, где вы храните SuperApp. Запустите его оттуда.';
+  String appUpdateManualLinux(String appName) {
+    return 'Откройте папку и переместите новый AppImage в доступное для записи место, где вы храните $appName. Запустите его оттуда.';
+  }
 
   @override
   String get appUpdateOpenFolder => 'Открыть папку';

@@ -16,6 +16,7 @@ import 'skill.dart';
 import 'skill_archive.dart';
 import 'skill_frontmatter.dart';
 import 'skill_import_progress.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 export 'skill.dart';
 export 'skill_import_progress.dart';
@@ -817,7 +818,7 @@ class SkillsService extends ChangeNotifier {
   }
 
   static const Map<String, String> _githubHeaders = {
-    'User-Agent': 'SuperApp',
+    'User-Agent': kAppName,
     'Accept': 'application/vnd.github+json',
   };
 }

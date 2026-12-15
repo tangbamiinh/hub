@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../search_service.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class KelivoSearchService extends SearchService<KelivoOptions> {
   KelivoSearchService({super.client});
@@ -48,7 +49,7 @@ class KelivoSearchService extends SearchService<KelivoOptions> {
   }
 
   @override
-  String get name => 'SuperApp';
+  String get name => kAppName;
 
   @override
   Widget description(BuildContext context) => const SizedBox.shrink();
@@ -87,7 +88,7 @@ class KelivoSearchService extends SearchService<KelivoOptions> {
 
       return SearchResult(items: results);
     } catch (e) {
-      throw Exception('SuperApp search failed: $e');
+      throw Exception('$kAppName search failed: $e');
     } finally {
       if (ownsClient) httpClient.close();
     }

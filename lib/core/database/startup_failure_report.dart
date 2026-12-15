@@ -11,6 +11,7 @@ import '../services/backup/restore_cutover_executor.dart';
 import 'app_database.dart';
 import 'database_installation_gate.dart';
 import '../services/storage/storage_space.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// Which startup gate failed closed.
 ///
@@ -484,7 +485,7 @@ final class StartupFailureReport {
   /// disk. Everything a support conversation needs is in here.
   String toText() {
     final buffer = StringBuffer()
-      ..writeln('SuperApp startup failure report')
+      ..writeln('$kAppName startup failure report')
       ..writeln('captured: ${capturedAt.toIso8601String()}')
       ..writeln('captured UTC: ${capturedAt.toUtc().toIso8601String()}')
       ..writeln('stage: ${stage.code}')

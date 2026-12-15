@@ -41,6 +41,7 @@ import 'reasoning_details_replay.dart';
 import 'responses_api.dart';
 import 'responses_decoder.dart';
 import 'responses_history.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 Uri _openAICompatibleUrl(ProviderConfig config) =>
     Uri.parse(resolveRequestUrl(config));
@@ -124,7 +125,7 @@ Stream<StreamChunk> sendOpenAIStream(
         modelId: modelId,
       )) {
     throw UnsupportedError(
-      'SuperApp supports Vercel Responses native web search with OpenAI models. '
+      '$kAppName supports Vercel Responses native web search with OpenAI models. '
       'Use Chat Completions for Vercel Gateway search with other models.',
     );
   }

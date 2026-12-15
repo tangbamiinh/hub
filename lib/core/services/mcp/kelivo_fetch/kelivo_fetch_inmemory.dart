@@ -1,6 +1,7 @@
 import 'package:mcp_client/mcp_client.dart' as mcp;
 
 import 'kelivo_fetch_server.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// Build a function-call-friendly tool name (similar to Cherry Studio strategy)
 String buildFunctionCallToolName(String serverName, String toolName) {
@@ -38,7 +39,7 @@ startFetchMcpInMemory() async {
   final transport = KelivoInMemoryClientTransport(server);
 
   final client = mcp.McpClient.createClient(
-    mcp.McpClient.simpleConfig(name: 'SuperApp App', version: '1.0.0'),
+    mcp.McpClient.simpleConfig(name: '$kAppName App', version: '1.0.0'),
   );
   await client.connect(transport);
 

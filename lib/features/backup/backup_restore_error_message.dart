@@ -14,6 +14,7 @@ import '../../core/services/storage/storage_space.dart';
 import '../../core/services/backup/backup_encryption.dart';
 import '../../core/services/backup/chatbox_backup_archive.dart';
 import '../../core/services/backup/cherry_direct_backup_reader.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 typedef BackupTaskFailure = ({String message, bool showToolbox});
 
@@ -30,7 +31,7 @@ String localCopyPreviewErrorMessage(AppLocalizations l10n, Object error) {
     _ => '',
   };
   if (error is BackupArchiveTooNew || code.endsWith('schema_too_new')) {
-    return l10n.localSnapshotPreviewTooNew;
+    return l10n.localSnapshotPreviewTooNew(kAppName);
   }
   if (error is FormatException ||
       (error is sqlite.SqliteException &&
@@ -60,9 +61,9 @@ BackupTaskFailure describeBackupTaskFailure(
 }) {
   final toolboxMessage = switch (error) {
     ChatboxUnsupportedBackupVersionException(:final version) =>
-      l10n.backupPageChatboxUnsupportedBackupVersion('$version'),
+      l10n.backupPageChatboxUnsupportedBackupVersion('$version', kAppName),
     CherryUnsupportedBackupVersionException(:final version) =>
-      l10n.backupPageCherryStudioUnsupportedBackupVersion('$version'),
+      l10n.backupPageCherryStudioUnsupportedBackupVersion('$version', kAppName),
     _ => null,
   };
   return (
@@ -78,24 +79,26 @@ String backupRestoreErrorMessage(AppLocalizations localizations, Object error) {
   if (error is BackupMacKeychainAccessError) {
     return switch (error.reason) {
       MacBackupAuthorization.locked =>
-        localizations.backupMacKeychainNeedsUnlock,
+        localizations.backupMacKeychainNeedsUnlock(kAppName),
       MacBackupAuthorization.denied =>
-        localizations.backupMacKeychainAccessDenied,
+        localizations.backupMacKeychainAccessDenied(kAppName),
       MacBackupAuthorization.cancelled => localizations.backupProgressCancelled,
     };
   }
   if (error is BackupKeychainUnavailable) {
-    return localizations.backupAutoKeychainUnavailable;
+    return localizations.backupAutoKeychainUnavailable(kAppName);
   }
   if (error is BackupFolderError) {
     return switch (error) {
       BackupFolderError.invalid => localizations.backupAutoLocalFolderInvalid,
       BackupFolderError.unavailable =>
-        localizations.backupAutoLocalDirUnavailable,
+        localizations.backupAutoLocalDirUnavailable(kAppName),
       BackupFolderError.permission =>
-        localizations.backupAutoLocalDirPermission,
+        localizations.backupAutoLocalDirPermission(kAppName),
       BackupFolderError.full => localizations.backupAutoLocalDirFull,
-      BackupFolderError.bookmark => localizations.backupAutoLocalBookmarkLost,
+      BackupFolderError.bookmark => localizations.backupAutoLocalBookmarkLost(
+        kAppName,
+      ),
     };
   }
   if (error is BackupDestinationError) {
@@ -108,7 +111,7 @@ String backupRestoreErrorMessage(AppLocalizations localizations, Object error) {
   }
   if (error is PlatformException &&
       error.code == 'backup_destination_inside_app') {
-    return localizations.backupPageChooseExternalFolder;
+    return localizations.backupPageChooseExternalFolder(kAppName);
   }
   if (error is PlatformException &&
       error.code == 'backup_destination_needs_new_file') {
@@ -134,7 +137,7 @@ String backupRestoreErrorMessage(AppLocalizations localizations, Object error) {
           formatBytes(BackupArchiveLimits.totalBytes),
         );
       case 'backup_encryption_version':
-        return localizations.backupEncryptionUnsupported;
+        return localizations.backupEncryptionUnsupported(kAppName);
       case 'backup_password_required':
         return localizations.backupEncryptionUnlockHint;
       case 'backup_encryption_header':

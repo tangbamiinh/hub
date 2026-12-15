@@ -7,6 +7,7 @@ import '../../shared/widgets/restart_app_action.dart';
 import '../../theme/app_font_weights.dart';
 import '../../utils/platform_utils.dart';
 import '../settings/widgets/custom_theme_widgets.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 Future<void> showBackupRestartRequiredDialog(
   BuildContext context, {
@@ -15,8 +16,8 @@ Future<void> showBackupRestartRequiredDialog(
 }) {
   final l10n = AppLocalizations.of(context)!;
   final content = skippedConversations > 0
-      ? l10n.backupPageRestartContentWithSkipped(skippedConversations)
-      : l10n.backupPageRestartContent;
+      ? l10n.backupPageRestartContentWithSkipped(skippedConversations, kAppName)
+      : l10n.backupPageRestartContent(kAppName);
   return showAppDialog<void>(
     context,
     dismissible: false,

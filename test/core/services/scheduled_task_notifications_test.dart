@@ -4,6 +4,7 @@ import 'package:Kelivo/core/models/scheduled_task.dart';
 import 'package:Kelivo/core/models/scheduled_task_payload.dart';
 import 'package:Kelivo/core/services/notification_service.dart';
 import 'package:Kelivo/core/services/scheduled_task_notifications.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -86,7 +87,7 @@ void main() {
       await notifications.schedule(task, run, payload);
       final args = calls.single.arguments as Map;
       expect(args['body'], 'Result ready');
-      expect(args['title'], 'SuperApp');
+      expect(args['title'], kAppName);
       expect(calls.where((c) => c.method == 'permission'), isEmpty);
     },
   );

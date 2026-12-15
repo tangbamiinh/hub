@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:Kelivo/features/backup/backup_restart_dialog.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 void main() {
   testWidgets('successful import uses restart dialog without merge counts', (
@@ -29,12 +30,12 @@ void main() {
 
     expect(find.text('Restart Required'), findsOneWidget);
     expect(
-      find.text('Import successful. Restart SuperApp to apply it safely.'),
+      find.text('Import successful. Restart $kAppName to apply it safely.'),
       findsOneWidget,
     );
     expect(find.textContaining('identical skipped'), findsNothing);
     expect(find.textContaining('conflicts remapped'), findsNothing);
-    expect(find.textContaining('Restart SuperApp'), findsOneWidget);
+    expect(find.textContaining('Restart $kAppName'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
