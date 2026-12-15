@@ -9,6 +9,7 @@ import 'package:image/image.dart' as img;
 
 import 'package:Kelivo/core/services/api/tool_call_cancellation.dart';
 import 'package:Kelivo/core/services/tool_image.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 void main() {
   for (final orientation in [2, 6]) {
@@ -82,7 +83,7 @@ void main() {
           isA<ToolImageException>().having(
             (error) => error.message,
             'message',
-            contains('Return to SuperApp'),
+            contains('Return to $kAppName'),
           ),
         ),
       );

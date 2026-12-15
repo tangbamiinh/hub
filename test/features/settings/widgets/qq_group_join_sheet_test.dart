@@ -7,6 +7,7 @@ import 'package:Kelivo/l10n/app_localizations.dart';
 import 'package:Kelivo/shared/widgets/custom_bottom_sheet.dart';
 import 'package:Kelivo/shared/widgets/ios_tactile.dart';
 import 'package:Kelivo/shared/widgets/qq_group_join_sheet.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 Widget _opener() {
   return MaterialApp(
@@ -43,9 +44,9 @@ void main() {
         expect(find.byType(Dialog), findsNothing);
         // Title (sheet header) + group rows.
         expect(find.text('Join our QQ Group'), findsOneWidget);
-        expect(find.text('SuperApp Group 1'), findsOneWidget);
-        expect(find.text('SuperApp Group 2'), findsOneWidget);
-        expect(find.text('SuperApp Group 3'), findsOneWidget);
+        expect(find.text('$kAppName Group 1'), findsOneWidget);
+        expect(find.text('$kAppName Group 2'), findsOneWidget);
+        expect(find.text('$kAppName Group 3'), findsOneWidget);
       } finally {
         debugDefaultTargetPlatformOverride = null;
       }
@@ -63,9 +64,9 @@ void main() {
 
       expect(find.byType(Dialog), findsOneWidget);
       expect(find.byKey(CustomBottomSheet.panelKey), findsNothing);
-      expect(find.text('SuperApp Group 1'), findsOneWidget);
-      expect(find.text('SuperApp Group 2'), findsOneWidget);
-      expect(find.text('SuperApp Group 3'), findsOneWidget);
+      expect(find.text('$kAppName Group 1'), findsOneWidget);
+      expect(find.text('$kAppName Group 2'), findsOneWidget);
+      expect(find.text('$kAppName Group 3'), findsOneWidget);
 
       // Close via the X button.
       await tester.tap(find.byType(IosIconButton));

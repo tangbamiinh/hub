@@ -199,7 +199,7 @@ void main() {
       await tester.tap(find.text('Show technical details'));
       await tester.pumpAndSettle();
       expect(find.text(r'C:\app\workspaces'), findsOneWidget);
-      expect(find.text(l10n.backupRestoreFailureRestartButton(kAppName)), findsNothing);
+      expect(find.text(l10n.backupRestoreFailureRestartButton), findsNothing);
       expect(find.text(l10n.startupRecoverySnapshotTitle), findsNothing);
       expect(find.text(l10n.startupRecoverySectionDataTitle), findsNothing);
       await tester.ensureVisible(find.text(l10n.backupRestoreContinueButton));
@@ -235,7 +235,7 @@ void main() {
 
     expect(find.text('Let’s recover your chats'), findsOneWidget);
     expect(find.textContaining('paused loading your data'), findsOneWidget);
-    expect(find.text('Restart SuperApp'), findsOneWidget);
+    expect(find.text('Restart $kAppName'), findsOneWidget);
 
     // The first screen guides recovery; diagnostics remain accessible.
     expect(
@@ -251,7 +251,7 @@ void main() {
     expect(find.text('restore_startup_receipt'), findsOneWidget);
     expect(find.text('Restore gate'), findsOneWidget);
 
-    await tester.tap(find.text('Restart SuperApp'));
+    await tester.tap(find.text('Restart $kAppName'));
     await tester.pump();
     expect(restartCalls, 1);
   });
@@ -294,9 +294,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('SuperApp is already running'), findsOneWidget);
+    expect(find.text('$kAppName is already running'), findsOneWidget);
     expect(find.textContaining('another app process'), findsOneWidget);
-    expect(find.text('Restart SuperApp'), findsOneWidget);
+    expect(find.text('Restart $kAppName'), findsOneWidget);
     // A lease conflict is not a data problem, so no file-level actions.
     expect(find.text('Other options'), findsNothing);
   });

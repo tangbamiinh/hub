@@ -31,6 +31,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../support/business_test_harness.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
   _FakePathProviderPlatform(this.path);
@@ -801,7 +802,7 @@ void main() {
       final hub = await memoryRepository.create(
         scope: MemoryScope.global,
         type: MemoryType.workflow,
-        content: 'SuperApp entry about Flutter performance tuning.',
+        content: '$kAppName entry about Flutter performance tuning.',
         source: MemorySource.manual,
       );
       final relatedIds = <String>[];
@@ -817,7 +818,7 @@ void main() {
       }
 
       final raw = await call(MemoryTools.memorySearchProfile, {
-        'query': 'SuperApp Flutter performance',
+        'query': '$kAppName Flutter performance',
       });
       final payload = decode(raw!);
       final matched = payload['matched'] as List;

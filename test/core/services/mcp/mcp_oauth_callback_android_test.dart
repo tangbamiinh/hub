@@ -41,7 +41,7 @@ void main() {
     );
     await callback.close();
 
-    // The SuperApp fork registers its own scheme so both apps can coexist.
+    // This fork registers its own scheme so both apps can coexist.
     expect(callback.redirectUri.scheme, 'minh.kelivo');
     expect(callback.redirectUri.host, 'mcp-oauth-callback');
     expect(callback.redirectUri.pathSegments, hasLength(1));

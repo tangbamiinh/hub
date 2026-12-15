@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
 import 'package:Kelivo/shared/widgets/restart_app_action.dart';
 import 'package:Kelivo/shared/widgets/snackbar.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 void main() {
   testWidgets('reports restart failure and keeps the retry dialog open', (
@@ -63,7 +64,7 @@ void main() {
     expect(find.text('Restart prompt'), findsOneWidget);
     expect(
       find.text(
-        'SuperApp could not restart automatically. Fully close it, then open it again.',
+        '$kAppName could not restart automatically. Fully close it, then open it again.',
       ),
       findsOneWidget,
     );

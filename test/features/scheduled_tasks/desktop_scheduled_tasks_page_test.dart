@@ -35,6 +35,7 @@ import 'package:Kelivo/theme/palettes.dart';
 import 'package:Kelivo/theme/theme_factory.dart';
 
 import '../../support/business_test_harness.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class _DesktopChat extends ChatService {
   @override
@@ -207,7 +208,7 @@ void main() {
         try {
           await pumpApp(tester);
           expect(
-            find.textContaining('Tasks run only while SuperApp is running'),
+            find.textContaining('Tasks run only while $kAppName is running'),
             findsOneWidget,
           );
           expect(

@@ -25,6 +25,7 @@ import 'package:Kelivo/l10n/app_localizations.dart';
 import 'package:Kelivo/shared/widgets/ios_switch.dart';
 
 import '../../../support/business_test_harness.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class _MemoryHarness {
   _MemoryHarness({
@@ -587,7 +588,7 @@ void main() {
       assistantName: (_) => 'Writer',
       now: DateTime(2026, 8, 8, 14, 3),
     );
-    expect(text, contains('# SuperApp legacy memory export'));
+    expect(text, contains('# $kAppName legacy memory export'));
     expect(text, contains('# 2026-08-08 14:03'));
     expect(text, contains('## Assistant: Writer'));
     expect(text, contains('- One'));

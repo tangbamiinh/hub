@@ -11,6 +11,7 @@ import 'package:Kelivo/core/services/backup/data_sync.dart';
 import 'package:Kelivo/shared/widgets/restore_failure_screen.dart';
 import '../../support/recovery_snapshot_fixture.dart';
 import 'restore_failure_screen_test.dart' as helpers;
+import 'package:Kelivo/utils/app_brand.dart';
 
 final class _RecoveryStagingFailure extends IOOverrides {
   _RecoveryStagingFailure(this.diskFull);
@@ -129,7 +130,7 @@ void main() {
       );
       await helpers.settleDiagnostics(tester);
       expect(
-        find.textContaining('Update SuperApp before restoring them'),
+        find.textContaining('Update $kAppName before restoring them'),
         findsOneWidget,
       );
       expect(find.textContaining('validation failed'), findsNothing);

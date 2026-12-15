@@ -8,7 +8,6 @@ import 'package:Kelivo/l10n/app_localizations.dart';
 import 'package:Kelivo/shared/widgets/animated_progress_bar.dart';
 import 'package:Kelivo/shared/widgets/restore_progress_screen.dart';
 import 'package:Kelivo/shared/widgets/startup_progress_screen.dart';
-import 'package:Kelivo/utils/app_brand.dart';
 
 void main() {
   testWidgets('database upgrade shows its stages and total elapsed time', (
@@ -27,7 +26,7 @@ void main() {
     );
     final l10n = await AppLocalizations.delegate.load(locale);
     expect(find.text(l10n.databaseUpgradeTitle), findsOneWidget);
-    expect(find.text(l10n.databaseUpgradeKeepOpen(kAppName)), findsOneWidget);
+    expect(find.text(l10n.databaseUpgradeKeepOpen), findsOneWidget);
     expect(find.text(l10n.databaseUpgradeStageBackup), findsOneWidget);
     expect(find.byKey(AnimatedProgressBar.indeterminateKey), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
@@ -35,7 +34,7 @@ void main() {
       (DatabaseUpgradeStage.updating, l10n.databaseUpgradeStageUpdate),
       (DatabaseUpgradeStage.checking, l10n.databaseUpgradeStageCheck),
       (DatabaseUpgradeStage.restoring, l10n.databaseUpgradeStageRestore),
-      (DatabaseUpgradeStage.opening, l10n.databaseUpgradeStageOpen(kAppName)),
+      (DatabaseUpgradeStage.opening, l10n.databaseUpgradeStageOpen),
     ]) {
       progress.value = stage;
       await tester.pump();
@@ -62,7 +61,7 @@ void main() {
 
     final l10n = await AppLocalizations.delegate.load(const Locale('en'));
     expect(find.text(l10n.restoreProgressTitle), findsOneWidget);
-    expect(find.text(l10n.restoreProgressWarning(kAppName)), findsOneWidget);
+    expect(find.text(l10n.restoreProgressWarning), findsOneWidget);
     expect(find.text(l10n.restoreProgressStageCheckingBackup), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 2));

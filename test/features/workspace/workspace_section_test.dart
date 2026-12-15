@@ -41,7 +41,6 @@ import 'package:provider/provider.dart';
 
 import '../../support/business_test_harness.dart';
 import '../../support/file_browser_test_helpers.dart';
-import 'package:Kelivo/utils/app_brand.dart';
 
 class _FakePathProviderPlatform extends PathProviderPlatform {
   _FakePathProviderPlatform(this.path);
@@ -408,7 +407,7 @@ void main() {
     expect(find.text(l10n.workspaceEntryChange), findsNothing);
     expect(find.text(l10n.workspaceEntryUnbind), findsNothing);
     expect(find.text(l10n.toolPermissionTitle), findsOneWidget);
-    expect(find.text(l10n.toolPermissionRequestApprovalDesc(kAppName)), findsOneWidget);
+    expect(find.text(l10n.toolPermissionRequestApprovalDesc), findsOneWidget);
     // Files rides on the name row as an icon button, and session skills live
     // in the ＋ sheet now.
     expect(find.text(l10n.workspaceEntryFiles), findsNothing);

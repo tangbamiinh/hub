@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:Kelivo/core/services/backup/restore_receipt.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
 import 'package:Kelivo/shared/widgets/restore_outcome_notice.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 Widget _testApp(RestoreReceiptState? outcome) {
   return MaterialApp(
@@ -27,7 +28,7 @@ void main() {
     expect(find.text('Restore was rolled back'), findsOneWidget);
     expect(
       find.text(
-        'The restore could not be completed. SuperApp verified and kept your previous data.',
+        'The restore could not be completed. $kAppName verified and kept your previous data.',
       ),
       findsOneWidget,
     );

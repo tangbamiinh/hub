@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:Kelivo/l10n/app_localizations.dart';
 import 'package:Kelivo/shared/widgets/update_required_screen.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 Widget wrap(Widget child) => MaterialApp(
   locale: const Locale('en'),
@@ -33,7 +34,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Update SuperApp to continue'), findsOneWidget);
+      expect(find.text('Update $kAppName to continue'), findsOneWidget);
       expect(find.text('If you need an older version'), findsOneWidget);
       expect(
         find.textContaining('export a backup from Settings'),
