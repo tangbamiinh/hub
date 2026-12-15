@@ -123,6 +123,7 @@ import 'collapsible_user_text.dart';
 import 'chat_suggestion_bubbles.dart';
 import '../models/message_token_usage.dart';
 import 'message_token_footer.dart';
+import 'session_usage_dialog.dart';
 import 'token_display_widget.dart';
 import 'screen_time_tool_ui.dart';
 import 'weather_tool_ui.dart';
@@ -4381,6 +4382,19 @@ class _ChatMessageWidgetState extends State<ChatMessageWidget> {
                               MessageFavoriteStar(
                                 messageId: widget.message.id,
                                 onTap: toggle,
+                              ),
+                            if (widget.showTokenStats &&
+                                widget.message.conversationId.isNotEmpty)
+                              SizedBox(
+                                width: 28,
+                                height: 28,
+                                child: Center(
+                                  child: SessionUsageButton(
+                                    conversationId:
+                                        widget.message.conversationId,
+                                    color: cs.onSurface.withValues(alpha: 0.9),
+                                  ),
+                                ),
                               ),
                           ],
                         ),

@@ -195,6 +195,40 @@ void main() {
     },
   );
 
+  test('conversation usage sums every request of the conversation', () async {
+    await ledger.insertAll([
+      event(cached: 300),
+      event(purpose: UsagePurpose.toolRound, input: 500, output: 50, cost: 200),
+      event(conversationId: 'other', cost: 300),
+      event(conversationId: null, cost: 400),
+    ]);
+
+    final used = await ledger.conversationUsage('c1', const UsageCurrency());
+    expect(used.requests, 2);
+    expect(used.estimatedRequests, 0);
+    expect(used.inputTokens, 1500);
+    expect(used.outputTokens, 150);
+    expect(used.cacheReadTokens, 300);
+    expect(used.totalTokens, 1650);
+    expect(used.costMicros, 700);
+    expect(used.partial, isFalse);
+    expect(used.isEmpty, isFalse);
+
+    final empty = await ledger.conversationUsage(
+      'empty',
+      const UsageCurrency(),
+    );
+    expect(empty.isEmpty, isTrue);
+    expect(empty.totalTokens, 0);
+    expect(empty.costMicros, isNull);
+
+    await ledger.insertAll([event(cost: null)]);
+    final partial = await ledger.conversationUsage('c1', const UsageCurrency());
+    expect(partial.requests, 3);
+    expect(partial.costMicros, 700);
+    expect(partial.partial, isTrue);
+  });
+
   test('stored costs follow the display currency once a rate is set', () async {
     await ledger.insertAll([
       event(),

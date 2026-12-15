@@ -213,6 +213,39 @@ typedef UsagePriceLookup =
 
 typedef ConversationUsageCost = ({int? micros, bool partial});
 
+/// Everything the ledger recorded for one conversation.
+final class ConversationUsageTotals {
+  const ConversationUsageTotals({
+    required this.requests,
+    required this.estimatedRequests,
+    required this.inputTokens,
+    required this.outputTokens,
+    required this.cacheReadTokens,
+    required this.cacheWriteTokens,
+    required this.reasoningTokens,
+    required this.costMicros,
+    required this.partial,
+  });
+
+  final int requests;
+  final int estimatedRequests;
+  final int inputTokens;
+  final int outputTokens;
+  final int cacheReadTokens;
+  final int cacheWriteTokens;
+  final int reasoningTokens;
+
+  /// Null when no request had a price.
+  final int? costMicros;
+
+  /// True when some requests had no price and are left out of [costMicros].
+  final bool partial;
+
+  int get totalTokens => inputTokens + outputTokens;
+
+  bool get isEmpty => requests == 0;
+}
+
 /// Reads and writes the usage ledger.
 ///
 /// Requests are append-only. Every write keeps [UsageDayRows] equal to the
@@ -424,6 +457,54 @@ class UsageLedgerRepository {
     return (
       micros: row.readNullable<int>('total'),
       partial: (row.readNullable<int>('missing') ?? 0) > 0,
+    );
+  }
+
+  /// The token totals and cost of every request tied to [conversationId].
+  /// The cost is rounded per purpose, like [conversationCost].
+  Future<ConversationUsageTotals> conversationUsage(
+    String conversationId,
+    UsageCurrency currency,
+  ) async {
+    final cost = _displayCost(currency);
+    final row = await _db
+        .customSelect(
+          '''
+      SELECT COALESCE(SUM(requests), 0) AS requests,
+        COALESCE(SUM(estimated), 0) AS estimated,
+        COALESCE(SUM(input_tokens), 0) AS input,
+        COALESCE(SUM(output_tokens), 0) AS output,
+        COALESCE(SUM(cache_read_tokens), 0) AS cache_read,
+        COALESCE(SUM(cache_write_tokens), 0) AS cache_write,
+        COALESCE(SUM(reasoning_tokens), 0) AS reasoning,
+        SUM(cost) AS cost,
+        COALESCE(SUM(missing), 0) AS missing
+      FROM (
+        SELECT COUNT(*) AS requests,
+          SUM(CASE WHEN estimated THEN 1 ELSE 0 END) AS estimated,
+          SUM(input_tokens) AS input_tokens,
+          SUM(output_tokens) AS output_tokens,
+          SUM(cache_read_tokens) AS cache_read_tokens,
+          SUM(cache_write_tokens) AS cache_write_tokens,
+          SUM(reasoning_tokens) AS reasoning_tokens,
+          CAST(ROUND(SUM($cost)) AS INTEGER) AS cost,
+          COUNT(*) - COUNT($cost) AS missing
+        FROM usage_event_rows WHERE conversation_id = ? GROUP BY purpose
+      )
+      ''',
+          variables: [Variable<String>(conversationId)],
+        )
+        .getSingle();
+    return ConversationUsageTotals(
+      requests: row.read<int>('requests'),
+      estimatedRequests: row.read<int>('estimated'),
+      inputTokens: row.read<int>('input'),
+      outputTokens: row.read<int>('output'),
+      cacheReadTokens: row.read<int>('cache_read'),
+      cacheWriteTokens: row.read<int>('cache_write'),
+      reasoningTokens: row.read<int>('reasoning'),
+      costMicros: row.readNullable<int>('cost'),
+      partial: row.read<int>('missing') > 0,
     );
   }
 
