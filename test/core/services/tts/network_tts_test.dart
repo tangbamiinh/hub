@@ -1848,6 +1848,85 @@ void main() {
       expect(result.mime, 'audio/mpeg');
     });
 
+    test('Cartesia round-trips settings and posts to /tts/bytes', () async {
+      final restored = TtsServiceOptions.fromJson({
+        'kind': 'cartesia',
+        'enabled': true,
+      });
+      expect(restored, isA<CartesiaTtsOptions>());
+      final defaults = restored as CartesiaTtsOptions;
+      expect(defaults.baseUrl, 'https://api.cartesia.ai');
+      expect(defaults.modelId, 'sonic-3.6');
+      expect(defaults.language, 'vi');
+
+      late HttpRequest captured;
+      late Map<String, dynamic> requestBody;
+      late String? cartesiaVersion;
+      final audioBytes = <int>[7, 6, 5];
+      final server = await _bindServer((request) async {
+        captured = request;
+        cartesiaVersion = request.headers.value('cartesia-version');
+        requestBody =
+            jsonDecode(await utf8.decoder.bind(request).join())
+                as Map<String, dynamic>;
+        request.response.statusCode = HttpStatus.ok;
+        request.response.add(audioBytes);
+        await request.response.close();
+      });
+      addTearDown(() async => server.close(force: true));
+
+      final result = await NetworkTtsService.synthesize(
+        options: CartesiaTtsOptions(
+          enabled: true,
+          name: 'Cartesia',
+          apiKey: 'car-key',
+          baseUrl: _hostOnlyBaseUrl(server),
+          modelId: 'sonic-3.6',
+          voiceId: '097283b8-f785-42e2-bbf0-83738e0be65a',
+          language: 'vi',
+        ),
+        text: 'Xin chào',
+      );
+
+      expect(captured.uri.path, '/tts/bytes');
+      expect(
+        captured.headers.value(HttpHeaders.authorizationHeader),
+        'Bearer car-key',
+      );
+      expect(cartesiaVersion, '2026-08-14');
+      expect(requestBody, {
+        'model_id': 'sonic-3.6',
+        'transcript': 'Xin chào',
+        'voice': {'id': '097283b8-f785-42e2-bbf0-83738e0be65a'},
+        'output_format': {
+          'container': 'mp3',
+          'sample_rate': 44100,
+          'bit_rate': 128000,
+        },
+        'language': 'vi',
+      });
+      expect(result.bytes, audioBytes);
+      expect(result.mime, 'audio/mpeg');
+    });
+
+    test('Cartesia rejects a missing voice id before any request', () async {
+      expect(
+        () => NetworkTtsService.synthesize(
+          options: CartesiaTtsOptions(
+            enabled: true,
+            name: 'Cartesia',
+            apiKey: 'car-key',
+            baseUrl: 'http://127.0.0.1:9',
+            modelId: 'sonic-3.6',
+            voiceId: '',
+            language: 'vi',
+          ),
+          text: 'Xin chào',
+        ),
+        throwsA(isA<Exception>()),
+      );
+    });
+
     test('synthesizes ElevenLabs response with host-only base url', () async {
       late HttpRequest captured;
       late Map<String, dynamic> requestBody;

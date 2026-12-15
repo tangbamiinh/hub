@@ -6,7 +6,9 @@ import '../../l10n/app_localizations.dart';
 import '../../core/providers/tts_provider.dart';
 import '../../core/providers/settings_provider.dart';
 import '../../core/services/tts/network_tts.dart';
+
 import 'package:flutter_svg/flutter_svg.dart';
+
 import '../../utils/brand_assets.dart';
 import '../../features/settings/pages/tts_settings_page.dart';
 import '../../features/settings/widgets/asr_services_section.dart';
@@ -15,6 +17,7 @@ import '../../features/settings/widgets/voice_service_widgets.dart';
 import '../../shared/widgets/ios_switch.dart';
 import '../../shared/widgets/snackbar.dart';
 import '../../theme/app_font_weights.dart';
+
 import 'package:Kelivo/theme/app_semantic_colors.dart';
 
 /// Desktop: TTS (语音服务) right-side pane
@@ -936,6 +939,8 @@ Future<TtsServiceOptions?> _showNetworkDialog(
         ? initial.apiKey
         : (initial is FishAudioTtsOptions)
         ? initial.apiKey
+        : (initial is CartesiaTtsOptions)
+        ? initial.apiKey
         : '',
   );
   final baseCtl = TextEditingController(
@@ -967,6 +972,8 @@ Future<TtsServiceOptions?> _showNetworkDialog(
         ? initial.baseUrl
         : (initial is FishAudioTtsOptions)
         ? initial.baseUrl
+        : (initial is CartesiaTtsOptions)
+        ? initial.baseUrl
         : '',
   );
   final modelCtl = TextEditingController(
@@ -992,6 +999,8 @@ Future<TtsServiceOptions?> _showNetworkDialog(
         ? initial.model
         : (initial is FishAudioTtsOptions)
         ? initial.model
+        : (initial is CartesiaTtsOptions)
+        ? initial.modelId
         : '',
   );
   final voiceCtl = TextEditingController(
@@ -1023,6 +1032,8 @@ Future<TtsServiceOptions?> _showNetworkDialog(
         ? initial.voice
         : (initial is FishAudioTtsOptions)
         ? initial.referenceId
+        : (initial is CartesiaTtsOptions)
+        ? initial.voiceId
         : '',
   );
   final emotionCtl = TextEditingController(
@@ -1044,6 +1055,8 @@ Future<TtsServiceOptions?> _showNetworkDialog(
     text: initial is XaiTtsOptions
         ? initial.language
         : initial is AzureTtsOptions
+        ? initial.language
+        : initial is CartesiaTtsOptions
         ? initial.language
         : 'auto',
   );
@@ -1206,6 +1219,7 @@ Future<TtsServiceOptions?> _showNetworkDialog(
                                 NetworkTtsKind.qwenAudio,
                                 NetworkTtsKind.step,
                                 NetworkTtsKind.fishAudio,
+                                NetworkTtsKind.cartesia,
                               ],
                               onSelected: (picked) {
                                 setState(() {
@@ -1217,10 +1231,12 @@ Future<TtsServiceOptions?> _showNetworkDialog(
                                         : _defaultBaseUrl(kind);
                                     modelCtl.text = _defaultModel(kind);
                                     voiceCtl.text = _defaultVoice(kind);
-                                    languageCtl.text =
-                                        kind == NetworkTtsKind.azure
-                                        ? 'zh-CN'
-                                        : 'auto';
+                                    languageCtl.text = switch (kind) {
+                                      NetworkTtsKind.azure => 'zh-CN',
+                                      NetworkTtsKind.cartesia =>
+                                        CartesiaTtsOptions.defaultLanguage,
+                                      _ => 'auto',
+                                    };
                                     emotionCtl.text = '';
                                     speedCtl.text = '1.0';
                                     volumeCtl.text = '1.0';
@@ -1436,13 +1452,16 @@ Future<TtsServiceOptions?> _showNetworkDialog(
                               ),
                             ],
                             if (kind == NetworkTtsKind.xai ||
-                                kind == NetworkTtsKind.azure) ...[
+                                kind == NetworkTtsKind.azure ||
+                                kind == NetworkTtsKind.cartesia) ...[
                               const SizedBox(height: 6),
                               _InputRow(
                                 label: l10n.ttsServicesFieldLanguageLabel,
                                 controller: languageCtl,
                                 hint: kind == NetworkTtsKind.azure
                                     ? 'zh-CN'
+                                    : kind == NetworkTtsKind.cartesia
+                                    ? CartesiaTtsOptions.defaultLanguage
                                     : 'auto',
                               ),
                             ],
@@ -1910,6 +1929,17 @@ Future<TtsServiceOptions?> _showNetworkDialog(
                                       ? 'normal'
                                       : latencyCtl.text.trim(),
                                 );
+                              } else if (kind == NetworkTtsKind.cartesia) {
+                                result = CartesiaTtsOptions(
+                                  id: initial?.id,
+                                  enabled: true,
+                                  name: name,
+                                  apiKey: apiKey,
+                                  baseUrl: base,
+                                  modelId: model,
+                                  voiceId: voice,
+                                  language: languageCtl.text.trim(),
+                                );
                               }
                               Navigator.of(ctx).pop();
                             },
@@ -2002,6 +2032,8 @@ String _defaultBaseUrl(NetworkTtsKind k) {
       return 'https://api.stepfun.com/v1';
     case NetworkTtsKind.fishAudio:
       return 'https://api.fish.audio';
+    case NetworkTtsKind.cartesia:
+      return CartesiaTtsOptions.defaultBaseUrl;
   }
 }
 
@@ -2034,6 +2066,8 @@ String _defaultModel(NetworkTtsKind k) {
       return 'stepaudio-2.5-tts';
     case NetworkTtsKind.fishAudio:
       return 's2.1-pro';
+    case NetworkTtsKind.cartesia:
+      return CartesiaTtsOptions.defaultModelId;
   }
 }
 
@@ -2067,6 +2101,8 @@ String _defaultVoice(NetworkTtsKind k) {
       return 'cixingnansheng';
     case NetworkTtsKind.fishAudio:
       return '';
+    case NetworkTtsKind.cartesia:
+      return '';
   }
 }
 
@@ -2097,6 +2133,8 @@ String _voiceLabelFor(NetworkTtsKind k, AppLocalizations l10n) {
     case NetworkTtsKind.step:
       return l10n.ttsServicesFieldVoiceLabel;
     case NetworkTtsKind.fishAudio:
+      return l10n.ttsServicesFieldVoiceIdLabel;
+    case NetworkTtsKind.cartesia:
       return l10n.ttsServicesFieldVoiceIdLabel;
   }
 }
