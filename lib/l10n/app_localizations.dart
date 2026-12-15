@@ -454,11 +454,11 @@ abstract class AppLocalizations {
   /// **'Kept before an automatic rebuild'**
   String get storageSpaceSubDisplacedDatabases;
 
-  /// Warning dialog body when deleting set-aside databases, noting they may be the only surviving copy of chats/settings and deletion is irreversible.
+  /// Warning dialog body when deleting set-aside databases, noting they may be the only surviving copy of chats/settings and deletion is irreversible. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Delete these set-aside databases? SuperApp kept them when it rebuilt its database, and they may be the only surviving copy of those chats and settings. This cannot be undone.'**
-  String get storageSpaceClearDisplacedDatabasesConfirmMessage;
+  /// **'Delete these set-aside databases? {appName} kept them when it rebuilt its database, and they may be the only surviving copy of those chats and settings. This cannot be undone.'**
+  String storageSpaceClearDisplacedDatabasesConfirmMessage(String appName);
 
   /// Hint under the restore-traces category explaining these are old snapshots from completed restores and clearing them won't affect current app data.
   ///
@@ -3160,11 +3160,11 @@ abstract class AppLocalizations {
   /// **'Choose a backup folder'**
   String get backupPageChooseBackupFolder;
 
-  /// Error shown when an iOS local backup destination is inside the app container. No file is copied and the backup is not counted as successful. Ask the user to choose a folder that survives deleting Kelivo.
+  /// Error shown when an iOS local backup destination is inside the app container. No file is copied and the backup is not counted as successful. Ask the user to choose a folder that survives deleting Kelivo. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Choose iCloud Drive or a folder outside On My iPhone > SuperApp. Files in the SuperApp folder are deleted with the app. The backup was not saved.'**
-  String get backupPageChooseExternalFolder;
+  /// **'Choose iCloud Drive or a folder outside On My iPhone > {appName}. Files in the {appName} folder are deleted with the app. The backup was not saved.'**
+  String backupPageChooseExternalFolder(String appName);
 
   /// Error during a local backup export when the selected Android document already contains data or the file provider cannot confirm it is empty. Ask the user to select a fresh destination.
   ///
@@ -3310,23 +3310,23 @@ abstract class AppLocalizations {
   /// **'Restart Required'**
   String get backupPageRestartRequired;
 
-  /// Dialog body shown after a successful import, instructing the user to restart Kelivo to apply changes safely.
+  /// Dialog body shown after a successful import, instructing the user to restart Kelivo to apply changes safely. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Import successful. Restart SuperApp to apply it safely.'**
-  String get backupPageRestartContent;
+  /// **'Import successful. Restart {appName} to apply it safely.'**
+  String backupPageRestartContent(String appName);
 
-  /// Dialog body after import when some conversations were skipped due to invalid message ordering; {count} is the number skipped.
+  /// Dialog body after import when some conversations were skipped due to invalid message ordering; {count} is the number skipped. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Import completed, but {count} conversations with invalid message ordering were skipped. Restart SuperApp to apply the imported data safely.'**
-  String backupPageRestartContentWithSkipped(int count);
+  /// **'Import completed, but {count} conversations with invalid message ordering were skipped. Restart {appName} to apply the imported data safely.'**
+  String backupPageRestartContentWithSkipped(int count, String appName);
 
-  /// Error message shown when automatic app restart fails, asking the user to fully close and reopen Kelivo.
+  /// Error message shown when automatic app restart fails, asking the user to fully close and reopen Kelivo. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp could not restart automatically. Fully close it, then open it again.'**
-  String get restartAppFailedMessage;
+  /// **'{appName} could not restart automatically. Fully close it, then open it again.'**
+  String restartAppFailedMessage(String appName);
 
   /// Dialog title indicating a restore was rolled back.
   ///
@@ -3334,11 +3334,11 @@ abstract class AppLocalizations {
   /// **'Restore was rolled back'**
   String get backupRestoreRolledBackTitle;
 
-  /// Dialog body explaining the restore could not complete and previous data was verified and kept.
+  /// Dialog body explaining the restore could not complete and previous data was verified and kept. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'The restore could not be completed. SuperApp verified and kept your previous data.'**
-  String get backupRestoreRolledBackContent;
+  /// **'The restore could not be completed. {appName} verified and kept your previous data.'**
+  String backupRestoreRolledBackContent(String appName);
 
   /// Restore failure screen title shown when a folder is locked and cannot be moved.
   ///
@@ -3364,23 +3364,23 @@ abstract class AppLocalizations {
   /// **'Restore requires attention'**
   String get backupRestoreFailureTitle;
 
-  /// Body text explaining Kelivo could not verify complete old or new data, so chat data was not opened, and advising restart and keeping the diagnostic code.
+  /// Body text explaining Kelivo could not verify complete old or new data, so chat data was not opened, and advising restart and keeping the diagnostic code. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp could not verify a complete old or new data set, so chat data was not opened. Close SuperApp and try again. If this repeats, keep the diagnostic code for support.'**
-  String get backupRestoreFailureContent;
+  /// **'{appName} could not verify a complete old or new data set, so chat data was not opened. Close {appName} and try again. If this repeats, keep the diagnostic code for support.'**
+  String backupRestoreFailureContent(String appName);
 
-  /// Restore failure title shown when another Kelivo process holds the data lock.
+  /// Restore failure title shown when another Kelivo process holds the data lock. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp is already running'**
-  String get backupRestoreBusinessLeaseUnavailableTitle;
+  /// **'{appName} is already running'**
+  String backupRestoreBusinessLeaseUnavailableTitle(String appName);
 
-  /// Body explaining Kelivo's data is in use by another process, asking to close other windows and restart, noting chat data was not opened.
+  /// Body explaining Kelivo's data is in use by another process, asking to close other windows and restart, noting chat data was not opened. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp\'s data is still in use by another app process. Close any other SuperApp window, then restart. Your chat data has not been opened by this process.'**
-  String get backupRestoreBusinessLeaseUnavailableContent;
+  /// **'{appName}\'s data is still in use by another app process. Close any other {appName} window, then restart. Your chat data has not been opened by this process.'**
+  String backupRestoreBusinessLeaseUnavailableContent(String appName);
 
   /// Title of the startup progress screen during a chat database upgrade, including recovery from an interrupted upgrade.
   ///
@@ -3412,17 +3412,17 @@ abstract class AppLocalizations {
   /// **'Restoring the pre-upgrade backup'**
   String get databaseUpgradeStageRestore;
 
-  /// Final stage of the startup database upgrade screen after the database is ready and before the main app opens.
+  /// Final stage of the startup database upgrade screen after the database is ready and before the main app opens. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Opening SuperApp'**
-  String get databaseUpgradeStageOpen;
+  /// **'Opening {appName}'**
+  String databaseUpgradeStageOpen(String appName);
 
-  /// Reassurance on the startup database upgrade screen explaining the wait for a large chat history and asking the user to keep the app open.
+  /// Reassurance on the startup database upgrade screen explaining the wait for a large chat history and asking the user to keep the app open. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Large chat histories can take a while. Please keep SuperApp open.'**
-  String get databaseUpgradeKeepOpen;
+  /// **'Large chat histories can take a while. Please keep {appName} open.'**
+  String databaseUpgradeKeepOpen(String appName);
 
   /// Title on the restore progress screen shown while a backup is being restored.
   ///
@@ -3430,11 +3430,11 @@ abstract class AppLocalizations {
   /// **'Restoring your backup'**
   String get restoreProgressTitle;
 
-  /// Warning on the restore progress screen telling the user to keep Kelivo open or the restore restarts on next launch.
+  /// Warning on the restore progress screen telling the user to keep Kelivo open or the restore restarts on next launch. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Keep SuperApp open until this finishes. If you close it now, the next launch starts this over.'**
-  String get restoreProgressWarning;
+  /// **'Keep {appName} open until this finishes. If you close it now, the next launch starts this over.'**
+  String restoreProgressWarning(String appName);
 
   /// Progress stage label indicating the backup is being verified.
   ///
@@ -3472,11 +3472,11 @@ abstract class AppLocalizations {
   /// **'Finishing up'**
   String get restoreProgressStageFinishing;
 
-  /// Button on the restore failure screen that restarts Kelivo; shown instead of the continue button when the restore cannot be resumed.
+  /// Button on the restore failure screen that restarts Kelivo; shown instead of the continue button when the restore cannot be resumed. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Restart SuperApp'**
-  String get backupRestoreFailureRestartButton;
+  /// **'Restart {appName}'**
+  String backupRestoreFailureRestartButton(String appName);
 
   /// Button label for copying the restore failure diagnostic code to the clipboard.
   ///
@@ -3592,11 +3592,11 @@ abstract class AppLocalizations {
   /// **'Repair could not complete. Your data is preserved; choose a validated copy or export your data for further diagnosis.'**
   String get startupRecoveryRepairFailed;
 
-  /// Error message shown when resetting after a startup failure fails; instructs the user to fully close and reopen Kelivo.
+  /// Error message shown when resetting after a startup failure fails; instructs the user to fully close and reopen Kelivo. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Reset failed. Fully close SuperApp, then open it again.'**
-  String get startupRecoveryResetFailed;
+  /// **'Reset failed. Fully close {appName}, then open it again.'**
+  String startupRecoveryResetFailed(String appName);
 
   /// Title of the confirmation dialog for starting with an empty chat list.
   ///
@@ -3604,11 +3604,11 @@ abstract class AppLocalizations {
   /// **'Start with an empty chat list?'**
   String get startupRecoveryResetDialogTitle;
 
-  /// Dialog body warning that resetting will not recover previous chats but keeps the current database and copies; suggests canceling to restore a local copy.
+  /// Dialog body warning that resetting will not recover previous chats but keeps the current database and copies; suggests canceling to restore a local copy. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'This will not recover your previous chats. SuperApp will keep the current database and existing copies, and start a new empty chat list. To get your chats back, cancel and choose a local copy.'**
-  String get startupRecoveryResetDialogContent;
+  /// **'This will not recover your previous chats. {appName} will keep the current database and existing copies, and start a new empty chat list. To get your chats back, cancel and choose a local copy.'**
+  String startupRecoveryResetDialogContent(String appName);
 
   /// Confirm button in the reset dialog that keeps existing copies and starts with a fresh empty chat list.
   ///
@@ -3802,11 +3802,11 @@ abstract class AppLocalizations {
   /// **'Other options'**
   String get startupRecoveryDangerZone;
 
-  /// Warning paragraph in the restore-failure screen's danger section explaining that a fresh start hides current data while old database and copies are preserved for recovery.
+  /// Warning paragraph in the restore-failure screen's danger section explaining that a fresh start hides current data while old database and copies are preserved for recovery. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'A fresh start removes the current data from view. SuperApp will preserve the old database and existing copies for recovery. Export a data copy first if possible.'**
-  String get startupRecoveryDangerBody;
+  /// **'A fresh start removes the current data from view. {appName} will preserve the old database and existing copies for recovery. Export a data copy first if possible.'**
+  String startupRecoveryDangerBody(String appName);
 
   /// Checkbox label on the restore-failure screen confirming the user accepts continuing with an empty chat list without restoring now.
   ///
@@ -3814,17 +3814,17 @@ abstract class AppLocalizations {
   /// **'I choose to continue with an empty chat list without recovering my chats now.'**
   String get startupRecoveryResetAcknowledge;
 
-  /// Headline on the update-required screen shown at startup when the local database was created by a newer Kelivo version.
+  /// Headline on the update-required screen shown at startup when the local database was created by a newer Kelivo version. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Update SuperApp to continue'**
-  String get startupDatabaseUpdateRequiredTitle;
+  /// **'Update {appName} to continue'**
+  String startupDatabaseUpdateRequiredTitle(String appName);
 
-  /// Body text on the update-required screen explaining the database is from a newer version, data is unchanged, and the user should install the latest Kelivo.
+  /// Body text on the update-required screen explaining the database is from a newer version, data is unchanged, and the user should install the latest Kelivo. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'The chat database on this device was created by a newer version of SuperApp and cannot be opened by this version. Your data has not been changed. Install the latest version of SuperApp, then open it again.'**
-  String get startupDatabaseUpdateRequiredContent;
+  /// **'The chat database on this device was created by a newer version of {appName} and cannot be opened by this version. Your data has not been changed. Install the latest version of {appName}, then open it again.'**
+  String startupDatabaseUpdateRequiredContent(String appName);
 
   /// Section heading on the update-required screen introducing instructions for users who must stay on an older version.
   ///
@@ -3838,11 +3838,11 @@ abstract class AppLocalizations {
   /// **'This version cannot open the database on this device. If you must keep using an older version, follow the steps below. Do not delete or overwrite the data here until you have a backup.'**
   String get startupDatabaseUpdateRequiredDowngradeIntro;
 
-  /// First numbered step on the update-required screen: install latest Kelivo and export a backup from Settings → Backup.
+  /// First numbered step on the update-required screen: install latest Kelivo and export a backup from Settings → Backup. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Install and open the latest SuperApp, then export a backup from Settings → Backup.'**
-  String get startupDatabaseUpdateRequiredDowngradeStep1;
+  /// **'Install and open the latest {appName}, then export a backup from Settings → Backup.'**
+  String startupDatabaseUpdateRequiredDowngradeStep1(String appName);
 
   /// Second numbered step on the update-required screen; {url} is the conversion tool address inserted into the sentence.
   ///
@@ -3934,11 +3934,15 @@ abstract class AppLocalizations {
   /// **'Backup is from a newer version'**
   String get backupPageForwardCompatTitle;
 
-  /// Long warning in the forward-compatibility dialog; {backupVersion} and {currentVersion} are schema version numbers, explaining risks of importing a newer backup.
+  /// Long warning in the forward-compatibility dialog; {backupVersion} and {currentVersion} are schema version numbers, explaining risks of importing a newer backup. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'This backup was created by a newer version of SuperApp (data format {backupVersion}; this version supports {currentVersion}), and it does not say whether older versions can read it.\n\nYou can continue: anything this version does not recognise will be skipped, and the backup file itself is not modified. But if the newer version changed how existing data is stored, some content may be imported incorrectly.\n\nUpdating SuperApp first is the safer choice.'**
-  String backupPageForwardCompatBody(int backupVersion, int currentVersion);
+  /// **'This backup was created by a newer version of {appName} (data format {backupVersion}; this version supports {currentVersion}), and it does not say whether older versions can read it.\n\nYou can continue: anything this version does not recognise will be skipped, and the backup file itself is not modified. But if the newer version changed how existing data is stored, some content may be imported incorrectly.\n\nUpdating {appName} first is the safer choice.'**
+  String backupPageForwardCompatBody(
+    int backupVersion,
+    int currentVersion,
+    String appName,
+  );
 
   /// Destructive-styled button in the forward-compatibility dialog that proceeds with importing the newer backup anyway.
   ///
@@ -3952,11 +3956,11 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get backupPageForwardCompatCancel;
 
-  /// Message shown when a backup's schema is too new to read, advising the user to update Kelivo and retry.
+  /// Message shown when a backup's schema is too new to read, advising the user to update Kelivo and retry. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'This backup was created by a newer version of SuperApp and cannot be read by this version. Please update SuperApp and try again.'**
-  String get backupPageSchemaTooNewMessage;
+  /// **'This backup was created by a newer version of {appName} and cannot be read by this version. Please update {appName} and try again.'**
+  String backupPageSchemaTooNewMessage(String appName);
 
   /// Fallback success notification shown after a backup is uploaded to a remote provider when no provider message is supplied.
   ///
@@ -4198,11 +4202,11 @@ abstract class AppLocalizations {
   /// **'Import from Other Apps'**
   String get backupPageImportFromOtherApps;
 
-  /// Subtitle of Import from Other Apps in Local Backup. List every supported app by its product name and explain that the official toolbox converts the file privately in the browser.
+  /// Subtitle of Import from Other Apps in Local Backup. List every supported app by its product name and explain that the official toolbox converts the file privately in the browser. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Newer Chatbox and Cherry Studio 2.x backups, plus ChatGPT, Claude, DeepSeek, Gemini, Grok, Open WebUI, NextChat, and LobeChat. Converts locally in your browser into a SuperApp backup; the file is not uploaded.'**
-  String get backupPageImportFromOtherAppsSubtitle;
+  /// **'Newer Chatbox and Cherry Studio 2.x backups, plus ChatGPT, Claude, DeepSeek, Gemini, Grok, Open WebUI, NextChat, and LobeChat. Converts locally in your browser into a {appName} backup; the file is not uploaded.'**
+  String backupPageImportFromOtherAppsSubtitle(String appName);
 
   /// Action in the backup import failure dialog and notification. Opens the official Kelivo conversion toolbox in the system browser.
   ///
@@ -4372,11 +4376,11 @@ abstract class AppLocalizations {
   /// **'Local Backup'**
   String get backupPageLocalBackup;
 
-  /// Note below Local Backup on iOS. Distinguishes iCloud device backups from an exported backup in iCloud Drive, and explains that the app-owned Kelivo folder is deleted when the app is deleted.
+  /// Note below Local Backup on iOS. Distinguishes iCloud device backups from an exported backup in iCloud Drive, and explains that the app-owned Kelivo folder is deleted when the app is deleted. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp\'s local data is excluded from iCloud device backups. Before changing devices or deleting the app, back up to iCloud Drive or another folder outside SuperApp. Files in On My iPhone > SuperApp are deleted with the app.'**
-  String get backupPageIosSystemBackupNote;
+  /// **'{appName}\'s local data is excluded from iCloud device backups. Before changing devices or deleting the app, back up to iCloud Drive or another folder outside {appName}. Files in On My iPhone > {appName} are deleted with the app.'**
+  String backupPageIosSystemBackupNote(String appName);
 
   /// Button label and task title for importing data from a Cherry Studio backup.
   ///
@@ -4384,17 +4388,23 @@ abstract class AppLocalizations {
   /// **'Import from Cherry Studio'**
   String get backupPageImportFromCherryStudio;
 
-  /// Shown in the import progress dialog and notification for a Cherry Studio 2.x backup. {version} is the file format version. Refer to the official browser toolbox and the Import Backup File and Merge actions in the app.
+  /// Shown in the import progress dialog and notification for a Cherry Studio 2.x backup. {version} is the file format version. Refer to the official browser toolbox and the Import Backup File and Merge actions in the app. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'This is a Cherry Studio 2.x backup (format version {version}) and can’t be imported in the app directly. Convert it with the official toolbox into a SuperApp backup, then use Import Backup File and choose Merge. Conversion happens in your browser; the file is not uploaded.'**
-  String backupPageCherryStudioUnsupportedBackupVersion(String version);
+  /// **'This is a Cherry Studio 2.x backup (format version {version}) and can’t be imported in the app directly. Convert it with the official toolbox into a {appName} backup, then use Import Backup File and choose Merge. Conversion happens in your browser; the file is not uploaded.'**
+  String backupPageCherryStudioUnsupportedBackupVersion(
+    String version,
+    String appName,
+  );
 
-  /// Shown in the import progress dialog and notification for an unsupported Chatbox backup. {version} is the file format version. Refer to the official browser toolbox and the Import Backup File and Merge actions in the app.
+  /// Shown in the import progress dialog and notification for an unsupported Chatbox backup. {version} is the file format version. Refer to the official browser toolbox and the Import Backup File and Merge actions in the app. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'This is a newer Chatbox backup (format version {version}) and can’t be imported in the app directly. Convert it with the official toolbox into a SuperApp backup, then use Import Backup File and choose Merge. Conversion happens in your browser; the file is not uploaded.'**
-  String backupPageChatboxUnsupportedBackupVersion(String version);
+  /// **'This is a newer Chatbox backup (format version {version}) and can’t be imported in the app directly. Convert it with the official toolbox into a {appName} backup, then use Import Backup File and choose Merge. Conversion happens in your browser; the file is not uploaded.'**
+  String backupPageChatboxUnsupportedBackupVersion(
+    String version,
+    String appName,
+  );
 
   /// Button label and task title for importing data from a Chatbox backup.
   ///
@@ -10193,11 +10203,11 @@ abstract class AppLocalizations {
   /// **'You\'ve already been through this door.'**
   String get aboutPageKelivoSearchAlreadyUnlocked;
 
-  /// The app name 'Kelivo' displayed in the about page header and desktop home page.
+  /// The app name 'Kelivo' displayed in the about page header and desktop home page. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp'**
-  String get aboutPageAppName;
+  /// **'{appName}'**
+  String aboutPageAppName(String appName);
 
   /// Short tagline under the app name on the about page describing Kelivo as an open-source AI assistant.
   ///
@@ -10301,23 +10311,23 @@ abstract class AppLocalizations {
   /// **'Join our QQ Group'**
   String get aboutPageJoinQQGroup;
 
-  /// Name of the first QQ group entry in the join sheet.
+  /// Name of the first QQ group entry in the join sheet. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp Group 1'**
-  String get aboutPageQQGroupOne;
+  /// **'{appName} Group 1'**
+  String aboutPageQQGroupOne(String appName);
 
-  /// Name of the second QQ group entry in the join sheet.
+  /// Name of the second QQ group entry in the join sheet. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp Group 2'**
-  String get aboutPageQQGroupTwo;
+  /// **'{appName} Group 2'**
+  String aboutPageQQGroupTwo(String appName);
 
-  /// Name of the third QQ group entry in the join sheet.
+  /// Name of the third QQ group entry in the join sheet. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp Group 3'**
-  String get aboutPageQQGroupThree;
+  /// **'{appName} Group 3'**
+  String aboutPageQQGroupThree(String appName);
 
   /// Row label linking to the Kelivo Discord server invite.
   ///
@@ -10907,11 +10917,11 @@ abstract class AppLocalizations {
   /// **'Match Dock icon to system appearance'**
   String get macosDockIconFollowsAppearance;
 
-  /// Tooltip for the macOS Dock icon switch in display settings. It explains that the icon follows the operating system appearance while the app is running.
+  /// Tooltip for the macOS Dock icon switch in display settings. It explains that the icon follows the operating system appearance while the app is running. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'While SuperApp is running, its Dock icon switches between light and dark with macOS.'**
-  String get macosDockIconFollowsAppearanceDescription;
+  /// **'While {appName} is running, its Dock icon switches between light and dark with macOS.'**
+  String macosDockIconFollowsAppearanceDescription(String appName);
 
   /// Switch in Windows and macOS display settings controlling the visibility of the button that keeps the Kelivo window above other windows.
   ///
@@ -10919,11 +10929,11 @@ abstract class AppLocalizations {
   /// **'Show window pin button'**
   String get desktopShowWindowPinButton;
 
-  /// Help text for the window pin button visibility switch in desktop display settings. Hiding the control preserves the current session's window stacking order.
+  /// Help text for the window pin button visibility switch in desktop display settings. Hiding the control preserves the current session's window stacking order. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Pinning lasts until you unpin or quit SuperApp, even if you hide the button.'**
-  String get desktopShowWindowPinButtonDescription;
+  /// **'Pinning lasts until you unpin or quit {appName}, even if you hide the button.'**
+  String desktopShowWindowPinButtonDescription(String appName);
 
   /// Tooltip and accessibility label on the desktop window pin button when the window is unpinned. Activating it keeps Kelivo above other windows.
   ///
@@ -12371,11 +12381,11 @@ abstract class AppLocalizations {
   /// **'Save failed: {error}'**
   String imageViewerPageSaveFailed(String error);
 
-  /// Share message text for the app (Kelivo - Open Source AI Assistant); its share button usage is commented out in settings.
+  /// Share message text for the app (Kelivo - Open Source AI Assistant); its share button usage is commented out in settings. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp - Open Source AI Assistant'**
-  String get settingsShare;
+  /// **'{appName} - Open Source AI Assistant'**
+  String settingsShare(String appName);
 
   /// Description under the Bing (Local) search provider option explaining it scrapes Bing without an API key and may be unstable.
   ///
@@ -12773,11 +12783,11 @@ abstract class AppLocalizations {
   /// **'Maximum tokens must be between 1024 and 32768.'**
   String get searchServicesDialogMaximumTokensInvalid;
 
-  /// Display name for the built-in Kelivo search provider, returned by a switch on the service type in the search services settings pane and editor page.
+  /// Display name for the built-in Kelivo search provider, returned by a switch on the service type in the search services settings pane and editor page. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp'**
-  String get searchServiceNameKelivo;
+  /// **'{appName}'**
+  String searchServiceNameKelivo(String appName);
 
   /// Text field label for an optional country/region filter (gl parameter) in the search service settings.
   ///
@@ -13295,11 +13305,11 @@ abstract class AppLocalizations {
   /// **'Health Data'**
   String get healthDataSettingsTitle;
 
-  /// Introductory description on the Health Data settings page explaining the switches control what Kelivo may try to read while iOS manages actual access.
+  /// Introductory description on the Health Data settings page explaining the switches control what Kelivo may try to read while iOS manages actual access. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'HealthKit signals available to the current assistant in daily conversation. Switches control what SuperApp may try to read; iOS still manages actual Health access.'**
-  String get healthDataSettingsDescription;
+  /// **'HealthKit signals available to the current assistant in daily conversation. Switches control what {appName} may try to read; iOS still manages actual Health access.'**
+  String healthDataSettingsDescription(String appName);
 
   /// Status badge on the Health Data page showing how many data types are enabled out of the total; {selected} and {total} are counts.
   ///
@@ -15749,11 +15759,11 @@ abstract class AppLocalizations {
   /// **'Export'**
   String get legacyMemoryExport;
 
-  /// Heading line written at the top of the exported legacy memory text file.
+  /// Heading line written at the top of the exported legacy memory text file. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp legacy memory export'**
-  String get legacyMemoryExportTitle;
+  /// **'{appName} legacy memory export'**
+  String legacyMemoryExportTitle(String appName);
 
   /// Section header grouping legacy memories by assistant; {name} is the assistant's name.
   ///
@@ -16787,17 +16797,17 @@ abstract class AppLocalizations {
   /// **'Upgrade Chat Storage'**
   String get migrationIntroTitle;
 
-  /// Subtitle explaining chat history is moving to SQLite and the upgrade runs before the app opens.
+  /// Subtitle explaining chat history is moving to SQLite and the upgrade runs before the app opens. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp is moving chat history to a faster SQLite database. The upgrade runs before the app opens so your data stays consistent.'**
-  String get migrationIntroSubtitle;
+  /// **'{appName} is moving chat history to a faster SQLite database. The upgrade runs before the app opens so your data stays consistent.'**
+  String migrationIntroSubtitle(String appName);
 
-  /// Info note on the migration page stating a ZIP backup of settings, chats, and local files is exported first.
+  /// Info note on the migration page stating a ZIP backup of settings, chats, and local files is exported first. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Before migration starts, SuperApp exports a ZIP backup with settings, chat history, and local files.'**
-  String get migrationBackupNote;
+  /// **'Before migration starts, {appName} exports a ZIP backup with settings, chat history, and local files.'**
+  String migrationBackupNote(String appName);
 
   /// Info note on the migration page describing faster startup, history loading, and search after migration.
   ///
@@ -16865,11 +16875,11 @@ abstract class AppLocalizations {
   /// **'Backing Up'**
   String get migrationBackingUpTitle;
 
-  /// Header subtitle during backup listing what is exported and asking the user to keep the app open.
+  /// Header subtitle during backup listing what is exported and asking the user to keep the app open. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Exporting settings, chat history, uploaded files, images, and fonts. Keep SuperApp open until this finishes.'**
-  String get migrationBackingUpSubtitle;
+  /// **'Exporting settings, chat history, uploaded files, images, and fonts. Keep {appName} open until this finishes.'**
+  String migrationBackingUpSubtitle(String appName);
 
   /// Header title on the migration page shown while data is being migrated to SQLite.
   ///
@@ -16877,11 +16887,11 @@ abstract class AppLocalizations {
   /// **'Migrating to SQLite'**
   String get migrationMigratingTitle;
 
-  /// Header subtitle during migration explaining batched writes and asking to keep the app in the foreground.
+  /// Header subtitle during migration explaining batched writes and asking to keep the app in the foreground. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Writing conversations and messages in batches so large histories do not overload memory. Keep SuperApp in the foreground until migration finishes.'**
-  String get migrationMigratingSubtitle;
+  /// **'Writing conversations and messages in batches so large histories do not overload memory. Keep {appName} in the foreground until migration finishes.'**
+  String migrationMigratingSubtitle(String appName);
 
   /// Progress detail line during backup; {fileName} is the file currently being backed up.
   ///
@@ -16985,11 +16995,11 @@ abstract class AppLocalizations {
   /// **'Upgrade Complete'**
   String get migrationCompleteTitle;
 
-  /// Header subtitle after completion telling the user to restart Kelivo to enter the upgraded app.
+  /// Header subtitle after completion telling the user to restart Kelivo to enter the upgraded app. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Your chat history is now stored in SQLite. Restart SuperApp to enter the upgraded app.'**
-  String get migrationCompleteSubtitle;
+  /// **'Your chat history is now stored in SQLite. Restart {appName} to enter the upgraded app.'**
+  String migrationCompleteSubtitle(String appName);
 
   /// Stat label in the migration summary showing the number of conversations.
   ///
@@ -17021,11 +17031,11 @@ abstract class AppLocalizations {
   /// **'Missing files'**
   String get migrationMissingFilesCount;
 
-  /// Primary button on the Hive-to-SQLite migration page that restarts Kelivo; disabled when the onRestart callback is null.
+  /// Primary button on the Hive-to-SQLite migration page that restarts Kelivo; disabled when the onRestart callback is null. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Restart SuperApp'**
-  String get migrationRestartButton;
+  /// **'Restart {appName}'**
+  String migrationRestartButton(String appName);
 
   /// Heading shown on the migration page when the migration fails (unless the fresh-start path is selected, which uses a different title).
   ///
@@ -17069,11 +17079,11 @@ abstract class AppLocalizations {
   /// **'Skip migration?'**
   String get migrationSkipDialogTitle;
 
-  /// Dialog body warning that Kelivo will start with an empty chat database, old history is kept on disk with a .retired suffix but not migrated, and a backup ZIP is needed to recover.
+  /// Dialog body warning that Kelivo will start with an empty chat database, old history is kept on disk with a .retired suffix but not migrated, and a backup ZIP is needed to recover. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp will start with an empty chat database. Your old chat history stays on disk (renamed with a .retired suffix) but will NOT be migrated and will not appear in the app. Use your backup ZIP if you need to recover it later.'**
-  String get migrationSkipDialogMessage;
+  /// **'{appName} will start with an empty chat database. Your old chat history stays on disk (renamed with a .retired suffix) but will NOT be migrated and will not appear in the app. Use your backup ZIP if you need to recover it later.'**
+  String migrationSkipDialogMessage(String appName);
 
   /// Cancel button in the skip-migration confirmation dialog; closes it without skipping.
   ///
@@ -17879,11 +17889,11 @@ abstract class AppLocalizations {
   /// **'Keep local copies'**
   String get localSnapshotEnabledTitle;
 
-  /// Explanation that Kelivo periodically saves a local database copy so data is never stored only once.
+  /// Explanation that Kelivo periodically saves a local database copy so data is never stored only once. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp periodically saves a copy of its database on this device, so it is never the only one.'**
-  String get localSnapshotEnabledSubtitle;
+  /// **'{appName} periodically saves a copy of its database on this device, so it is never the only one.'**
+  String localSnapshotEnabledSubtitle(String appName);
 
   /// Row label and picker title for how often local snapshots are taken.
   ///
@@ -18035,11 +18045,11 @@ abstract class AppLocalizations {
   /// **'A copy is saved automatically as your data changes, and one is always saved before a restore.'**
   String get localSnapshotCopiesEmptyHint;
 
-  /// Note explaining that local copies only protect against in-app data damage, not device loss or uninstall; suggests WebDAV/S3 for that. Shown on the copies page and as backup subtitle when disabled.
+  /// Note explaining that local copies only protect against in-app data damage, not device loss or uninstall; suggests WebDAV/S3 for that. Shown on the copies page and as backup subtitle when disabled. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Local copies live on this device only. They protect against damage to your data inside the app, not against losing the device or uninstalling SuperApp — use WebDAV or S3 backup for that.'**
-  String get localSnapshotCopiesScopeNote;
+  /// **'Local copies live on this device only. They protect against damage to your data inside the app, not against losing the device or uninstalling {appName} — use WebDAV or S3 backup for that.'**
+  String localSnapshotCopiesScopeNote(String appName);
 
   /// Label for a copy created automatically by the scheduler, shown in the copy's origin line.
   ///
@@ -18101,11 +18111,11 @@ abstract class AppLocalizations {
   /// **'No text to preview'**
   String get localSnapshotNoText;
 
-  /// Read-only viewer error when this local copy requires a newer database or archive format.
+  /// Read-only viewer error when this local copy requires a newer database or archive format. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Update SuperApp to view this copy.'**
-  String get localSnapshotPreviewTooNew;
+  /// **'Update {appName} to view this copy.'**
+  String localSnapshotPreviewTooNew(String appName);
 
   /// Read-only viewer error when a local copy fails its archive or database integrity checks.
   ///
@@ -19481,11 +19491,11 @@ abstract class AppLocalizations {
   /// **'You\'re up to date'**
   String get workspaceEnvUpToDate;
 
-  /// Banner text prompting the user to restart Kelivo to complete sandbox installation.
+  /// Banner text prompting the user to restart Kelivo to complete sandbox installation. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Restart SuperApp to finish'**
-  String get workspaceEnvRestartBanner;
+  /// **'Restart {appName} to finish'**
+  String workspaceEnvRestartBanner(String appName);
 
   /// Status text shown while probing mirrors for speed, used on download and mirror pages.
   ///
@@ -19637,11 +19647,11 @@ abstract class AppLocalizations {
   /// **'Sandbox repair timed out. Check your network connection and retry. The existing sandbox has been kept.'**
   String get workspaceEnvErrorRepairTimeout;
 
-  /// Banner in iOS workspace environment details when a cancelled or timed-out repair command has not confirmed it stopped. Requires a full app restart before retrying so package transactions cannot overlap, and reassures that the existing filesystem was retained. No placeholders.
+  /// Banner in iOS workspace environment details when a cancelled or timed-out repair command has not confirmed it stopped. Requires a full app restart before retrying so package transactions cannot overlap, and reassures that the existing filesystem was retained. No placeholders. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Could not confirm that sandbox repair stopped within the time limit. Fully close and reopen SuperApp before retrying. The existing sandbox has been kept.'**
-  String get workspaceEnvRepairRestartBanner;
+  /// **'Could not confirm that sandbox repair stopped within the time limit. Fully close and reopen {appName} before retrying. The existing sandbox has been kept.'**
+  String workspaceEnvRepairRestartBanner(String appName);
 
   /// Message for the 'cancelled' code and cancelled dependency installs, stating installation was cancelled.
   ///
@@ -19685,11 +19695,11 @@ abstract class AppLocalizations {
   /// **'Restart required'**
   String get workspaceEnvChipRestart;
 
-  /// Section footer in the environment pane explaining that on desktop Kelivo uses the system shell rather than a Linux sandbox.
+  /// Section footer in the environment pane explaining that on desktop Kelivo uses the system shell rather than a Linux sandbox. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'On desktop, SuperApp uses your system shell instead of a Linux sandbox.'**
-  String get workspaceEnvNativeExplanation;
+  /// **'On desktop, {appName} uses your system shell instead of a Linux sandbox.'**
+  String workspaceEnvNativeExplanation(String appName);
 
   /// Label showing the detected system shell path on desktop; {path} is the shell executable location.
   ///
@@ -21349,11 +21359,11 @@ abstract class AppLocalizations {
   /// **'Choose an existing folder or enter its absolute path.'**
   String get workspaceDesktopFolderMissing;
 
-  /// Hint in the create dialog explaining Kelivo creates and manages a folder for a managed project.
+  /// Hint in the create dialog explaining Kelivo creates and manages a folder for a managed project. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp creates and manages a folder for this project.'**
-  String get workspaceDesktopManagedHint;
+  /// **'{appName} creates and manages a folder for this project.'**
+  String workspaceDesktopManagedHint(String appName);
 
   /// Subtitle indicating files and commands run on this computer, shown for desktop-target workspaces.
   ///
@@ -21841,11 +21851,11 @@ abstract class AppLocalizations {
   /// **'Allow file access'**
   String get workspaceExternalStorageTitle;
 
-  /// Dialog body explaining that Android file access (All files access on Android 11+) is needed to read/write external folders, then a local folder is selected to mount. Also returned as an error message for the external_storage_permission code.
+  /// Dialog body explaining that Android file access (All files access on Android 11+) is needed to read/write external folders, then a local folder is selected to mount. Also returned as an error message for the external_storage_permission code. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'To read and write external folders in the workspace and Shell, allow SuperApp to manage files in Android settings. On Android 11 or later, enable All files access. Then select an on-device folder to mount.'**
-  String get workspaceExternalStorageMessage;
+  /// **'To read and write external folders in the workspace and Shell, allow {appName} to manage files in Android settings. On Android 11 or later, enable All files access. Then select an on-device folder to mount.'**
+  String workspaceExternalStorageMessage(String appName);
 
   /// Confirm button label in the file-access dialog; tapping it proceeds to grant access and pick a folder.
   ///
@@ -22243,11 +22253,11 @@ abstract class AppLocalizations {
   /// **'Background tasks'**
   String get backgroundSettingsTitle;
 
-  /// Generic task title used in background notifications when privacy mode is on or the task has no title.
+  /// Generic task title used in background notifications when privacy mode is on or the task has no title. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp task'**
-  String get backgroundTaskTitle;
+  /// **'{appName} task'**
+  String backgroundTaskTitle(String appName);
 
   /// Background task outcome text indicating generation finished successfully.
   ///
@@ -22489,11 +22499,11 @@ abstract class AppLocalizations {
   /// **'Floating icon'**
   String get backgroundOverlayIcon;
 
-  /// Row action that resets the overlay icon to the default Kelivo app icon.
+  /// Row action that resets the overlay icon to the default Kelivo app icon. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp icon'**
-  String get backgroundIconDefault;
+  /// **'{appName} icon'**
+  String backgroundIconDefault(String appName);
 
   /// Row action that opens an image picker to use a custom image as the overlay icon; shows ellipsis while importing.
   ///
@@ -22897,11 +22907,11 @@ abstract class AppLocalizations {
   /// **'Recover from a local copy'**
   String get startupRecoverySnapshotTitle;
 
-  /// Explanatory text describing snapshot recovery and warning that uninstalling Kelivo deletes the snapshots.
+  /// Explanatory text describing snapshot recovery and warning that uninstalling Kelivo deletes the snapshots. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Choose a snapshot on this device to recover your chats and settings, even when the database cannot open. Do not uninstall SuperApp: uninstalling also removes these snapshots.'**
-  String get startupRecoverySnapshotBody;
+  /// **'Choose a snapshot on this device to recover your chats and settings, even when the database cannot open. Do not uninstall {appName}: uninstalling also removes these snapshots.'**
+  String startupRecoverySnapshotBody(String appName);
 
   /// Message shown when no database snapshots are found on the device, advising exporting data first.
   ///
@@ -22915,11 +22925,11 @@ abstract class AppLocalizations {
   /// **'Choose a copy to recover'**
   String get startupRecoverySnapshotButton;
 
-  /// Confirmation dialog text asking to restore chats and settings from a snapshot at {when}, noting later changes are excluded and Kelivo will restart.
+  /// Confirmation dialog text asking to restore chats and settings from a snapshot at {when}, noting later changes are excluded and Kelivo will restart. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Restore chats and settings from {when}? Changes made after this snapshot will not be included. Existing attachment files and the snapshot will be kept. SuperApp will restart to complete the restore.'**
-  String startupRecoverySnapshotConfirm(String when);
+  /// **'Restore chats and settings from {when}? Changes made after this snapshot will not be included. Existing attachment files and the snapshot will be kept. {appName} will restart to complete the restore.'**
+  String startupRecoverySnapshotConfirm(String when, String appName);
 
   /// Error message shown when preparing a snapshot restore fails, with {reason} describing the cause.
   ///
@@ -22927,11 +22937,11 @@ abstract class AppLocalizations {
   /// **'Could not prepare the snapshot restore: {reason}'**
   String startupRecoverySnapshotFailed(String reason);
 
-  /// Status message indicating the snapshot is prepared and Kelivo must restart to finish restoring.
+  /// Status message indicating the snapshot is prepared and Kelivo must restart to finish restoring. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'The snapshot is ready. Restart SuperApp to complete the restore.'**
-  String get startupRecoverySnapshotReady;
+  /// **'The snapshot is ready. Restart {appName} to complete the restore.'**
+  String startupRecoverySnapshotReady(String appName);
 
   /// Page title and settings menu label for the scheduled tasks feature.
   ///
@@ -23065,11 +23075,11 @@ abstract class AppLocalizations {
   /// **'Allow'**
   String get scheduledTasksPermissionAction;
 
-  /// Section footer warning to keep the app unrestricted in battery settings; notes force-stop cancels alarms, missed runs are skipped, and tasks use device time zone.
+  /// Section footer warning to keep the app unrestricted in battery settings; notes force-stop cancels alarms, missed runs are skipped, and tasks use device time zone. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Keep SuperApp unrestricted in battery settings for more reliable execution. Force stopping the app cancels alarms until you reopen it. Missed runs are skipped; tasks follow the device time zone.'**
-  String get scheduledTasksReliability;
+  /// **'Keep {appName} unrestricted in battery settings for more reliable execution. Force stopping the app cancels alarms until you reopen it. Missed runs are skipped; tasks follow the device time zone.'**
+  String scheduledTasksReliability(String appName);
 
   /// Help text (non-desktop/iOS default) explaining results are saved in chats, a completion notification previews the reply, and runs stop after 10 minutes or when input/tool approval is needed.
   ///
@@ -23407,11 +23417,11 @@ abstract class AppLocalizations {
   /// **'No scheduled tasks'**
   String get scheduledTasksDesktopEmpty;
 
-  /// Informational note on the desktop scheduled-tasks page explaining that tasks run only while Kelivo is running (including minimized/tray), missed times are skipped, and the app does not auto-start.
+  /// Informational note on the desktop scheduled-tasks page explaining that tasks run only while Kelivo is running (including minimized/tray), missed times are skipped, and the app does not auto-start. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Tasks run only while SuperApp is running, including when minimized or in the system tray. Missed times are skipped after quitting or computer sleep. SuperApp will not start automatically.'**
-  String get scheduledTasksDesktopReliability;
+  /// **'Tasks run only while {appName} is running, including when minimized or in the system tray. Missed times are skipped after quitting or computer sleep. {appName} will not start automatically.'**
+  String scheduledTasksDesktopReliability(String appName);
 
   /// Help text in the scheduled-task editor on desktop platforms describing where results are saved and that runs stop after 10 minutes or when user input or tool approval is needed.
   ///
@@ -24079,11 +24089,11 @@ abstract class AppLocalizations {
   /// **'Advance preparation is for text tasks that do not need current information. It cannot use tools or attachments, or perform external actions.'**
   String get scheduledTasksPreparationDetail;
 
-  /// Explanation shown on iOS that background limits prevent timed model runs, so results are prepared in advance and delivered via notification.
+  /// Explanation shown on iOS that background limits prevent timed model runs, so results are prepared in advance and delivered via notification. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'iOS background limits prevent SuperApp from waking at a set time to run a model. Instead, content is prepared while the app can run, and the system shows a notification at the scheduled time. Only the next occurrence is prepared. Preparation may not finish after leaving the app; reopen SuperApp to prepare subsequent occurrences.'**
-  String get scheduledTasksIOSDetail;
+  /// **'iOS background limits prevent {appName} from waking at a set time to run a model. Instead, content is prepared while the app can run, and the system shows a notification at the scheduled time. Only the next occurrence is prepared. Preparation may not finish after leaving the app; reopen {appName} to prepare subsequent occurrences.'**
+  String scheduledTasksIOSDetail(String appName);
 
   /// Option label in the task editor for choosing which conversation context preparation uses.
   ///
@@ -24205,11 +24215,11 @@ abstract class AppLocalizations {
   /// **'Cancelled'**
   String get scheduledTasksCancelled;
 
-  /// Notification body text sent when a scheduled task is due, prompting the user to open Kelivo.
+  /// Notification body text sent when a scheduled task is due, prompting the user to open Kelivo. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Your scheduled task is due. Open SuperApp to continue.'**
-  String get scheduledTasksReminderBody;
+  /// **'Your scheduled task is due. Open {appName} to continue.'**
+  String scheduledTasksReminderBody(String appName);
 
   /// Notification body text indicating a scheduled task's prepared result is ready.
   ///
@@ -24229,11 +24239,11 @@ abstract class AppLocalizations {
   /// **'Preparation calls the model and may cost extra. With “Follow latest conversation”, new messages before the due time can invalidate a prepared result. Unused or cancelled output may still be billed, and preparing again makes another model request.'**
   String get scheduledTasksPreparationCost;
 
-  /// Tooltip on the advance preparation toggle explaining it generates results early, text-only, and may incur model charges.
+  /// Tooltip on the advance preparation toggle explaining it generates results early, text-only, and may incur model charges. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Generate the next result before its scheduled time, while SuperApp can run. The result stays out of the chat until it is due. Preparation uses text only, without tools, attachments or custom request bodies. It may incur model charges.'**
-  String get scheduledTasksAllowPreparationTip;
+  /// **'Generate the next result before its scheduled time, while {appName} can run. The result stays out of the chat until it is due. Preparation uses text only, without tools, attachments or custom request bodies. It may incur model charges.'**
+  String scheduledTasksAllowPreparationTip(String appName);
 
   /// Long help text under the context-policy option in the scheduled task editor, explaining 'follow latest conversation' vs 'preparation snapshot' modes and their effect on prepared results and charges.
   ///
@@ -24241,11 +24251,11 @@ abstract class AppLocalizations {
   /// **'Follow latest conversation: before the task is due, new messages, edits or switching message versions invalidate the prepared result; preparing again uses another attempt and may cost extra. Once due, the saved notification result is added to the chat unchanged.\n\nUse preparation snapshot: keep the prepared result even if the conversation changes. It will not reflect later messages.'**
   String get scheduledTasksContextPolicyTip;
 
-  /// Help tip for the preparation-window option (max 24h) in the scheduled task editor; explains how early preparation may start and that it neither changes the schedule nor guarantees background execution.
+  /// Help tip for the preparation-window option (max 24h) in the scheduled task editor; explains how early preparation may start and that it neither changes the schedule nor guarantees background execution. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'How far ahead of the scheduled time preparation may begin, up to 24 hours. For example, opening SuperApp at noon can prepare the next morning’s reminder. A larger window gives more chances to prepare, but the result may be less current. It does not change the scheduled time or guarantee background execution. Prepare now bypasses this automatic waiting period and all attempt limits.'**
-  String get scheduledTasksPreparationWindowTip;
+  /// **'How far ahead of the scheduled time preparation may begin, up to 24 hours. For example, opening {appName} at noon can prepare the next morning’s reminder. A larger window gives more chances to prepare, but the result may be less current. It does not change the scheduled time or guarantee background execution. Prepare now bypasses this automatic waiting period and all attempt limits.'**
+  String scheduledTasksPreparationWindowTip(String appName);
 
   /// Help tip for the preparation attempt-limit option; explains that all attempts count, that Prepare now bypasses the limit, and that it is not a spending cap.
   ///
@@ -24259,11 +24269,11 @@ abstract class AppLocalizations {
   /// **'Minimum time between the start of preparation attempts for the same occurrence. Waiting longer reduces repeated requests. A retry still needs the app to be able to run; it is not a background timer. Prepare now bypasses this automatic waiting period and all attempt limits.'**
   String get scheduledTasksPreparationCooldownTip;
 
-  /// Help tip for the unavailable-policy option; explains sending a reminder (no generated answer, needs notifications) or skipping when no prepared result exists and the task cannot run.
+  /// Help tip for the unavailable-policy option; explains sending a reminder (no generated answer, needs notifications) or skipping when no prepared result exists and the task cannot run. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'If no prepared result is available and the task cannot run when due, send a reminder or skip the occurrence. A reminder contains no generated answer and requires notifications to be enabled. If SuperApp is open when the task is due, it can run the task then.'**
-  String get scheduledTasksUnavailableTip;
+  /// **'If no prepared result is available and the task cannot run when due, send a reminder or skip the occurrence. A reminder contains no generated answer and requires notifications to be enabled. If {appName} is open when the task is due, it can run the task then.'**
+  String scheduledTasksUnavailableTip(String appName);
 
   /// Help tip for the notification toggle; notes that disabling it does not stop task execution or model charges, and system permission is still required.
   ///
@@ -24562,11 +24572,11 @@ abstract class AppLocalizations {
   /// **'Enable the tool for your assistant'**
   String get phoneControlAssistantTitle;
 
-  /// Body text under the assistant heading explaining the two required permissions and that each assistant is configured separately.
+  /// Body text under the assistant heading explaining the two required permissions and that each assistant is configured separately. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Both permissions are required: enable SuperApp phone control in system Accessibility settings, then enable Phone Control under your assistant’s Local Tools (also available in the chat tools menu). Each assistant is configured separately. Keep the phone unlocked while running a task.'**
-  String get phoneControlAssistantHint;
+  /// **'Both permissions are required: enable {appName} phone control in system Accessibility settings, then enable Phone Control under your assistant’s Local Tools (also available in the chat tools menu). Each assistant is configured separately. Keep the phone unlocked while running a task.'**
+  String phoneControlAssistantHint(String appName);
 
   /// Tappable list item label in phone control settings for users who cannot enable the accessibility switch, opening app info.
   ///
@@ -24574,11 +24584,11 @@ abstract class AppLocalizations {
   /// **'Accessibility switch unavailable?'**
   String get phoneControlRestrictedTitle;
 
-  /// Subtitle under the restricted-settings item explaining Android's 'Allow restricted settings' step for sideloaded APKs.
+  /// Subtitle under the restricted-settings item explaining Android's 'Allow restricted settings' step for sideloaded APKs. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'For some downloaded APKs, Android requires “Allow restricted settings” in the app info menu first. Tap to open SuperApp’s app info, then return to Accessibility settings.'**
-  String get phoneControlRestrictedHint;
+  /// **'For some downloaded APKs, Android requires “Allow restricted settings” in the app info menu first. Tap to open {appName}’s app info, then return to Accessibility settings.'**
+  String phoneControlRestrictedHint(String appName);
 
   /// Centered button text in phone control settings that enables phone control for the current assistant.
   ///
@@ -24940,11 +24950,11 @@ abstract class AppLocalizations {
   /// **'Previous data detected'**
   String get recoveryMissingDataTitle;
 
-  /// Recovery screen body explaining the chat database is missing, loading is paused, and old copies will be searched while files are kept.
+  /// Recovery screen body explaining the chat database is missing, loading is paused, and old copies will be searched while files are kept. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp could not find the current chat database. It has paused loading and has not created an empty database. We’ll look for previous copies below; existing files will be kept.'**
-  String get recoveryMissingDataBody;
+  /// **'{appName} could not find the current chat database. It has paused loading and has not created an empty database. We’ll look for previous copies below; existing files will be kept.'**
+  String recoveryMissingDataBody(String appName);
 
   /// Recovery screen title shown when the current chat history is empty.
   ///
@@ -25006,11 +25016,11 @@ abstract class AppLocalizations {
   /// **'Data storage needs attention'**
   String get recoveryStorageFailureTitle;
 
-  /// Recovery screen body explaining the data update could not finish, original data kept, and suggesting reopening or choosing a local copy.
+  /// Recovery screen body explaining the data update could not finish, original data kept, and suggesting reopening or choosing a local copy. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'The data update could not finish. The original data has been kept. Try reopening SuperApp, or choose a local copy below to recover.'**
-  String get recoveryStorageFailureBody;
+  /// **'The data update could not finish. The original data has been kept. Try reopening {appName}, or choose a local copy below to recover.'**
+  String recoveryStorageFailureBody(String appName);
 
   /// Progress screen title shown during the protecting-data stage of startup recovery.
   ///
@@ -25048,11 +25058,11 @@ abstract class AppLocalizations {
   /// **'Copies were found, but none passed validation. The originals have been kept. You can export your data for further diagnosis.'**
   String get recoveryNoValidCopies;
 
-  /// Warning that storage is insufficient to prepare data, advising freeing space and keeping Kelivo data and copies intact.
+  /// Warning that storage is insufficient to prepare data, advising freeing space and keeping Kelivo data and copies intact. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'There is not enough storage to safely prepare your data. Free space in system settings, then reopen SuperApp or recheck the copies below. Keep SuperApp installed and leave its data and local copies in place.'**
-  String get recoveryStorageInsufficientSpaceBody;
+  /// **'There is not enough storage to safely prepare your data. Free space in system settings, then reopen {appName} or recheck the copies below. Keep {appName} installed and leave its data and local copies in place.'**
+  String recoveryStorageInsufficientSpaceBody(String appName);
 
   /// Migration page header title shown when a fresh start has completed.
   ///
@@ -25192,11 +25202,11 @@ abstract class AppLocalizations {
   /// **'The encrypted backup is incomplete or invalid.'**
   String get backupEncryptionInvalid;
 
-  /// Error shown when the backup's encryption version is newer than this app supports.
+  /// Error shown when the backup's encryption version is newer than this app supports. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'This encrypted backup requires a newer version of SuperApp.'**
-  String get backupEncryptionUnsupported;
+  /// **'This encrypted backup requires a newer version of {appName}.'**
+  String backupEncryptionUnsupported(String appName);
 
   /// Progress dialog status label for the backup encrypting phase.
   ///
@@ -25504,11 +25514,11 @@ abstract class AppLocalizations {
   /// **'Restore tabs'**
   String get browserRestoreTabs;
 
-  /// Subtitle under the restore-tabs switch explaining tabs reopen when Kelivo starts.
+  /// Subtitle under the restore-tabs switch explaining tabs reopen when Kelivo starts. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Reopen your tabs when SuperApp starts.'**
-  String get browserRestoreTabsDescription;
+  /// **'Reopen your tabs when {appName} starts.'**
+  String browserRestoreTabsDescription(String appName);
 
   /// Settings switch label controlling whether visited pages are recorded locally.
   ///
@@ -28348,11 +28358,11 @@ abstract class AppLocalizations {
   /// **'Operation timed out; outcome unknown. AI can inspect the page before continuing.'**
   String get browserErrActionTimeout;
 
-  /// Description of the approval-required permission mode: tools accessing files outside the workspace or running desktop commands ask before executing.
+  /// Description of the approval-required permission mode: tools accessing files outside the workspace or running desktop commands ask before executing. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp will ask before accessing files outside the workspace, running desktop commands, or using other tools that need approval.'**
-  String get toolPermissionRequestApprovalDesc;
+  /// **'{appName} will ask before accessing files outside the workspace, running desktop commands, or using other tools that need approval.'**
+  String toolPermissionRequestApprovalDesc(String appName);
 
   /// Hint explaining only the selected character range is read into the summary; remaining replaced history is excluded but original messages remain viewable.
   ///
@@ -28456,11 +28466,11 @@ abstract class AppLocalizations {
   /// **'Remove the retained copy from the directory below? Data in the current directory will be kept. Files changed since the move will not be deleted.'**
   String get dataDirectoryCleanConfirm;
 
-  /// Progress message shown during startup while data is being moved and verified, asking the user to keep Kelivo open.
+  /// Progress message shown during startup while data is being moved and verified, asking the user to keep Kelivo open. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Moving and verifying data… Please keep SuperApp open.'**
-  String get dataDirectoryMoving;
+  /// **'Moving and verifying data… Please keep {appName} open.'**
+  String dataDirectoryMoving(String appName);
 
   /// Startup error title shown when the data directory cannot be opened.
   ///
@@ -28528,11 +28538,11 @@ abstract class AppLocalizations {
   /// **'The destination contains unexpected or changed files. The original data has been kept. Check the destination before retrying.'**
   String get dataDirectoryCopyChanged;
 
-  /// Fallback error message for a failed data directory operation; suggests checking disk space, permissions, and other Kelivo processes, noting data was kept.
+  /// Fallback error message for a failed data directory operation; suggests checking disk space, permissions, and other Kelivo processes, noting data was kept. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'The operation could not finish. Check available disk space, folder permissions and whether another SuperApp process is running, then retry. Existing data has been kept.'**
-  String get dataDirectoryGenericError;
+  /// **'The operation could not finish. Check available disk space, folder permissions and whether another {appName} process is running, then retry. Existing data has been kept.'**
+  String dataDirectoryGenericError(String appName);
 
   /// Hint shown in the directory-move cancel dialog explaining that cancelling keeps already-copied files in the destination for manual cleanup.
   ///
@@ -28954,11 +28964,11 @@ abstract class AppLocalizations {
   /// **'Let’s recover your chats'**
   String get recoveryGuideTitle;
 
-  /// Explanatory body on the restore failure screen; states loading paused and local copies will be searched, existing files kept.
+  /// Explanatory body on the restore failure screen; states loading paused and local copies will be searched, existing files kept. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp paused loading your data. We’ll look for local copies so you can choose what to recover. Existing files will be kept.'**
-  String get recoveryGuideBody;
+  /// **'{appName} paused loading your data. We’ll look for local copies so you can choose what to recover. Existing files will be kept.'**
+  String recoveryGuideBody(String appName);
 
   /// Header title on the restore failure screen shown when insufficient storage space blocks recovery.
   ///
@@ -28990,11 +29000,11 @@ abstract class AppLocalizations {
   /// **'Copy preview'**
   String get recoveryCopyPreview;
 
-  /// Message on the restore failure screen when a restore did not complete; the selected copy is kept and user can recheck or reopen.
+  /// Message on the restore failure screen when a restore did not complete; the selected copy is kept and user can recheck or reopen. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'The restore could not be completed. The selected copy has been kept. Check local copies again or reopen SuperApp to continue.'**
-  String get recoveryRestoreRetryBody;
+  /// **'The restore could not be completed. The selected copy has been kept. Check local copies again or reopen {appName} to continue.'**
+  String recoveryRestoreRetryBody(String appName);
 
   /// Message on the restore failure screen showing available space and required free space; {available} and {required} are formatted byte strings.
   ///
@@ -29002,11 +29012,11 @@ abstract class AppLocalizations {
   /// **'Last check: {available} available; at least {required} of free space is needed to prepare your data safely.'**
   String recoverySpaceAmount(String required, String available);
 
-  /// Message on the restore failure screen warning some copies come from a newer Kelivo version and require an app update; copies kept.
+  /// Message on the restore failure screen warning some copies come from a newer Kelivo version and require an app update; copies kept. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Some copies were made by a newer version of SuperApp. Update SuperApp before restoring them. These copies have been kept.'**
-  String get recoveryCopiesNeedUpdate;
+  /// **'Some copies were made by a newer version of {appName}. Update {appName} before restoring them. These copies have been kept.'**
+  String recoveryCopiesNeedUpdate(String appName);
 
   /// Switch in the Image Context panel that lets the model retrieve historical images from this conversation using view_image.
   ///
@@ -30160,29 +30170,34 @@ abstract class AppLocalizations {
   /// **'{mib} MiB ({bytes} bytes)'**
   String requestBudgetBytes(String mib, int bytes);
 
-  /// Preflight error stating that a specific image's encoded size exceeds the single-image budget.
+  /// Preflight error stating that a specific image's encoded size exceeds the single-image budget. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp local preflight: image {index} has an encoded size of {actual}, exceeding the single-image limit of {limit}.'**
-  String requestBudgetSingleError(int index, String actual, String limit);
+  /// **'{appName} local preflight: image {index} has an encoded size of {actual}, exceeding the single-image limit of {limit}.'**
+  String requestBudgetSingleError(
+    int index,
+    String actual,
+    String limit,
+    String appName,
+  );
 
-  /// Preflight error stating that the combined encoded size of images exceeds the total image budget.
+  /// Preflight error stating that the combined encoded size of images exceeds the total image budget. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp local preflight: encoded images total {actual}, exceeding the image budget of {limit}.'**
-  String requestBudgetTotalError(String actual, String limit);
+  /// **'{appName} local preflight: encoded images total {actual}, exceeding the image budget of {limit}.'**
+  String requestBudgetTotalError(String actual, String limit, String appName);
 
-  /// Preflight error stating that the request contains more images than the allowed count.
+  /// Preflight error stating that the request contains more images than the allowed count. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp local preflight: the request contains {actual} images, exceeding the limit of {limit}.'**
-  String requestBudgetCountError(String actual, int limit);
+  /// **'{appName} local preflight: the request contains {actual} images, exceeding the limit of {limit}.'**
+  String requestBudgetCountError(String actual, int limit, String appName);
 
-  /// Preflight error stating that the complete request body exceeds the request body budget.
+  /// Preflight error stating that the complete request body exceeds the request body budget. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp local preflight: the complete request body is {actual}, exceeding the request budget of {limit}.'**
-  String requestBudgetBodyError(String actual, String limit);
+  /// **'{appName} local preflight: the complete request body is {actual}, exceeding the request budget of {limit}.'**
+  String requestBudgetBodyError(String actual, String limit, String appName);
 
   /// Additional line in a budget error noting that the offending image is pinned.
   ///
@@ -31197,11 +31212,11 @@ abstract class AppLocalizations {
   /// **'Launch at startup'**
   String get desktopAutostartTitle;
 
-  /// Tooltip for the desktop launch-at-startup switch. This is a device-local operating system setting.
+  /// Tooltip for the desktop launch-at-startup switch. This is a device-local operating system setting. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Start SuperApp when you sign in to this computer.'**
-  String get desktopAutostartDescription;
+  /// **'Start {appName} when you sign in to this computer.'**
+  String desktopAutostartDescription(String appName);
 
   /// Desktop display settings, tray section: switch to keep the main window hidden only when the system starts Kelivo at login.
   ///
@@ -31209,11 +31224,11 @@ abstract class AppLocalizations {
   /// **'Hide to tray on automatic startup'**
   String get desktopAutostartHiddenTitle;
 
-  /// Tooltip for hiding the desktop window on automatic startup. Explains prerequisites and that manual launches remain visible.
+  /// Tooltip for hiding the desktop window on automatic startup. Explains prerequisites and that manual launches remain visible. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Requires launch at startup and the tray icon. Opening SuperApp manually still shows the window.'**
-  String get desktopAutostartHiddenDescription;
+  /// **'Requires launch at startup and the tray icon. Opening {appName} manually still shows the window.'**
+  String desktopAutostartHiddenDescription(String appName);
 
   /// Desktop startup switch tooltip when the current macOS version does not support the system login-item API.
   ///
@@ -31401,11 +31416,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} selected image will be kept.} other{{count} selected images will be kept.}}'**
   String storageImagesKeptCount(int count);
 
-  /// Storage Space notification after the original was removed but a conversation copy could not be cleaned. Cleanup is retried during attachment maintenance.
+  /// Storage Space notification after the original was removed but a conversation copy could not be cleaned. Cleanup is retried during attachment maintenance. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Image deleted. SuperApp will retry cleaning up its conversation copies.'**
-  String get storageAttachmentImageCopiesPending;
+  /// **'Image deleted. {appName} will retry cleaning up its conversation copies.'**
+  String storageAttachmentImageCopiesPending(String appName);
 
   /// Storage Space notice when an active compressed chat context retains the image and would otherwise keep sending its stored pixels.
   ///
@@ -31887,11 +31902,11 @@ abstract class AppLocalizations {
   /// **'Back up automatically when due'**
   String get backupAutoEnableTitle;
 
-  /// Shown in external backup settings or completion notifications. When the scheduled time arrives, Kelivo backs up while the app is in the foreground. If the app is closed or killed, the backup does not keep running and is not resumed; the next time you open the app, a single full backup runs if it is still due.
+  /// Shown in external backup settings or completion notifications. When the scheduled time arrives, Kelivo backs up while the app is in the foreground. If the app is closed or killed, the backup does not keep running and is not resumed; the next time you open the app, a single full backup runs if it is still due. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'When the scheduled time arrives, SuperApp backs up while the app is in the foreground. If the app is closed or killed, the backup does not keep running and is not resumed; the next time you open the app, a single full backup runs if it is still due.'**
-  String get backupAutoEnableHint;
+  /// **'When the scheduled time arrives, {appName} backs up while the app is in the foreground. If the app is closed or killed, the backup does not keep running and is not resumed; the next time you open the app, a single full backup runs if it is still due.'**
+  String backupAutoEnableHint(String appName);
 
   /// Shown in external backup settings or completion notifications. Automatic backup destination
   ///
@@ -31977,17 +31992,17 @@ abstract class AppLocalizations {
   /// **'Back up to this folder now'**
   String get backupAutoLocalNow;
 
-  /// Desktop automatic backup folder settings or write result. Can't write to the chosen folder. Check that it is still available, or choose another one. Kelivo won't change the saved location on its own.
+  /// Desktop automatic backup folder settings or write result. Can't write to the chosen folder. Check that it is still available, or choose another one. Kelivo won't change the saved location on its own. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Can\'t write to the chosen folder. Check that it is still available, or choose another one. SuperApp won\'t change the saved location on its own.'**
-  String get backupAutoLocalDirUnavailable;
+  /// **'Can\'t write to the chosen folder. Check that it is still available, or choose another one. {appName} won\'t change the saved location on its own.'**
+  String backupAutoLocalDirUnavailable(String appName);
 
-  /// Desktop automatic backup folder settings or write result. You don't have permission to write to the chosen folder. Please choose the folder again. Kelivo won't change the saved location on its own.
+  /// Desktop automatic backup folder settings or write result. You don't have permission to write to the chosen folder. Please choose the folder again. Kelivo won't change the saved location on its own. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'You don\'t have permission to write to the chosen folder. Please choose the folder again. SuperApp won\'t change the saved location on its own.'**
-  String get backupAutoLocalDirPermission;
+  /// **'You don\'t have permission to write to the chosen folder. Please choose the folder again. {appName} won\'t change the saved location on its own.'**
+  String backupAutoLocalDirPermission(String appName);
 
   /// Desktop automatic backup folder settings or write result. There isn't enough disk space, so the backup didn't finish. Your earlier backups are still there.
   ///
@@ -31995,11 +32010,11 @@ abstract class AppLocalizations {
   /// **'There isn\'t enough disk space, so the backup didn\'t finish. Your earlier backups are still there.'**
   String get backupAutoLocalDirFull;
 
-  /// Desktop automatic backup folder settings or write result. Kelivo can't access the chosen folder. Please choose it again. The saved location won't be changed automatically.
+  /// Desktop automatic backup folder settings or write result. Kelivo can't access the chosen folder. Please choose it again. The saved location won't be changed automatically. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp can\'t access the chosen folder. Please choose it again. The saved location won\'t be changed automatically.'**
-  String get backupAutoLocalBookmarkLost;
+  /// **'{appName} can\'t access the chosen folder. Please choose it again. The saved location won\'t be changed automatically.'**
+  String backupAutoLocalBookmarkLost(String appName);
 
   /// Shown in external backup settings or completion notifications. Next automatic backup
   ///
@@ -32037,11 +32052,11 @@ abstract class AppLocalizations {
   /// **'Automatic backup was not turned on. You\'ll still get a reminder when it\'s due.'**
   String get backupAutoRememberDeclined;
 
-  /// Backup settings or automatic backup failure when access to the device credential store is unavailable. Manual backups can still prompt for the password.
+  /// Backup settings or automatic backup failure when access to the device credential store is unavailable. Manual backups can still prompt for the password. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp can’t access the system keychain for the backup password. You can still back up manually.'**
-  String get backupAutoKeychainUnavailable;
+  /// **'{appName} can’t access the system keychain for the backup password. You can still back up manually.'**
+  String backupAutoKeychainUnavailable(String appName);
 
   /// Shown in external backup settings or completion notifications. Automatic backup finished
   ///
@@ -32103,11 +32118,11 @@ abstract class AppLocalizations {
   /// **'Encryption algorithm'**
   String get backupEncryptionAlgorithm;
 
-  /// Footer in the backup encryption algorithm picker. Explains the default and why someone might choose the faster option. Keep both algorithm names unchanged. The restore requirement applies to backups created with ChaCha20-Poly1305.
+  /// Footer in the backup encryption algorithm picker. Explains the default and why someone might choose the faster option. Keep both algorithm names unchanged. The restore requirement applies to backups created with ChaCha20-Poly1305. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'AES-256-GCM is the default. ChaCha20-Poly1305 can speed up large backups. To restore them, use a version of SuperApp that supports ChaCha20-Poly1305.'**
-  String get backupEncryptionAlgorithmHint;
+  /// **'AES-256-GCM is the default. ChaCha20-Poly1305 can speed up large backups. To restore them, use a version of {appName} that supports ChaCha20-Poly1305.'**
+  String backupEncryptionAlgorithmHint(String appName);
 
   /// Action in backup encryption settings to choose a new password for future external backups while keeping encryption enabled.
   ///
@@ -32115,11 +32130,11 @@ abstract class AppLocalizations {
   /// **'Change backup password'**
   String get backupEncryptionChangePassword;
 
-  /// Shown after macOS denies authorization for the local backup password. Keychain Access is the name of the macOS utility. The user should unlock their login keychain there and retry.
+  /// Shown after macOS denies authorization for the local backup password. Keychain Access is the name of the macOS utility. The user should unlock their login keychain there and retry. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'macOS couldn’t unlock the login keychain. Open Keychain Access, unlock “login”, then try again in SuperApp.'**
-  String get backupMacKeychainNeedsUnlock;
+  /// **'macOS couldn’t unlock the login keychain. Open Keychain Access, unlock “login”, then try again in {appName}.'**
+  String backupMacKeychainNeedsUnlock(String appName);
 
   /// Button on a backup-password authorization error that opens Apple’s Keychain Access app on macOS so the user can unlock their default keychain.
   ///
@@ -32127,11 +32142,11 @@ abstract class AppLocalizations {
   /// **'Open Keychain Access'**
   String get backupMacOpenKeychainAccess;
 
-  /// Backup password error when macOS denied access even though the default keychain was reported unlocked. Covers access denied by item permissions or an unusable login keychain without assuming that the user cancelled.
+  /// Backup password error when macOS denied access even though the default keychain was reported unlocked. Covers access denied by item permissions or an unusable login keychain without assuming that the user cancelled. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'macOS denied access to the backup password. If a system prompt appears, allow SuperApp to access it. You can also check the default keychain and the password item’s permissions in Keychain Access.'**
-  String get backupMacKeychainAccessDenied;
+  /// **'macOS denied access to the backup password. If a system prompt appears, allow {appName} to access it. You can also check the default keychain and the password item’s permissions in Keychain Access.'**
+  String backupMacKeychainAccessDenied(String appName);
 
   /// Tooltip for a group-related action menu in World Book settings. A group header shows actions for its folder, and the main menu shows actions across folders.
   ///
@@ -33183,17 +33198,17 @@ abstract class AppLocalizations {
   /// **'These values are sent with each request. You can override them in More options.'**
   String get creationExtraJsonHint;
 
-  /// Status banner in the generation options section when Kelivo knows the model schema.
+  /// Status banner in the generation options section when Kelivo knows the model schema. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Defaults come from SuperApp’s built-in model data. Changes apply to this model only.'**
-  String get creationModelKnown;
+  /// **'Defaults come from {appName}’s built-in model data. Changes apply to this model only.'**
+  String creationModelKnown(String appName);
 
-  /// Status banner for a manually added media model without a built-in schema.
+  /// Status banner for a manually added media model without a built-in schema. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp filled in common parameters. You can adjust them using your provider’s documentation.'**
-  String get creationModelUnknown;
+  /// **'{appName} filled in common parameters. You can adjust them using your provider’s documentation.'**
+  String creationModelUnknown(String appName);
 
   /// Model editor field for the number of images a single API request can produce.
   ///
@@ -34665,11 +34680,11 @@ abstract class AppLocalizations {
   /// **'Update in the App Store'**
   String get appUpdateStoreHint;
 
-  /// Update card subtitle when the user can download an installer from the official Kelivo website.
+  /// Update card subtitle when the user can download an installer from the official Kelivo website. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Update from the SuperApp website'**
-  String get appUpdateReleaseHint;
+  /// **'Update from the {appName} website'**
+  String appUpdateReleaseHint(String appName);
 
   /// Sidebar title with the version currently being downloaded.
   ///
@@ -34815,11 +34830,11 @@ abstract class AppLocalizations {
   /// **'Resume download'**
   String get appUpdateResumeDownload;
 
-  /// Update details button that opens the official Kelivo downloads page for a manual download.
+  /// Update details button that opens the official Kelivo downloads page for a manual download. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Download from the SuperApp website'**
-  String get appUpdateReleaseLink;
+  /// **'Download from the {appName} website'**
+  String appUpdateReleaseLink(String appName);
 
   /// Heading explaining that a downloaded package needs manual installation.
   ///
@@ -34827,11 +34842,11 @@ abstract class AppLocalizations {
   /// **'Automatic installation unavailable'**
   String get appUpdateManual;
 
-  /// Instructions when the current Mac app cannot be replaced.
+  /// Instructions when the current Mac app cannot be replaced. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Open the downloaded disk image and drag SuperApp into Applications.'**
-  String get appUpdateManualMac;
+  /// **'Open the downloaded disk image and drag {appName} into Applications.'**
+  String appUpdateManualMac(String appName);
 
   /// Manual installation instructions for desktop packages.
   ///
@@ -34851,29 +34866,29 @@ abstract class AppLocalizations {
   /// **'Installing {version}'**
   String appUpdateInstalling(String version);
 
-  /// Desktop status while handing off installation.
+  /// Desktop status while handing off installation. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'SuperApp will reopen automatically'**
-  String get appUpdateReopen;
+  /// **'{appName} will reopen automatically'**
+  String appUpdateReopen(String appName);
 
-  /// Android ready state explaining the system handoff.
+  /// Android ready state explaining the system handoff. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'If asked, choose Package installer. SuperApp will close during installation. Once installed, tap Open to return to your chat.'**
-  String get appUpdateAndroidHint;
+  /// **'If asked, choose Package installer. {appName} will close during installation. Once installed, tap Open to return to your chat.'**
+  String appUpdateAndroidHint(String appName);
 
-  /// Android permission explanation title before opening system settings.
+  /// Android permission explanation title before opening system settings. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Allow SuperApp to install updates'**
-  String get appUpdatePermission;
+  /// **'Allow {appName} to install updates'**
+  String appUpdatePermission(String appName);
 
-  /// Explanation of the Android per-app installation permission.
+  /// Explanation of the Android per-app installation permission. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Android requires the “Install unknown apps” permission for SuperApp to install its own updates.'**
-  String get appUpdatePermissionHint;
+  /// **'Android requires the “Install unknown apps” permission for {appName} to install its own updates.'**
+  String appUpdatePermissionHint(String appName);
 
   /// Open the Android permission screen for Kelivo.
   ///
@@ -34893,11 +34908,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{One reply is being generated} other{{count} replies are being generated}}'**
   String appUpdateBusy(int count);
 
-  /// Desktop confirmation explaining what happens to active replies.
+  /// Desktop confirmation explaining what happens to active replies. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Restarting now will interrupt the replies. SuperApp can wait until they finish, then restart and update.'**
-  String get appUpdateBusyHint;
+  /// **'Restarting now will interrupt the replies. {appName} can wait until they finish, then restart and update.'**
+  String appUpdateBusyHint(String appName);
 
   /// Restart immediately despite active replies.
   ///
@@ -34929,11 +34944,11 @@ abstract class AppLocalizations {
   /// **'See what changed'**
   String get appUpdateWhatsNew;
 
-  /// Heading above release notes for the newly installed version.
+  /// Heading above release notes for the newly installed version. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'What’s new in SuperApp {version}'**
-  String appUpdateNotes(String version);
+  /// **'What’s new in {appName} {version}'**
+  String appUpdateNotes(String version, String appName);
 
   /// Post-update notes link to the release on GitHub.
   ///
@@ -34977,11 +34992,11 @@ abstract class AppLocalizations {
   /// **'Download again'**
   String get appUpdateDownloadAgain;
 
-  /// Manual Linux installation instructions for a downloaded AppImage that cannot replace the currently installed file.
+  /// Manual Linux installation instructions for a downloaded AppImage that cannot replace the currently installed file. {appName} is the product name.
   ///
   /// In en, this message translates to:
-  /// **'Open the folder and move the new AppImage to a writable location where you keep SuperApp. Launch it from there.'**
-  String get appUpdateManualLinux;
+  /// **'Open the folder and move the new AppImage to a writable location where you keep {appName}. Launch it from there.'**
+  String appUpdateManualLinux(String appName);
 
   /// Linux update detail button that opens the directory containing the downloaded AppImage.
   ///

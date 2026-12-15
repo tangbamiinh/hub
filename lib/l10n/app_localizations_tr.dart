@@ -205,8 +205,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Otomatik yeniden oluşturmadan önce saklandı';
 
   @override
-  String get storageSpaceClearDisplacedDatabasesConfirmMessage =>
-      'Bu ayrılmış veritabanları silinsin mi? SuperApp, veritabanını yeniden oluştururken bunları sakladı ve bunlar o sohbetlerin ve ayarların hayatta kalan tek kopyası olabilir. Bu işlem geri alınamaz.';
+  String storageSpaceClearDisplacedDatabasesConfirmMessage(String appName) {
+    return 'Bu ayrılmış veritabanları silinsin mi? $appName, veritabanını yeniden oluştururken bunları sakladı ve bunlar o sohbetlerin ve ayarların hayatta kalan tek kopyası olabilir. Bu işlem geri alınamaz.';
+  }
 
   @override
   String get storageSpaceRestoreTracesHint =>
@@ -1678,8 +1679,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupPageChooseBackupFolder => 'Yedek klasörü seçin';
 
   @override
-  String get backupPageChooseExternalFolder =>
-      'iCloud Drive\'ı veya \"iPhone\'um > SuperApp\" dışında bir klasör seçin. SuperApp klasöründeki dosyalar uygulamayla birlikte silinir. Yedek kaydedilmedi.';
+  String backupPageChooseExternalFolder(String appName) {
+    return 'iCloud Drive\'ı veya \"iPhone\'um > $appName\" dışında bir klasör seçin. $appName klasöründeki dosyalar uygulamayla birlikte silinir. Yedek kaydedilmedi.';
+  }
 
   @override
   String get backupPageChooseNewFile =>
@@ -1763,24 +1765,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupPageRestartRequired => 'Yeniden Başlatma Gerekli';
 
   @override
-  String get backupPageRestartContent =>
-      'İçe aktarma başarılı. Güvenli şekilde uygulamak için SuperApp\'yu yeniden başlatın.';
-
-  @override
-  String backupPageRestartContentWithSkipped(int count) {
-    return 'İçe aktarma tamamlandı, ancak geçersiz mesaj sıralamasına sahip $count sohbet atlandı. İçe aktarılan verileri güvenli şekilde uygulamak için SuperApp\'yu yeniden başlatın.';
+  String backupPageRestartContent(String appName) {
+    return 'İçe aktarma başarılı. Güvenli şekilde uygulamak için $appName\'yu yeniden başlatın.';
   }
 
   @override
-  String get restartAppFailedMessage =>
-      'SuperApp otomatik olarak yeniden başlatılamadı. Tamamen kapatın, ardından yeniden açın.';
+  String backupPageRestartContentWithSkipped(int count, String appName) {
+    return 'İçe aktarma tamamlandı, ancak geçersiz mesaj sıralamasına sahip $count sohbet atlandı. İçe aktarılan verileri güvenli şekilde uygulamak için $appName\'yu yeniden başlatın.';
+  }
+
+  @override
+  String restartAppFailedMessage(String appName) {
+    return '$appName otomatik olarak yeniden başlatılamadı. Tamamen kapatın, ardından yeniden açın.';
+  }
 
   @override
   String get backupRestoreRolledBackTitle => 'Geri yükleme geri alındı';
 
   @override
-  String get backupRestoreRolledBackContent =>
-      'Geri yükleme tamamlanamadı. SuperApp önceki verilerinizi doğruladı ve korudu.';
+  String backupRestoreRolledBackContent(String appName) {
+    return 'Geri yükleme tamamlanamadı. $appName önceki verilerinizi doğruladı ve korudu.';
+  }
 
   @override
   String get backupRestoreDirectoryBlockedTitle =>
@@ -1797,16 +1802,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupRestoreFailureTitle => 'Geri yükleme dikkat gerektiriyor';
 
   @override
-  String get backupRestoreFailureContent =>
-      'SuperApp eksiksiz bir eski veya yeni veri kümesini doğrulayamadı, bu nedenle sohbet verileri açılmadı. SuperApp\'yu kapatın ve tekrar deneyin. Sorun tekrarlanırsa destek için tanılama kodunu saklayın.';
+  String backupRestoreFailureContent(String appName) {
+    return '$appName eksiksiz bir eski veya yeni veri kümesini doğrulayamadı, bu nedenle sohbet verileri açılmadı. $appName\'yu kapatın ve tekrar deneyin. Sorun tekrarlanırsa destek için tanılama kodunu saklayın.';
+  }
 
   @override
-  String get backupRestoreBusinessLeaseUnavailableTitle =>
-      'SuperApp zaten çalışıyor';
+  String backupRestoreBusinessLeaseUnavailableTitle(String appName) {
+    return '$appName zaten çalışıyor';
+  }
 
   @override
-  String get backupRestoreBusinessLeaseUnavailableContent =>
-      'SuperApp\'nun verileri hâlâ başka bir uygulama süreci tarafından kullanılıyor. Diğer SuperApp pencerelerini kapatın, ardından yeniden başlatın. Sohbet verileriniz bu süreç tarafından açılmadı.';
+  String backupRestoreBusinessLeaseUnavailableContent(String appName) {
+    return '$appName\'nun verileri hâlâ başka bir uygulama süreci tarafından kullanılıyor. Diğer $appName pencerelerini kapatın, ardından yeniden başlatın. Sohbet verileriniz bu süreç tarafından açılmadı.';
+  }
 
   @override
   String get databaseUpgradeTitle => 'Sohbet veritabanınız güncelleniyor';
@@ -1826,18 +1834,22 @@ class AppLocalizationsTr extends AppLocalizations {
       'Güncelleme öncesi yedek geri yükleniyor';
 
   @override
-  String get databaseUpgradeStageOpen => 'SuperApp açılıyor';
+  String databaseUpgradeStageOpen(String appName) {
+    return '$appName açılıyor';
+  }
 
   @override
-  String get databaseUpgradeKeepOpen =>
-      'Büyük sohbet geçmişleri biraz zaman alabilir. Lütfen SuperApp\'yu açık tutun.';
+  String databaseUpgradeKeepOpen(String appName) {
+    return 'Büyük sohbet geçmişleri biraz zaman alabilir. Lütfen $appName\'yu açık tutun.';
+  }
 
   @override
   String get restoreProgressTitle => 'Yedeğiniz geri yükleniyor';
 
   @override
-  String get restoreProgressWarning =>
-      'Bu işlem bitene kadar SuperApp\'yu açık tutun. Şimdi kapatırsanız, bir sonraki başlatmada bu işlem baştan başlar.';
+  String restoreProgressWarning(String appName) {
+    return 'Bu işlem bitene kadar $appName\'yu açık tutun. Şimdi kapatırsanız, bir sonraki başlatmada bu işlem baştan başlar.';
+  }
 
   @override
   String get restoreProgressStageCheckingBackup => 'Yedek kontrol ediliyor';
@@ -1861,7 +1873,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get restoreProgressStageFinishing => 'Tamamlanıyor';
 
   @override
-  String get backupRestoreFailureRestartButton => 'SuperApp\'yu yeniden başlat';
+  String backupRestoreFailureRestartButton(String appName) {
+    return '$appName\'yu yeniden başlat';
+  }
 
   @override
   String get backupRestoreFailureCopyButton => 'Tanılama kodunu kopyala';
@@ -1929,16 +1943,18 @@ class AppLocalizationsTr extends AppLocalizations {
       'Onarım tamamlanamadı. Verileriniz korundu; doğrulanmış bir kopya seçin veya daha fazla tanılama için verilerinizi dışa aktarın.';
 
   @override
-  String get startupRecoveryResetFailed =>
-      'Sıfırlama başarısız oldu. SuperApp\'yu tamamen kapatın, ardından yeniden açın.';
+  String startupRecoveryResetFailed(String appName) {
+    return 'Sıfırlama başarısız oldu. $appName\'yu tamamen kapatın, ardından yeniden açın.';
+  }
 
   @override
   String get startupRecoveryResetDialogTitle =>
       'Boş sohbet listesiyle başlansın mı?';
 
   @override
-  String get startupRecoveryResetDialogContent =>
-      'Bu işlem önceki sohbetlerinizi kurtarmaz. SuperApp mevcut veritabanını ve mevcut kopyaları koruyacak ve yeni bir boş sohbet listesi başlatacaktır. Sohbetlerinizi geri almak için iptal edip yerel bir kopya seçin.';
+  String startupRecoveryResetDialogContent(String appName) {
+    return 'Bu işlem önceki sohbetlerinizi kurtarmaz. $appName mevcut veritabanını ve mevcut kopyaları koruyacak ve yeni bir boş sohbet listesi başlatacaktır. Sohbetlerinizi geri almak için iptal edip yerel bir kopya seçin.';
+  }
 
   @override
   String get startupRecoveryResetDialogConfirm =>
@@ -2053,20 +2069,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String get startupRecoveryDangerZone => 'Diğer seçenekler';
 
   @override
-  String get startupRecoveryDangerBody =>
-      'Yeni bir başlangıç, mevcut verileri görünümden kaldırır. SuperApp, kurtarma için eski veritabanını ve mevcut kopyaları korur. Mümkünse önce bir veri kopyası dışa aktarın.';
+  String startupRecoveryDangerBody(String appName) {
+    return 'Yeni bir başlangıç, mevcut verileri görünümden kaldırır. $appName, kurtarma için eski veritabanını ve mevcut kopyaları korur. Mümkünse önce bir veri kopyası dışa aktarın.';
+  }
 
   @override
   String get startupRecoveryResetAcknowledge =>
       'Sohbetlerimi şimdi kurtarmadan boş sohbet listesiyle devam etmeyi seçiyorum.';
 
   @override
-  String get startupDatabaseUpdateRequiredTitle =>
-      'Devam etmek için SuperApp\'yu güncelleyin';
+  String startupDatabaseUpdateRequiredTitle(String appName) {
+    return 'Devam etmek için $appName\'yu güncelleyin';
+  }
 
   @override
-  String get startupDatabaseUpdateRequiredContent =>
-      'Bu cihazdaki sohbet veritabanı SuperApp\'nun daha yeni bir sürümü tarafından oluşturulmuş ve bu sürüm tarafından açılamıyor. Verileriniz değiştirilmedi. SuperApp\'nun en son sürümünü yükleyip tekrar açın.';
+  String startupDatabaseUpdateRequiredContent(String appName) {
+    return 'Bu cihazdaki sohbet veritabanı $appName\'nun daha yeni bir sürümü tarafından oluşturulmuş ve bu sürüm tarafından açılamıyor. Verileriniz değiştirilmedi. $appName\'nun en son sürümünü yükleyip tekrar açın.';
+  }
 
   @override
   String get startupDatabaseUpdateRequiredDowngradeTitle =>
@@ -2077,8 +2096,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu sürüm, bu cihazdaki veritabanını açamıyor. Daha eski bir sürümü kullanmaya devam etmeniz gerekiyorsa aşağıdaki adımları izleyin. Yedek alana kadar buradaki verileri silmeyin veya üzerine yazmayın.';
 
   @override
-  String get startupDatabaseUpdateRequiredDowngradeStep1 =>
-      'SuperApp\'nun en son sürümünü yükleyip açın, ardından Ayarlar → Yedek bölümünden bir yedek dışa aktarın.';
+  String startupDatabaseUpdateRequiredDowngradeStep1(String appName) {
+    return '$appName\'nun en son sürümünü yükleyip açın, ardından Ayarlar → Yedek bölümünden bir yedek dışa aktarın.';
+  }
 
   @override
   String startupDatabaseUpdateRequiredDowngradeStep2(String url) {
@@ -2136,8 +2156,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupPageForwardCompatTitle => 'Yedek daha yeni bir sürümden';
 
   @override
-  String backupPageForwardCompatBody(int backupVersion, int currentVersion) {
-    return 'Bu yedek, SuperApp\'nun daha yeni bir sürümü tarafından oluşturulmuş (veri biçimi $backupVersion; bu sürüm $currentVersion destekliyor) ve eski sürümlerin okuyup okuyamayacağı belirtilmemiş.\n\nDevam edebilirsiniz: bu sürümün tanımadığı her şey atlanır ve yedek dosyasının kendisi değiştirilmez. Ancak yeni sürüm mevcut verilerin saklanma biçimini değiştirdiyse bazı içerikler yanlış içe aktarılabilir.\n\nÖnce SuperApp\'yu güncellemek daha güvenli bir seçimdir.';
+  String backupPageForwardCompatBody(
+    int backupVersion,
+    int currentVersion,
+    String appName,
+  ) {
+    return 'Bu yedek, $appName\'nun daha yeni bir sürümü tarafından oluşturulmuş (veri biçimi $backupVersion; bu sürüm $currentVersion destekliyor) ve eski sürümlerin okuyup okuyamayacağı belirtilmemiş.\n\nDevam edebilirsiniz: bu sürümün tanımadığı her şey atlanır ve yedek dosyasının kendisi değiştirilmez. Ancak yeni sürüm mevcut verilerin saklanma biçimini değiştirdiyse bazı içerikler yanlış içe aktarılabilir.\n\nÖnce $appName\'yu güncellemek daha güvenli bir seçimdir.';
   }
 
   @override
@@ -2147,8 +2171,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupPageForwardCompatCancel => 'İptal';
 
   @override
-  String get backupPageSchemaTooNewMessage =>
-      'Bu yedek, SuperApp\'nun daha yeni bir sürümü tarafından oluşturulmuş ve bu sürüm tarafından okunamıyor. Lütfen SuperApp\'yu güncelleyip tekrar deneyin.';
+  String backupPageSchemaTooNewMessage(String appName) {
+    return 'Bu yedek, $appName\'nun daha yeni bir sürümü tarafından oluşturulmuş ve bu sürüm tarafından okunamıyor. Lütfen $appName\'yu güncelleyip tekrar deneyin.';
+  }
 
   @override
   String get backupPageBackupUploaded => 'Yedek yüklendi';
@@ -2295,8 +2320,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupPageImportFromOtherApps => 'Diğer Uygulamalardan İçe Aktar';
 
   @override
-  String get backupPageImportFromOtherAppsSubtitle =>
-      'Yeni Chatbox ve Cherry Studio 2.x yedekleri ile ChatGPT, Claude, DeepSeek, Gemini, Grok, Open WebUI, NextChat ve LobeChat. Tarayıcınızda yerel olarak SuperApp yedeğine dönüştürülür; dosya yüklenmez.';
+  String backupPageImportFromOtherAppsSubtitle(String appName) {
+    return 'Yeni Chatbox ve Cherry Studio 2.x yedekleri ile ChatGPT, Claude, DeepSeek, Gemini, Grok, Open WebUI, NextChat ve LobeChat. Tarayıcınızda yerel olarak $appName yedeğine dönüştürülür; dosya yüklenmez.';
+  }
 
   @override
   String get backupPageOpenImportToolbox => 'Araç Kutusunu Aç';
@@ -2388,20 +2414,27 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupPageLocalBackup => 'Yerel Yedek';
 
   @override
-  String get backupPageIosSystemBackupNote =>
-      'SuperApp\'nun yerel verileri iCloud cihaz yedeklemelerine dahil edilmez. Cihaz değiştirmeden veya uygulamayı silmeden önce iCloud Drive\'a ya da SuperApp dışında bir klasöre yedekleyin. \"iPhone\'um > SuperApp\" içindeki dosyalar uygulamayla birlikte silinir.';
+  String backupPageIosSystemBackupNote(String appName) {
+    return '$appName\'nun yerel verileri iCloud cihaz yedeklemelerine dahil edilmez. Cihaz değiştirmeden veya uygulamayı silmeden önce iCloud Drive\'a ya da $appName dışında bir klasöre yedekleyin. \"iPhone\'um > $appName\" içindeki dosyalar uygulamayla birlikte silinir.';
+  }
 
   @override
   String get backupPageImportFromCherryStudio => 'Cherry Studio\'dan İçe Aktar';
 
   @override
-  String backupPageCherryStudioUnsupportedBackupVersion(String version) {
-    return 'Bu bir Cherry Studio 2.x yedeği (biçim sürümü $version) ve uygulamada doğrudan içe aktarılamaz. Resmi araç kutusuyla SuperApp yedeğine dönüştürün, ardından Yedek Dosyasını İçe Aktar\'ı kullanıp Birleştir\'i seçin. Dönüştürme tarayıcınızda gerçekleşir; dosya yüklenmez.';
+  String backupPageCherryStudioUnsupportedBackupVersion(
+    String version,
+    String appName,
+  ) {
+    return 'Bu bir Cherry Studio 2.x yedeği (biçim sürümü $version) ve uygulamada doğrudan içe aktarılamaz. Resmi araç kutusuyla $appName yedeğine dönüştürün, ardından Yedek Dosyasını İçe Aktar\'ı kullanıp Birleştir\'i seçin. Dönüştürme tarayıcınızda gerçekleşir; dosya yüklenmez.';
   }
 
   @override
-  String backupPageChatboxUnsupportedBackupVersion(String version) {
-    return 'Bu daha yeni bir Chatbox yedeği (biçim sürümü $version) ve uygulamada doğrudan içe aktarılamaz. Resmi araç kutusuyla SuperApp yedeğine dönüştürün, ardından Yedek Dosyasını İçe Aktar\'ı kullanıp Birleştir\'i seçin. Dönüştürme tarayıcınızda gerçekleşir; dosya yüklenmez.';
+  String backupPageChatboxUnsupportedBackupVersion(
+    String version,
+    String appName,
+  ) {
+    return 'Bu daha yeni bir Chatbox yedeği (biçim sürümü $version) ve uygulamada doğrudan içe aktarılamaz. Resmi araç kutusuyla $appName yedeğine dönüştürün, ardından Yedek Dosyasını İçe Aktar\'ı kullanıp Birleştir\'i seçin. Dönüştürme tarayıcınızda gerçekleşir; dosya yüklenmez.';
   }
 
   @override
@@ -5681,7 +5714,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu kapıdan zaten geçtiniz.';
 
   @override
-  String get aboutPageAppName => 'SuperApp';
+  String aboutPageAppName(String appName) {
+    return '$appName';
+  }
 
   @override
   String get aboutPageAppDescription => 'Açık kaynaklı AI asistanı';
@@ -5739,13 +5774,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get aboutPageJoinQQGroup => 'QQ Grubumuza katılın';
 
   @override
-  String get aboutPageQQGroupOne => 'SuperApp Grup 1';
+  String aboutPageQQGroupOne(String appName) {
+    return '$appName Grup 1';
+  }
 
   @override
-  String get aboutPageQQGroupTwo => 'SuperApp Grup 2';
+  String aboutPageQQGroupTwo(String appName) {
+    return '$appName Grup 2';
+  }
 
   @override
-  String get aboutPageQQGroupThree => 'SuperApp Grup 3';
+  String aboutPageQQGroupThree(String appName) {
+    return '$appName Grup 3';
+  }
 
   @override
   String get aboutPageJoinDiscord => 'Discord\'da bize katılın';
@@ -6119,15 +6160,17 @@ class AppLocalizationsTr extends AppLocalizations {
       'Dock simgesini sistem görünümüyle eşleştir';
 
   @override
-  String get macosDockIconFollowsAppearanceDescription =>
-      'SuperApp çalışırken Dock simgesi macOS ile birlikte açık ve koyu arasında geçiş yapar.';
+  String macosDockIconFollowsAppearanceDescription(String appName) {
+    return '$appName çalışırken Dock simgesi macOS ile birlikte açık ve koyu arasında geçiş yapar.';
+  }
 
   @override
   String get desktopShowWindowPinButton => 'Pencere sabitleme düğmesini göster';
 
   @override
-  String get desktopShowWindowPinButtonDescription =>
-      'Sabitleme, düğmeyi gizleseniz bile siz sabitlemeyi kaldırana veya SuperApp\'dan çıkana kadar sürer.';
+  String desktopShowWindowPinButtonDescription(String appName) {
+    return 'Sabitleme, düğmeyi gizleseniz bile siz sabitlemeyi kaldırana veya $appName\'dan çıkana kadar sürer.';
+  }
 
   @override
   String get desktopPinWindow => 'Pencereyi üstte tut';
@@ -6932,7 +6975,9 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get settingsShare => 'SuperApp - Açık Kaynak AI Asistanı';
+  String settingsShare(String appName) {
+    return '$appName - Açık Kaynak AI Asistanı';
+  }
 
   @override
   String get searchProviderBingLocalDescription =>
@@ -7163,7 +7208,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Maksimum token 1024 ile 32768 arasında olmalıdır.';
 
   @override
-  String get searchServiceNameKelivo => 'SuperApp';
+  String searchServiceNameKelivo(String appName) {
+    return '$appName';
+  }
 
   @override
   String get searchServicesDialogCountryOptional => 'Ülke/bölge (isteğe bağlı)';
@@ -7449,8 +7496,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get healthDataSettingsTitle => 'Sağlık Verileri';
 
   @override
-  String get healthDataSettingsDescription =>
-      'Geçerli asistanın günlük sohbette kullanabileceği HealthKit sinyalleri. Anahtarlar SuperApp\'nun hangi aralığı okumayı deneyebileceğini belirler; gerçek Health erişimini yine iOS yönetir.';
+  String healthDataSettingsDescription(String appName) {
+    return 'Geçerli asistanın günlük sohbette kullanabileceği HealthKit sinyalleri. Anahtarlar $appName\'nun hangi aralığı okumayı deneyebileceğini belirler; gerçek Health erişimini yine iOS yönetir.';
+  }
 
   @override
   String healthDataSettingsBadge(int selected, int total) {
@@ -8828,7 +8876,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get legacyMemoryExport => 'Dışa aktar';
 
   @override
-  String get legacyMemoryExportTitle => 'SuperApp eski anı dışa aktarımı';
+  String legacyMemoryExportTitle(String appName) {
+    return '$appName eski anı dışa aktarımı';
+  }
 
   @override
   String legacyMemoryAssistantHeader(String name) {
@@ -9458,12 +9508,14 @@ class AppLocalizationsTr extends AppLocalizations {
   String get migrationIntroTitle => 'Sohbet Depolamasını Yükselt';
 
   @override
-  String get migrationIntroSubtitle =>
-      'SuperApp sohbet geçmişini daha hızlı bir SQLite veritabanına taşıyor. Verilerinizin tutarlı kalması için yükseltme uygulama açılmadan önce çalışır.';
+  String migrationIntroSubtitle(String appName) {
+    return '$appName sohbet geçmişini daha hızlı bir SQLite veritabanına taşıyor. Verilerinizin tutarlı kalması için yükseltme uygulama açılmadan önce çalışır.';
+  }
 
   @override
-  String get migrationBackupNote =>
-      'Geçiş başlamadan önce SuperApp; ayarlar, sohbet geçmişi ve yerel dosyaları içeren bir ZIP yedeği dışa aktarır.';
+  String migrationBackupNote(String appName) {
+    return 'Geçiş başlamadan önce $appName; ayarlar, sohbet geçmişi ve yerel dosyaları içeren bir ZIP yedeği dışa aktarır.';
+  }
 
   @override
   String get migrationPerformanceNote =>
@@ -9502,15 +9554,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get migrationBackingUpTitle => 'Yedekleniyor';
 
   @override
-  String get migrationBackingUpSubtitle =>
-      'Ayarlar, sohbet geçmişi, yüklenen dosyalar, görseller ve yazı tipleri dışa aktarılıyor. Bu işlem bitene kadar SuperApp\'yu açık tutun.';
+  String migrationBackingUpSubtitle(String appName) {
+    return 'Ayarlar, sohbet geçmişi, yüklenen dosyalar, görseller ve yazı tipleri dışa aktarılıyor. Bu işlem bitene kadar $appName\'yu açık tutun.';
+  }
 
   @override
   String get migrationMigratingTitle => 'SQLite\'a Geçiliyor';
 
   @override
-  String get migrationMigratingSubtitle =>
-      'Büyük geçmişlerin belleği aşırı yüklememesi için sohbetler ve mesajlar toplu olarak yazılıyor. Geçiş bitene kadar SuperApp\'yu ön planda tutun.';
+  String migrationMigratingSubtitle(String appName) {
+    return 'Büyük geçmişlerin belleği aşırı yüklememesi için sohbetler ve mesajlar toplu olarak yazılıyor. Geçiş bitene kadar $appName\'yu ön planda tutun.';
+  }
 
   @override
   String migrationBackingUpDetail(String fileName) {
@@ -9570,8 +9624,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get migrationCompleteTitle => 'Yükseltme Tamamlandı';
 
   @override
-  String get migrationCompleteSubtitle =>
-      'Sohbet geçmişiniz artık SQLite\'ta saklanıyor. Yükseltilmiş uygulamaya girmek için SuperApp\'yu yeniden başlatın.';
+  String migrationCompleteSubtitle(String appName) {
+    return 'Sohbet geçmişiniz artık SQLite\'ta saklanıyor. Yükseltilmiş uygulamaya girmek için $appName\'yu yeniden başlatın.';
+  }
 
   @override
   String get migrationConversationCount => 'Sohbetler';
@@ -9589,7 +9644,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get migrationMissingFilesCount => 'Eksik dosyalar';
 
   @override
-  String get migrationRestartButton => 'SuperApp\'yu Yeniden Başlat';
+  String migrationRestartButton(String appName) {
+    return '$appName\'yu Yeniden Başlat';
+  }
 
   @override
   String get migrationFailedTitle => 'Geçiş Başarısız';
@@ -9614,8 +9671,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get migrationSkipDialogTitle => 'Geçiş atlansın mı?';
 
   @override
-  String get migrationSkipDialogMessage =>
-      'SuperApp boş bir sohbet veritabanıyla başlayacak. Eski sohbet geçmişiniz diskte kalır (.retired sonekiyle yeniden adlandırılır) ancak geçiş yapılmaz ve uygulamada görünmez. Daha sonra kurtarmanız gerekirse yedek ZIP dosyanızı kullanın.';
+  String migrationSkipDialogMessage(String appName) {
+    return '$appName boş bir sohbet veritabanıyla başlayacak. Eski sohbet geçmişiniz diskte kalır (.retired sonekiyle yeniden adlandırılır) ancak geçiş yapılmaz ve uygulamada görünmez. Daha sonra kurtarmanız gerekirse yedek ZIP dosyanızı kullanın.';
+  }
 
   @override
   String get migrationSkipDialogCancel => 'İptal';
@@ -10062,8 +10120,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get localSnapshotEnabledTitle => 'Yerel kopyaları sakla';
 
   @override
-  String get localSnapshotEnabledSubtitle =>
-      'SuperApp veritabanının bir kopyasını düzenli olarak bu cihazda kaydeder, böylece verileriniz tek bir yerde kalmaz.';
+  String localSnapshotEnabledSubtitle(String appName) {
+    return '$appName veritabanının bir kopyasını düzenli olarak bu cihazda kaydeder, böylece verileriniz tek bir yerde kalmaz.';
+  }
 
   @override
   String get localSnapshotIntervalTitle => 'Sıklık';
@@ -10177,8 +10236,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Verileriniz değiştikçe otomatik olarak bir kopya kaydedilir ve geri yüklemeden önce her zaman bir kopya kaydedilir.';
 
   @override
-  String get localSnapshotCopiesScopeNote =>
-      'Yerel kopyalar yalnızca bu cihazda bulunur. Uygulama içindeki verilerinizin zarar görmesine karşı korur; cihazın kaybolmasına veya SuperApp\'nun kaldırılmasına karşı korumaz — bunun için WebDAV veya S3 yedeğini kullanın.';
+  String localSnapshotCopiesScopeNote(String appName) {
+    return 'Yerel kopyalar yalnızca bu cihazda bulunur. Uygulama içindeki verilerinizin zarar görmesine karşı korur; cihazın kaybolmasına veya $appName\'nun kaldırılmasına karşı korumaz — bunun için WebDAV veya S3 yedeğini kullanın.';
+  }
 
   @override
   String get localSnapshotOriginAutomatic => 'Otomatik';
@@ -10226,8 +10286,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get localSnapshotNoText => 'Önizlenecek metin yok';
 
   @override
-  String get localSnapshotPreviewTooNew =>
-      'Bu kopyayı görüntülemek için SuperApp\'yu güncelleyin.';
+  String localSnapshotPreviewTooNew(String appName) {
+    return 'Bu kopyayı görüntülemek için $appName\'yu güncelleyin.';
+  }
 
   @override
   String get localSnapshotPreviewInvalid => 'Bu kopya doğrulanamadı.';
@@ -11035,8 +11096,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get workspaceEnvUpToDate => 'Güncel sürümü kullanıyorsunuz';
 
   @override
-  String get workspaceEnvRestartBanner =>
-      'Tamamlamak için SuperApp\'yu yeniden başlatın';
+  String workspaceEnvRestartBanner(String appName) {
+    return 'Tamamlamak için $appName\'yu yeniden başlatın';
+  }
 
   @override
   String get workspaceEnvDetectingMirrors => 'En hızlı yansılar algılanıyor…';
@@ -11134,8 +11196,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sandbox onarımı zaman aşımına uğradı. Ağ bağlantınızı kontrol edip yeniden deneyin. Mevcut sandbox korundu.';
 
   @override
-  String get workspaceEnvRepairRestartBanner =>
-      'Sandbox onarımının zaman sınırı içinde durduğu doğrulanamadı. Yeniden denemeden önce SuperApp\'yu tamamen kapatıp yeniden açın. Mevcut sandbox korundu.';
+  String workspaceEnvRepairRestartBanner(String appName) {
+    return 'Sandbox onarımının zaman sınırı içinde durduğu doğrulanamadı. Yeniden denemeden önce $appName\'yu tamamen kapatıp yeniden açın. Mevcut sandbox korundu.';
+  }
 
   @override
   String get workspaceEnvErrorCancelled => 'Yükleme iptal edildi.';
@@ -11162,8 +11225,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get workspaceEnvChipRestart => 'Yeniden başlatma gerekli';
 
   @override
-  String get workspaceEnvNativeExplanation =>
-      'Masaüstünde SuperApp, Linux sandbox yerine sistem kabuğunuzu kullanır.';
+  String workspaceEnvNativeExplanation(String appName) {
+    return 'Masaüstünde $appName, Linux sandbox yerine sistem kabuğunuzu kullanır.';
+  }
 
   @override
   String workspaceEnvNativeShellPath(String path) {
@@ -12099,8 +12163,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Mevcut bir klasör seçin veya mutlak yolunu girin.';
 
   @override
-  String get workspaceDesktopManagedHint =>
-      'SuperApp bu proje için bir klasör oluşturur ve yönetir.';
+  String workspaceDesktopManagedHint(String appName) {
+    return '$appName bu proje için bir klasör oluşturur ve yönetir.';
+  }
 
   @override
   String get workspaceDesktopHostHint =>
@@ -12389,8 +12454,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get workspaceExternalStorageTitle => 'Dosya erişimine izin ver';
 
   @override
-  String get workspaceExternalStorageMessage =>
-      'Çalışma alanında ve Shell\'de harici klasörleri okuyup yazmak için Android ayarlarından SuperApp\'nun dosyaları yönetmesine izin verin. Android 11 veya üzerinde tüm dosyalara erişimi etkinleştirin. Ardından bağlamak için cihazdaki bir klasörü seçin.';
+  String workspaceExternalStorageMessage(String appName) {
+    return 'Çalışma alanında ve Shell\'de harici klasörleri okuyup yazmak için Android ayarlarından $appName\'nun dosyaları yönetmesine izin verin. Android 11 veya üzerinde tüm dosyalara erişimi etkinleştirin. Ardından bağlamak için cihazdaki bir klasörü seçin.';
+  }
 
   @override
   String get workspaceExternalGrantAccess => 'Erişim ver';
@@ -12615,7 +12681,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backgroundSettingsTitle => 'Arka plan görevleri';
 
   @override
-  String get backgroundTaskTitle => 'SuperApp görevi';
+  String backgroundTaskTitle(String appName) {
+    return '$appName görevi';
+  }
 
   @override
   String get backgroundCompleted => 'Oluşturma tamamlandı';
@@ -12751,7 +12819,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backgroundOverlayIcon => 'Yüzen simge';
 
   @override
-  String get backgroundIconDefault => 'SuperApp simgesi';
+  String backgroundIconDefault(String appName) {
+    return '$appName simgesi';
+  }
 
   @override
   String get backgroundIconImage => 'Görsel seç';
@@ -12971,8 +13041,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get startupRecoverySnapshotTitle => 'Yerel bir kopyadan kurtar';
 
   @override
-  String get startupRecoverySnapshotBody =>
-      'Veritabanı açılamasa bile sohbetlerinizi ve ayarlarınızı kurtarmak için bu cihazdaki bir anlık görüntüyü seçin. SuperApp\'yu kaldırmayın: kaldırmak bu anlık görüntüleri de siler.';
+  String startupRecoverySnapshotBody(String appName) {
+    return 'Veritabanı açılamasa bile sohbetlerinizi ve ayarlarınızı kurtarmak için bu cihazdaki bir anlık görüntüyü seçin. $appName\'yu kaldırmayın: kaldırmak bu anlık görüntüleri de siler.';
+  }
 
   @override
   String get startupRecoverySnapshotEmpty =>
@@ -12982,8 +13053,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get startupRecoverySnapshotButton => 'Kurtarılacak bir kopya seç';
 
   @override
-  String startupRecoverySnapshotConfirm(String when) {
-    return 'Sohbetler ve ayarlar $when anlık görüntüsünden geri yüklensin mi? Bu anlık görüntüden sonra yapılan değişiklikler dahil edilmez. Mevcut ek dosyaları ve anlık görüntü korunur. Geri yüklemeyi tamamlamak için SuperApp yeniden başlatılacak.';
+  String startupRecoverySnapshotConfirm(String when, String appName) {
+    return 'Sohbetler ve ayarlar $when anlık görüntüsünden geri yüklensin mi? Bu anlık görüntüden sonra yapılan değişiklikler dahil edilmez. Mevcut ek dosyaları ve anlık görüntü korunur. Geri yüklemeyi tamamlamak için $appName yeniden başlatılacak.';
   }
 
   @override
@@ -12992,8 +13063,9 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get startupRecoverySnapshotReady =>
-      'Anlık görüntü hazır. Geri yüklemeyi tamamlamak için SuperApp\'yu yeniden başlatın.';
+  String startupRecoverySnapshotReady(String appName) {
+    return 'Anlık görüntü hazır. Geri yüklemeyi tamamlamak için $appName\'yu yeniden başlatın.';
+  }
 
   @override
   String get scheduledTasksTitle => 'Zamanlanmış görevler';
@@ -13066,8 +13138,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get scheduledTasksPermissionAction => 'İzin ver';
 
   @override
-  String get scheduledTasksReliability =>
-      'Daha güvenilir çalıştırma için SuperApp\'yu pil ayarlarında kısıtlamasız tutun. Uygulamayı zorla durdurmak, yeniden açana kadar alarmları iptal eder. Kaçırılan çalıştırmalar atlanır; görevler cihazın saat dilimini izler.';
+  String scheduledTasksReliability(String appName) {
+    return 'Daha güvenilir çalıştırma için $appName\'yu pil ayarlarında kısıtlamasız tutun. Uygulamayı zorla durdurmak, yeniden açana kadar alarmları iptal eder. Kaçırılan çalıştırmalar atlanır; görevler cihazın saat dilimini izler.';
+  }
 
   @override
   String get scheduledTasksExecutionDetail =>
@@ -13254,8 +13327,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get scheduledTasksDesktopEmpty => 'Zamanlanmış görev yok';
 
   @override
-  String get scheduledTasksDesktopReliability =>
-      'Görevler yalnızca SuperApp çalışırken yürütülür; simge durumuna küçültüldüğünde veya sistem tepsisindeyken de devam eder. Uygulamadan çıkıldıktan veya bilgisayar uykuya geçtikten sonra kaçırılan zamanlar atlanır. SuperApp otomatik olarak başlamaz.';
+  String scheduledTasksDesktopReliability(String appName) {
+    return 'Görevler yalnızca $appName çalışırken yürütülür; simge durumuna küçültüldüğünde veya sistem tepsisindeyken de devam eder. Uygulamadan çıkıldıktan veya bilgisayar uykuya geçtikten sonra kaçırılan zamanlar atlanır. $appName otomatik olarak başlamaz.';
+  }
 
   @override
   String get scheduledTasksDesktopExecutionDetail =>
@@ -13653,8 +13727,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Önceden hazırlama, güncel bilgi gerektirmeyen metin görevleri içindir. Araç, ek kullanamaz veya harici işlem yapamaz.';
 
   @override
-  String get scheduledTasksIOSDetail =>
-      'iOS arka plan kısıtlamaları, SuperApp\'nun belirlenen saatte uyanıp model çalıştırmasını engeller. Bunun yerine, uygulama çalışabildiğinde içerik hazırlanır ve sistem planlanan saatte bir bildirim gösterir. Yalnızca bir sonraki tekrar hazırlanır. Uygulamadan ayrıldıktan sonra hazırlık tamamlanmayabilir; sonraki tekrarları hazırlamak için SuperApp\'yu yeniden açın.';
+  String scheduledTasksIOSDetail(String appName) {
+    return 'iOS arka plan kısıtlamaları, $appName\'nun belirlenen saatte uyanıp model çalıştırmasını engeller. Bunun yerine, uygulama çalışabildiğinde içerik hazırlanır ve sistem planlanan saatte bir bildirim gösterir. Yalnızca bir sonraki tekrar hazırlanır. Uygulamadan ayrıldıktan sonra hazırlık tamamlanmayabilir; sonraki tekrarları hazırlamak için $appName\'yu yeniden açın.';
+  }
 
   @override
   String get scheduledTasksContextPolicy => 'Sohbet bağlamı';
@@ -13720,8 +13795,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get scheduledTasksCancelled => 'İptal edildi';
 
   @override
-  String get scheduledTasksReminderBody =>
-      'Planlanmış görevinizin zamanı geldi. Devam etmek için SuperApp\'yu açın.';
+  String scheduledTasksReminderBody(String appName) {
+    return 'Planlanmış görevinizin zamanı geldi. Devam etmek için $appName\'yu açın.';
+  }
 
   @override
   String get scheduledTasksResultBody => 'Planlanmış görevinizin sonucu hazır.';
@@ -13735,16 +13811,18 @@ class AppLocalizationsTr extends AppLocalizations {
       'Hazırlık modeli çağırır ve ek ücrete yol açabilir. «En son sohbeti takip et» seçiliyken, zamanı gelmeden önceki yeni mesajlar hazırlanan sonucu geçersiz kılabilir. Kullanılmayan veya iptal edilen çıktı yine de faturalandırılabilir ve yeniden hazırlık başka bir model isteği oluşturur.';
 
   @override
-  String get scheduledTasksAllowPreparationTip =>
-      'SuperApp çalışabildiğinde bir sonraki sonucu planlanan saatinden önce oluşturun. Sonuç, zamanı gelene kadar sohbette görünmez. Hazırlık yalnızca metin kullanır; araç, ek veya özel istek gövdesi kullanmaz. Model ücretlerine yol açabilir.';
+  String scheduledTasksAllowPreparationTip(String appName) {
+    return '$appName çalışabildiğinde bir sonraki sonucu planlanan saatinden önce oluşturun. Sonuç, zamanı gelene kadar sohbette görünmez. Hazırlık yalnızca metin kullanır; araç, ek veya özel istek gövdesi kullanmaz. Model ücretlerine yol açabilir.';
+  }
 
   @override
   String get scheduledTasksContextPolicyTip =>
       'En son sohbeti takip et: görev zamanı gelmeden önce yeni mesajlar, düzenlemeler veya mesaj sürümü değişiklikleri hazırlanan sonucu geçersiz kılar; yeniden hazırlama başka bir deneme kullanır ve ek ücrete yol açabilir. Zamanı geldiğinde, kaydedilen bildirim sonucu değiştirilmeden sohbete eklenir.\n\nHazırlama anındaki görüntüyü kullan: sohbet değişse bile hazırlanan sonucu koru. Sonraki mesajları yansıtmaz.';
 
   @override
-  String get scheduledTasksPreparationWindowTip =>
-      'Hazırlığın planlanan saatten en fazla ne kadar önce başlayabileceği, en fazla 24 saat. Örneğin öğlen SuperApp\'yu açmak ertesi sabahki hatırlatmayı hazırlayabilir. Daha geniş bir aralık daha fazla hazırlama şansı verir, ancak sonuç daha eski olabilir. Planlanan saati değiştirmez ve arka planda çalışmayı garanti etmez. Şimdi hazırla bu otomatik bekleme süresini ve tüm deneme sınırlarını atlar.';
+  String scheduledTasksPreparationWindowTip(String appName) {
+    return 'Hazırlığın planlanan saatten en fazla ne kadar önce başlayabileceği, en fazla 24 saat. Örneğin öğlen $appName\'yu açmak ertesi sabahki hatırlatmayı hazırlayabilir. Daha geniş bir aralık daha fazla hazırlama şansı verir, ancak sonuç daha eski olabilir. Planlanan saati değiştirmez ve arka planda çalışmayı garanti etmez. Şimdi hazırla bu otomatik bekleme süresini ve tüm deneme sınırlarını atlar.';
+  }
 
   @override
   String get scheduledTasksPreparationAttemptsTip =>
@@ -13755,8 +13833,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Aynı tekrar için hazırlık denemelerinin başlangıcı arasındaki en kısa süre. Daha uzun bekleme tekrarlanan istekleri azaltır. Yeniden deneme için yine uygulamanın çalışabilmesi gerekir; bu bir arka plan zamanlayıcısı değildir. Şimdi hazırla bu otomatik bekleme süresini ve tüm deneme sınırlarını atlar.';
 
   @override
-  String get scheduledTasksUnavailableTip =>
-      'Hazır bir sonuç yoksa ve görev zamanı geldiğinde çalıştırılamıyorsa, bir hatırlatma gönder veya bu tekrarı atla. Hatırlatma oluşturulmuş bir yanıt içermez ve bildirimlerin etkin olmasını gerektirir. Görev zamanı geldiğinde SuperApp açıksa görevi o anda çalıştırabilir.';
+  String scheduledTasksUnavailableTip(String appName) {
+    return 'Hazır bir sonuç yoksa ve görev zamanı geldiğinde çalıştırılamıyorsa, bir hatırlatma gönder veya bu tekrarı atla. Hatırlatma oluşturulmuş bir yanıt içermez ve bildirimlerin etkin olmasını gerektirir. Görev zamanı geldiğinde $appName açıksa görevi o anda çalıştırabilir.';
+  }
 
   @override
   String get scheduledTasksNotifyTip =>
@@ -13961,16 +14040,18 @@ class AppLocalizationsTr extends AppLocalizations {
       'Aracı asistanınız için etkinleştirin';
 
   @override
-  String get phoneControlAssistantHint =>
-      'Her iki izin de gereklidir: sistem Erişilebilirlik ayarlarında SuperApp telefon kontrolünü etkinleştirin, ardından asistanınızın Yerel Araçlar bölümünde Telefon Kontrolü\'nü açın (sohbet araçları menüsünden de erişilebilir). Her asistan ayrı ayrı yapılandırılır. Görev çalışırken telefonun kilidini açık tutun.';
+  String phoneControlAssistantHint(String appName) {
+    return 'Her iki izin de gereklidir: sistem Erişilebilirlik ayarlarında $appName telefon kontrolünü etkinleştirin, ardından asistanınızın Yerel Araçlar bölümünde Telefon Kontrolü\'nü açın (sohbet araçları menüsünden de erişilebilir). Her asistan ayrı ayrı yapılandırılır. Görev çalışırken telefonun kilidini açık tutun.';
+  }
 
   @override
   String get phoneControlRestrictedTitle =>
       'Erişilebilirlik anahtarı açılamıyor mu?';
 
   @override
-  String get phoneControlRestrictedHint =>
-      'Bazı indirilen APK\'ler için Android önce uygulama bilgisi menüsünde \"Kısıtlı ayarlara izin ver\" seçeneğini gerektirir. SuperApp\'nun uygulama bilgilerini açmak için dokunun, ardından Erişilebilirlik ayarlarına dönün.';
+  String phoneControlRestrictedHint(String appName) {
+    return 'Bazı indirilen APK\'ler için Android önce uygulama bilgisi menüsünde \"Kısıtlı ayarlara izin ver\" seçeneğini gerektirir. $appName\'nun uygulama bilgilerini açmak için dokunun, ardından Erişilebilirlik ayarlarına dönün.';
+  }
 
   @override
   String get phoneControlEnableAssistant =>
@@ -14169,8 +14250,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get recoveryMissingDataTitle => 'Önceki veriler algılandı';
 
   @override
-  String get recoveryMissingDataBody =>
-      'SuperApp mevcut sohbet veritabanını bulamadı. Yüklemeyi duraklattı ve boş bir veritabanı oluşturmadı. Aşağıda önceki kopyaları arayacağız; mevcut dosyalar korunacak.';
+  String recoveryMissingDataBody(String appName) {
+    return '$appName mevcut sohbet veritabanını bulamadı. Yüklemeyi duraklattı ve boş bir veritabanı oluşturmadı. Aşağıda önceki kopyaları arayacağız; mevcut dosyalar korunacak.';
+  }
 
   @override
   String get recoveryEmptyDataTitle => 'Mevcut sohbet geçmişi boş';
@@ -14213,8 +14295,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Veri depolama kontrol gerektiriyor';
 
   @override
-  String get recoveryStorageFailureBody =>
-      'Veri güncellemesi tamamlanamadı. Orijinal veriler korundu. SuperApp\'yu yeniden açmayı deneyin veya kurtarmak için aşağıdan yerel bir kopya seçin.';
+  String recoveryStorageFailureBody(String appName) {
+    return 'Veri güncellemesi tamamlanamadı. Orijinal veriler korundu. $appName\'yu yeniden açmayı deneyin veya kurtarmak için aşağıdan yerel bir kopya seçin.';
+  }
 
   @override
   String get recoveryProtectingTitle => 'Sohbet veritabanı korunuyor';
@@ -14239,8 +14322,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Kopyalar bulundu, ancak hiçbiri doğrulamadan geçmedi. Orijinaller korundu. Daha fazla inceleme için verilerinizi dışa aktarabilirsiniz.';
 
   @override
-  String get recoveryStorageInsufficientSpaceBody =>
-      'Verilerinizi güvenli şekilde hazırlamak için yeterli depolama alanı yok. Sistem ayarlarından alan boşaltın, ardından SuperApp\'yu yeniden açın veya aşağıdaki kopyaları yeniden kontrol edin. SuperApp\'yu yüklü tutun ve verilerini ve yerel kopyalarını yerinde bırakın.';
+  String recoveryStorageInsufficientSpaceBody(String appName) {
+    return 'Verilerinizi güvenli şekilde hazırlamak için yeterli depolama alanı yok. Sistem ayarlarından alan boşaltın, ardından $appName\'yu yeniden açın veya aşağıdaki kopyaları yeniden kontrol edin. $appName\'yu yüklü tutun ve verilerini ve yerel kopyalarını yerinde bırakın.';
+  }
 
   @override
   String get migrationFreshStartTitle => 'Yeni başlangıç hazır';
@@ -14324,8 +14408,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupEncryptionInvalid => 'Şifreli yedek eksik veya geçersiz.';
 
   @override
-  String get backupEncryptionUnsupported =>
-      'Bu şifreli yedek, SuperApp\'nun daha yeni bir sürümünü gerektiriyor.';
+  String backupEncryptionUnsupported(String appName) {
+    return 'Bu şifreli yedek, $appName\'nun daha yeni bir sürümünü gerektiriyor.';
+  }
 
   @override
   String get backupProgressEncrypting => 'Yedek şifreleniyor';
@@ -14493,8 +14578,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get browserRestoreTabs => 'Sekmeleri geri yükle';
 
   @override
-  String get browserRestoreTabsDescription =>
-      'SuperApp başladığında sekmelerinizi yeniden aç.';
+  String browserRestoreTabsDescription(String appName) {
+    return '$appName başladığında sekmelerinizi yeniden aç.';
+  }
 
   @override
   String get browserSaveHistory => 'Geçmişi kaydet';
@@ -16243,8 +16329,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'İşlem zaman aşımına uğradı; sonuç bilinmiyor. Asistan devam etmeden önce sayfayı inceleyebilir.';
 
   @override
-  String get toolPermissionRequestApprovalDesc =>
-      'SuperApp, çalışma alanı dışındaki dosyalara erişmeden, masaüstü komutlarını çalıştırmadan veya onay gerektiren diğer araçları kullanmadan önce soracaktır.';
+  String toolPermissionRequestApprovalDesc(String appName) {
+    return '$appName, çalışma alanı dışındaki dosyalara erişmeden, masaüstü komutlarını çalıştırmadan veya onay gerektiren diğer araçları kullanmadan önce soracaktır.';
+  }
 
   @override
   String get contextLimitedInputHint =>
@@ -16304,8 +16391,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Aşağıdaki dizindeki korunan kopya kaldırılsın mı? Geçerli dizindeki veriler korunur. Taşımadan sonra değişen dosyalar silinmez.';
 
   @override
-  String get dataDirectoryMoving =>
-      'Veriler taşınıyor ve doğrulanıyor… Lütfen SuperApp\'yu açık tutun.';
+  String dataDirectoryMoving(String appName) {
+    return 'Veriler taşınıyor ve doğrulanıyor… Lütfen $appName\'yu açık tutun.';
+  }
 
   @override
   String get dataDirectoryStartupFailed => 'Veri dizini açılamıyor';
@@ -16350,8 +16438,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Hedef dizin beklenmeyen veya değişmiş dosyalar içeriyor. Orijinal veriler korundu. Yeniden denemeden önce hedef dizini kontrol edin.';
 
   @override
-  String get dataDirectoryGenericError =>
-      'İşlem tamamlanamadı. Kullanılabilir disk alanını, klasör izinlerini ve başka bir SuperApp sürecinin çalışıp çalışmadığını kontrol edip yeniden deneyin. Mevcut veriler korundu.';
+  String dataDirectoryGenericError(String appName) {
+    return 'İşlem tamamlanamadı. Kullanılabilir disk alanını, klasör izinlerini ve başka bir $appName sürecinin çalışıp çalışmadığını kontrol edip yeniden deneyin. Mevcut veriler korundu.';
+  }
 
   @override
   String get dataDirectoryCancelHint =>
@@ -16596,8 +16685,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get recoveryGuideTitle => 'Sohbetlerinizi kurtaralım';
 
   @override
-  String get recoveryGuideBody =>
-      'SuperApp verilerinizi yüklemeyi duraklattı. Kurtarmak istediklerinizi seçebilmeniz için yerel kopyaları arayacağız. Mevcut dosyalar korunacak.';
+  String recoveryGuideBody(String appName) {
+    return '$appName verilerinizi yüklemeyi duraklattı. Kurtarmak istediklerinizi seçebilmeniz için yerel kopyaları arayacağız. Mevcut dosyalar korunacak.';
+  }
 
   @override
   String get recoverySpaceTitle => 'Biraz boş alana ihtiyaç var';
@@ -16617,8 +16707,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get recoveryCopyPreview => 'Kopya önizlemesi';
 
   @override
-  String get recoveryRestoreRetryBody =>
-      'Geri yükleme tamamlanamadı. Seçilen kopya korundu. Devam etmek için yerel kopyaları yeniden denetleyin veya SuperApp\'yu yeniden açın.';
+  String recoveryRestoreRetryBody(String appName) {
+    return 'Geri yükleme tamamlanamadı. Seçilen kopya korundu. Devam etmek için yerel kopyaları yeniden denetleyin veya $appName\'yu yeniden açın.';
+  }
 
   @override
   String recoverySpaceAmount(String required, String available) {
@@ -16626,8 +16717,9 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get recoveryCopiesNeedUpdate =>
-      'Bazı kopyalar SuperApp\'nun daha yeni bir sürümüyle oluşturulmuş. Bunları geri yüklemeden önce SuperApp\'yu güncelleyin. Bu kopyalar korundu.';
+  String recoveryCopiesNeedUpdate(String appName) {
+    return 'Bazı kopyalar $appName\'nun daha yeni bir sürümüyle oluşturulmuş. Bunları geri yüklemeden önce $appName\'yu güncelleyin. Bu kopyalar korundu.';
+  }
 
   @override
   String get imageContextAllowRecall =>
@@ -17335,23 +17427,28 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String requestBudgetSingleError(int index, String actual, String limit) {
-    return 'SuperApp yerel ön kontrolü: $index. görselin kodlanmış boyutu $actual, tek görsel sınırı olan $limit değerini aşıyor.';
+  String requestBudgetSingleError(
+    int index,
+    String actual,
+    String limit,
+    String appName,
+  ) {
+    return '$appName yerel ön kontrolü: $index. görselin kodlanmış boyutu $actual, tek görsel sınırı olan $limit değerini aşıyor.';
   }
 
   @override
-  String requestBudgetTotalError(String actual, String limit) {
-    return 'SuperApp yerel ön kontrolü: kodlanmış görseller toplam $actual, görsel bütçesi olan $limit değerini aşıyor.';
+  String requestBudgetTotalError(String actual, String limit, String appName) {
+    return '$appName yerel ön kontrolü: kodlanmış görseller toplam $actual, görsel bütçesi olan $limit değerini aşıyor.';
   }
 
   @override
-  String requestBudgetCountError(String actual, int limit) {
-    return 'SuperApp yerel ön kontrolü: istek $actual görsel içeriyor, $limit sınırını aşıyor.';
+  String requestBudgetCountError(String actual, int limit, String appName) {
+    return '$appName yerel ön kontrolü: istek $actual görsel içeriyor, $limit sınırını aşıyor.';
   }
 
   @override
-  String requestBudgetBodyError(String actual, String limit) {
-    return 'SuperApp yerel ön kontrolü: tam istek gövdesi $actual, istek gövdesi bütçesi olan $limit değerini aşıyor.';
+  String requestBudgetBodyError(String actual, String limit, String appName) {
+    return '$appName yerel ön kontrolü: tam istek gövdesi $actual, istek gövdesi bütçesi olan $limit değerini aşıyor.';
   }
 
   @override
@@ -17946,15 +18043,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get desktopAutostartTitle => 'Başlangıçta başlat';
 
   @override
-  String get desktopAutostartDescription =>
-      'Bu bilgisayarda oturum açtığınızda SuperApp\'yu başlat.';
+  String desktopAutostartDescription(String appName) {
+    return 'Bu bilgisayarda oturum açtığınızda $appName\'yu başlat.';
+  }
 
   @override
   String get desktopAutostartHiddenTitle => 'Otomatik başlatmada tepsiye gizle';
 
   @override
-  String get desktopAutostartHiddenDescription =>
-      'Başlangıçta başlatma ve tepsi simgesi gerektirir. SuperApp\'yu elle açtığınızda pencere yine görünür.';
+  String desktopAutostartHiddenDescription(String appName) {
+    return 'Başlangıçta başlatma ve tepsi simgesi gerektirir. $appName\'yu elle açtığınızda pencere yine görünür.';
+  }
 
   @override
   String get desktopAutostartUnsupported =>
@@ -18095,8 +18194,9 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get storageAttachmentImageCopiesPending =>
-      'Görsel silindi. SuperApp sohbet kopyalarını temizlemeyi yeniden deneyecek.';
+  String storageAttachmentImageCopiesPending(String appName) {
+    return 'Görsel silindi. $appName sohbet kopyalarını temizlemeyi yeniden deneyecek.';
+  }
 
   @override
   String get storageAttachmentImageFrozen =>
@@ -18403,8 +18503,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupAutoEnableTitle => 'Zamanı geldiğinde otomatik yedekle';
 
   @override
-  String get backupAutoEnableHint =>
-      'Planlanan saat geldiğinde SuperApp, uygulama ön plandayken yedekleme yapar. Uygulama kapatılır veya sonlandırılırsa yedekleme devam etmez ve kaldığı yerden sürdürülmez; uygulamayı bir sonraki açışınızda süre hâlâ dolmuşsa tek bir tam yedekleme çalışır.';
+  String backupAutoEnableHint(String appName) {
+    return 'Planlanan saat geldiğinde $appName, uygulama ön plandayken yedekleme yapar. Uygulama kapatılır veya sonlandırılırsa yedekleme devam etmez ve kaldığı yerden sürdürülmez; uygulamayı bir sonraki açışınızda süre hâlâ dolmuşsa tek bir tam yedekleme çalışır.';
+  }
 
   @override
   String get backupAutoDestinationTitle => 'Otomatik yedekleme hedefi';
@@ -18453,20 +18554,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupAutoLocalNow => 'Şimdi bu klasöre yedekle';
 
   @override
-  String get backupAutoLocalDirUnavailable =>
-      'Seçilen klasöre yazılamıyor. Hâlâ kullanılabilir olduğunu kontrol edin veya başka bir klasör seçin. SuperApp kayıtlı konumu kendi başına değiştirmez.';
+  String backupAutoLocalDirUnavailable(String appName) {
+    return 'Seçilen klasöre yazılamıyor. Hâlâ kullanılabilir olduğunu kontrol edin veya başka bir klasör seçin. $appName kayıtlı konumu kendi başına değiştirmez.';
+  }
 
   @override
-  String get backupAutoLocalDirPermission =>
-      'Seçilen klasöre yazma izniniz yok. Lütfen klasörü yeniden seçin. SuperApp kayıtlı konumu kendi başına değiştirmez.';
+  String backupAutoLocalDirPermission(String appName) {
+    return 'Seçilen klasöre yazma izniniz yok. Lütfen klasörü yeniden seçin. $appName kayıtlı konumu kendi başına değiştirmez.';
+  }
 
   @override
   String get backupAutoLocalDirFull =>
       'Yeterli disk alanı yok, bu yüzden yedekleme tamamlanmadı. Önceki yedekleriniz hâlâ duruyor.';
 
   @override
-  String get backupAutoLocalBookmarkLost =>
-      'SuperApp seçilen klasöre erişemiyor. Lütfen yeniden seçin. Kayıtlı konum otomatik olarak değiştirilmez.';
+  String backupAutoLocalBookmarkLost(String appName) {
+    return '$appName seçilen klasöre erişemiyor. Lütfen yeniden seçin. Kayıtlı konum otomatik olarak değiştirilmez.';
+  }
 
   @override
   String get backupAutoNextTitle => 'Sonraki otomatik yedekleme';
@@ -18490,8 +18594,9 @@ class AppLocalizationsTr extends AppLocalizations {
       'Otomatik yedekleme açılmadı. Zamanı geldiğinde yine hatırlatma alacaksınız.';
 
   @override
-  String get backupAutoKeychainUnavailable =>
-      'SuperApp, yedekleme parolası için sistem anahtarlığına erişemiyor. Yine de manuel olarak yedekleme yapabilirsiniz.';
+  String backupAutoKeychainUnavailable(String appName) {
+    return '$appName, yedekleme parolası için sistem anahtarlığına erişemiyor. Yine de manuel olarak yedekleme yapabilirsiniz.';
+  }
 
   @override
   String get backupAutoSucceeded => 'Otomatik yedekleme tamamlandı';
@@ -18532,22 +18637,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupEncryptionAlgorithm => 'Şifreleme algoritması';
 
   @override
-  String get backupEncryptionAlgorithmHint =>
-      'Varsayılan olarak AES-256-GCM kullanılır. ChaCha20-Poly1305 büyük yedeklemeleri hızlandırabilir. Bu yedekleri geri yüklemek için ChaCha20-Poly1305 destekleyen bir SuperApp sürümü kullanın.';
+  String backupEncryptionAlgorithmHint(String appName) {
+    return 'Varsayılan olarak AES-256-GCM kullanılır. ChaCha20-Poly1305 büyük yedeklemeleri hızlandırabilir. Bu yedekleri geri yüklemek için ChaCha20-Poly1305 destekleyen bir $appName sürümü kullanın.';
+  }
 
   @override
   String get backupEncryptionChangePassword => 'Yedek parolasını değiştir';
 
   @override
-  String get backupMacKeychainNeedsUnlock =>
-      'macOS oturum açma anahtarlığının kilidini açamadı. Anahtar Zinciri Erişimi\'ni açın, “oturum açma” anahtarlığının kilidini açın ve ardından SuperApp\'da tekrar deneyin.';
+  String backupMacKeychainNeedsUnlock(String appName) {
+    return 'macOS oturum açma anahtarlığının kilidini açamadı. Anahtar Zinciri Erişimi\'ni açın, “oturum açma” anahtarlığının kilidini açın ve ardından $appName\'da tekrar deneyin.';
+  }
 
   @override
   String get backupMacOpenKeychainAccess => 'Anahtar Zinciri Erişimi\'ni aç';
 
   @override
-  String get backupMacKeychainAccessDenied =>
-      'macOS yedek parolasına erişimi reddetti. Bir sistem istemi görünürse SuperApp\'nun erişmesine izin verin. Ayrıca Anahtar Zinciri Erişimi\'nde varsayılan anahtar zincirini ve parola öğesinin izinlerini kontrol edebilirsiniz.';
+  String backupMacKeychainAccessDenied(String appName) {
+    return 'macOS yedek parolasına erişimi reddetti. Bir sistem istemi görünürse $appName\'nun erişmesine izin verin. Ayrıca Anahtar Zinciri Erişimi\'nde varsayılan anahtar zincirini ve parola öğesinin izinlerini kontrol edebilirsiniz.';
+  }
 
   @override
   String get worldBookGroupActions => 'Grup işlemleri';
@@ -19162,12 +19270,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu değerler her istekle birlikte gönderilir. Diğer seçenekler bölümünde geçici olarak değiştirebilirsiniz.';
 
   @override
-  String get creationModelKnown =>
-      'Varsayılanlar SuperApp’nun yerleşik model verilerinden gelir. Değişiklikler yalnızca bu modeli etkiler.';
+  String creationModelKnown(String appName) {
+    return 'Varsayılanlar $appName’nun yerleşik model verilerinden gelir. Değişiklikler yalnızca bu modeli etkiler.';
+  }
 
   @override
-  String get creationModelUnknown =>
-      'SuperApp yaygın parametreleri doldurdu. Sağlayıcınızın belgelerine göre bunları düzenleyebilirsiniz.';
+  String creationModelUnknown(String appName) {
+    return '$appName yaygın parametreleri doldurdu. Sağlayıcınızın belgelerine göre bunları düzenleyebilirsiniz.';
+  }
 
   @override
   String get creationMaxPerRequest => 'İstek başına en fazla';
@@ -20084,7 +20194,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appUpdateStoreHint => 'App Store\'dan güncelle';
 
   @override
-  String get appUpdateReleaseHint => 'SuperApp web sitesinden güncelleyin';
+  String appUpdateReleaseHint(String appName) {
+    return '$appName web sitesinden güncelleyin';
+  }
 
   @override
   String appUpdateDownloading(String version) {
@@ -20173,14 +20285,17 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appUpdateResumeDownload => 'İndirmeye devam et';
 
   @override
-  String get appUpdateReleaseLink => 'SuperApp web sitesinden indirin';
+  String appUpdateReleaseLink(String appName) {
+    return '$appName web sitesinden indirin';
+  }
 
   @override
   String get appUpdateManual => 'Otomatik kurulum kullanılamıyor';
 
   @override
-  String get appUpdateManualMac =>
-      'İndirilen disk imajını açın ve SuperApp\'yu Applications klasörüne sürükleyin.';
+  String appUpdateManualMac(String appName) {
+    return 'İndirilen disk imajını açın ve $appName\'yu Applications klasörüne sürükleyin.';
+  }
 
   @override
   String get appUpdateManualDesktop =>
@@ -20195,19 +20310,24 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get appUpdateReopen => 'SuperApp otomatik olarak yeniden açılacak';
+  String appUpdateReopen(String appName) {
+    return '$appName otomatik olarak yeniden açılacak';
+  }
 
   @override
-  String get appUpdateAndroidHint =>
-      'Sorulursa Paket yükleyiciyi seçin. SuperApp kurulum sırasında kapanacaktır. Kurulum tamamlandıktan sonra sohbetinize dönmek için Aç\'a dokunun.';
+  String appUpdateAndroidHint(String appName) {
+    return 'Sorulursa Paket yükleyiciyi seçin. $appName kurulum sırasında kapanacaktır. Kurulum tamamlandıktan sonra sohbetinize dönmek için Aç\'a dokunun.';
+  }
 
   @override
-  String get appUpdatePermission =>
-      'SuperApp\'nun güncellemeleri yüklemesine izin verin';
+  String appUpdatePermission(String appName) {
+    return '$appName\'nun güncellemeleri yüklemesine izin verin';
+  }
 
   @override
-  String get appUpdatePermissionHint =>
-      'Android, SuperApp\'nun kendi güncellemelerini yüklemesi için “Bilinmeyen uygulamaları yükle” iznini gerektirir.';
+  String appUpdatePermissionHint(String appName) {
+    return 'Android, $appName\'nun kendi güncellemelerini yüklemesi için “Bilinmeyen uygulamaları yükle” iznini gerektirir.';
+  }
 
   @override
   String get appUpdatePermissionOpen => 'Ayarları aç';
@@ -20227,8 +20347,9 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get appUpdateBusyHint =>
-      'Şimdi yeniden başlatmak yanıtları kesintiye uğratır. SuperApp, yanıtlar bitene kadar bekleyip ardından yeniden başlatıp güncelleyebilir.';
+  String appUpdateBusyHint(String appName) {
+    return 'Şimdi yeniden başlatmak yanıtları kesintiye uğratır. $appName, yanıtlar bitene kadar bekleyip ardından yeniden başlatıp güncelleyebilir.';
+  }
 
   @override
   String get appUpdateRestartNow => 'Yine de yeniden başlat';
@@ -20248,8 +20369,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appUpdateWhatsNew => 'Nelerin değiştiğini görün';
 
   @override
-  String appUpdateNotes(String version) {
-    return 'SuperApp $version sürümündeki yenilikler';
+  String appUpdateNotes(String version, String appName) {
+    return '$appName $version sürümündeki yenilikler';
   }
 
   @override
@@ -20278,8 +20399,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get appUpdateDownloadAgain => 'Yeniden indir';
 
   @override
-  String get appUpdateManualLinux =>
-      'Klasörü açın ve yeni AppImage dosyasını SuperApp\'yu sakladığınız yazılabilir bir konuma taşıyın. Oradan başlatın.';
+  String appUpdateManualLinux(String appName) {
+    return 'Klasörü açın ve yeni AppImage dosyasını $appName\'yu sakladığınız yazılabilir bir konuma taşıyın. Oradan başlatın.';
+  }
 
   @override
   String get appUpdateOpenFolder => 'Klasörü aç';
