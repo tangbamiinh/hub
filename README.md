@@ -8,6 +8,30 @@ SuperApp is not the upstream project. It is a modified copy under AGPL-3.0. See 
 for the modification statement and the trademark position. The upstream README is kept at
 [README_UPSTREAM.md](README_UPSTREAM.md).
 
+## What SuperApp is
+
+An agent client for the phone. It chats with a model you already pay for, and it can act: a
+workspace gives the model a shell and file tools, and on Android a Linux sandbox to run them
+in. Chats, keys and files stay on the device; only the model call you configure leaves it.
+
+| It does | How |
+|---|---|
+| Chat on your own keys | OpenAI, Gemini, Claude, DeepSeek, OpenRouter, Ollama, or any OpenAI-compatible endpoint. Or sign in with ChatGPT, Grok or Kimi Code instead of pasting a key |
+| Works on files | Bind a workspace and the model gets eight tools: `shell`, `read_file`, `write_file`, `edit_file`, `list_dir`, `glob`, `grep`, `view_image`. Command output streams into the chat and edits show as diffs |
+| Runs a real shell on a phone | Android runs Ubuntu, Debian or Alpine through PRoot, or a rootfs you import. Install Python, Node.js, Git and SSH, and mount up to 10 outside folders into the sandbox |
+| Reaches other tools | MCP servers over Streamable HTTP, SSE or STDIO, and skills: a folder with a `SKILL.md`, switched on per assistant or per chat |
+| Drives the phone | Android only. An accessibility service reads the screen, then taps, types, swipes and opens apps. Each assistant has its own switch and it stays off until you turn it on |
+| Remembers | Long-term memory in four types (identity, workflow, voice, instruction), world books for keyword-triggered lore, and a system prompt per assistant |
+| Reads, hears, watches | 24 web search services or the model's own search, system and cloud TTS, on-device or cloud speech recognition, image, PDF and Word input |
+| Keeps working | Scheduled tasks on Android and desktop, and background generation that keeps a reply going after you leave the app |
+| Stays yours | No account of its own and no analytics SDK. Back up to WebDAV, S3-compatible storage or a local file |
+
+The sandbox is the part worth noting: it means no laptop is needed. The packing runs, the
+demo video and the release push for this repository were all driven from one chat on a
+phone: shell in the sandbox, `ssh` to a GPU box for the render, then `git push`.
+
+The engine is Kelivo's. What this fork changes, brands and adds sits in the next section.
+
 ## What SuperApp adds
 
 | Area | Change |
