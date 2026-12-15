@@ -11,6 +11,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_semantic_colors.dart';
 import '../pages/update_install_action.dart';
 import 'update_controls.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class UpdateDetailBody extends StatelessWidget {
   const UpdateDetailBody({
@@ -63,7 +64,7 @@ class UpdateDetailBody extends StatelessWidget {
                   header: true,
                   child: Text(
                     whatsNew
-                        ? l.appUpdateNotes(release.version)
+                        ? l.appUpdateNotes(release.version, kAppName)
                         : 'Kelivo ${release.version}',
                     style: TextStyle(
                       fontSize: 18,
@@ -352,7 +353,7 @@ class _UpdateActions extends StatelessWidget {
       close();
     });
     final link = UpdateButton(
-      l.appUpdateReleaseLink,
+      l.appUpdateReleaseLink(kAppName),
       () => u.openRelease(),
       icon: LucideIcons.externalLink,
     );
@@ -428,7 +429,7 @@ class _UpdateActions extends StatelessWidget {
             store
                 ? l.appUpdateStore
                 : external
-                ? l.appUpdateReleaseLink
+                ? l.appUpdateReleaseLink(kAppName)
                 : android
                 ? l.appUpdateDownloadInstall
                 : l.appUpdateDownload,
@@ -548,7 +549,7 @@ class _UpdateActions extends StatelessWidget {
           if (android) {
             widgets.addAll([
               Text(
-                l.appUpdateAndroidHint,
+                l.appUpdateAndroidHint(kAppName),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
               ),
@@ -611,8 +612,8 @@ class _UpdateActions extends StatelessWidget {
             section(
               l.appUpdateManual,
               switch (u.platform.target) {
-                UpdateTarget.macos => l.appUpdateManualMac,
-                UpdateTarget.linuxAppImage => l.appUpdateManualLinux,
+                UpdateTarget.macos => l.appUpdateManualMac(kAppName),
+                UpdateTarget.linuxAppImage => l.appUpdateManualLinux(kAppName),
                 _ => l.appUpdateManualDesktop,
               },
               LucideIcons.info,
@@ -641,7 +642,7 @@ class _UpdateActions extends StatelessWidget {
             const LinearProgressIndicator(),
           ]);
           if (u.platform.target != UpdateTarget.android) {
-            widgets.add(Text(l.appUpdateReopen, textAlign: TextAlign.center));
+            widgets.add(Text(l.appUpdateReopen(kAppName), textAlign: TextAlign.center));
           }
         case UpdatePhase.idle:
           break;

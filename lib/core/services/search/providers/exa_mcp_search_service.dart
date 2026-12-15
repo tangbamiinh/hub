@@ -9,6 +9,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../network/dio_http_client.dart';
 import '../search_service.dart';
 import '../web_fetch.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class ExaMcpSearchService extends SearchService<ExaMcpOptions>
     implements WebFetchCapable<ExaMcpOptions> {
@@ -89,7 +90,7 @@ class ExaMcpSearchService extends SearchService<ExaMcpOptions>
         terminateOnClose: false,
       );
       final client = mcp.Client(
-        name: 'SuperApp',
+        name: kAppName,
         version: '1.0.0',
         requestTimeout: timeout,
       );

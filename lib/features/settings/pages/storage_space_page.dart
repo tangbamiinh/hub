@@ -43,6 +43,7 @@ import '../widgets/storage_contents_list.dart';
 import '../widgets/windows_data_directory_tile.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
 import 'package:Kelivo/shared/widgets/section_card.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 Set<String>? _conversationIdsOrNull(BuildContext context) {
   try {
@@ -260,7 +261,7 @@ class _StorageSpacePageState extends State<StorageSpacePage> {
       case 'displaced_databases':
         return l10n.storageSpaceSubDisplacedDatabases;
       case 'local_snapshots':
-        return l10n.localSnapshotEnabledSubtitle;
+        return l10n.localSnapshotEnabledSubtitle(kAppName);
       case 'fonts':
         return l10n.storageSpaceCategoryFonts;
       case 'local_models':
@@ -502,7 +503,7 @@ class _StorageSpacePageState extends State<StorageSpacePage> {
     final ok = await _confirmStorageAction(
       context,
       title: l10n.storageSpaceClearConfirmTitle,
-      message: l10n.storageSpaceClearDisplacedDatabasesConfirmMessage,
+      message: l10n.storageSpaceClearDisplacedDatabasesConfirmMessage(kAppName),
       actionLabel: l10n.storageSpaceClearButton,
     );
     if (!ok || !mounted) return;
@@ -1200,7 +1201,7 @@ class _StorageCategoryPageState extends State<_StorageCategoryPage> {
     final targetName = l10n.storageSpaceCategoryDisplacedDatabases;
     final ok = await _confirmAction(
       title: l10n.storageSpaceClearConfirmTitle,
-      message: l10n.storageSpaceClearDisplacedDatabasesConfirmMessage,
+      message: l10n.storageSpaceClearDisplacedDatabasesConfirmMessage(kAppName),
       actionLabel: l10n.storageSpaceClearButton,
     );
     if (!ok || !mounted) return;
@@ -2663,7 +2664,7 @@ class _UploadManagerState extends State<_UploadManager> {
           });
         }
         if (result.copiesPending) {
-          notice = l10n.storageAttachmentImageCopiesPending;
+          notice = l10n.storageAttachmentImageCopiesPending(kAppName);
         }
         if (result.frozen && count == 1) {
           notice = l10n.storageAttachmentImageFrozen;

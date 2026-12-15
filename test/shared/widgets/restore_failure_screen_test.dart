@@ -18,6 +18,7 @@ import 'package:Kelivo/theme/palettes.dart';
 import 'package:Kelivo/core/services/backup/local_snapshot_schedule.dart';
 import 'package:Kelivo/core/services/backup/restore_diagnostic_exception.dart';
 import 'package:Kelivo/shared/widgets/restore_failure_screen.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// Stands in for the platform channel, which never answers under `flutter
 /// test` and would otherwise leave a pending timeout timer behind.
@@ -198,7 +199,7 @@ void main() {
       await tester.tap(find.text('Show technical details'));
       await tester.pumpAndSettle();
       expect(find.text(r'C:\app\workspaces'), findsOneWidget);
-      expect(find.text(l10n.backupRestoreFailureRestartButton), findsNothing);
+      expect(find.text(l10n.backupRestoreFailureRestartButton(kAppName)), findsNothing);
       expect(find.text(l10n.startupRecoverySnapshotTitle), findsNothing);
       expect(find.text(l10n.startupRecoverySectionDataTitle), findsNothing);
       await tester.ensureVisible(find.text(l10n.backupRestoreContinueButton));

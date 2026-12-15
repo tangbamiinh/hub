@@ -2,9 +2,10 @@ import '../../models/provider_oauth.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../providers/settings_provider.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 const String _openRouterAppReferer = 'https://github.com/Chevey339/kelivo';
-const String _openRouterAppTitle = 'SuperApp';
+const String _openRouterAppTitle = kAppName;
 const String _openRouterAppCategories = 'general-chat';
 
 /// Resolve once per generation, before retries and tool follow-up rounds.

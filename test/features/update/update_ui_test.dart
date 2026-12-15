@@ -19,6 +19,7 @@ import 'package:Kelivo/features/update/widgets/update_card.dart';
 import 'package:Kelivo/features/update/pages/update_details.dart';
 import 'package:Kelivo/features/update/widgets/update_settings_section.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class _Installer extends UpdateInstaller {
   int permissions = 0;
@@ -321,7 +322,7 @@ void main() {
       final l = AppLocalizations.of(t.element(find.byType(UpdateCard)))!;
       await t.tap(find.text(l.appUpdateReady));
       await t.pumpAndSettle();
-      final link = find.text(l.appUpdateReleaseLink);
+      final link = find.text(l.appUpdateReleaseLink(kAppName));
       await t.ensureVisible(link);
       await t.pumpAndSettle();
       expect(link.hitTestable(), findsOneWidget);

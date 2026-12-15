@@ -26,6 +26,7 @@ import 'package:Kelivo/theme/theme_factory.dart';
 
 import '../../../support/business_test_harness.dart';
 import 'environment_test_fakes.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class _Harness {
   _Harness(this.env, this.runtime, this.manager, this.mirrors);
@@ -295,7 +296,7 @@ void main() {
         ),
       );
       final l10n = await pumpPane(tester, harness);
-      expect(find.text(l10n.workspaceEnvRepairRestartBanner), findsOneWidget);
+      expect(find.text(l10n.workspaceEnvRepairRestartBanner(kAppName)), findsOneWidget);
       expect(find.text(l10n.workspaceEnvRestartDoneBanner), findsNothing);
       expect(find.byKey(EnvironmentPane.retryKey), findsNothing);
     });
@@ -613,7 +614,7 @@ void main() {
         size: const Size(1280, 900),
       );
       expect(find.byKey(EnvironmentPane.nativeExplanationKey), findsOneWidget);
-      expect(find.text(l10n.workspaceEnvNativeExplanation), findsOneWidget);
+      expect(find.text(l10n.workspaceEnvNativeExplanation(kAppName)), findsOneWidget);
       expect(find.text(l10n.workspaceEnvEngineLocalShell), findsOneWidget);
       expect(find.byKey(EnvironmentPane.installKey), findsNothing);
       expect(find.byKey(EnvironmentPane.mirrorsSectionKey), findsNothing);

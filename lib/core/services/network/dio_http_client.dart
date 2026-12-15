@@ -12,6 +12,7 @@ import '../logging/log_redactor.dart';
 import 'provider_http_exception.dart';
 import 'request_logger.dart';
 import 'media_http_log.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 Future<InternetAddress?> _resolveProxyAddress(String host) async {
   final parsed = InternetAddress.tryParse(host);
@@ -219,7 +220,7 @@ class DioHttpClient extends http.BaseClient {
 
     final reqHeaders = Map<String, String>.from(request.headers);
     if (!reqHeaders.keys.any((key) => key.toLowerCase() == 'user-agent')) {
-      reqHeaders['User-Agent'] = 'SuperApp';
+      reqHeaders['User-Agent'] = kAppName;
     }
 
     if (logged && RequestLogger.enabled) {

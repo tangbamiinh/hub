@@ -62,6 +62,10 @@ flutter test test/perf/timeline_scroll_bench.dart
 
 ## Code style
 
+- Never write the product name as a string literal. Use `kAppName` from
+  `lib/utils/app_brand.dart` in Dart, and the `{appName}` placeholder in
+  `lib/l10n/app_*.arb`. `tool/check_brand_literal.dart` runs in CI and rejects
+  both.
 - Do not preserve backward compatibility. Remove obsolete paths instead of adding compatibility layers, fallbacks, or migrations.
 - Choose the simplest implementation that fully meets the current requirements. Avoid speculative abstractions, configuration, and indirection.
 - Grow the system in layers. Start from the smallest version that works end to end, and add each new capability on top of a product that already works. Never trade a working product for unfinished complexity.

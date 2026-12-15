@@ -26,6 +26,7 @@ import '../widgets/scheduled_task_tile.dart';
 import '../../settings/pages/mobile_background_settings_page.dart';
 import '../../settings/widgets/custom_theme_widgets.dart';
 import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 String _repeatLabel(ScheduledTask task, AppLocalizations l) {
   if (task.onceDate != null) return scheduledRepeatLabel(task.repeat, l);
@@ -476,7 +477,7 @@ class _ScheduledTasksPageState extends State<ScheduledTasksPage>
             key: const ValueKey('scheduled-tasks-desktop-reliability'),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: Text(
-              l.scheduledTasksDesktopReliability,
+              l.scheduledTasksDesktopReliability(kAppName),
               style: TextStyle(
                 fontSize: 12,
                 height: 1.5,
@@ -645,7 +646,7 @@ class _ScheduledTasksPageState extends State<ScheduledTasksPage>
           IosSectionFooter(
             key: const ValueKey('scheduled-tasks-description'),
             text: service.isIOS
-                ? l.scheduledTasksIOSDetail
+                ? l.scheduledTasksIOSDetail(kAppName)
                 : l.scheduledTasksDescription,
           ),
           if (service.isIOS) ...[
@@ -677,7 +678,7 @@ class _ScheduledTasksPageState extends State<ScheduledTasksPage>
                 ),
               ],
             ),
-            IosSectionFooter(text: l.scheduledTasksReliability),
+            IosSectionFooter(text: l.scheduledTasksReliability(kAppName)),
           ],
         ],
       ),

@@ -961,7 +961,7 @@ class _MacDockIconRow extends StatelessWidget {
     final settings = context.watch<SettingsProvider>();
     return _ToggleRow(
       label: l10n.macosDockIconFollowsAppearance,
-      tip: l10n.macosDockIconFollowsAppearanceDescription,
+      tip: l10n.macosDockIconFollowsAppearanceDescription(kAppName),
       value: settings.macosDockIconFollowsAppearance,
       onChanged: settings.setMacosDockIconFollowsAppearance,
     );
@@ -977,7 +977,7 @@ class _WindowPinVisibilityRow extends StatelessWidget {
     final settings = context.watch<SettingsProvider>();
     return _ToggleRow(
       label: l10n.desktopShowWindowPinButton,
-      tip: l10n.desktopShowWindowPinButtonDescription,
+      tip: l10n.desktopShowWindowPinButtonDescription(kAppName),
       value: settings.desktopShowWindowPinButton,
       onChanged: settings.setDesktopShowWindowPinButton,
     );
@@ -1078,7 +1078,7 @@ class _DesktopStartupRowsState extends State<_DesktopStartupRows>
               ? l10n.desktopAutostartUnsupported
               : settings.desktopAutostartFailed
               ? l10n.desktopAutostartError
-              : l10n.desktopAutostartDescription,
+              : l10n.desktopAutostartDescription(kAppName),
           value: settings.desktopAutostartEnabled,
           onChanged: available
               ? (value) =>
@@ -1088,7 +1088,7 @@ class _DesktopStartupRowsState extends State<_DesktopStartupRows>
         const _RowDivider(),
         _ToggleRow(
           label: l10n.desktopAutostartHiddenTitle,
-          tip: l10n.desktopAutostartHiddenDescription,
+          tip: l10n.desktopAutostartHiddenDescription(kAppName),
           value: canHide && settings.desktopAutostartHidden,
           onChanged: canHide
               ? (value) =>

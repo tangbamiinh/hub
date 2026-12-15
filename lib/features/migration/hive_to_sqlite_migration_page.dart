@@ -17,6 +17,7 @@ import '../../utils/platform_utils.dart';
 import 'hive_to_sqlite_migration_service.dart';
 import 'widgets/migration_backup_options.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 typedef MobileBackupSaver =
     Future<bool> Function({required String sourcePath, String? fileName});
@@ -274,7 +275,7 @@ class _HiveToSqliteMigrationPageState extends State<HiveToSqliteMigrationPage> {
         final cs = Theme.of(ctx).colorScheme;
         return AlertDialog(
           title: Text(l10n.migrationSkipDialogTitle),
-          content: Text(l10n.migrationSkipDialogMessage),
+          content: Text(l10n.migrationSkipDialogMessage(kAppName)),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
@@ -484,7 +485,7 @@ class _IntroStep extends StatelessWidget {
               children: [
                 _Header(
                   title: l10n.migrationIntroTitle,
-                  subtitle: l10n.migrationIntroSubtitle,
+                  subtitle: l10n.migrationIntroSubtitle(kAppName),
                 ),
                 const SizedBox(height: 18),
                 _MigrationViz(active: false),
@@ -492,7 +493,7 @@ class _IntroStep extends StatelessWidget {
                 _NoteCard(
                   icon: Lucide.Shield,
                   color: cs.primary,
-                  text: l10n.migrationBackupNote,
+                  text: l10n.migrationBackupNote(kAppName),
                 ),
                 const SizedBox(height: 10),
                 _NoteCard(
@@ -560,8 +561,8 @@ class _ProgressStep extends StatelessWidget {
               ? l10n.migrationMigratingTitle
               : l10n.migrationBackingUpTitle,
           subtitle: inMigration
-              ? l10n.migrationMigratingSubtitle
-              : l10n.migrationBackingUpSubtitle,
+              ? l10n.migrationMigratingSubtitle(kAppName)
+              : l10n.migrationBackingUpSubtitle(kAppName),
         ),
         const SizedBox(height: 18),
         _ProgressBlock(
@@ -709,7 +710,7 @@ class _CompleteStep extends StatelessWidget {
               : l10n.migrationCompleteTitle,
           subtitle: startedFresh
               ? l10n.migrationFreshStartSubtitle
-              : l10n.migrationCompleteSubtitle,
+              : l10n.migrationCompleteSubtitle(kAppName),
         ),
         const SizedBox(height: 14),
         if (!startedFresh)
@@ -733,7 +734,7 @@ class _CompleteStep extends StatelessWidget {
         const Spacer(),
         _PrimaryButton(
           icon: Lucide.RefreshCw,
-          label: l10n.migrationRestartButton,
+          label: l10n.migrationRestartButton(kAppName),
           onPressed: onRestart == null ? null : () => unawaited(onRestart!()),
         ),
       ],

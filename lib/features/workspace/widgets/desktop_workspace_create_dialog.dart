@@ -14,6 +14,7 @@ import 'desktop_workspace_text_field.dart';
 import 'package:Kelivo/theme/app_font_weights.dart';
 
 import 'desktop_workspace_button.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class DesktopWorkspaceCreateDialog extends StatefulWidget {
   const DesktopWorkspaceCreateDialog({super.key, required this.provider});
@@ -200,7 +201,7 @@ class _DesktopWorkspaceCreateDialogState
                                       Text(
                                         kind == WorkspaceKind.linked
                                             ? l10n.workspaceMgmtKindLinkedSubtitle
-                                            : l10n.workspaceDesktopManagedHint,
+                                            : l10n.workspaceDesktopManagedHint(kAppName),
                                         style: TextStyle(
                                           fontSize: 12,
                                           height: 1.4,

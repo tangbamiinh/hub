@@ -38,6 +38,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/services/haptics.dart';
 import 'package:Kelivo/theme/app_font_weights.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});

@@ -35,6 +35,7 @@ import '../../settings/widgets/memory_ui.dart' show MemoryTipIcon;
 import '../widgets/scheduled_target_picker.dart';
 import '../widgets/scheduled_tasks_scaffold.dart';
 import '../widgets/scheduled_weekday_selector.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 String scheduledRepeatLabel(ScheduledTaskRepeat repeat, AppLocalizations l) =>
     switch (repeat) {
@@ -639,7 +640,7 @@ class _ScheduledTaskEditorPageState extends State<ScheduledTaskEditorPage> {
         TargetPlatform.macOS ||
         TargetPlatform.windows ||
         TargetPlatform.linux => l.scheduledTasksDesktopExecutionDetail,
-        TargetPlatform.iOS => l.scheduledTasksIOSDetail,
+        TargetPlatform.iOS => l.scheduledTasksIOSDetail(kAppName),
         _ => l.scheduledTasksExecutionDetail,
       },
     ),
@@ -1011,7 +1012,7 @@ class _ScheduledTaskEditorPageState extends State<ScheduledTaskEditorPage> {
           l.scheduledTasksAllowPreparation,
           allowPreparation,
           (v) => allowPreparation = v,
-          tip: l.scheduledTasksAllowPreparationTip,
+          tip: l.scheduledTasksAllowPreparationTip(kAppName),
         ),
       if (allowPreparation && mode != ScheduledTaskMode.regenerate) ...[
         _option(
@@ -1046,7 +1047,7 @@ class _ScheduledTaskEditorPageState extends State<ScheduledTaskEditorPage> {
                   : l.scheduledTasksMinutes(v),
           },
           (v) => preparationWindow = v,
-          tip: l.scheduledTasksPreparationWindowTip,
+          tip: l.scheduledTasksPreparationWindowTip(kAppName),
         ),
         _option(
           l.scheduledTasksPreparationAttempts,
@@ -1082,7 +1083,7 @@ class _ScheduledTaskEditorPageState extends State<ScheduledTaskEditorPage> {
           ScheduledTaskUnavailablePolicy.skip: l.scheduledTasksSkip,
         },
         (v) => unavailablePolicy = v,
-        tip: l.scheduledTasksUnavailableTip,
+        tip: l.scheduledTasksUnavailableTip(kAppName),
       ),
       _toggle(
         l.scheduledTasksNotify,

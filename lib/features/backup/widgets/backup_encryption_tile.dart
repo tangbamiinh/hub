@@ -19,6 +19,7 @@ import '../../../shared/widgets/ios_tactile.dart';
 import '../../settings/widgets/custom_theme_widgets.dart';
 import '../../../shared/widgets/ios_switch.dart';
 import '../backup_restore_error_message.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class BackupEncryptionTile extends StatefulWidget {
   const BackupEncryptionTile({super.key, this.busy = false});
@@ -122,7 +123,7 @@ class _BackupEncryptionTileState extends State<BackupEncryptionTile> {
                             ),
                         ],
                         footer: IosSectionFooter(
-                          text: l10n.backupEncryptionAlgorithmHint,
+                          text: l10n.backupEncryptionAlgorithmHint(kAppName),
                         ),
                       );
                   if (mounted &&

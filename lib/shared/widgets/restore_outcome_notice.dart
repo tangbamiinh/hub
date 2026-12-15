@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/services/backup/restore_receipt.dart';
 import '../../l10n/app_localizations.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// Explains an automatic rollback before normal use.
 class RestoreOutcomeNotice extends StatefulWidget {
@@ -36,7 +37,7 @@ class _RestoreOutcomeNoticeState extends State<RestoreOutcomeNotice> {
         barrierDismissible: false,
         builder: (dialogContext) => AlertDialog(
           title: Text(l10n.backupRestoreRolledBackTitle),
-          content: Text(l10n.backupRestoreRolledBackContent),
+          content: Text(l10n.backupRestoreRolledBackContent(kAppName)),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),

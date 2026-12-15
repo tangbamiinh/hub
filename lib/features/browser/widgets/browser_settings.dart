@@ -11,6 +11,7 @@ import 'browser_glass.dart';
 import 'browser_library.dart';
 import 'browser_surface_controls.dart';
 import 'package:Kelivo/theme/app_font_weights.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 typedef _BrowserSettingsValues = ({
   BrowserSearchEngine searchEngine,
@@ -135,7 +136,7 @@ class BrowserSettingsPanel extends StatelessWidget {
                 _switchRow(
                   icon: LucideIcons.panelsTopLeft,
                   label: l.browserRestoreTabs,
-                  subtitle: l.browserRestoreTabsDescription,
+                  subtitle: l.browserRestoreTabsDescription(kAppName),
                   value: s.restoreTabs,
                   onChanged: (value) => _run(
                     () => service.updateSettings(

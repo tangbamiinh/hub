@@ -8,6 +8,7 @@ import '../auth/oauth_callback.dart';
 import '../auth/oauth_pkce.dart';
 import 'mcp_oauth_http_client.dart';
 import 'mcp_oauth_session.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 export 'mcp_oauth_session.dart';
 
@@ -646,7 +647,7 @@ final class McpOAuthService {
           discovery,
           redirectUri: callback.redirectUri,
           clientName: serverName.trim().isEmpty
-              ? 'SuperApp'
+              ? kAppName
               : serverName.trim(),
           scopes: scopes,
         ),

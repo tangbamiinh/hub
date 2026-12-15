@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 
 import '../network/deepseek_endpoint.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 enum NetworkTtsKind {
   openaiRealtime,
@@ -1586,7 +1587,7 @@ class NetworkTtsService {
               ..headers['Content-Type'] = 'application/ssml+xml'
               ..headers['X-Microsoft-OutputFormat'] =
                   'audio-24khz-96kbitrate-mono-mp3'
-              ..headers['User-Agent'] = 'SuperApp'
+              ..headers['User-Agent'] = kAppName
               ..body = body;
         resp = await c.send(req);
         if (await cancellationRequested()) {

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/providers/update_provider.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class UpdateRestartOverlay extends StatelessWidget {
   const UpdateRestartOverlay({super.key, required this.child});
@@ -45,7 +46,7 @@ class UpdateRestartOverlay extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        l.appUpdateReopen,
+                        l.appUpdateReopen(kAppName),
                         style: TextStyle(
                           fontSize: 13,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,

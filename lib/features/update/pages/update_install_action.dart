@@ -6,6 +6,7 @@ import '../../../core/providers/update_provider.dart';
 import '../../../core/services/update/update_manifest.dart';
 import '../../../l10n/app_localizations.dart';
 import '../widgets/update_controls.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 Future<void> runUpdateInstall(BuildContext context) {
   final update = context.read<UpdateProvider>();
@@ -58,14 +59,14 @@ Future<void> _confirmInstall(BuildContext context, UpdateProvider u) async {
               ),
               const SizedBox(height: 16),
               Text(
-                l.appUpdatePermission,
+                l.appUpdatePermission(kAppName),
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 8),
-              Text(l.appUpdatePermissionHint, textAlign: TextAlign.center),
+              Text(l.appUpdatePermissionHint(kAppName), textAlign: TextAlign.center),
               const SizedBox(height: 24),
               UpdateButton(
                 l.appUpdatePermissionOpen,
@@ -111,7 +112,7 @@ Future<void> _confirmInstall(BuildContext context, UpdateProvider u) async {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(l.appUpdateBusyHint),
+                Text(l.appUpdateBusyHint(kAppName)),
                 const SizedBox(height: 20),
                 OverflowBar(
                   spacing: 8,

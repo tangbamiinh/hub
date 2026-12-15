@@ -16,6 +16,7 @@ import 'oauth_cancellation.dart';
 import 'oauth_failure.dart';
 import 'oauth_pkce.dart';
 import 'claude_oauth_request.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 part 'claude_oauth_adapter.dart';
 
@@ -468,7 +469,7 @@ class ChatGptOAuthAdapter extends ProviderOAuthAdapter {
       'chatgpt-account-id': accountId,
     'originator': 'kelivo',
     'version': clientVersion,
-    'User-Agent': 'SuperApp',
+    'User-Agent': kAppName,
   };
 
   @override
@@ -904,7 +905,7 @@ class KimiOAuthAdapter extends ProviderOAuthAdapter {
     'User-Agent': 'KimiCLI/1.0',
     'X-Msh-Platform': 'kimi_cli',
     'X-Msh-Version': '1.0',
-    'X-Msh-Device-Name': 'SuperApp',
+    'X-Msh-Device-Name': kAppName,
     'X-Msh-Device-Model': Platform.operatingSystem,
     if (deviceId != null) 'X-Msh-Device-Id': deviceId,
   };

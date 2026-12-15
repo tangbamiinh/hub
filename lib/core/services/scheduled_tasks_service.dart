@@ -12,6 +12,7 @@ import 'scheduled_task_notifications.dart';
 import 'notification_service.dart';
 import '../../l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class ScheduledRunCancellation {
   bool cancelled = false;
@@ -73,7 +74,7 @@ class ScheduledTasksService extends ChangeNotifier {
           store: ScheduledTaskStore(preferences),
           notifications: IosScheduledTaskNotifications(
             reminderBody: () =>
-                _instance.localizations.scheduledTasksReminderBody,
+                _instance.localizations.scheduledTasksReminderBody(kAppName),
             resultBody: () => _instance.localizations.scheduledTasksResultBody,
           ),
         ),

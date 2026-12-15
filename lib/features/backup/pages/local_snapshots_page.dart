@@ -26,6 +26,7 @@ import '../backup_restart_dialog.dart';
 import '../backup_restore_error_message.dart';
 import '../backup_task_runner.dart';
 import 'local_copy_preview_page.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// Lists every copy of the database that lives on this device, of either
 /// kind, and lets the user restore, export or delete any of them.
@@ -142,7 +143,7 @@ class _LocalSnapshotsPageState extends State<LocalSnapshotsPage> {
           _Note(
             settings.enabled
                 ? l10n.localSnapshotKeepProtectedNote
-                : l10n.localSnapshotEnabledSubtitle,
+                : l10n.localSnapshotEnabledSubtitle(kAppName),
           ),
           const SizedBox(height: 10),
           _StatusLine(state: vm.state),
@@ -177,7 +178,7 @@ class _LocalSnapshotsPageState extends State<LocalSnapshotsPage> {
                 ),
               ),
           const SizedBox(height: 8),
-          _Note(l10n.localSnapshotCopiesScopeNote),
+          _Note(l10n.localSnapshotCopiesScopeNote(kAppName)),
         ],
       ),
     );

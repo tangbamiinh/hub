@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/app_font_weights.dart';
 import '../utils/backup_progress_text.dart';
 import 'animated_progress_bar.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class DatabaseUpgradeProgressScreen extends StatelessWidget {
   const DatabaseUpgradeProgressScreen({super.key, required this.progress});
@@ -27,9 +28,9 @@ class DatabaseUpgradeProgressScreen extends StatelessWidget {
           DatabaseUpgradeStage.backingUp => l10n.databaseUpgradeStageBackup,
           DatabaseUpgradeStage.updating => l10n.databaseUpgradeStageUpdate,
           DatabaseUpgradeStage.restoring => l10n.databaseUpgradeStageRestore,
-          DatabaseUpgradeStage.opening => l10n.databaseUpgradeStageOpen,
+          DatabaseUpgradeStage.opening => l10n.databaseUpgradeStageOpen(kAppName),
         },
-        hint: l10n.databaseUpgradeKeepOpen,
+        hint: l10n.databaseUpgradeKeepOpen(kAppName),
       ),
     );
   }

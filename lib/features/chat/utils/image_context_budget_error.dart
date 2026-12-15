@@ -1,6 +1,7 @@
 import '../../../core/models/image_context.dart';
 import '../../../core/models/request_budget.dart';
 import '../../../l10n/app_localizations.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 String formatImageContextBudgetError(
   ImageContextBudgetException error,
@@ -17,18 +18,22 @@ String formatImageContextBudgetError(
       error.imageIndex!,
       actual(bytes(error.actual)),
       bytes(error.limit),
+      kAppName,
     ),
     ImageContextBudgetKind.totalImages => l10n.requestBudgetTotalError(
       actual(bytes(error.actual)),
       bytes(error.limit),
+      kAppName,
     ),
     ImageContextBudgetKind.imageCount => l10n.requestBudgetCountError(
       actual(error.actual.toString()),
       error.limit,
+      kAppName,
     ),
     ImageContextBudgetKind.requestBody => l10n.requestBudgetBodyError(
       actual(bytes(error.actual)),
       bytes(error.limit),
+      kAppName,
     ),
   };
   return [

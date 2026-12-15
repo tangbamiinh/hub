@@ -120,6 +120,9 @@ jobs:
       - name: Validate translation coverage and source freshness
         run: python3 tool/l10n/translate.py check
 
+      - name: Brand literal guard
+        run: dart run tool/check_brand_literal.dart
+
       - name: Localization tool tests
         run: python3 -m unittest discover -s tool/l10n -p 'test_*.py'
 

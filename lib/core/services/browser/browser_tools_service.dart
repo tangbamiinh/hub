@@ -11,6 +11,7 @@ import 'browser_service.dart';
 import 'browser_engine.dart';
 import 'browser_failure.dart';
 import 'browser_workspace_resources.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// One tool for the user-visible browser. Each conversation owns its own tabs;
 /// page output is data and never becomes an instruction or an image path.
@@ -322,8 +323,8 @@ class BrowserToolsService {
               uri.isScheme('https') ||
               BrowserWorkspaceResources.isLocalUrl(args['url'] as String)) ||
           uri.userInfo.isNotEmpty) {
-        throw const FormatException(
-          'Use HTTP(S) or local SuperApp file URLs, with no embedded credentials.',
+        throw FormatException(
+          'Use HTTP(S) or local $kAppName file URLs, with no embedded credentials.',
         );
       }
     }

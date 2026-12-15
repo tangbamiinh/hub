@@ -8,6 +8,7 @@ import 'package:Kelivo/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -301,7 +302,7 @@ void main() {
       expect(serialized, isNot(contains('secret-file.txt')));
       coordinator.didChangeAppLifecycleState(AppLifecycleState.paused);
       await coordinator.finish('secret', BackgroundTaskOutcome.failed);
-      expect(notifications.single['title'], l10n.backgroundTaskTitle);
+      expect(notifications.single['title'], l10n.backgroundTaskTitle(kAppName));
       expect(notifications.single['body'], l10n.backgroundFailed);
       expect((snapshots().last['terminal'] as Map)['tokens'], 0);
     },
@@ -473,7 +474,7 @@ void main() {
         BackgroundTaskOutcome.completed,
         replyPreview: 'Secret reply',
       );
-      expect(notifications.single['title'], l10n.backgroundTaskTitle);
+      expect(notifications.single['title'], l10n.backgroundTaskTitle(kAppName));
       expect(notifications.single['body'], l10n.backgroundCompleted);
       await schedule('unwritten');
       await coordinator.finish(

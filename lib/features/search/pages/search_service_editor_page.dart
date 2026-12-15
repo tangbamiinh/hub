@@ -24,6 +24,7 @@ import 'package:Kelivo/theme/app_semantic_colors.dart';
 import 'package:Kelivo/shared/widgets/ios_tactile.dart';
 import 'package:Kelivo/shared/widgets/section_card.dart';
 import 'package:Kelivo/shared/widgets/segmented_tabs.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 class SearchServiceEditorResult {
   const SearchServiceEditorResult.saved(this.service, {this.avatar})
@@ -2931,7 +2932,7 @@ String _serviceTypeName(BuildContext context, String type) {
     case 'keenable':
       return l10n.searchServiceNameKeenable;
     case 'kelivo':
-      return l10n.searchServiceNameKelivo;
+      return l10n.searchServiceNameKelivo(kAppName);
     default:
       return type;
   }

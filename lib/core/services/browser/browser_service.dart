@@ -18,6 +18,7 @@ import 'browser_workspace_resources.dart';
 import 'browser_favicon_loader.dart';
 import 'browser_native_engine.dart';
 import 'browser_store.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// Owns browsing state independently of pages and conversation widget lifetimes.
 class BrowserService extends ChangeNotifier with WidgetsBindingObserver {
@@ -306,7 +307,7 @@ class BrowserService extends ChangeNotifier with WidgetsBindingObserver {
     ).hasMatch(value);
     if (explicit && !hostWithPort) {
       if (!_isPageUrl(value)) {
-        throw const FormatException('Use HTTP(S) or local SuperApp file pages');
+        throw FormatException('Use HTTP(S) or local $kAppName file pages');
       }
       if (BrowserWorkspaceResources.isLocalUrl(value)) {
         return BrowserWorkspaceResources.normalizeLocalUrl(value);

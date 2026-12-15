@@ -12,6 +12,7 @@ import 'package:Kelivo/shared/widgets/action_sheet.dart';
 import 'package:Kelivo/shared/widgets/snackbar.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
 import 'tools_sheet_row.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 Future<bool> setToolPermissionFromUi(
   BuildContext context,
@@ -160,7 +161,7 @@ class ToolPermissionRow extends StatelessWidget {
             ? (mobile
                   ? l10n.toolPermissionFullAccessDescMobile
                   : l10n.toolPermissionFullAccessDesc)
-            : l10n.toolPermissionRequestApprovalDesc,
+            : l10n.toolPermissionRequestApprovalDesc(kAppName),
         subtitleMaxLines: 2,
         detail: full
             ? l10n.toolPermissionFullAccess

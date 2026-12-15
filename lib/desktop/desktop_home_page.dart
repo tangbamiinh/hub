@@ -30,6 +30,7 @@ import '../core/services/notification_service.dart';
 import '../features/chat/widgets/chat_assistant_background.dart';
 import '../features/chat/widgets/frosted/chat_frosted_backdrop.dart';
 import '../theme/surface_ladder.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// Desktop home screen: left compact rail + main content.
 /// Phase 1 focuses on structure and platform-appropriate interactions/hover.
@@ -414,7 +415,7 @@ class _TitleBarLeading extends StatelessWidget {
           const SizedBox(width: 8),
           // App name
           Text(
-            l10n.aboutPageAppName,
+            l10n.aboutPageAppName(kAppName),
             style: TextStyle(
               fontSize: 13,
               fontWeight: AppFontWeights.semibold,

@@ -41,6 +41,7 @@ import '../widgets/storage_migration_notice_button.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
 import 'package:Kelivo/shared/widgets/section_card.dart';
 import '../../../core/database/startup_failure_report.dart' show formatBytes;
+import 'package:Kelivo/utils/app_brand.dart';
 
 // File size formatter (B, KB, MB, GB)
 String _fmtBytes(int bytes) {
@@ -1156,7 +1157,7 @@ class _BackupPageState extends State<BackupPage> {
             context,
             icon: Lucide.ExternalLink,
             label: l10n.backupPageImportFromOtherApps,
-            subtitle: l10n.backupPageImportFromOtherAppsSubtitle,
+            subtitle: l10n.backupPageImportFromOtherAppsSubtitle(kAppName),
             onTap: () => openImportToolbox(context),
           ),
         ],
@@ -1165,7 +1166,7 @@ class _BackupPageState extends State<BackupPage> {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
           child: Text(
-            l10n.backupPageIosSystemBackupNote,
+            l10n.backupPageIosSystemBackupNote(kAppName),
             style: TextStyle(
               fontSize: 12,
               height: 1.45,
@@ -1298,7 +1299,7 @@ class _BackupPageState extends State<BackupPage> {
     if (!context.mounted) return;
     if (decision == ForwardCompatDecision.cancelled) return;
     if (decision == ForwardCompatDecision.unreadable) {
-      showAppSnackBar(context, message: l10n.backupPageSchemaTooNewMessage);
+      showAppSnackBar(context, message: l10n.backupPageSchemaTooNewMessage(kAppName));
       return;
     }
 
@@ -1399,8 +1400,8 @@ class _LocalSnapshotMobileSection extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
           child: Text(
             vm.settings.enabled
-                ? l10n.localSnapshotEnabledSubtitle
-                : l10n.localSnapshotCopiesScopeNote,
+                ? l10n.localSnapshotEnabledSubtitle(kAppName)
+                : l10n.localSnapshotCopiesScopeNote(kAppName),
             style: TextStyle(
               fontSize: 12,
               height: 1.45,

@@ -4,6 +4,7 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 typedef ChatCompletionNotificationSender =
     Future<void> Function({
@@ -168,7 +169,7 @@ class NotificationService {
           enableVibration: true,
           category: AndroidNotificationCategory.message,
           visibility: NotificationVisibility.public,
-          ticker: 'SuperApp',
+          ticker: kAppName,
           styleInformation: BigTextStyleInformation(
             body ?? 'Assistant reply has been generated',
           ),

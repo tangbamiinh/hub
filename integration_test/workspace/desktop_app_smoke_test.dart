@@ -37,6 +37,7 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 import 'package:provider/provider.dart';
 
 import '../../test/support/business_test_harness.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 /// Isolated desktop smoke. `package:Kelivo/main.dart` `main()` has no
 /// test-friendly entry: it opens the real app-data DB, increments launch
@@ -158,7 +159,7 @@ void main() {
     await _pumpUi(tester);
     expect(find.byType(WorkspacesPane), findsOneWidget);
     expect(find.byKey(EnvironmentPane.nativeExplanationKey), findsOneWidget);
-    expect(find.text(l10n.workspaceEnvNativeExplanation), findsOneWidget);
+    expect(find.text(l10n.workspaceEnvNativeExplanation(kAppName)), findsOneWidget);
 
     await tester.tap(find.byKey(WorkspacesPane.createKey));
     await _pumpUi(tester);
