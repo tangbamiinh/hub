@@ -236,8 +236,14 @@ void main() {
           if (cherry && !desktop) await tap(tester, l10n.backupPageOK);
           await tap(tester, l10n.backupPageMergeMode);
           final error = cherry
-              ? l10n.backupPageCherryStudioUnsupportedBackupVersion('$version', kAppName)
-              : l10n.backupPageChatboxUnsupportedBackupVersion('$version', kAppName);
+              ? l10n.backupPageCherryStudioUnsupportedBackupVersion(
+                  '$version',
+                  kAppName,
+                )
+              : l10n.backupPageChatboxUnsupportedBackupVersion(
+                  '$version',
+                  kAppName,
+                );
           expect(
             error,
             contains(desktop ? '格式版本 $version' : 'format version $version'),

@@ -85,7 +85,9 @@ class MediaOptionsSection extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    known ? l10n.creationModelKnown(kAppName) : l10n.creationModelUnknown(kAppName),
+                    known
+                        ? l10n.creationModelKnown(kAppName)
+                        : l10n.creationModelUnknown(kAppName),
                     style: const TextStyle(fontSize: 12.5),
                   ),
                 ),

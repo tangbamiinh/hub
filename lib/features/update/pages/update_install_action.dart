@@ -66,7 +66,10 @@ Future<void> _confirmInstall(BuildContext context, UpdateProvider u) async {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(l.appUpdatePermissionHint(kAppName), textAlign: TextAlign.center),
+              Text(
+                l.appUpdatePermissionHint(kAppName),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 24),
               UpdateButton(
                 l.appUpdatePermissionOpen,

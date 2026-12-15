@@ -96,7 +96,9 @@ String backupRestoreErrorMessage(AppLocalizations localizations, Object error) {
       BackupFolderError.permission =>
         localizations.backupAutoLocalDirPermission(kAppName),
       BackupFolderError.full => localizations.backupAutoLocalDirFull,
-      BackupFolderError.bookmark => localizations.backupAutoLocalBookmarkLost(kAppName),
+      BackupFolderError.bookmark => localizations.backupAutoLocalBookmarkLost(
+        kAppName,
+      ),
     };
   }
   if (error is BackupDestinationError) {

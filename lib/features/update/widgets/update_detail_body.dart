@@ -642,7 +642,9 @@ class _UpdateActions extends StatelessWidget {
             const LinearProgressIndicator(),
           ]);
           if (u.platform.target != UpdateTarget.android) {
-            widgets.add(Text(l.appUpdateReopen(kAppName), textAlign: TextAlign.center));
+            widgets.add(
+              Text(l.appUpdateReopen(kAppName), textAlign: TextAlign.center),
+            );
           }
         case UpdatePhase.idle:
           break;

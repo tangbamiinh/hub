@@ -522,7 +522,10 @@ class _RestoreFailureScreenState extends State<RestoreFailureScreen> {
       builder: (context) => AlertDialog(
         title: Text(l10n.localSnapshotRestoreTitle),
         content: Text(
-          l10n.startupRecoverySnapshotConfirm(_localCopyDate(selected), kAppName),
+          l10n.startupRecoverySnapshotConfirm(
+            _localCopyDate(selected),
+            kAppName,
+          ),
         ),
         actions: [
           TextButton(
@@ -693,14 +696,18 @@ class _RestoreFailureScreenState extends State<RestoreFailureScreen> {
                       : _blockedDirectory != null
                       ? l10n.backupRestoreDirectoryBlockedTitle
                       : _isLeaseUnavailable
-                      ? l10n.backupRestoreBusinessLeaseUnavailableTitle(kAppName)
+                      ? l10n.backupRestoreBusinessLeaseUnavailableTitle(
+                          kAppName,
+                        )
                       : l10n.recoveryGuideTitle,
                   body: _needsSpace
                       ? l10n.recoveryStorageInsufficientSpaceBody(kAppName)
                       : _blockedDirectory != null
                       ? l10n.backupRestoreDirectoryBlockedContent
                       : _isLeaseUnavailable
-                      ? l10n.backupRestoreBusinessLeaseUnavailableContent(kAppName)
+                      ? l10n.backupRestoreBusinessLeaseUnavailableContent(
+                          kAppName,
+                        )
                       : _isStorageActivationFailure
                       ? l10n.recoveryStorageFailureBody(kAppName)
                       : _isMissingDatabase
@@ -860,7 +867,10 @@ class _RestoreFailureScreenState extends State<RestoreFailureScreen> {
                 ),
                 if (_restartFailed) ...[
                   const SizedBox(height: 10),
-                  _Notice(text: l10n.restartAppFailedMessage(kAppName), isError: true),
+                  _Notice(
+                    text: l10n.restartAppFailedMessage(kAppName),
+                    isError: true,
+                  ),
                 ],
                 if (showRecoveryActions) ...[
                   const SizedBox(height: 24),

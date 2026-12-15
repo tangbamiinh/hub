@@ -646,9 +646,7 @@ final class McpOAuthService {
         _cachedDynamicRegistration(
           discovery,
           redirectUri: callback.redirectUri,
-          clientName: serverName.trim().isEmpty
-              ? kAppName
-              : serverName.trim(),
+          clientName: serverName.trim().isEmpty ? kAppName : serverName.trim(),
           scopes: scopes,
         ),
       );

@@ -53,8 +53,10 @@ void main() {
       final lines = file.readAsLinesSync();
       for (var i = 0; i < lines.length; i++) {
         if (lines[i].contains(brand)) {
-          problems.add('${file.path}:${i + 1}: literal "$brand"; '
-              'use kAppName from $_brandSource');
+          problems.add(
+            '${file.path}:${i + 1}: literal "$brand"; '
+            'use kAppName from $_brandSource',
+          );
         }
       }
     }
@@ -68,8 +70,10 @@ void main() {
       for (final entry in data.entries) {
         if (entry.key.startsWith('@')) continue;
         if ('${entry.value}'.contains(brand)) {
-          problems.add('${file.path}:${entry.key}: literal "$brand"; '
-              'use the {appName} placeholder');
+          problems.add(
+            '${file.path}:${entry.key}: literal "$brand"; '
+            'use the {appName} placeholder',
+          );
         }
       }
     }

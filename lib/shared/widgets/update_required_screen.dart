@@ -100,7 +100,9 @@ class UpdateRequiredScreen extends StatelessWidget {
                       const SizedBox(height: 16),
                       _NumberedStep(
                         number: 1,
-                        text: l10n.startupDatabaseUpdateRequiredDowngradeStep1(kAppName),
+                        text: l10n.startupDatabaseUpdateRequiredDowngradeStep1(
+                          kAppName,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       _NumberedStep(

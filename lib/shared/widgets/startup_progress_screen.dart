@@ -28,7 +28,9 @@ class DatabaseUpgradeProgressScreen extends StatelessWidget {
           DatabaseUpgradeStage.backingUp => l10n.databaseUpgradeStageBackup,
           DatabaseUpgradeStage.updating => l10n.databaseUpgradeStageUpdate,
           DatabaseUpgradeStage.restoring => l10n.databaseUpgradeStageRestore,
-          DatabaseUpgradeStage.opening => l10n.databaseUpgradeStageOpen(kAppName),
+          DatabaseUpgradeStage.opening => l10n.databaseUpgradeStageOpen(
+            kAppName,
+          ),
         },
         hint: l10n.databaseUpgradeKeepOpen(kAppName),
       ),

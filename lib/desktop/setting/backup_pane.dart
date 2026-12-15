@@ -87,7 +87,10 @@ class _DesktopBackupPaneState extends State<DesktopBackupPane> {
     final decision = await resolveForwardCompatibility(context, file);
     if (!mounted || decision == ForwardCompatDecision.cancelled) return;
     if (decision == ForwardCompatDecision.unreadable) {
-      showAppSnackBar(context, message: l10n.backupPageSchemaTooNewMessage(kAppName));
+      showAppSnackBar(
+        context,
+        message: l10n.backupPageSchemaTooNewMessage(kAppName),
+      );
       return;
     }
     final mergeOnly = await isToolboxChatImport(file, fileName: picked!.name);

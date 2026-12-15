@@ -296,7 +296,10 @@ void main() {
         ),
       );
       final l10n = await pumpPane(tester, harness);
-      expect(find.text(l10n.workspaceEnvRepairRestartBanner(kAppName)), findsOneWidget);
+      expect(
+        find.text(l10n.workspaceEnvRepairRestartBanner(kAppName)),
+        findsOneWidget,
+      );
       expect(find.text(l10n.workspaceEnvRestartDoneBanner), findsNothing);
       expect(find.byKey(EnvironmentPane.retryKey), findsNothing);
     });
@@ -614,7 +617,10 @@ void main() {
         size: const Size(1280, 900),
       );
       expect(find.byKey(EnvironmentPane.nativeExplanationKey), findsOneWidget);
-      expect(find.text(l10n.workspaceEnvNativeExplanation(kAppName)), findsOneWidget);
+      expect(
+        find.text(l10n.workspaceEnvNativeExplanation(kAppName)),
+        findsOneWidget,
+      );
       expect(find.text(l10n.workspaceEnvEngineLocalShell), findsOneWidget);
       expect(find.byKey(EnvironmentPane.installKey), findsNothing);
       expect(find.byKey(EnvironmentPane.mirrorsSectionKey), findsNothing);

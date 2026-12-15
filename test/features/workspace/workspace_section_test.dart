@@ -408,7 +408,10 @@ void main() {
     expect(find.text(l10n.workspaceEntryChange), findsNothing);
     expect(find.text(l10n.workspaceEntryUnbind), findsNothing);
     expect(find.text(l10n.toolPermissionTitle), findsOneWidget);
-    expect(find.text(l10n.toolPermissionRequestApprovalDesc(kAppName)), findsOneWidget);
+    expect(
+      find.text(l10n.toolPermissionRequestApprovalDesc(kAppName)),
+      findsOneWidget,
+    );
     // Files rides on the name row as an icon button, and session skills live
     // in the ＋ sheet now.
     expect(find.text(l10n.workspaceEntryFiles), findsNothing);

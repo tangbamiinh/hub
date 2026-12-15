@@ -427,7 +427,9 @@ class _EnvironmentPaneState extends State<EnvironmentPane> {
       ),
       KeyedSubtree(
         key: EnvironmentPane.nativeExplanationKey,
-        child: IosSectionFooter(text: l10n.workspaceEnvNativeExplanation(kAppName)),
+        child: IosSectionFooter(
+          text: l10n.workspaceEnvNativeExplanation(kAppName),
+        ),
       ),
       IosSectionFooter(text: l10n.workspaceEnvNativeUnsandboxed),
       SectionCard(

@@ -159,7 +159,10 @@ void main() {
     await _pumpUi(tester);
     expect(find.byType(WorkspacesPane), findsOneWidget);
     expect(find.byKey(EnvironmentPane.nativeExplanationKey), findsOneWidget);
-    expect(find.text(l10n.workspaceEnvNativeExplanation(kAppName)), findsOneWidget);
+    expect(
+      find.text(l10n.workspaceEnvNativeExplanation(kAppName)),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(WorkspacesPane.createKey));
     await _pumpUi(tester);

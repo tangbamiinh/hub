@@ -1299,7 +1299,10 @@ class _BackupPageState extends State<BackupPage> {
     if (!context.mounted) return;
     if (decision == ForwardCompatDecision.cancelled) return;
     if (decision == ForwardCompatDecision.unreadable) {
-      showAppSnackBar(context, message: l10n.backupPageSchemaTooNewMessage(kAppName));
+      showAppSnackBar(
+        context,
+        message: l10n.backupPageSchemaTooNewMessage(kAppName),
+      );
       return;
     }
 

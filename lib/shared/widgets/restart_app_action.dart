@@ -25,7 +25,9 @@ Future<bool> requestAppRestart(
     if (context.mounted) {
       showAppSnackBar(
         context,
-        message: AppLocalizations.of(context)!.restartAppFailedMessage(kAppName),
+        message: AppLocalizations.of(
+          context,
+        )!.restartAppFailedMessage(kAppName),
         type: NotificationType.error,
       );
     }

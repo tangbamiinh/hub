@@ -201,7 +201,9 @@ class _DesktopWorkspaceCreateDialogState
                                       Text(
                                         kind == WorkspaceKind.linked
                                             ? l10n.workspaceMgmtKindLinkedSubtitle
-                                            : l10n.workspaceDesktopManagedHint(kAppName),
+                                            : l10n.workspaceDesktopManagedHint(
+                                                kAppName,
+                                              ),
                                         style: TextStyle(
                                           fontSize: 12,
                                           height: 1.4,
