@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 
 import '../network/deepseek_endpoint.dart';
+
 import 'package:Kelivo/utils/app_brand.dart';
 
 enum NetworkTtsKind {
@@ -24,6 +25,7 @@ enum NetworkTtsKind {
   mimo,
   step,
   fishAudio,
+  cartesia,
 }
 
 String networkTtsKindDisplayName(NetworkTtsKind k) {
@@ -56,6 +58,8 @@ String networkTtsKindDisplayName(NetworkTtsKind k) {
       return 'StepFun';
     case NetworkTtsKind.fishAudio:
       return 'Fish Audio';
+    case NetworkTtsKind.cartesia:
+      return 'Cartesia';
   }
 }
 
@@ -291,6 +295,20 @@ abstract class TtsServiceOptions {
           speed: _toDouble(json['speed'], 1.0),
           sampleRate: _toInt(json['sampleRate'], 44100),
           latency: (json['latency'] ?? 'normal').toString(),
+        );
+      case 'cartesia':
+        return CartesiaTtsOptions(
+          id: id.isEmpty ? null : id,
+          enabled: enabled,
+          name: name.isEmpty ? 'Cartesia TTS' : name,
+          apiKey: (json['apiKey'] ?? '').toString(),
+          baseUrl: (json['baseUrl'] ?? CartesiaTtsOptions.defaultBaseUrl)
+              .toString(),
+          modelId: (json['modelId'] ?? CartesiaTtsOptions.defaultModelId)
+              .toString(),
+          voiceId: (json['voiceId'] ?? '').toString(),
+          language: (json['language'] ?? CartesiaTtsOptions.defaultLanguage)
+              .toString(),
         );
       case 'openai_compatible':
       case 'openai':
@@ -742,6 +760,48 @@ class ElevenLabsTtsOptions extends TtsServiceOptions {
   };
 }
 
+class CartesiaTtsOptions extends TtsServiceOptions {
+  static const defaultBaseUrl = 'https://api.cartesia.ai';
+  static const defaultModelId = 'sonic-3.6';
+  static const defaultLanguage = 'vi';
+
+  /// Version header Cartesia asks for on every request. A dated value keeps
+  /// the response shape stable when the service adds fields.
+  static const apiVersion = '2026-08-14';
+
+  final String apiKey;
+  final String baseUrl;
+  final String modelId;
+  final String voiceId;
+
+  /// Language or locale code, for example `vi`. Empty lets the model detect it.
+  final String language;
+
+  CartesiaTtsOptions({
+    super.id,
+    required super.enabled,
+    required super.name,
+    required this.apiKey,
+    required this.baseUrl,
+    required this.modelId,
+    required this.voiceId,
+    this.language = defaultLanguage,
+  }) : super(kind: NetworkTtsKind.cartesia);
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'enabled': enabled,
+    'name': name,
+    'kind': 'cartesia',
+    'apiKey': apiKey,
+    'baseUrl': baseUrl,
+    'modelId': modelId,
+    'voiceId': voiceId,
+    'language': language,
+  };
+}
+
 class MimoTtsOptions extends TtsServiceOptions {
   final String apiKey;
   final String baseUrl;
@@ -1073,6 +1133,13 @@ class NetworkTtsService {
         case NetworkTtsKind.fishAudio:
           return await _fishAudioSpeech(
             options as FishAudioTtsOptions,
+            text,
+            c,
+            cancelled,
+          );
+        case NetworkTtsKind.cartesia:
+          return await _cartesiaSpeech(
+            options as CartesiaTtsOptions,
             text,
             c,
             cancelled,
@@ -2174,6 +2241,54 @@ class NetworkTtsService {
       mime: _audioMimeForFormat(opt.format),
       sampleRate: opt.sampleRate,
     );
+  }
+
+  static Future<NetworkTtsResult> _cartesiaSpeech(
+    CartesiaTtsOptions opt,
+    String text,
+    http.Client c,
+    FutureOr<bool> Function()? cancelled,
+  ) async {
+    final voiceId = opt.voiceId.trim();
+    if (voiceId.isEmpty) {
+      throw Exception('Cartesia TTS needs a voice ID');
+    }
+    final uri = Uri.parse(_joinUrl(opt.baseUrl, '/tts/bytes'));
+    final modelId = opt.modelId.trim().isEmpty
+        ? CartesiaTtsOptions.defaultModelId
+        : opt.modelId.trim();
+    final language = opt.language.trim();
+    final body = <String, dynamic>{
+      'model_id': modelId,
+      'transcript': text,
+      'voice': {'id': voiceId},
+      'output_format': {
+        'container': 'mp3',
+        'sample_rate': 44100,
+        'bit_rate': 128000,
+      },
+      if (language.isNotEmpty) 'language': language,
+    };
+    final req = http.Request('POST', uri)
+      ..headers['Authorization'] = 'Bearer ${opt.apiKey}'
+      ..headers['Cartesia-Version'] = CartesiaTtsOptions.apiVersion
+      ..headers['Content-Type'] = 'application/json'
+      ..body = jsonEncode(body);
+    final resp = await c.send(req);
+    if (cancelled != null && await cancelled()) {
+      throw _Cancelled();
+    }
+    if (resp.statusCode < 200 || resp.statusCode >= 300) {
+      final err = await resp.stream.bytesToString();
+      throw Exception(
+        'Cartesia TTS failed: ${resp.statusCode} ${resp.reasonPhrase} $err',
+      );
+    }
+    final bytes = Uint8List.fromList(await resp.stream.toBytes());
+    if (bytes.isEmpty) {
+      throw Exception('Cartesia TTS returned empty audio');
+    }
+    return NetworkTtsResult(bytes: bytes, mime: 'audio/mpeg');
   }
 
   static Future<NetworkTtsResult> _qwenAudioSpeech(
