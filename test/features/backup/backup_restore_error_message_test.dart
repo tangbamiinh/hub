@@ -12,6 +12,7 @@ import 'package:Kelivo/core/services/backup/chatbox_backup_archive.dart';
 import 'package:Kelivo/core/services/backup/cherry_direct_backup_reader.dart';
 import 'package:Kelivo/features/backup/backup_restore_error_message.dart';
 import 'package:Kelivo/l10n/app_localizations.dart';
+import 'package:Kelivo/utils/app_brand.dart';
 
 void main() {
   test(
@@ -24,7 +25,7 @@ void main() {
       ]) {
         expect(
           localCopyPreviewErrorMessage(l10n, error),
-          l10n.localSnapshotPreviewTooNew,
+          l10n.localSnapshotPreviewTooNew(kAppName),
         );
       }
       for (final error in [
@@ -102,7 +103,7 @@ void main() {
         l10n,
         const BackupMacKeychainAccessError(MacBackupAuthorization.denied),
       ),
-      l10n.backupMacKeychainAccessDenied,
+      l10n.backupMacKeychainAccessDenied(kAppName),
     );
     expect(
       backupRestoreErrorMessage(
@@ -116,14 +117,14 @@ void main() {
         l10n,
         const BackupMacKeychainAccessError(MacBackupAuthorization.locked),
       ),
-      l10n.backupMacKeychainNeedsUnlock,
+      l10n.backupMacKeychainNeedsUnlock(kAppName),
     );
     expect(
       automaticBackupErrorMessage(
         l10n,
         const BackupMacKeychainAccessError(MacBackupAuthorization.locked),
       ),
-      l10n.backupMacKeychainNeedsUnlock,
+      l10n.backupMacKeychainNeedsUnlock(kAppName),
     );
     expect(
       backupRestoreErrorMessage(
@@ -144,7 +145,7 @@ void main() {
         AppLocalizations.of(context)!,
         PlatformException(code: 'backup_destination_inside_app'),
       ),
-      AppLocalizations.of(context)!.backupPageChooseExternalFolder,
+      AppLocalizations.of(context)!.backupPageChooseExternalFolder(kAppName),
     );
     expect(
       backupRestoreErrorMessage(

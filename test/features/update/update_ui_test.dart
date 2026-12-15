@@ -322,7 +322,7 @@ void main() {
       final l = AppLocalizations.of(t.element(find.byType(UpdateCard)))!;
       await t.tap(find.text(l.appUpdateReady));
       await t.pumpAndSettle();
-      final link = find.text(l.appUpdateReleaseLink);
+      final link = find.text(l.appUpdateReleaseLink(kAppName));
       await t.ensureVisible(link);
       await t.pumpAndSettle();
       expect(link.hitTestable(), findsOneWidget);

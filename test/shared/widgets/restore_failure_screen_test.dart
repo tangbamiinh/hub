@@ -199,7 +199,7 @@ void main() {
       await tester.tap(find.text('Show technical details'));
       await tester.pumpAndSettle();
       expect(find.text(r'C:\app\workspaces'), findsOneWidget);
-      expect(find.text(l10n.backupRestoreFailureRestartButton), findsNothing);
+      expect(find.text(l10n.backupRestoreFailureRestartButton(kAppName)), findsNothing);
       expect(find.text(l10n.startupRecoverySnapshotTitle), findsNothing);
       expect(find.text(l10n.startupRecoverySectionDataTitle), findsNothing);
       await tester.ensureVisible(find.text(l10n.backupRestoreContinueButton));
