@@ -138,6 +138,7 @@ class _SessionUsageDialogState extends State<SessionUsageDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
+    final settings = context.watch<SettingsProvider>();
     return ContextDialog(
       maxWidth: 420,
       child: Column(
@@ -178,7 +179,7 @@ class _SessionUsageDialogState extends State<SessionUsageDialog> {
                       ),
                     );
                   }
-                  return _body(context, totals);
+                  return _body(context, totals, settings);
                 },
               ),
             ),
@@ -188,11 +189,14 @@ class _SessionUsageDialogState extends State<SessionUsageDialog> {
     );
   }
 
-  Widget _body(BuildContext context, ConversationUsageTotals totals) {
+  Widget _body(
+    BuildContext context,
+    ConversationUsageTotals totals,
+    SettingsProvider settings,
+  ) {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final number = NumberFormat.decimalPattern(l10n.localeName);
-    final settings = context.read<SettingsProvider>();
     if (totals.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
