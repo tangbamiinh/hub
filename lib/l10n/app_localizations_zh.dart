@@ -48437,7 +48437,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String migrationBackupNote(String appName) {
-    return '遷移開始前，會先匯出包含設定、聊天記錄和本地檔案的 ZIP 備份。';
+    return '遷移開始前，$appName 會先匯出包含設定、聊天記錄和本地檔案的 ZIP 備份。';
   }
 
   @override
@@ -49126,7 +49126,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String localSnapshotCopiesScopeNote(String appName) {
-    return '本機副本只存在這台裝置上。它防的是應用內資料被損壞或誤刪，防不了裝置遺失或解除安裝應用——那要靠 WebDAV / S3 備份。';
+    return '本機副本只存在這台裝置上。它防的是應用內資料被損壞或誤刪，防不了裝置遺失或解除安裝 $appName——那要靠 WebDAV / S3 備份。';
   }
 
   @override
@@ -54808,7 +54808,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String toolPermissionRequestApprovalDesc(String appName) {
-    return '工作區外檔案存取、桌面命令和其他需要授權的工具將在執行前詢問。';
+    return '$appName 會在存取工作區外檔案、執行桌面命令，或使用其他需要授權的工具前先詢問。';
   }
 
   @override
@@ -56855,7 +56855,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String backupAutoEnableHint(String appName) {
-    return '到期後，在應用程式處於前景時自動備份。應用程式被關閉或清除後不會繼續跑，也不會接著傳；再次開啟時若已到期，只完整備份一次。';
+    return '到期後，$appName 會在應用程式處於前景時自動備份。應用程式被關閉或清除後不會繼續跑，也不會接著傳；再次開啟時若已到期，只完整備份一次。';
   }
 
   @override
@@ -56904,12 +56904,12 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String backupAutoLocalDirUnavailable(String appName) {
-    return '無法寫入所選資料夾，請檢查它是否仍可用，或改選一個。已儲存的位置不會被自動更改。';
+    return '無法寫入所選資料夾，請檢查它是否仍可用，或改選一個。$appName 不會自行更改已儲存的位置。';
   }
 
   @override
   String backupAutoLocalDirPermission(String appName) {
-    return '沒有所選資料夾的寫入權限。請重新選擇資料夾。已儲存的位置不會被自動更改。';
+    return '沒有所選資料夾的寫入權限。請重新選擇資料夾。$appName 不會自行更改已儲存的位置。';
   }
 
   @override
@@ -56917,7 +56917,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String backupAutoLocalBookmarkLost(String appName) {
-    return '無法存取所選資料夾，請重新選擇一次。已儲存的位置不會被自動更改。';
+    return '$appName 無法存取所選資料夾，請重新選擇一次。已儲存的位置不會被自動更改。';
   }
 
   @override
@@ -58422,7 +58422,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String appUpdateReleaseHint(String appName) {
-    return '從官網更新';
+    return '從 $appName 官網更新';
   }
 
   @override
