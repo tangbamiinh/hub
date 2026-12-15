@@ -24,6 +24,43 @@ void main() {
   }
 
   group('WorkspacePacker', () {
+    test(
+      'keeps selected oversized text intact without changing defaults',
+      () async {
+        await write(
+          'selected.dart',
+          'a' * 270000 + '\nkeep this middle line\n' + 'z' * 9000,
+        );
+        await write('ordinary.dart', 'b' * 270000);
+        final result = await const WorkspacePacker(
+          fullPaths: {'selected.dart'},
+        ).pack(tmp);
+        expect(result.text, contains('keep this middle line'));
+        expect(result.includedFiles.single.path, 'selected.dart');
+        expect(result.includedFiles.single.elidedChars, 0);
+        expect(result.skippedFiles.single.path, 'ordinary.dart');
+        expect(
+          (await const WorkspacePacker().pack(tmp)).includedFiles,
+          isEmpty,
+        );
+      },
+    );
+
+    test('fails if a selected file cannot fit or is missing', () async {
+      await write('selected.dart', 'a' * 1000);
+      await expectLater(
+        const WorkspacePacker(
+          maxTotalTokens: 100,
+          fullPaths: {'selected.dart'},
+        ).pack(tmp),
+        throwsStateError,
+      );
+      await expectLater(
+        const WorkspacePacker(fullPaths: {'missing.dart'}).pack(tmp),
+        throwsStateError,
+      );
+    });
+
     test('packs files in path order with a header each', () async {
       await write('b.dart', 'void b() {}\n');
       await write('a.dart', 'void a() {}\n');
