@@ -25,6 +25,8 @@ void main() {
         // preferences; recorded here rather than hidden behind a wrapper.
         'lib/features/interpreter/services/interpreter_languages.dart',
         'lib/features/interpreter/services/interpreter_settings.dart',
+        // The voice agent keeps its own settings and limits on the device.
+        'lib/features/agent/services/agent_settings.dart',
         'lib/features/migration/hive_to_sqlite_migration_service.dart',
         'lib/main.dart',
       };

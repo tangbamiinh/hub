@@ -75,6 +75,9 @@ final class BusinessKeyRegistry {
     // migration, which silently reset this setting on every launch.
     'interpreter_language_pool_v1',
     'interpreter_settings_v1',
+    // The voice agent's provider/model, prompt and limits are this device's
+    // choice too. Unregistered keys are wiped at boot by the migration.
+    'agent_settings_v1',
   };
 
   static const discardedKeys = <String>{
