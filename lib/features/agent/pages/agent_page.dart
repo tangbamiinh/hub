@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -7,8 +8,10 @@ import 'package:provider/provider.dart';
 import '../../../core/models/reasoning_request.dart';
 import '../../../core/providers/assistant_provider.dart';
 import '../../../core/providers/settings_provider.dart';
+import '../../../core/providers/tts_provider.dart';
 import '../../../core/services/api/chat_api_service.dart';
 import '../../../core/services/api/stream/stream_chunk.dart';
+import '../../../core/services/screen_wakelock.dart';
 import '../../../icons/lucide_adapter.dart' as lucide;
 import '../../../shared/widgets/ios_tactile.dart';
 import '../services/agent_engine.dart';
@@ -16,6 +19,7 @@ import '../services/agent_prompt.dart';
 import '../services/agent_settings.dart';
 import '../widgets/agent_bubble.dart';
 import '../../interpreter/services/interpreter_asr.dart';
+import '../../interpreter/services/interpreter_audio_route.dart';
 
 /// Personal voice agent: speak, get a text reply (M1), then a spoken one (M2).
 ///
@@ -39,6 +43,7 @@ class _AgentPageState extends State<AgentPage> {
   String? _setupError;
   String? _requestId;
   bool _starting = false;
+  InterpreterAudioSnapshot _audio = const InterpreterAudioSnapshot.empty();
   final ScrollController _scroll = ScrollController();
   int _lastTurnCount = 0;
 
@@ -61,6 +66,7 @@ class _AgentPageState extends State<AgentPage> {
     final engine = _engine;
     _engine = null;
     if (engine != null) {
+      if (engine.isRunning) ScreenWakelock.release();
       unawaited(engine.stop());
       engine.dispose();
     }
@@ -77,9 +83,11 @@ class _AgentPageState extends State<AgentPage> {
 
   Future<void> _loadSettings() async {
     final settings = await AgentSettings.load();
+    final audio = await InterpreterAudioRoute.list();
     if (!mounted) return;
     setState(() {
       _settings = settings;
+      _audio = audio;
       if (settings.providerKey != null && settings.modelId != null) {
         _providerKey = settings.providerKey;
         _modelId = settings.modelId;
@@ -107,6 +115,7 @@ class _AgentPageState extends State<AgentPage> {
       _setupError = null;
     });
     try {
+      await _applyAudioRoute();
       final recognizer = _recognizer ??= InterpreterRecognizer.from(
         service,
         pool: _settings.languages,
@@ -114,6 +123,7 @@ class _AgentPageState extends State<AgentPage> {
       final microphone = _microphone ??= InterpreterMicrophone();
       final engine = _engine ??= _buildEngine(recognizer, microphone);
       await engine.start();
+      if (engine.isRunning) ScreenWakelock.acquire();
       if (!mounted) return;
       if (engine.error != null) setState(() => _setupError = engine.error);
     } catch (e) {
@@ -123,18 +133,57 @@ class _AgentPageState extends State<AgentPage> {
     }
   }
 
+  bool get _outputIsHeadset => _audio.output(null)?.isHeadset ?? false;
+
+  /// Puts the session on the communication route, the same route the
+  /// interpreter uses, so replies play as VOICE_COMMUNICATION.
+  Future<void> _applyAudioRoute() async {
+    await InterpreterAudioRoute.select(inputId: null, outputId: null);
+    if (!mounted) return;
+    final output = _audio.output(null);
+    context.read<TtsProvider>().setPlaybackContext(
+      AudioContext(
+        android: AudioContextAndroid(
+          isSpeakerphoneOn:
+              output != null && !output.isHeadset && output.type == 'Speaker',
+          audioMode: AndroidAudioMode.inCommunication,
+          contentType: AndroidContentType.speech,
+          usageType: AndroidUsageType.voiceCommunication,
+          audioFocus: AndroidAudioFocus.gain,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _releaseAudioRoute() async {
+    context.read<TtsProvider>().setPlaybackContext(null);
+    await InterpreterAudioRoute.clear();
+  }
+
   AgentEngine _buildEngine(
     InterpreterRecognizer recognizer,
     InterpreterMicrophone microphone,
   ) {
     return AgentEngine(
-      sampleRate: recognizer.sampleRate,
-      openMicrophone: () => microphone.open(recognizer.sampleRate),
-      closeMicrophone: microphone.close,
-      recognize: recognizer.transcribe,
-      respond: _respond,
-      maxUtterance: Duration(seconds: _settings.maxUtteranceSeconds),
-    )..addListener(_onEngineChanged);
+        sampleRate: recognizer.sampleRate,
+        openMicrophone: () => microphone.open(recognizer.sampleRate),
+        closeMicrophone: microphone.close,
+        recognize: recognizer.transcribe,
+        respond: _respond,
+        speak: _speak,
+        maxUtterance: Duration(seconds: _settings.maxUtteranceSeconds),
+        // A headset physically breaks the loop between the speaker and the
+        // microphone, so there is nothing to wait out after a reply.
+        echoTail: _outputIsHeadset
+            ? Duration.zero
+            : const Duration(milliseconds: 450),
+      )
+      ..addListener(_onEngineChanged)
+      ..speakReplies = _settings.speakReplies;
+  }
+
+  Future<void> _speak(String text) {
+    return context.read<TtsProvider>().speak(text, plainText: true);
   }
 
   void _onEngineChanged() {
@@ -204,6 +253,8 @@ class _AgentPageState extends State<AgentPage> {
     final engine = _engine;
     if (engine != null && engine.isRunning) {
       await engine.stop();
+      await _releaseAudioRoute();
+      ScreenWakelock.release();
       final id = _requestId;
       if (id != null) ChatApiService.cancelRequest(id);
       if (mounted) setState(() {});
@@ -292,6 +343,7 @@ class _AgentPageState extends State<AgentPage> {
     return switch (phase) {
       AgentPhase.listening => 'Listening…',
       AgentPhase.thinking => 'Thinking…',
+      AgentPhase.speaking => 'Speaking…',
       // TODO(M4): localize the status labels.
       AgentPhase.failed => error ?? '',
       AgentPhase.idle => '',

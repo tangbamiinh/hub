@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 
+import '../../interpreter/services/interpreter_prompt.dart';
 import 'agent_turn.dart';
 
 export 'agent_turn.dart';
@@ -12,20 +13,23 @@ export 'agent_turn.dart';
 /// behind it.
 typedef AgentPcmSource = Future<Stream<Uint8List>> Function();
 
-enum AgentPhase { idle, listening, thinking, failed }
+enum AgentPhase { idle, listening, thinking, speaking, failed }
 
-/// Continuous voice agent: capture, cut on silence, recognize, reply.
+/// Continuous voice agent: capture, cut on silence, recognize, reply, speak.
 ///
 /// The capture and segmentation state machine is forked from
 /// `InterpreterEngine` on purpose: the interpreter lane stays untouched and
-/// shippable while this lane grows its own loop. M1 is text only -- the reply
-/// streams into the turn list and no voice is spoken.
+/// shippable while this lane grows its own loop. The pipeline is mic PCM 16k ->
+/// energy VAD -> ASR -> streamed reply -> sentence chunker -> TTS per sentence.
+/// The half-duplex rule is the same as the interpreter's: the microphone is
+/// ignored for as long as TTS plays and through the echo tail after it.
 class AgentEngine extends ChangeNotifier {
   AgentEngine({
     required this.openMicrophone,
     required this.closeMicrophone,
     required this.recognize,
     required this.respond,
+    required this.speak,
     this.sampleRate = 16000,
     this.speechThreshold = 0.012,
     this.silenceHold = const Duration(milliseconds: 480),
@@ -34,6 +38,8 @@ class AgentEngine extends ChangeNotifier {
     this.minSpeech = const Duration(milliseconds: 280),
     this.preRoll = const Duration(milliseconds: 320),
     this.maxUtterance = const Duration(seconds: 15),
+    this.echoTail = const Duration(milliseconds: 450),
+    this.microphoneWatchdog = const Duration(seconds: 4),
   });
 
   final AgentPcmSource openMicrophone;
@@ -43,6 +49,9 @@ class AgentEngine extends ChangeNotifier {
   /// Streams the assistant reply for [text]. [history] holds the turns before
   /// the current one, oldest first.
   final Stream<String> Function(List<AgentTurn> history, String text) respond;
+
+  /// Plays one spoken sentence. The caller (page) decides which TTS service.
+  final Future<void> Function(String text) speak;
 
   final int sampleRate;
   final double speechThreshold;
@@ -63,11 +72,31 @@ class AgentEngine extends ChangeNotifier {
   /// interpreter's 7 s because a spoken request is not a translation sentence.
   final Duration maxUtterance;
 
+  /// Extra microphone muting after the last sentence finishes playing. Zero on
+  /// a headset: the speaker cannot reach the microphone.
+  final Duration echoTail;
+
+  /// How long the capture stream may stay silent before it is reopened.
+  ///
+  /// A live recorder delivers silence too, so "no chunks" means the stream is
+  /// gone -- which is what happens on Android when the TTS player takes audio
+  /// focus: playback finishes, the focus is not handed back, and the session
+  /// keeps looking healthy while nothing is captured.
+  final Duration microphoneWatchdog;
+
   final List<AgentTurn> _turns = <AgentTurn>[];
   List<AgentTurn> get turns => List.unmodifiable(_turns);
 
   AgentPhase _phase = AgentPhase.idle;
   AgentPhase get phase => _phase;
+
+  bool _speakReplies = true;
+  bool get speakReplies => _speakReplies;
+  set speakReplies(bool value) {
+    if (_speakReplies == value) return;
+    _speakReplies = value;
+    notifyListeners();
+  }
 
   double _level = 0;
 
@@ -90,13 +119,19 @@ class AgentEngine extends ChangeNotifier {
   int _speechSamples = 0;
   int _silenceSamples = 0;
   int _speechRunSamples = 0;
+  int _echoSamplesLeft = 0;
   bool _finishing = false;
   bool _disposed = false;
+  bool _rearming = false;
+  DateTime _lastChunkAt = DateTime.now();
+  Timer? _watchdog;
   int _turnSeq = 0;
   Future<void> _queue = Future<void>.value();
 
   bool get isRunning =>
-      _phase == AgentPhase.listening || _phase == AgentPhase.thinking;
+      _phase == AgentPhase.listening ||
+      _phase == AgentPhase.thinking ||
+      _phase == AgentPhase.speaking;
 
   Future<void> start() async {
     if (isRunning || _disposed) return;
@@ -115,11 +150,59 @@ class AgentEngine extends ChangeNotifier {
         cancelOnError: false,
       );
       _phase = AgentPhase.listening;
+      _lastChunkAt = DateTime.now();
+      _watchdog ??= Timer.periodic(
+        microphoneWatchdog,
+        (_) => _checkMicrophone(),
+      );
       _notify();
     } catch (e) {
       _error = '$e';
       _phase = AgentPhase.failed;
       _notify();
+    }
+  }
+
+  void _checkMicrophone() {
+    if (!isRunning || _rearming || _phase == AgentPhase.speaking) return;
+    if (DateTime.now().difference(_lastChunkAt) < microphoneWatchdog) return;
+    unawaited(_rearmMicrophone());
+  }
+
+  /// Reopens the capture stream, keeping the rest of the session intact.
+  ///
+  /// Segmentation state is dropped: whatever was half-captured when the stream
+  /// died belongs to a sentence nobody will finish.
+  Future<void> _rearmMicrophone() async {
+    if (_rearming || _disposed || !isRunning) return;
+    _rearming = true;
+    try {
+      await _pcm?.cancel();
+      _pcm = null;
+      try {
+        await closeMicrophone();
+      } catch (_) {
+        // Reopening is the point; a recorder that refuses to stop is replaced
+        // by the reopen below anyway.
+      }
+      final stream = await openMicrophone();
+      if (_disposed || !isRunning) return;
+      _pcm = stream.listen(
+        _onPcm,
+        onError: (Object e) {
+          _error = 'microphone: $e';
+          _phase = AgentPhase.failed;
+          _notify();
+        },
+        cancelOnError: false,
+      );
+      _resetSegmentation();
+      _lastChunkAt = DateTime.now();
+    } catch (e) {
+      _error = 'microphone: $e';
+      _notify();
+    } finally {
+      _rearming = false;
     }
   }
 
@@ -135,8 +218,11 @@ class AgentEngine extends ChangeNotifier {
     } catch (_) {
       // A recorder that refuses to stop must not keep the screen stuck.
     }
-    // A reply in flight may be waiting on the network; stop must not wait.
+    // A turn in flight may be waiting on a model or a TTS reply; the stop button
+    // must not wait for either.
     await _queue.timeout(const Duration(seconds: 2), onTimeout: () {});
+    _watchdog?.cancel();
+    _watchdog = null;
     _finishing = false;
     _phase = AgentPhase.idle;
     _level = 0;
@@ -156,11 +242,25 @@ class AgentEngine extends ChangeNotifier {
     _speechSamples = 0;
     _silenceSamples = 0;
     _speechRunSamples = 0;
+    _echoSamplesLeft = 0;
     _level = 0;
   }
 
   void _onPcm(Uint8List chunk) {
     if (_disposed || chunk.length < 2) return;
+    _lastChunkAt = DateTime.now();
+    // While our own reply is playing the microphone hears the phone's speaker,
+    // not the room. Feeding that into the recognizer is how an agent ends up
+    // talking to itself.
+    if (_phase == AgentPhase.speaking || _echoSamplesLeft > 0) {
+      _echoSamplesLeft = math.max(0, _echoSamplesLeft - chunk.length ~/ 2);
+      _dropPreRoll();
+      _inSpeech = false;
+      _speechRunSamples = 0;
+      _silenceSamples = 0;
+      _utterance.clear();
+      return;
+    }
     final rms = _rms(chunk);
     _level = _level * 0.6 + math.min(1, rms * 12) * 0.4;
     if (rms >= _threshold * 2) {
@@ -236,6 +336,11 @@ class AgentEngine extends ChangeNotifier {
     }
   }
 
+  void _dropPreRoll() {
+    _preRollChunks.clear();
+    _preRollSamples = 0;
+  }
+
   double get _threshold {
     final adaptive = _noiseFloor * 3.2;
     return adaptive.clamp(speechThreshold, 0.08);
@@ -277,17 +382,34 @@ class AgentEngine extends ChangeNotifier {
     _phase = AgentPhase.thinking;
     _notify();
 
+    // Sentences are spoken while the rest of the reply is still being written:
+    // waiting for the model to finish leaves the listener in silence for as
+    // long as it takes to generate the whole answer.
+    final wantsVoice = _speakReplies && !_finishing;
+    final chunker = SentenceChunker();
+    final sentenceStream = wantsVoice ? StreamController<String>() : null;
+    Future<void>? speaker;
+    if (sentenceStream != null) {
+      speaker = _speakSentences(sentenceStream.stream);
+    }
+
     try {
       await for (final delta in respond(history, heard)) {
         if (_disposed) return;
         if (delta.isEmpty) continue;
         turn.reply += delta;
+        if (sentenceStream != null && !sentenceStream.isClosed) {
+          for (final sentence in chunker.add(delta)) {
+            sentenceStream.add(sentence);
+          }
+        }
         _notifyStreaming();
       }
     } catch (e) {
       turn.error = '$e';
       _error = 'reply: $e';
       _phase = _finishing ? AgentPhase.idle : AgentPhase.listening;
+      await sentenceStream?.close();
       _notify();
       return;
     }
@@ -295,11 +417,56 @@ class AgentEngine extends ChangeNotifier {
     if (turn.reply.trim().isEmpty) {
       turn.error = 'empty reply';
       _phase = _finishing ? AgentPhase.idle : AgentPhase.listening;
+      await sentenceStream?.close();
       _notify();
       return;
     }
+
+    if (sentenceStream != null) {
+      // Whatever the model left without a terminator still has to be heard.
+      for (final tailPiece in chunker.flush()) {
+        sentenceStream.add(tailPiece);
+      }
+      await sentenceStream.close();
+      await speaker;
+      final tail = echoTail.inMicroseconds * sampleRate ~/ 1000000;
+      _echoSamplesLeft = tail;
+      // The TTS player holds audio focus while it speaks and the recorder does
+      // not reliably get it back, so capture is reopened before listening again.
+      // The echo tail is restored afterwards: the reopen resets segmentation.
+      if (!_disposed) {
+        unawaited(
+          _rearmMicrophone().then((_) {
+            if (!_disposed) {
+              _echoSamplesLeft = math.max(_echoSamplesLeft, tail);
+            }
+          }),
+        );
+      }
+    }
+    if (_disposed) return;
     _phase = _finishing ? AgentPhase.idle : AgentPhase.listening;
     _notify();
+  }
+
+  /// Speaks the sentences of one reply in order.
+  ///
+  /// Each call awaits its own playback, so a sentence never cuts off the one
+  /// before it; the caller keeps feeding sentences while the voice is busy.
+  Future<void> _speakSentences(Stream<String> sentences) async {
+    await for (final sentence in sentences) {
+      if (_disposed) return;
+      if (_phase != AgentPhase.speaking) {
+        _phase = AgentPhase.speaking;
+        _notify();
+      }
+      try {
+        await speak(sentence);
+      } catch (e) {
+        _error = 'voice: $e';
+        _notify();
+      }
+    }
   }
 
   double _rms(Uint8List pcm16) {
@@ -338,6 +505,8 @@ class AgentEngine extends ChangeNotifier {
     _disposed = true;
     _streamNotify?.cancel();
     _streamNotify = null;
+    _watchdog?.cancel();
+    _watchdog = null;
     unawaited(_pcm?.cancel());
     _pcm = null;
     unawaited(closeMicrophone());

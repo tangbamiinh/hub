@@ -184,6 +184,11 @@ class SentenceChunker {
     '；',
   };
 
+  /// CJK sentences do not put a space after their terminator ("。下一句"), so
+  /// these end a sentence wherever they appear. Latin terminators still need a
+  /// space or the buffer edge so "3.5" and "e.g." stay intact.
+  static const Set<String> _cjkTerminators = {'。', '！', '？', '；', '…'};
+
   /// Adds a delta and returns whatever complete sentences it finished.
   List<String> add(String delta) {
     _pending.write(delta);
@@ -203,11 +208,13 @@ class SentenceChunker {
     var start = 0;
     for (var i = 0; i < text.length; i++) {
       if (!_terminators.contains(text[i])) continue;
+      final cjk = _cjkTerminators.contains(text[i]);
       // A terminator only ends a sentence when a space or the buffer edge
-      // follows it, so "3.5" and "e.g." stay intact.
+      // follows it, so "3.5" and "e.g." stay intact. CJK terminators always
+      // end a sentence because the next sentence starts with no space.
       final last = i + 1 >= text.length;
       final spaced = !last && text[i + 1] == ' ';
-      if (!last && !spaced) continue;
+      if (!cjk && !last && !spaced) continue;
       final piece = text.substring(start, i + 1).trim();
       if (piece.length < minimumLength) continue;
       out.add(piece);
