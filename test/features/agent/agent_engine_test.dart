@@ -68,6 +68,7 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 5));
         yield 'How can I help?';
       },
+      speak: (_) async {},
     );
     addTearDown(() async {
       await feed.close();
@@ -84,21 +85,27 @@ void main() {
     expect(engine.turns, hasLength(1));
     expect(engine.turns.single.user, 'hello there');
     expect(engine.turns.single.failed, isFalse);
-    expect(engine.phase, AgentPhase.listening);
+    await _waitFor(() => engine.phase == AgentPhase.listening);
   });
 
   test('hands the earlier turns to the next reply', () async {
     final feed = _Feed();
     final historyLengths = <int>[];
+    var opens = 0;
     final engine = AgentEngine(
       sampleRate: _rate,
-      openMicrophone: () async => feed.stream,
+      openMicrophone: () async {
+        opens++;
+        return feed.stream;
+      },
       closeMicrophone: () async {},
       recognize: (_) async => 'hello there',
       respond: (history, _) async* {
         historyLengths.add(history.length);
         yield history.isEmpty ? 'first reply' : 'second reply';
       },
+      speak: (_) async {},
+      echoTail: Duration.zero,
     );
     addTearDown(() async {
       await feed.close();
@@ -111,6 +118,8 @@ void main() {
     feed.pause(50);
     await _waitFor(() => engine.turns.length == 1);
     await _waitFor(() => engine.phase == AgentPhase.listening);
+    await _waitFor(() => opens >= 2);
+    await _sleepForRearm(feed);
 
     feed.pause();
     feed.speak();
@@ -136,6 +145,7 @@ void main() {
       respond: (_, __) async* {
         yield 'unused';
       },
+      speak: (_) async {},
     );
     addTearDown(() async {
       await feed.close();
@@ -162,6 +172,7 @@ void main() {
       respond: (_, __) async* {
         yield 'unused';
       },
+      speak: (_) async {},
     );
     addTearDown(() async {
       await feed.close();
@@ -189,6 +200,7 @@ void main() {
       respond: (_, __) async* {
         throw StateError('network down');
       },
+      speak: (_) async {},
     );
     addTearDown(() async {
       await feed.close();
@@ -205,4 +217,144 @@ void main() {
     expect(engine.turns.single.error, contains('network down'));
     expect(engine.phase, AgentPhase.listening);
   });
+
+  test('speaks Chinese sentences from one delta and rearms the mic', () async {
+    final feed = _Feed();
+    final spoken = <String>[];
+    var opens = 0;
+    final engine = AgentEngine(
+      sampleRate: _rate,
+      openMicrophone: () async {
+        opens++;
+        return feed.stream;
+      },
+      closeMicrophone: () async {},
+      recognize: (_) async => 'hello there',
+      respond: (_, __) async* {
+        yield '请预订一张四人桌。我要靠窗的位置。';
+      },
+      speak: (text) async => spoken.add(text),
+    );
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+
+    await engine.start();
+    feed.pause();
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => engine.turns.isNotEmpty);
+    await _waitFor(() => engine.phase == AgentPhase.listening);
+    await _waitFor(() => opens >= 2);
+
+    expect(spoken, ['请预订一张四人桌。', '我要靠窗的位置。']);
+  });
+
+  test('mutes the microphone while speaking and listens after', () async {
+    final feed = _Feed();
+    final gate = Completer<void>();
+    var recognized = 0;
+    var opens = 0;
+    final engine = AgentEngine(
+      sampleRate: _rate,
+      openMicrophone: () async {
+        opens++;
+        return feed.stream;
+      },
+      closeMicrophone: () async {},
+      recognize: (_) async {
+        recognized++;
+        return 'hello there';
+      },
+      respond: (_, __) async* {
+        yield 'This is a long enough sentence.';
+      },
+      speak: (_) async => gate.future,
+      echoTail: Duration.zero,
+    );
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+
+    await engine.start();
+    feed.pause();
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => engine.phase == AgentPhase.speaking);
+
+    // Speech while the reply plays is dropped, not recognized.
+    feed.speak();
+    feed.pause(50);
+    await _settle();
+    expect(recognized, 1);
+
+    gate.complete();
+    await _waitFor(() => engine.phase == AgentPhase.listening);
+    await _waitFor(() => opens >= 2);
+    await _sleepForRearm(feed);
+    feed.pause();
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => engine.turns.length == 2);
+    expect(recognized, 2);
+  });
+
+  test('echo tail swallows audio right after playback', () async {
+    final feed = _Feed();
+    var recognized = 0;
+    var opens = 0;
+    final engine = AgentEngine(
+      sampleRate: _rate,
+      openMicrophone: () async {
+        opens++;
+        return feed.stream;
+      },
+      closeMicrophone: () async {},
+      recognize: (_) async {
+        recognized++;
+        return 'hello there';
+      },
+      respond: (_, __) async* {
+        yield 'This is a long enough sentence.';
+      },
+      speak: (_) async {},
+    );
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+
+    await engine.start();
+    feed.pause();
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => engine.turns.length == 1);
+    await _waitFor(() => engine.phase == AgentPhase.listening);
+    await _waitFor(() => opens >= 2);
+    await _sleepForRearm(feed);
+
+    // 10 chunks = 200 ms, inside the 450 ms echo tail: ignored.
+    feed.speak(10);
+    feed.pause(5);
+    await _settle();
+    expect(recognized, 1);
+
+    // Let the rest of the tail run out (25 chunks = 500 ms), then talk.
+    feed.pause(25);
+    feed.pause();
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => engine.turns.length == 2);
+    expect(recognized, 2);
+  });
+}
+
+/// The microphone reopen is fire-and-forget after a reply. Give it a moment so
+/// the feed delivers to the new listener and the echo tail is restored.
+Future<void> _sleepForRearm(_Feed feed) async {
+  await Future<void>.delayed(const Duration(milliseconds: 10));
+  feed.pause(1);
+  await Future<void>.delayed(const Duration(milliseconds: 5));
 }
