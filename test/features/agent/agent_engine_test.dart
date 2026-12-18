@@ -349,6 +349,51 @@ void main() {
     await _waitFor(() => engine.turns.length == 2);
     expect(recognized, 2);
   });
+
+  test('clear drops the earlier turns from the next reply', () async {
+    final feed = _Feed();
+    final historyLengths = <int>[];
+    var opens = 0;
+    final engine = AgentEngine(
+      sampleRate: _rate,
+      openMicrophone: () async {
+        opens++;
+        return feed.stream;
+      },
+      closeMicrophone: () async {},
+      recognize: (_) async => 'hello there',
+      respond: (history, _) async* {
+        historyLengths.add(history.length);
+        yield history.isEmpty ? 'first reply' : 'second reply';
+      },
+      speak: (_) async {},
+      echoTail: Duration.zero,
+    );
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+
+    await engine.start();
+    feed.pause();
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => engine.turns.length == 1);
+    await _waitFor(() => engine.phase == AgentPhase.listening);
+    await _waitFor(() => opens >= 2);
+    await _sleepForRearm(feed);
+
+    engine.clear();
+    expect(engine.turns, isEmpty);
+
+    feed.pause();
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => engine.turns.length == 1);
+    await _waitFor(() => engine.turns.single.reply.isNotEmpty);
+
+    expect(historyLengths, [0, 0]);
+  });
 }
 
 /// The microphone reopen is fire-and-forget after a reply. Give it a moment so
