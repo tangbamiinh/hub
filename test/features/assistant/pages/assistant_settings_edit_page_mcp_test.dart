@@ -427,4 +427,41 @@ void main() {
 
     expect(find.text('MCP'), findsOneWidget);
   });
+
+  testWidgets('local tool gear tooltip names its own tool row', (tester) async {
+    final bundle = await _createAssistantProvider(tester);
+    await tester.pumpWidget(
+      _buildHarness(
+        assistantProvider: bundle.assistantProvider,
+        chatService: bundle.chatService,
+        memoryV2: bundle.memoryV2,
+        pipeline: bundle.pipeline,
+        child: const AssistantSettingsEditPage(assistantId: _assistantId),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Local Tools'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.scrollUntilVisible(
+      find.text('Device shell (Shizuku)'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is IconButton && widget.tooltip == 'Device shell (Shizuku)',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is IconButton && widget.tooltip == 'Phone Control',
+      ),
+      findsOneWidget,
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }

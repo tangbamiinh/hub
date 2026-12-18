@@ -440,9 +440,9 @@ class _LocalToolRow extends StatelessWidget {
                   if (onOpenSettings != null)
                     IconButton(
                       icon: const Icon(Lucide.Settings, size: 18),
-                      tooltip:
-                          settingsLabel ??
-                          AppLocalizations.of(context)!.phoneControlTitle,
+                      // Rows without an explicit label describe their own title,
+                      // so TalkBack does not read Phone Control for every gear.
+                      tooltip: settingsLabel ?? title,
                       onPressed: onOpenSettings,
                     ),
                   IosSwitch(value: enabled, onChanged: onChanged),
