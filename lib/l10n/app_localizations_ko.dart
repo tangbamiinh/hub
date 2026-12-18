@@ -7185,6 +7185,30 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 기기의 앱 화면 사용 시간을 조회하며, 사용 정보 접근 권한이 필요합니다.';
 
   @override
+  String get shizukuSummaryNotInstalled =>
+      'Shizuku가 설치되어 있지 않습니다. 먼저 Shizuku 앱을 설치하세요.';
+
+  @override
+  String get shizukuSummaryNotRunning =>
+      'Shizuku가 설치되어 있지만 서버가 실행 중이 아닙니다. Shizuku 앱에서 시작하세요.';
+
+  @override
+  String get shizukuSummaryPermissionNeeded =>
+      'Shizuku가 실행 중입니다. 액세스 권한을 부여하면 어시스턴트가 기기 셸을 사용할 수 있습니다.';
+
+  @override
+  String get shizukuSummaryReady => 'Shizuku가 실행 중이며 액세스 권한이 부여되었습니다.';
+
+  @override
+  String get shizukuGrantButton => '액세스 권한 부여';
+
+  @override
+  String get shizukuRunTestButton => '테스트 명령 실행';
+
+  @override
+  String get shizukuDiagnosticsTitle => '진단';
+
+  @override
   String get assistantEditLocalToolDeviceShellTitle => '기기 셸(Shizuku)';
 
   @override

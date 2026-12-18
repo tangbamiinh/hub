@@ -7068,6 +7068,29 @@ class AppLocalizationsZh extends AppLocalizations {
       '查询本设备的应用使用时长，需要授予使用情况访问权限。';
 
   @override
+  String get shizukuSummaryNotInstalled => '未安装 Shizuku。请先安装 Shizuku 应用。';
+
+  @override
+  String get shizukuSummaryNotRunning =>
+      '已安装 Shizuku，但服务未运行。请在 Shizuku 应用中启动它。';
+
+  @override
+  String get shizukuSummaryPermissionNeeded =>
+      'Shizuku 正在运行。授予访问权限后，助手即可使用设备 Shell。';
+
+  @override
+  String get shizukuSummaryReady => 'Shizuku 正在运行，访问权限已授予。';
+
+  @override
+  String get shizukuGrantButton => '授予访问权限';
+
+  @override
+  String get shizukuRunTestButton => '运行测试命令';
+
+  @override
+  String get shizukuDiagnosticsTitle => '诊断';
+
+  @override
   String get assistantEditLocalToolDeviceShellTitle => '设备 Shell（Shizuku）';
 
   @override
@@ -26869,6 +26892,29 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get assistantEditLocalToolScreenTimeSubtitle =>
       '查询本设备的应用使用时长，需要授予使用情况访问权限。';
+
+  @override
+  String get shizukuSummaryNotInstalled => '未安装 Shizuku。请先安装 Shizuku 应用。';
+
+  @override
+  String get shizukuSummaryNotRunning =>
+      '已安装 Shizuku，但服务未运行。请在 Shizuku 应用中启动它。';
+
+  @override
+  String get shizukuSummaryPermissionNeeded =>
+      'Shizuku 正在运行。授予访问权限后，助手即可使用设备 Shell。';
+
+  @override
+  String get shizukuSummaryReady => 'Shizuku 正在运行，访问权限已授予。';
+
+  @override
+  String get shizukuGrantButton => '授予访问权限';
+
+  @override
+  String get shizukuRunTestButton => '运行测试命令';
+
+  @override
+  String get shizukuDiagnosticsTitle => '诊断';
 
   @override
   String get assistantEditLocalToolDeviceShellTitle => '设备 Shell（Shizuku）';
@@ -46687,6 +46733,29 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get assistantEditLocalToolScreenTimeSubtitle =>
       '查詢本裝置的應用使用時長，需要授予使用情況存取權限。';
+
+  @override
+  String get shizukuSummaryNotInstalled => '未安裝 Shizuku。請先安裝 Shizuku 應用程式。';
+
+  @override
+  String get shizukuSummaryNotRunning =>
+      '已安裝 Shizuku，但服務未執行。請在 Shizuku 應用程式中啟動它。';
+
+  @override
+  String get shizukuSummaryPermissionNeeded =>
+      'Shizuku 正在執行。授予存取權限後，助手即可使用裝置 Shell。';
+
+  @override
+  String get shizukuSummaryReady => 'Shizuku 正在執行，存取權限已授予。';
+
+  @override
+  String get shizukuGrantButton => '授予存取權限';
+
+  @override
+  String get shizukuRunTestButton => '執行測試命令';
+
+  @override
+  String get shizukuDiagnosticsTitle => '診斷';
 
   @override
   String get assistantEditLocalToolDeviceShellTitle => '裝置 Shell（Shizuku）';
