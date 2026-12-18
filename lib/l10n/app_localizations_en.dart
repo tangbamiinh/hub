@@ -7381,6 +7381,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Query app screen usage on this device, requires the Usage access permission.';
 
   @override
+  String get assistantEditLocalToolDeviceShellTitle => 'Device shell (Shizuku)';
+
+  @override
+  String get assistantEditLocalToolDeviceShellSubtitle =>
+      'Run shell commands with ADB-level access. Each call asks for your approval.';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusTitle => 'Shizuku status';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusSubtitle =>
+      'Check whether Shizuku shell access is available on this device.';
+
+  @override
   String get chatMessageWidgetScreenTimeTotal => 'Total screen time';
 
   @override

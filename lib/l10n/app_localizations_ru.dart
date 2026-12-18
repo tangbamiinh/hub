@@ -7492,6 +7492,21 @@ class AppLocalizationsRu extends AppLocalizations {
       'Запрос времени использования приложений на этом устройстве, требуется разрешение на доступ к данным об использовании.';
 
   @override
+  String get assistantEditLocalToolDeviceShellTitle =>
+      'Оболочка устройства (Shizuku)';
+
+  @override
+  String get assistantEditLocalToolDeviceShellSubtitle =>
+      'Запуск команд оболочки с правами уровня ADB. Каждый вызов требует вашего подтверждения.';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusTitle => 'Состояние Shizuku';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusSubtitle =>
+      'Проверка доступности доступа к оболочке Shizuku на этом устройстве.';
+
+  @override
   String get chatMessageWidgetScreenTimeTotal => 'Общее экранное время';
 
   @override

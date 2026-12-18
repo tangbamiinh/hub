@@ -7185,6 +7185,20 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 기기의 앱 화면 사용 시간을 조회하며, 사용 정보 접근 권한이 필요합니다.';
 
   @override
+  String get assistantEditLocalToolDeviceShellTitle => '기기 셸(Shizuku)';
+
+  @override
+  String get assistantEditLocalToolDeviceShellSubtitle =>
+      'ADB 수준 권한으로 셸 명령을 실행합니다. 호출할 때마다 승인을 요청합니다.';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusTitle => 'Shizuku 상태';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusSubtitle =>
+      '이 기기에서 Shizuku 셸 액세스를 사용할 수 있는지 확인합니다.';
+
+  @override
   String get chatMessageWidgetScreenTimeTotal => '총 스크린 타임';
 
   @override

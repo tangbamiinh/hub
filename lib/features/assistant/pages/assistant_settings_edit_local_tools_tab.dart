@@ -236,6 +236,30 @@ class _LocalToolsTab extends StatelessWidget {
                 onOpenSettings: () => PhoneControlSettingsPage.open(context),
               ),
             ],
+            if (ShizukuBridge.instance.supported) ...[
+              _iosDivider(context),
+              _LocalToolRow(
+                icon: Lucide.Terminal,
+                title: l10n.assistantEditLocalToolDeviceShellTitle,
+                subtitle: l10n.assistantEditLocalToolDeviceShellSubtitle,
+                enabled: assistant.localToolIds.contains(
+                  LocalToolNames.deviceShell,
+                ),
+                onChanged: (value) =>
+                    toggleTool(LocalToolNames.deviceShell, value),
+              ),
+              _iosDivider(context),
+              _LocalToolRow(
+                icon: Lucide.SquareTerminal,
+                title: l10n.assistantEditLocalToolShizukuStatusTitle,
+                subtitle: l10n.assistantEditLocalToolShizukuStatusSubtitle,
+                enabled: assistant.localToolIds.contains(
+                  LocalToolNames.shizukuStatus,
+                ),
+                onChanged: (value) =>
+                    toggleTool(LocalToolNames.shizukuStatus, value),
+              ),
+            ],
             if (DeviceLocalTools.iosDeviceToolsSupported)
               FutureBuilder<bool>(
                 future: DeviceLocalTools.prefetchIosCapabilities(),

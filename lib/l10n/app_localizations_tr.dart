@@ -7446,6 +7446,20 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu cihazdaki uygulama ekran kullanımını sorgular, Kullanım erişimi izni gerektirir.';
 
   @override
+  String get assistantEditLocalToolDeviceShellTitle => 'Cihaz kabuğu (Shizuku)';
+
+  @override
+  String get assistantEditLocalToolDeviceShellSubtitle =>
+      'ADB düzeyinde erişimle kabuk komutları çalıştırır. Her çağrı onayınızı ister.';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusTitle => 'Shizuku durumu';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusSubtitle =>
+      'Bu cihazda Shizuku kabuk erişiminin kullanılabilir olup olmadığını denetler.';
+
+  @override
   String get chatMessageWidgetScreenTimeTotal => 'Toplam ekran süresi';
 
   @override

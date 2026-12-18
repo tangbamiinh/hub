@@ -3621,6 +3621,10 @@
   "assistantEditLocalToolCalculateSubtitle": "Evaluate mathematical expressions, supports + - * / power sqrt sin cos etc.",
   "assistantEditLocalToolScreenTimeTitle": "Screen Time",
   "assistantEditLocalToolScreenTimeSubtitle": "Query app screen usage on this device, requires the Usage access permission.",
+  "assistantEditLocalToolDeviceShellTitle": "Device shell (Shizuku)",
+  "assistantEditLocalToolDeviceShellSubtitle": "Run shell commands with ADB-level access. Each call asks for your approval.",
+  "assistantEditLocalToolShizukuStatusTitle": "Shizuku status",
+  "assistantEditLocalToolShizukuStatusSubtitle": "Check whether Shizuku shell access is available on this device.",
   "chatMessageWidgetScreenTimeTotal": "Total screen time",
   "chatMessageWidgetScreenTimePermissionRequired": "Usage access permission is not granted. Please enable it in system settings and try again.",
   "assistantEditLocalToolCalendarQueryTitle": "Query Calendar",
@@ -15694,6 +15698,18 @@
   },
   "@assistantEditLocalToolScreenTimeSubtitle": {
     "description": "Subtitle under the Screen Time tool row noting it queries app usage time and requires the Usage access permission."
+  },
+  "@assistantEditLocalToolDeviceShellTitle": {
+    "description": "Title of the Device shell (Shizuku) local tool row in local tools settings; also the tool's display name in chat."
+  },
+  "@assistantEditLocalToolDeviceShellSubtitle": {
+    "description": "Subtitle under the Device shell (Shizuku) tool row noting it runs shell commands with ADB-level access and asks for approval on each call."
+  },
+  "@assistantEditLocalToolShizukuStatusTitle": {
+    "description": "Title of the Shizuku status local tool row in local tools settings; also the tool's display name in chat."
+  },
+  "@assistantEditLocalToolShizukuStatusSubtitle": {
+    "description": "Subtitle under the Shizuku status tool row noting it checks whether Shizuku shell access is available on this device."
   },
   "@chatMessageWidgetScreenTimeTotal": {
     "description": "Label shown in the screen time tool result UI in chat, marking the total screen time figure."

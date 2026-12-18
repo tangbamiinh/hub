@@ -13221,6 +13221,30 @@ abstract class AppLocalizations {
   /// **'Query app screen usage on this device, requires the Usage access permission.'**
   String get assistantEditLocalToolScreenTimeSubtitle;
 
+  /// Title of the Device shell (Shizuku) local tool row in local tools settings; also the tool's display name in chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Device shell (Shizuku)'**
+  String get assistantEditLocalToolDeviceShellTitle;
+
+  /// Subtitle under the Device shell (Shizuku) tool row noting it runs shell commands with ADB-level access and asks for approval on each call.
+  ///
+  /// In en, this message translates to:
+  /// **'Run shell commands with ADB-level access. Each call asks for your approval.'**
+  String get assistantEditLocalToolDeviceShellSubtitle;
+
+  /// Title of the Shizuku status local tool row in local tools settings; also the tool's display name in chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku status'**
+  String get assistantEditLocalToolShizukuStatusTitle;
+
+  /// Subtitle under the Shizuku status tool row noting it checks whether Shizuku shell access is available on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Check whether Shizuku shell access is available on this device.'**
+  String get assistantEditLocalToolShizukuStatusSubtitle;
+
   /// Label shown in the screen time tool result UI in chat, marking the total screen time figure.
   ///
   /// In en, this message translates to:

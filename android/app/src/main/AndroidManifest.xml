@@ -34,6 +34,9 @@
      <uses-permission
          android:name="android.permission.PACKAGE_USAGE_STATS"
          tools:ignore="ProtectedPermissions" />
+     <!-- Shizuku (tier 1 privileged tools). The permission is declared by the
+          Shizuku app; the provider delivers its binder to this app. -->
+     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
     <!-- OS auto-backup/device-transfer can restore a partial SQLite file
          family (db without -wal, receipt without db), which the fail-closed
          startup gate rejects. Kelivo ships its own backup (WebDAV/S3/local
@@ -139,6 +142,15 @@
             android:authorities="${applicationId}.SuperClipboardDataProvider"
             android:exported="false"
             android:grantUriPermissions="true" />
+        <!-- Receives the Shizuku binder. INTERACT_ACROSS_USERS_FULL keeps other
+             apps from reading it. -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
         <!-- A separate process keeps Android SQLite handles separate from Drift's
              native SQLite connection and works without starting a Flutter engine. -->
         <provider

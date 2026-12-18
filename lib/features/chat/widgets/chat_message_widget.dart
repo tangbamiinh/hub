@@ -614,6 +614,8 @@ IconData? _localToolIconFor(String name, Map<String, dynamic> args) {
     LocalToolNames.calendarCreate => Lucide.CalendarPlus,
     LocalToolNames.currentLocation => Lucide.MapPin,
     LocalToolNames.phoneControl => Lucide.Smartphone,
+    LocalToolNames.deviceShell => Lucide.Terminal,
+    LocalToolNames.shizukuStatus => Lucide.SquareTerminal,
     LocalToolNames.browser => LucideIcons.appWindow,
     LocalToolNames.weather => Lucide.CloudSun,
     LocalToolNames.healthSummary => Lucide.HeartPulse,
@@ -648,6 +650,9 @@ String? _localToolTitleFor(
       l10n.assistantEditLocalToolCalendarCreateTitle,
     LocalToolNames.currentLocation => l10n.assistantEditLocalToolLocationTitle,
     LocalToolNames.phoneControl => l10n.phoneControlTitle,
+    LocalToolNames.deviceShell => l10n.assistantEditLocalToolDeviceShellTitle,
+    LocalToolNames.shizukuStatus =>
+      l10n.assistantEditLocalToolShizukuStatusTitle,
     LocalToolNames.browser => browserActionLabel(
       l10n,
       args['action']?.toString() ?? '',
