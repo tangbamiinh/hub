@@ -483,6 +483,29 @@ void main() {
     expect(spoken, isEmpty);
     expect(engine.turns.single.failed, isFalse);
   });
+
+  test('restoreTurns replaces the visible history and clears errors', () {
+    final engine = AgentEngine(
+      sampleRate: _rate,
+      openMicrophone: () async => const Stream<Uint8List>.empty(),
+      closeMicrophone: () async {},
+      recognize: (_) async => '',
+      respond: (_, __) async* {},
+      speak: (_) async {},
+    );
+    addTearDown(engine.dispose);
+
+    final first = AgentTurn(id: 'u1', user: 'hello')..reply = 'hi';
+    engine.restoreTurns([first]);
+    expect(engine.turns, hasLength(1));
+    expect(engine.turns.single.reply, 'hi');
+    expect(engine.error, isNull);
+
+    final second = AgentTurn(id: 'u2', user: 'again')..reply = 'sure';
+    engine.restoreTurns([second]);
+    expect(engine.turns, hasLength(1));
+    expect(engine.turns.single.id, 'u2');
+  });
 }
 
 /// The microphone reopen is fire-and-forget after a reply. Give it a moment so

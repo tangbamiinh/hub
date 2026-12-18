@@ -23,6 +23,29 @@ void main() {
     ]);
   });
 
+  test('appendAgentVoicePrompt keeps shared prompt and rules intact', () {
+    final messages = <Map<String, dynamic>>[
+      {'role': 'system', 'content': 'Assistant prompt.\n\n<user_memory/>'},
+      {'role': 'user', 'content': 'hi'},
+    ];
+    appendAgentVoicePrompt(messages, template: null, replyLanguage: 'vi');
+    expect(
+      messages.first['content'],
+      'Assistant prompt.\n\n<user_memory/>\n\n'
+      '$agentSystemPrompt\nAlways reply in Vietnamese.',
+    );
+    expect(messages.last, {'role': 'user', 'content': 'hi'});
+  });
+
+  test('appendAgentVoicePrompt inserts a system message when absent', () {
+    final messages = <Map<String, dynamic>>[
+      {'role': 'user', 'content': 'hi'},
+    ];
+    appendAgentVoicePrompt(messages, template: 'custom', replyLanguage: 'auto');
+    expect(messages.first, {'role': 'system', 'content': 'custom'});
+    expect(messages.last, {'role': 'user', 'content': 'hi'});
+  });
+
   test(
     'renderAgentSystemPrompt keeps the default and appends a fixed language',
     () {

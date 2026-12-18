@@ -12,7 +12,8 @@ const String agentSystemPrompt =
 Answer in 1 to 3 short sentences.
 Write plain speech only: no markdown, no lists, no headings, no code blocks, no URLs unless the user asks.
 Reply in the same language as the user's last message.
-If the user asks for more detail, give it briefly and offer to continue.''';
+If the user asks for more detail, give it briefly and offer to continue.
+When tools are available, call them silently and answer only after you have the result. Never read tool output aloud.''';
 
 /// Fills in the reply language when the user pinned one.
 String renderAgentSystemPrompt(
@@ -47,4 +48,27 @@ List<Map<String, dynamic>> buildAgentMessages({
   }
   messages.add({'role': 'user', 'content': userText});
   return messages;
+}
+
+/// Adds the spoken-style instructions to a request assembled by the shared
+/// text-chat request assembler. The assistant's own system prompt and the
+/// memory/search rules stay in place; voice delivery is appended after them.
+void appendAgentVoicePrompt(
+  List<Map<String, dynamic>> messages, {
+  String? template,
+  required String replyLanguage,
+}) {
+  final addition = renderAgentSystemPrompt(
+    template,
+    replyLanguage: replyLanguage,
+  );
+  for (var i = 0; i < messages.length; i++) {
+    if (messages[i]['role'] != 'system') continue;
+    final current = (messages[i]['content'] ?? '').toString();
+    messages[i]['content'] = current.trim().isEmpty
+        ? addition
+        : '$current\n\n$addition';
+    return;
+  }
+  messages.insert(0, <String, dynamic>{'role': 'system', 'content': addition});
 }

@@ -21,6 +21,7 @@ class AgentSettings {
     this.systemPrompt,
     this.providerKey,
     this.modelId,
+    this.conversationId,
   });
 
   /// Local-only: registered in [BusinessKeyRegistry.localOnlyKeys], otherwise
@@ -61,6 +62,10 @@ class AgentSettings {
   String? providerKey;
   String? modelId;
 
+  /// The persisted chat conversation backing this voice session. Null means the
+  /// next utterance starts a fresh conversation.
+  String? conversationId;
+
   AgentSettings copy() => AgentSettings(
     speakReplies: speakReplies,
     showTranscript: showTranscript,
@@ -71,6 +76,7 @@ class AgentSettings {
     systemPrompt: systemPrompt,
     providerKey: providerKey,
     modelId: modelId,
+    conversationId: conversationId,
   );
 
   Map<String, Object?> toJson() => {
@@ -83,6 +89,7 @@ class AgentSettings {
     'systemPrompt': systemPrompt,
     'providerKey': providerKey,
     'modelId': modelId,
+    'conversationId': conversationId,
   };
 
   factory AgentSettings.fromJson(Map<String, Object?> json) {
@@ -126,6 +133,7 @@ class AgentSettings {
       systemPrompt: text(json['systemPrompt']),
       providerKey: text(json['providerKey']),
       modelId: text(json['modelId']),
+      conversationId: text(json['conversationId']),
     );
   }
 

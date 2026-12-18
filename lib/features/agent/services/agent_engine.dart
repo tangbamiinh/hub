@@ -250,6 +250,21 @@ class AgentEngine extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Replaces the visible turns, used when a persisted voice conversation is
+  /// reopened after an app restart. The engine remains idle and listening does
+  /// not start until [start] is called.
+  void restoreTurns(List<AgentTurn> turns) {
+    if (_disposed) return;
+    _turns
+      ..clear()
+      ..addAll(turns);
+    while (_turns.length > 200) {
+      _turns.removeAt(0);
+    }
+    _error = null;
+    notifyListeners();
+  }
+
   void _resetSegmentation() {
     _preRollChunks.clear();
     _preRollSamples = 0;
