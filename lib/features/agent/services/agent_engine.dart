@@ -70,11 +70,11 @@ class AgentEngine extends ChangeNotifier {
 
   /// Longest single utterance the VAD may collect. Longer than the
   /// interpreter's 7 s because a spoken request is not a translation sentence.
-  final Duration maxUtterance;
+  Duration maxUtterance;
 
   /// Extra microphone muting after the last sentence finishes playing. Zero on
   /// a headset: the speaker cannot reach the microphone.
-  final Duration echoTail;
+  Duration echoTail;
 
   /// How long the capture stream may stay silent before it is reopened.
   ///
@@ -98,6 +98,7 @@ class AgentEngine extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool _interrupting = false;
   double _level = 0;
 
   /// Smoothed input level, 0..1, for the microphone meter.
@@ -132,6 +133,19 @@ class AgentEngine extends ChangeNotifier {
       _phase == AgentPhase.listening ||
       _phase == AgentPhase.thinking ||
       _phase == AgentPhase.speaking;
+
+  /// Stops the reply in flight and goes back to listening.
+  ///
+  /// The page cancels the network request and stops TTS. The engine drops the
+  /// pending sentences, skips the echo tail and rearms the microphone so the
+  /// next utterance can start right away.
+  void interrupt() {
+    if (_disposed) return;
+    if (_phase != AgentPhase.thinking && _phase != AgentPhase.speaking) return;
+    if (_interrupting) return;
+    _interrupting = true;
+    _notify();
+  }
 
   Future<void> start() async {
     if (isRunning || _disposed) return;
@@ -224,6 +238,7 @@ class AgentEngine extends ChangeNotifier {
     _watchdog?.cancel();
     _watchdog = null;
     _finishing = false;
+    _interrupting = false;
     _phase = AgentPhase.idle;
     _level = 0;
     _notify();
@@ -364,6 +379,7 @@ class AgentEngine extends ChangeNotifier {
 
   Future<void> _handleUtterance(Uint8List pcm) async {
     if (_disposed) return;
+    _interrupting = false;
     final String heard;
     try {
       heard = (await recognize(pcm)).trim();
@@ -397,6 +413,7 @@ class AgentEngine extends ChangeNotifier {
     try {
       await for (final delta in respond(history, heard)) {
         if (_disposed) return;
+        if (_interrupting) break;
         if (delta.isEmpty) continue;
         turn.reply += delta;
         if (sentenceStream != null && !sentenceStream.isClosed) {
@@ -407,14 +424,34 @@ class AgentEngine extends ChangeNotifier {
         _notifyStreaming();
       }
     } catch (e) {
-      turn.error = '$e';
-      _error = 'reply: $e';
+      if (!_interrupting) {
+        turn.error = '$e';
+        _error = 'reply: $e';
+        _phase = _finishing ? AgentPhase.idle : AgentPhase.listening;
+        await sentenceStream?.close();
+        _notify();
+        return;
+      }
+    }
+    if (_disposed) return;
+
+    if (_interrupting) {
+      // Drop the pending sentences, let the stopped playback finish, and listen
+      // again without an echo tail.
+      if (sentenceStream != null && !sentenceStream.isClosed) {
+        await sentenceStream.close();
+      }
+      await speaker;
+      _echoSamplesLeft = 0;
+      if (turn.reply.trim().isEmpty) _turns.remove(turn);
+      await _rearmMicrophone();
+      _interrupting = false;
+      if (_disposed) return;
       _phase = _finishing ? AgentPhase.idle : AgentPhase.listening;
-      await sentenceStream?.close();
       _notify();
       return;
     }
-    if (_disposed) return;
+
     if (turn.reply.trim().isEmpty) {
       turn.error = 'empty reply';
       _phase = _finishing ? AgentPhase.idle : AgentPhase.listening;
@@ -456,7 +493,7 @@ class AgentEngine extends ChangeNotifier {
   /// before it; the caller keeps feeding sentences while the voice is busy.
   Future<void> _speakSentences(Stream<String> sentences) async {
     await for (final sentence in sentences) {
-      if (_disposed) return;
+      if (_disposed || _interrupting) return;
       if (_phase != AgentPhase.speaking) {
         _phase = AgentPhase.speaking;
         _notify();
@@ -464,8 +501,10 @@ class AgentEngine extends ChangeNotifier {
       try {
         await speak(sentence);
       } catch (e) {
-        _error = 'voice: $e';
-        _notify();
+        if (!_interrupting) {
+          _error = 'voice: $e';
+          _notify();
+        }
       }
     }
   }

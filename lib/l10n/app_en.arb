@@ -27460,5 +27460,131 @@
   "interpreterPageNoSpeech": "Nothing was recognized. Try again a little closer to the microphone.",
   "@interpreterPageNoSpeech": {
     "description": "Shown when a captured segment produced no text, usually because the speaker was too far from the microphone."
+  },
+  "agentPageTitle": "Voice agent",
+  "@agentPageTitle": {
+    "description": "Title of the personal voice agent screen; also the settings button tooltip."
+  },
+  "agentPageEmptyHint": "Tap the microphone and speak. The reply appears here.",
+  "@agentPageEmptyHint": {
+    "description": "Empty-state hint on the voice agent screen."
+  },
+  "agentPageStart": "Start listening",
+  "@agentPageStart": {
+    "description": "Microphone button tooltip when the agent session is stopped."
+  },
+  "agentPageStop": "Stop listening",
+  "@agentPageStop": {
+    "description": "Microphone button tooltip while the agent is only listening; tapping stops the session."
+  },
+  "agentPageInterrupt": "Stop reply and listen",
+  "@agentPageInterrupt": {
+    "description": "Microphone button tooltip while the agent is thinking or speaking; tapping cancels the reply and returns to listening."
+  },
+  "agentPageListening": "Listening…",
+  "@agentPageListening": {
+    "description": "Status line while the agent microphone is listening."
+  },
+  "agentPageThinking": "Thinking…",
+  "@agentPageThinking": {
+    "description": "Status line and reply bubble label while the reply is being generated."
+  },
+  "agentPageSpeaking": "Speaking…",
+  "@agentPageSpeaking": {
+    "description": "Status line while the agent reply is being spoken."
+  },
+  "agentPageNewSession": "New session",
+  "@agentPageNewSession": {
+    "description": "Tooltip for the agent app bar button that stops the current turn and clears the conversation."
+  },
+  "agentPageNeedsSpeechService": "Add a cloud speech service in Settings → TTS (Voice Services).",
+  "@agentPageNeedsSpeechService": {
+    "description": "Shown when the voice agent has no speech recognition service selected; points at the TTS voice services settings screen."
+  },
+  "agentPageNoModel": "No chat model is selected.",
+  "@agentPageNoModel": {
+    "description": "Shown when the voice agent cannot resolve a chat model."
+  },
+  "agentSettingsTitle": "Voice agent settings",
+  "@agentSettingsTitle": {
+    "description": "Title of the voice agent settings screen and tooltip of its settings button."
+  },
+  "agentSettingsVoice": "Voice",
+  "@agentSettingsVoice": {
+    "description": "Section header in agent settings for spoken output options."
+  },
+  "agentSettingsSpeakReplies": "Speak replies",
+  "@agentSettingsSpeakReplies": {
+    "description": "Toggle: speak the agent replies aloud with TTS."
+  },
+  "agentSettingsShowTranscript": "Show what you said",
+  "@agentSettingsShowTranscript": {
+    "description": "Toggle: show the recognized user transcript bubble in the agent conversation."
+  },
+  "agentSettingsConversation": "Conversation",
+  "@agentSettingsConversation": {
+    "description": "Section header in agent settings for model, reply language and system prompt."
+  },
+  "agentSettingsModel": "Model",
+  "@agentSettingsModel": {
+    "description": "Row label for the chat model selector in agent settings."
+  },
+  "agentSettingsModelDefault": "Current app model",
+  "@agentSettingsModelDefault": {
+    "description": "Subtitle and picker option meaning the agent follows the app's current chat model."
+  },
+  "agentSettingsReplyLanguage": "Reply language",
+  "@agentSettingsReplyLanguage": {
+    "description": "Row label for the agent reply language selector."
+  },
+  "agentSettingsReplyLanguageAuto": "Auto",
+  "@agentSettingsReplyLanguageAuto": {
+    "description": "Reply language option: answer in the language the user used."
+  },
+  "agentSettingsLimits": "Limits",
+  "@agentSettingsLimits": {
+    "description": "Section header in agent settings for reply length and utterance ceiling."
+  },
+  "agentSettingsMaxReply": "Longest reply",
+  "@agentSettingsMaxReply": {
+    "description": "Row label for the maximum reply length in tokens."
+  },
+  "agentSettingsMaxReplyValue": "{tokens} tokens",
+  "@agentSettingsMaxReplyValue": {
+    "placeholders": {
+      "tokens": {
+        "type": "int"
+      }
+    },
+    "description": "Value label for the agent reply token limit; {tokens} is the number of tokens."
+  },
+  "agentSettingsMaxUtterance": "Longest utterance",
+  "@agentSettingsMaxUtterance": {
+    "description": "Row label for the longest single recording the voice agent accepts before it cuts the turn."
+  },
+  "agentSettingsMaxUtteranceValue": "{seconds} seconds",
+  "@agentSettingsMaxUtteranceValue": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    },
+    "description": "Value label for the agent utterance ceiling; {seconds} is the number of seconds."
+  },
+  "agentSettingsPrompt": "System prompt",
+  "@agentSettingsPrompt": {
+    "description": "Row label and dialog title for the optional custom agent system prompt."
+  },
+  "agentSettingsPromptHint": "Leave empty to use the default spoken style.",
+  "@agentSettingsPromptHint": {
+    "description": "Hint inside the agent system prompt dialog."
+  },
+  "agentSettingsPromptDefault": "Default spoken style",
+  "@agentSettingsPromptDefault": {
+    "description": "Subtitle when the agent system prompt is not customized."
+  },
+  "agentSettingsPromptReset": "Reset to default",
+  "@agentSettingsPromptReset": {
+    "description": "Dialog button that clears the custom agent system prompt."
   }
 }

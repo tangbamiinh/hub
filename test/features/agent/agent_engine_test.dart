@@ -394,6 +394,57 @@ void main() {
 
     expect(historyLengths, [0, 0]);
   });
+
+  test('interrupt drops pending sentences and returns to listening', () async {
+    final feed = _Feed();
+    final spoken = <String>[];
+    final gate = Completer<void>();
+    var opens = 0;
+    final engine = AgentEngine(
+      sampleRate: _rate,
+      openMicrophone: () async {
+        opens++;
+        return feed.stream;
+      },
+      closeMicrophone: () async {},
+      recognize: (_) async => 'hello there',
+      respond: (_, __) async* {
+        yield 'This is the first sentence. ';
+        yield 'This is the second sentence.';
+      },
+      speak: (text) async {
+        spoken.add(text);
+        await gate.future;
+        throw StateError('TTS playback stopped.');
+      },
+      echoTail: Duration.zero,
+    );
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+
+    await engine.start();
+    feed.pause();
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => engine.phase == AgentPhase.speaking);
+    expect(spoken, ['This is the first sentence.']);
+
+    engine.interrupt();
+    gate.complete();
+    await _waitFor(() => engine.phase == AgentPhase.listening);
+    await _waitFor(() => opens >= 2);
+
+    expect(spoken, ['This is the first sentence.']);
+    expect(engine.error, isNull);
+
+    await _sleepForRearm(feed);
+    feed.pause();
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => engine.turns.length == 2);
+  });
 }
 
 /// The microphone reopen is fire-and-forget after a reply. Give it a moment so

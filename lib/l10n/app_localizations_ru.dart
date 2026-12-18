@@ -21336,4 +21336,98 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get interpreterPageNoSpeech =>
       'Ничего не распознано. Попробуйте ещё раз ближе к микрофону.';
+
+  @override
+  String get agentPageTitle => 'Голосовой агент';
+
+  @override
+  String get agentPageEmptyHint =>
+      'Нажмите микрофон и говорите. Ответ появится здесь.';
+
+  @override
+  String get agentPageStart => 'Начать прослушивание';
+
+  @override
+  String get agentPageStop => 'Остановить прослушивание';
+
+  @override
+  String get agentPageInterrupt => 'Остановить ответ и слушать';
+
+  @override
+  String get agentPageListening => 'Слушаю…';
+
+  @override
+  String get agentPageThinking => 'Думаю…';
+
+  @override
+  String get agentPageSpeaking => 'Говорю…';
+
+  @override
+  String get agentPageNewSession => 'Новый сеанс';
+
+  @override
+  String get agentPageNeedsSpeechService =>
+      'Добавьте облачный сервис распознавания речи в Настройки → TTS (Голосовые сервисы).';
+
+  @override
+  String get agentPageNoModel => 'Модель чата не выбрана.';
+
+  @override
+  String get agentSettingsTitle => 'Настройки голосового агента';
+
+  @override
+  String get agentSettingsVoice => 'Голос';
+
+  @override
+  String get agentSettingsSpeakReplies => 'Озвучивать ответы';
+
+  @override
+  String get agentSettingsShowTranscript => 'Показывать сказанное вами';
+
+  @override
+  String get agentSettingsConversation => 'Диалог';
+
+  @override
+  String get agentSettingsModel => 'Модель';
+
+  @override
+  String get agentSettingsModelDefault => 'Текущая модель приложения';
+
+  @override
+  String get agentSettingsReplyLanguage => 'Язык ответа';
+
+  @override
+  String get agentSettingsReplyLanguageAuto => 'Авто';
+
+  @override
+  String get agentSettingsLimits => 'Ограничения';
+
+  @override
+  String get agentSettingsMaxReply => 'Максимальный ответ';
+
+  @override
+  String agentSettingsMaxReplyValue(int tokens) {
+    return '$tokens токенов';
+  }
+
+  @override
+  String get agentSettingsMaxUtterance => 'Максимальная реплика';
+
+  @override
+  String agentSettingsMaxUtteranceValue(int seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String get agentSettingsPrompt => 'Системный запрос';
+
+  @override
+  String get agentSettingsPromptHint =>
+      'Оставьте пустым, чтобы использовать стиль по умолчанию.';
+
+  @override
+  String get agentSettingsPromptDefault => 'Стиль по умолчанию';
+
+  @override
+  String get agentSettingsPromptReset => 'Сбросить по умолчанию';
 }
