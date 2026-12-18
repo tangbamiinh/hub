@@ -13221,6 +13221,48 @@ abstract class AppLocalizations {
   /// **'Query app screen usage on this device, requires the Usage access permission.'**
   String get assistantEditLocalToolScreenTimeSubtitle;
 
+  /// Shizuku settings page: the Shizuku app is not installed on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is not installed. Install the Shizuku app first.'**
+  String get shizukuSummaryNotInstalled;
+
+  /// Shizuku settings page: the app is installed but the Shizuku server is not running.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is installed, but the server is not running. Start it in the Shizuku app.'**
+  String get shizukuSummaryNotRunning;
+
+  /// Shizuku settings page: the server is running and the app needs the user to grant access.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is running. Grant access so the assistant can use the device shell.'**
+  String get shizukuSummaryPermissionNeeded;
+
+  /// Shizuku settings page: the server is running and access is granted.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is running and access is granted.'**
+  String get shizukuSummaryReady;
+
+  /// Shizuku settings page: row that opens the Shizuku permission dialog to grant access.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant access'**
+  String get shizukuGrantButton;
+
+  /// Shizuku settings page: runs the id command through Shizuku as a diagnostic.
+  ///
+  /// In en, this message translates to:
+  /// **'Run test command'**
+  String get shizukuRunTestButton;
+
+  /// Shizuku settings page: section title for the diagnostic output of the test command.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get shizukuDiagnosticsTitle;
+
   /// Title of the Device shell (Shizuku) local tool row in local tools settings; also the tool's display name in chat.
   ///
   /// In en, this message translates to:

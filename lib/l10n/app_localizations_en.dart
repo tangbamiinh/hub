@@ -7381,6 +7381,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'Query app screen usage on this device, requires the Usage access permission.';
 
   @override
+  String get shizukuSummaryNotInstalled =>
+      'Shizuku is not installed. Install the Shizuku app first.';
+
+  @override
+  String get shizukuSummaryNotRunning =>
+      'Shizuku is installed, but the server is not running. Start it in the Shizuku app.';
+
+  @override
+  String get shizukuSummaryPermissionNeeded =>
+      'Shizuku is running. Grant access so the assistant can use the device shell.';
+
+  @override
+  String get shizukuSummaryReady => 'Shizuku is running and access is granted.';
+
+  @override
+  String get shizukuGrantButton => 'Grant access';
+
+  @override
+  String get shizukuRunTestButton => 'Run test command';
+
+  @override
+  String get shizukuDiagnosticsTitle => 'Diagnostics';
+
+  @override
   String get assistantEditLocalToolDeviceShellTitle => 'Device shell (Shizuku)';
 
   @override

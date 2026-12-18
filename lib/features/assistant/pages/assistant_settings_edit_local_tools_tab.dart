@@ -247,6 +247,7 @@ class _LocalToolsTab extends StatelessWidget {
                 ),
                 onChanged: (value) =>
                     toggleTool(LocalToolNames.deviceShell, value),
+                onOpenSettings: () => ShizukuSettingsPage.open(context),
               ),
               _iosDivider(context),
               _LocalToolRow(

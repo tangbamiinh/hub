@@ -7492,6 +7492,30 @@ class AppLocalizationsRu extends AppLocalizations {
       'Запрос времени использования приложений на этом устройстве, требуется разрешение на доступ к данным об использовании.';
 
   @override
+  String get shizukuSummaryNotInstalled =>
+      'Shizuku не установлен. Сначала установите приложение Shizuku.';
+
+  @override
+  String get shizukuSummaryNotRunning =>
+      'Shizuku установлен, но сервер не запущен. Запустите его в приложении Shizuku.';
+
+  @override
+  String get shizukuSummaryPermissionNeeded =>
+      'Shizuku работает. Предоставьте доступ, чтобы ассистент мог использовать оболочку устройства.';
+
+  @override
+  String get shizukuSummaryReady => 'Shizuku работает, доступ предоставлен.';
+
+  @override
+  String get shizukuGrantButton => 'Предоставить доступ';
+
+  @override
+  String get shizukuRunTestButton => 'Запустить тестовую команду';
+
+  @override
+  String get shizukuDiagnosticsTitle => 'Диагностика';
+
+  @override
   String get assistantEditLocalToolDeviceShellTitle =>
       'Оболочка устройства (Shizuku)';
 

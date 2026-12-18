@@ -3621,6 +3621,13 @@
   "assistantEditLocalToolCalculateSubtitle": "Evaluate mathematical expressions, supports + - * / power sqrt sin cos etc.",
   "assistantEditLocalToolScreenTimeTitle": "Screen Time",
   "assistantEditLocalToolScreenTimeSubtitle": "Query app screen usage on this device, requires the Usage access permission.",
+  "shizukuSummaryNotInstalled": "Shizuku is not installed. Install the Shizuku app first.",
+  "shizukuSummaryNotRunning": "Shizuku is installed, but the server is not running. Start it in the Shizuku app.",
+  "shizukuSummaryPermissionNeeded": "Shizuku is running. Grant access so the assistant can use the device shell.",
+  "shizukuSummaryReady": "Shizuku is running and access is granted.",
+  "shizukuGrantButton": "Grant access",
+  "shizukuRunTestButton": "Run test command",
+  "shizukuDiagnosticsTitle": "Diagnostics",
   "assistantEditLocalToolDeviceShellTitle": "Device shell (Shizuku)",
   "assistantEditLocalToolDeviceShellSubtitle": "Run shell commands with ADB-level access. Each call asks for your approval.",
   "assistantEditLocalToolShizukuStatusTitle": "Shizuku status",
@@ -15698,6 +15705,27 @@
   },
   "@assistantEditLocalToolScreenTimeSubtitle": {
     "description": "Subtitle under the Screen Time tool row noting it queries app usage time and requires the Usage access permission."
+  },
+  "@shizukuSummaryNotInstalled": {
+    "description": "Shizuku settings page: the Shizuku app is not installed on this phone."
+  },
+  "@shizukuSummaryNotRunning": {
+    "description": "Shizuku settings page: the app is installed but the Shizuku server is not running."
+  },
+  "@shizukuSummaryPermissionNeeded": {
+    "description": "Shizuku settings page: the server is running and the app needs the user to grant access."
+  },
+  "@shizukuSummaryReady": {
+    "description": "Shizuku settings page: the server is running and access is granted."
+  },
+  "@shizukuGrantButton": {
+    "description": "Shizuku settings page: row that opens the Shizuku permission dialog to grant access."
+  },
+  "@shizukuRunTestButton": {
+    "description": "Shizuku settings page: runs the id command through Shizuku as a diagnostic."
+  },
+  "@shizukuDiagnosticsTitle": {
+    "description": "Shizuku settings page: section title for the diagnostic output of the test command."
   },
   "@assistantEditLocalToolDeviceShellTitle": {
     "description": "Title of the Device shell (Shizuku) local tool row in local tools settings; also the tool's display name in chat."

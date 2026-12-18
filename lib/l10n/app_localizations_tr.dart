@@ -7446,6 +7446,30 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu cihazdaki uygulama ekran kullanımını sorgular, Kullanım erişimi izni gerektirir.';
 
   @override
+  String get shizukuSummaryNotInstalled =>
+      'Shizuku yüklü değil. Önce Shizuku uygulamasını yükleyin.';
+
+  @override
+  String get shizukuSummaryNotRunning =>
+      'Shizuku yüklü, ancak sunucu çalışmıyor. Shizuku uygulamasında başlatın.';
+
+  @override
+  String get shizukuSummaryPermissionNeeded =>
+      'Shizuku çalışıyor. Asistanın cihaz kabuğunu kullanabilmesi için erişim verin.';
+
+  @override
+  String get shizukuSummaryReady => 'Shizuku çalışıyor ve erişim verildi.';
+
+  @override
+  String get shizukuGrantButton => 'Erişim ver';
+
+  @override
+  String get shizukuRunTestButton => 'Test komutunu çalıştır';
+
+  @override
+  String get shizukuDiagnosticsTitle => 'Tanılama';
+
+  @override
   String get assistantEditLocalToolDeviceShellTitle => 'Cihaz kabuğu (Shizuku)';
 
   @override
