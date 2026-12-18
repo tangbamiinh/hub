@@ -180,39 +180,10 @@ class _AgentSettingsPageState extends State<AgentSettingsPage> {
   }
 
   Future<void> _editPrompt() async {
-    final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController(
-      text: _settings.systemPrompt ?? '',
-    );
     final result = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.agentSettingsPrompt),
-        content: TextField(
-          controller: controller,
-          minLines: 3,
-          maxLines: 6,
-          decoration: InputDecoration(hintText: l10n.agentSettingsPromptHint),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(''),
-            child: Text(l10n.agentSettingsPromptReset),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(
-              MaterialLocalizations.of(dialogContext).cancelButtonLabel,
-            ),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-            child: Text(MaterialLocalizations.of(dialogContext).okButtonLabel),
-          ),
-        ],
-      ),
+      builder: (_) => _PromptDialog(initial: _settings.systemPrompt ?? ''),
     );
-    controller.dispose();
     if (result == null || !mounted) return;
     final text = result.trim();
     _apply(() => _settings.systemPrompt = text.isEmpty ? null : text);
@@ -385,6 +356,56 @@ class _SectionHeader extends StatelessWidget {
           color: cs.onSurface.withValues(alpha: 0.45),
         ),
       ),
+    );
+  }
+}
+
+/// Owns the prompt controller so it outlives the dialog's exit animation.
+class _PromptDialog extends StatefulWidget {
+  const _PromptDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_PromptDialog> createState() => _PromptDialogState();
+}
+
+class _PromptDialogState extends State<_PromptDialog> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initial,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(l10n.agentSettingsPrompt),
+      content: TextField(
+        controller: _controller,
+        minLines: 3,
+        maxLines: 6,
+        decoration: InputDecoration(hintText: l10n.agentSettingsPromptHint),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(''),
+          child: Text(l10n.agentSettingsPromptReset),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: Text(MaterialLocalizations.of(context).okButtonLabel),
+        ),
+      ],
     );
   }
 }
