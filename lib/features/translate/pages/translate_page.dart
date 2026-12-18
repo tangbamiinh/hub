@@ -20,7 +20,6 @@ import '../../settings/widgets/language_select_sheet.dart'
 import '../../../core/services/haptics.dart';
 import '../../model/widgets/model_select_sheet.dart' show showModelSelector;
 import '../../../theme/app_font_weights.dart';
-import '../../agent/pages/agent_page.dart';
 import '../../interpreter/pages/interpreter_page.dart';
 import '../widgets/translation_output.dart';
 import 'translation_languages_page.dart';
@@ -240,21 +239,6 @@ class _TranslatePageState extends State<TranslatePage> {
         ),
         title: Text(l10n.desktopNavTranslateTooltip),
         actions: [
-          // Personal voice agent (single-user, phone-only).
-          Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: IosIconButton(
-              icon: lucide.Lucide.Bot,
-              size: 20,
-              padding: const EdgeInsets.all(8),
-              // TODO(M4): move to the ARB once the agent strings are localized.
-              tooltip: 'Voice agent',
-              enabled: !_loading,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const AgentPage()),
-              ),
-            ),
-          ),
           // Live speech-to-speech interpreter
           Padding(
             padding: const EdgeInsets.only(right: 4),

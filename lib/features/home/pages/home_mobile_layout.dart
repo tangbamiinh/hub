@@ -17,6 +17,7 @@ import '../../../core/providers/assistant_provider.dart';
 import '../../../core/services/haptics.dart';
 import '../../../shared/animations/widgets.dart';
 import '../../../shared/widgets/ios_tactile.dart';
+import '../../agent/pages/agent_page.dart';
 import '../../chat/widgets/frosted/chat_frosted_backdrop.dart';
 import '../../chat/widgets/chat_assistant_background.dart';
 import '../widgets/assistant_avatar.dart';
@@ -265,6 +266,18 @@ class HomeMobileScaffold extends StatelessWidget {
           onTap: onOpenMiniMap,
           semanticLabel: AppLocalizations.of(context)!.miniMapTooltip,
           icon: Lucide.Map,
+        ),
+        IosIconButton(
+          size: 20,
+          minSize: 44,
+          onTap: () {
+            onDismissKeyboard();
+            Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const AgentPage()));
+          },
+          semanticLabel: AppLocalizations.of(context)!.agentPageTitle,
+          icon: Lucide.Mic,
         ),
         IosIconButton(
           size: 22,

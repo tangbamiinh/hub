@@ -1278,6 +1278,26 @@ void main() {
     });
   });
 
+  testWidgets('the mobile app bar exposes the voice agent microphone', (
+    tester,
+  ) async {
+    final service = createService();
+    final drawer = InteractiveDrawerController();
+    addTearDown(drawer.dispose);
+    await pumpDrawer(tester, service, mobileDrawer: drawer);
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(HomeMobileScaffold)),
+    )!;
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is IosIconButton &&
+            widget.semanticLabel == l10n.agentPageTitle,
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the open chat header rebuilds only for its own title', (
     tester,
   ) async {
