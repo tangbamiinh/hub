@@ -17,6 +17,7 @@ class KelivoApplication : Application() {
     val scheduledTasks by lazy { ScheduledTasks(this) }
     val workspace by lazy { WorkspacePlugin(this) }
     val deviceTools by lazy { DeviceLocalToolsHandler(this) }
+    val shizukuBridge by lazy { ShizukuBridgeHandler(this) }
     internal lateinit var cursorAnchors: CursorAnchorPlugin
         private set
     lateinit var messageInput: NativeMessageInputPlugin
@@ -41,6 +42,7 @@ class KelivoApplication : Application() {
             scheduledTasks.configure(messenger)
             workspace.configure(messenger)
             deviceTools.configure(messenger)
+            shizukuBridge.configure(messenger)
             engine.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault())
         }
     }

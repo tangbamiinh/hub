@@ -50,6 +50,7 @@ import '../../../desktop/desktop_context_menu.dart';
 import '../../../desktop/setting/memory_dialogs.dart';
 import '../../../desktop/widgets/desktop_select_dropdown.dart';
 import '../../home/services/local_tool_toggle.dart';
+import '../../../core/services/device/shizuku_bridge.dart';
 import '../../home/services/local_tools_service.dart';
 import '../../../core/models/health_data_type.dart';
 import '../../../icons/lucide_adapter.dart';
@@ -75,6 +76,7 @@ import 'assistant_settings_edit_skills_tab.dart';
 import '../widgets/assistant_default_workspace_row.dart';
 import 'health_data_settings_page.dart';
 import '../../settings/pages/phone_control_settings_page.dart';
+import '../../settings/pages/shizuku_settings_page.dart';
 import 'package:Kelivo/theme/app_semantic_colors.dart';
 import 'package:Kelivo/shared/widgets/section_card.dart';
 

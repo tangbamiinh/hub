@@ -40,6 +40,10 @@ IconData localToolIcon(String id) {
       return Lucide.MapPin;
     case LocalToolNames.phoneControl:
       return Lucide.Smartphone;
+    case LocalToolNames.deviceShell:
+      return Lucide.Terminal;
+    case LocalToolNames.shizukuStatus:
+      return Lucide.SquareTerminal;
     case LocalToolNames.browser:
       return Lucide.AppWindow;
     case LocalToolNames.weather:
@@ -85,6 +89,10 @@ String localToolTitle(AppLocalizations l10n, String id) {
       return l10n.assistantEditLocalToolLocationTitle;
     case LocalToolNames.phoneControl:
       return l10n.phoneControlTitle;
+    case LocalToolNames.deviceShell:
+      return l10n.assistantEditLocalToolDeviceShellTitle;
+    case LocalToolNames.shizukuStatus:
+      return l10n.assistantEditLocalToolShizukuStatusTitle;
     case LocalToolNames.browser:
       return l10n.browserToolTitle;
     case LocalToolNames.weather:

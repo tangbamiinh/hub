@@ -7492,6 +7492,45 @@ class AppLocalizationsRu extends AppLocalizations {
       'Запрос времени использования приложений на этом устройстве, требуется разрешение на доступ к данным об использовании.';
 
   @override
+  String get shizukuSummaryNotInstalled =>
+      'Shizuku не установлен. Сначала установите приложение Shizuku.';
+
+  @override
+  String get shizukuSummaryNotRunning =>
+      'Shizuku установлен, но сервер не запущен. Запустите его в приложении Shizuku.';
+
+  @override
+  String get shizukuSummaryPermissionNeeded =>
+      'Shizuku работает. Предоставьте доступ, чтобы ассистент мог использовать оболочку устройства.';
+
+  @override
+  String get shizukuSummaryReady => 'Shizuku работает, доступ предоставлен.';
+
+  @override
+  String get shizukuGrantButton => 'Предоставить доступ';
+
+  @override
+  String get shizukuRunTestButton => 'Запустить тестовую команду';
+
+  @override
+  String get shizukuDiagnosticsTitle => 'Диагностика';
+
+  @override
+  String get assistantEditLocalToolDeviceShellTitle =>
+      'Оболочка устройства (Shizuku)';
+
+  @override
+  String get assistantEditLocalToolDeviceShellSubtitle =>
+      'Запуск команд оболочки с правами уровня ADB. Каждый вызов требует вашего подтверждения.';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusTitle => 'Состояние Shizuku';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusSubtitle =>
+      'Проверка доступности доступа к оболочке Shizuku на этом устройстве.';
+
+  @override
   String get chatMessageWidgetScreenTimeTotal => 'Общее экранное время';
 
   @override
@@ -21336,4 +21375,98 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get interpreterPageNoSpeech =>
       'Ничего не распознано. Попробуйте ещё раз ближе к микрофону.';
+
+  @override
+  String get agentPageTitle => 'Голосовой агент';
+
+  @override
+  String get agentPageEmptyHint =>
+      'Нажмите микрофон и говорите. Ответ появится здесь.';
+
+  @override
+  String get agentPageStart => 'Начать прослушивание';
+
+  @override
+  String get agentPageStop => 'Остановить прослушивание';
+
+  @override
+  String get agentPageInterrupt => 'Остановить ответ и слушать';
+
+  @override
+  String get agentPageListening => 'Слушаю…';
+
+  @override
+  String get agentPageThinking => 'Думаю…';
+
+  @override
+  String get agentPageSpeaking => 'Говорю…';
+
+  @override
+  String get agentPageNewSession => 'Новый сеанс';
+
+  @override
+  String get agentPageNeedsSpeechService =>
+      'Добавьте облачный сервис распознавания речи в Настройки → TTS (Голосовые сервисы).';
+
+  @override
+  String get agentPageNoModel => 'Модель чата не выбрана.';
+
+  @override
+  String get agentSettingsTitle => 'Настройки голосового агента';
+
+  @override
+  String get agentSettingsVoice => 'Голос';
+
+  @override
+  String get agentSettingsSpeakReplies => 'Озвучивать ответы';
+
+  @override
+  String get agentSettingsShowTranscript => 'Показывать сказанное вами';
+
+  @override
+  String get agentSettingsConversation => 'Диалог';
+
+  @override
+  String get agentSettingsModel => 'Модель';
+
+  @override
+  String get agentSettingsModelDefault => 'Текущая модель приложения';
+
+  @override
+  String get agentSettingsReplyLanguage => 'Язык ответа';
+
+  @override
+  String get agentSettingsReplyLanguageAuto => 'Авто';
+
+  @override
+  String get agentSettingsLimits => 'Ограничения';
+
+  @override
+  String get agentSettingsMaxReply => 'Максимальный ответ';
+
+  @override
+  String agentSettingsMaxReplyValue(int tokens) {
+    return '$tokens токенов';
+  }
+
+  @override
+  String get agentSettingsMaxUtterance => 'Максимальная реплика';
+
+  @override
+  String agentSettingsMaxUtteranceValue(int seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String get agentSettingsPrompt => 'Системный запрос';
+
+  @override
+  String get agentSettingsPromptHint =>
+      'Оставьте пустым, чтобы использовать стиль по умолчанию.';
+
+  @override
+  String get agentSettingsPromptDefault => 'Стиль по умолчанию';
+
+  @override
+  String get agentSettingsPromptReset => 'Сбросить по умолчанию';
 }

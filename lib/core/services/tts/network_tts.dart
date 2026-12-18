@@ -307,8 +307,7 @@ abstract class TtsServiceOptions {
           modelId: (json['modelId'] ?? CartesiaTtsOptions.defaultModelId)
               .toString(),
           voiceId: (json['voiceId'] ?? '').toString(),
-          language: (json['language'] ?? CartesiaTtsOptions.defaultLanguage)
-              .toString(),
+          language: _cartesiaLanguage(json['language']),
         );
       case 'openai_compatible':
       case 'openai':
@@ -390,6 +389,16 @@ int _toInt(dynamic v, int def) {
   if (v is int) return v;
   if (v is num) return v.toInt();
   return int.tryParse(v.toString()) ?? def;
+}
+
+/// Saved Cartesia entries may hold 'auto' from the shared language field.
+/// Cartesia rejects that code, so fall back to the locale default.
+String _cartesiaLanguage(dynamic v) {
+  final s = (v ?? '').toString().trim();
+  if (s.isEmpty || s.toLowerCase() == 'auto') {
+    return CartesiaTtsOptions.defaultLanguage;
+  }
+  return s;
 }
 
 class OpenAiRealtimeTtsOptions extends TtsServiceOptions {
@@ -2257,7 +2266,10 @@ class NetworkTtsService {
     final modelId = opt.modelId.trim().isEmpty
         ? CartesiaTtsOptions.defaultModelId
         : opt.modelId.trim();
+    // Cartesia rejects 'auto' with HTTP 400; an omitted language means
+    // "detect", so treat empty and 'auto' as unset.
     final language = opt.language.trim();
+    final sendLanguage = language.toLowerCase() == 'auto' ? '' : language;
     final body = <String, dynamic>{
       'model_id': modelId,
       'transcript': text,
@@ -2267,7 +2279,7 @@ class NetworkTtsService {
         'sample_rate': 44100,
         'bit_rate': 128000,
       },
-      if (language.isNotEmpty) 'language': language,
+      if (sendLanguage.isNotEmpty) 'language': sendLanguage,
     };
     final req = http.Request('POST', uri)
       ..headers['Authorization'] = 'Bearer ${opt.apiKey}'

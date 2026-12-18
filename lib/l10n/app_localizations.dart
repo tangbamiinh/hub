@@ -13221,6 +13221,72 @@ abstract class AppLocalizations {
   /// **'Query app screen usage on this device, requires the Usage access permission.'**
   String get assistantEditLocalToolScreenTimeSubtitle;
 
+  /// Shizuku settings page: the Shizuku app is not installed on this phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is not installed. Install the Shizuku app first.'**
+  String get shizukuSummaryNotInstalled;
+
+  /// Shizuku settings page: the app is installed but the Shizuku server is not running.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is installed, but the server is not running. Start it in the Shizuku app.'**
+  String get shizukuSummaryNotRunning;
+
+  /// Shizuku settings page: the server is running and the app needs the user to grant access.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is running. Grant access so the assistant can use the device shell.'**
+  String get shizukuSummaryPermissionNeeded;
+
+  /// Shizuku settings page: the server is running and access is granted.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku is running and access is granted.'**
+  String get shizukuSummaryReady;
+
+  /// Shizuku settings page: row that opens the Shizuku permission dialog to grant access.
+  ///
+  /// In en, this message translates to:
+  /// **'Grant access'**
+  String get shizukuGrantButton;
+
+  /// Shizuku settings page: runs the id command through Shizuku as a diagnostic.
+  ///
+  /// In en, this message translates to:
+  /// **'Run test command'**
+  String get shizukuRunTestButton;
+
+  /// Shizuku settings page: section title for the diagnostic output of the test command.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics'**
+  String get shizukuDiagnosticsTitle;
+
+  /// Title of the Device shell (Shizuku) local tool row in local tools settings; also the tool's display name in chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Device shell (Shizuku)'**
+  String get assistantEditLocalToolDeviceShellTitle;
+
+  /// Subtitle under the Device shell (Shizuku) tool row noting it runs shell commands with ADB-level access and asks for approval on each call.
+  ///
+  /// In en, this message translates to:
+  /// **'Run shell commands with ADB-level access. Each call asks for your approval.'**
+  String get assistantEditLocalToolDeviceShellSubtitle;
+
+  /// Title of the Shizuku status local tool row in local tools settings; also the tool's display name in chat.
+  ///
+  /// In en, this message translates to:
+  /// **'Shizuku status'**
+  String get assistantEditLocalToolShizukuStatusTitle;
+
+  /// Subtitle under the Shizuku status tool row noting it checks whether Shizuku shell access is available on this device.
+  ///
+  /// In en, this message translates to:
+  /// **'Check whether Shizuku shell access is available on this device.'**
+  String get assistantEditLocalToolShizukuStatusSubtitle;
+
   /// Label shown in the screen time tool result UI in chat, marking the total screen time figure.
   ///
   /// In en, this message translates to:
@@ -36059,6 +36125,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing was recognized. Try again a little closer to the microphone.'**
   String get interpreterPageNoSpeech;
+
+  /// Title of the personal voice agent screen; also the settings button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice agent'**
+  String get agentPageTitle;
+
+  /// Empty-state hint on the voice agent screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the microphone and speak. The reply appears here.'**
+  String get agentPageEmptyHint;
+
+  /// Microphone button tooltip when the agent session is stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Start listening'**
+  String get agentPageStart;
+
+  /// Microphone button tooltip while the agent is only listening; tapping stops the session.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get agentPageStop;
+
+  /// Microphone button tooltip while the agent is thinking or speaking; tapping cancels the reply and returns to listening.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop reply and listen'**
+  String get agentPageInterrupt;
+
+  /// Status line while the agent microphone is listening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get agentPageListening;
+
+  /// Status line and reply bubble label while the reply is being generated.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get agentPageThinking;
+
+  /// Status line while the agent reply is being spoken.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking…'**
+  String get agentPageSpeaking;
+
+  /// Tooltip for the agent app bar button that stops the current turn and clears the conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'New session'**
+  String get agentPageNewSession;
+
+  /// Shown when the voice agent has no speech recognition service selected; points at the TTS voice services settings screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a cloud speech service in Settings → TTS (Voice Services).'**
+  String get agentPageNeedsSpeechService;
+
+  /// Shown when the voice agent cannot resolve a chat model.
+  ///
+  /// In en, this message translates to:
+  /// **'No chat model is selected.'**
+  String get agentPageNoModel;
+
+  /// Title of the voice agent settings screen and tooltip of its settings button.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice agent settings'**
+  String get agentSettingsTitle;
+
+  /// Section header in agent settings for spoken output options.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get agentSettingsVoice;
+
+  /// Toggle: speak the agent replies aloud with TTS.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak replies'**
+  String get agentSettingsSpeakReplies;
+
+  /// Toggle: show the recognized user transcript bubble in the agent conversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Show what you said'**
+  String get agentSettingsShowTranscript;
+
+  /// Section header in agent settings for model, reply language and system prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation'**
+  String get agentSettingsConversation;
+
+  /// Row label for the chat model selector in agent settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get agentSettingsModel;
+
+  /// Subtitle and picker option meaning the agent follows the app's current chat model.
+  ///
+  /// In en, this message translates to:
+  /// **'Current app model'**
+  String get agentSettingsModelDefault;
+
+  /// Row label for the agent reply language selector.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply language'**
+  String get agentSettingsReplyLanguage;
+
+  /// Reply language option: answer in the language the user used.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get agentSettingsReplyLanguageAuto;
+
+  /// Section header in agent settings for reply length and utterance ceiling.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits'**
+  String get agentSettingsLimits;
+
+  /// Row label for the maximum reply length in tokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest reply'**
+  String get agentSettingsMaxReply;
+
+  /// Value label for the agent reply token limit; {tokens} is the number of tokens.
+  ///
+  /// In en, this message translates to:
+  /// **'{tokens} tokens'**
+  String agentSettingsMaxReplyValue(int tokens);
+
+  /// Row label for the longest single recording the voice agent accepts before it cuts the turn.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest utterance'**
+  String get agentSettingsMaxUtterance;
+
+  /// Value label for the agent utterance ceiling; {seconds} is the number of seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} seconds'**
+  String agentSettingsMaxUtteranceValue(int seconds);
+
+  /// Row label and dialog title for the optional custom agent system prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'System prompt'**
+  String get agentSettingsPrompt;
+
+  /// Hint inside the agent system prompt dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the default spoken style.'**
+  String get agentSettingsPromptHint;
+
+  /// Subtitle when the agent system prompt is not customized.
+  ///
+  /// In en, this message translates to:
+  /// **'Default spoken style'**
+  String get agentSettingsPromptDefault;
+
+  /// Dialog button that clears the custom agent system prompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default'**
+  String get agentSettingsPromptReset;
 }
 
 class _AppLocalizationsDelegate

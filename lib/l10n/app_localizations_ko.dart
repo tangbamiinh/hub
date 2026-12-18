@@ -7185,6 +7185,44 @@ class AppLocalizationsKo extends AppLocalizations {
       '이 기기의 앱 화면 사용 시간을 조회하며, 사용 정보 접근 권한이 필요합니다.';
 
   @override
+  String get shizukuSummaryNotInstalled =>
+      'Shizuku가 설치되어 있지 않습니다. 먼저 Shizuku 앱을 설치하세요.';
+
+  @override
+  String get shizukuSummaryNotRunning =>
+      'Shizuku가 설치되어 있지만 서버가 실행 중이 아닙니다. Shizuku 앱에서 시작하세요.';
+
+  @override
+  String get shizukuSummaryPermissionNeeded =>
+      'Shizuku가 실행 중입니다. 액세스 권한을 부여하면 어시스턴트가 기기 셸을 사용할 수 있습니다.';
+
+  @override
+  String get shizukuSummaryReady => 'Shizuku가 실행 중이며 액세스 권한이 부여되었습니다.';
+
+  @override
+  String get shizukuGrantButton => '액세스 권한 부여';
+
+  @override
+  String get shizukuRunTestButton => '테스트 명령 실행';
+
+  @override
+  String get shizukuDiagnosticsTitle => '진단';
+
+  @override
+  String get assistantEditLocalToolDeviceShellTitle => '기기 셸(Shizuku)';
+
+  @override
+  String get assistantEditLocalToolDeviceShellSubtitle =>
+      'ADB 수준 권한으로 셸 명령을 실행합니다. 호출할 때마다 승인을 요청합니다.';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusTitle => 'Shizuku 상태';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusSubtitle =>
+      '이 기기에서 Shizuku 셸 액세스를 사용할 수 있는지 확인합니다.';
+
+  @override
   String get chatMessageWidgetScreenTimeTotal => '총 스크린 타임';
 
   @override
@@ -20290,4 +20328,96 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get interpreterPageNoSpeech =>
       '인식된 내용이 없습니다. 마이크에 조금 더 가까이서 다시 시도하세요.';
+
+  @override
+  String get agentPageTitle => '음성 에이전트';
+
+  @override
+  String get agentPageEmptyHint => '마이크를 누르고 말하세요. 답변이 여기에 표시됩니다.';
+
+  @override
+  String get agentPageStart => '듣기 시작';
+
+  @override
+  String get agentPageStop => '듣기 중지';
+
+  @override
+  String get agentPageInterrupt => '답변 중지하고 듣기';
+
+  @override
+  String get agentPageListening => '듣는 중…';
+
+  @override
+  String get agentPageThinking => '생각 중…';
+
+  @override
+  String get agentPageSpeaking => '말하는 중…';
+
+  @override
+  String get agentPageNewSession => '새 세션';
+
+  @override
+  String get agentPageNeedsSpeechService =>
+      '설정 → TTS(음성 서비스)에서 클라우드 음성 인식 서비스를 추가하세요.';
+
+  @override
+  String get agentPageNoModel => '선택된 채팅 모델이 없습니다.';
+
+  @override
+  String get agentSettingsTitle => '음성 에이전트 설정';
+
+  @override
+  String get agentSettingsVoice => '음성';
+
+  @override
+  String get agentSettingsSpeakReplies => '답변 읽기';
+
+  @override
+  String get agentSettingsShowTranscript => '내가 한 말 표시';
+
+  @override
+  String get agentSettingsConversation => '대화';
+
+  @override
+  String get agentSettingsModel => '모델';
+
+  @override
+  String get agentSettingsModelDefault => '현재 앱 모델';
+
+  @override
+  String get agentSettingsReplyLanguage => '답변 언어';
+
+  @override
+  String get agentSettingsReplyLanguageAuto => '자동';
+
+  @override
+  String get agentSettingsLimits => '제한';
+
+  @override
+  String get agentSettingsMaxReply => '최대 답변';
+
+  @override
+  String agentSettingsMaxReplyValue(int tokens) {
+    return '$tokens 토큰';
+  }
+
+  @override
+  String get agentSettingsMaxUtterance => '최대 발화';
+
+  @override
+  String agentSettingsMaxUtteranceValue(int seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String get agentSettingsPrompt => '시스템 프롬프트';
+
+  @override
+  String get agentSettingsPromptHint => '비워 두면 기본 말하기 스타일을 사용합니다.';
+
+  @override
+  String get agentSettingsPromptDefault => '기본 말하기 스타일';
+
+  @override
+  String get agentSettingsPromptReset => '기본값으로 재설정';
 }

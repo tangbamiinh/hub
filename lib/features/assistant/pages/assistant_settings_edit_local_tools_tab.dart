@@ -236,6 +236,31 @@ class _LocalToolsTab extends StatelessWidget {
                 onOpenSettings: () => PhoneControlSettingsPage.open(context),
               ),
             ],
+            if (ShizukuBridge.instance.supported) ...[
+              _iosDivider(context),
+              _LocalToolRow(
+                icon: Lucide.Terminal,
+                title: l10n.assistantEditLocalToolDeviceShellTitle,
+                subtitle: l10n.assistantEditLocalToolDeviceShellSubtitle,
+                enabled: assistant.localToolIds.contains(
+                  LocalToolNames.deviceShell,
+                ),
+                onChanged: (value) =>
+                    toggleTool(LocalToolNames.deviceShell, value),
+                onOpenSettings: () => ShizukuSettingsPage.open(context),
+              ),
+              _iosDivider(context),
+              _LocalToolRow(
+                icon: Lucide.SquareTerminal,
+                title: l10n.assistantEditLocalToolShizukuStatusTitle,
+                subtitle: l10n.assistantEditLocalToolShizukuStatusSubtitle,
+                enabled: assistant.localToolIds.contains(
+                  LocalToolNames.shizukuStatus,
+                ),
+                onChanged: (value) =>
+                    toggleTool(LocalToolNames.shizukuStatus, value),
+              ),
+            ],
             if (DeviceLocalTools.iosDeviceToolsSupported)
               FutureBuilder<bool>(
                 future: DeviceLocalTools.prefetchIosCapabilities(),
@@ -415,9 +440,9 @@ class _LocalToolRow extends StatelessWidget {
                   if (onOpenSettings != null)
                     IconButton(
                       icon: const Icon(Lucide.Settings, size: 18),
-                      tooltip:
-                          settingsLabel ??
-                          AppLocalizations.of(context)!.phoneControlTitle,
+                      // Rows without an explicit label describe their own title,
+                      // so TalkBack does not read Phone Control for every gear.
+                      tooltip: settingsLabel ?? title,
                       onPressed: onOpenSettings,
                     ),
                   IosSwitch(value: enabled, onChanged: onChanged),
