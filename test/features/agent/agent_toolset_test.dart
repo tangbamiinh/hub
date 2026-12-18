@@ -44,6 +44,35 @@ void main() {
     },
   );
 
+  test('wrapped handler stops a runaway tool loop', () async {
+    var calls = 0;
+    Future<String> handler(
+      String name,
+      Map<String, dynamic> args, {
+      String? toolCallId,
+    }) async {
+      calls++;
+      return 'ok:$calls';
+    }
+
+    final wrapped = wrapVoiceToolHandler(handler, maxToolCalls: 2)!;
+    expect((await wrapped('get_time_info', const {})).toString(), 'ok:1');
+    expect((await wrapped('get_time_info', const {})).toString(), 'ok:2');
+    final third = ClientToolResult.fromHandler(
+      await wrapped('get_time_info', const {}),
+    );
+    expect(calls, 2);
+    final decoded = jsonDecode(third.content) as Map<String, dynamic>;
+    expect(decoded['error'], 'tool_step_limit');
+  });
+
+  test('identifies tools that may run longer than the normal timeout', () {
+    expect(voiceToolsetHasLongRunningTools([_def('get_time_info')]), isFalse);
+    expect(voiceToolsetHasLongRunningTools([_def('generate_video')]), isTrue);
+    expect(voiceToolsetHasLongRunningTools([_def('device_shell')]), isTrue);
+    expect(voiceToolsetHasLongRunningTools([_def('shell')]), isTrue);
+  });
+
   test('wrapped handler forwards allowed tools', () async {
     Future<String> handler(
       String name,

@@ -282,6 +282,7 @@ class _AgentPageState extends State<AgentPage> {
 
   static const Duration _replyTimeout = Duration(seconds: 30);
   static const Duration _toolReplyTimeout = Duration(seconds: 120);
+  static const Duration _longToolReplyTimeout = Duration(minutes: 5);
   static const int _voiceHistoryMessages = 20;
   static const int _voiceToolMaxTokens = 400;
 
@@ -371,7 +372,11 @@ class _AgentPageState extends State<AgentPage> {
         maxTokens: useTools && _settings.maxReplyTokens < _voiceToolMaxTokens
             ? _voiceToolMaxTokens
             : _settings.maxReplyTokens,
-        requestTimeout: useTools ? _toolReplyTimeout : _replyTimeout,
+        requestTimeout: useTools
+            ? (voiceToolsetHasLongRunningTools(toolDefinitions)
+                  ? _longToolReplyTimeout
+                  : _toolReplyTimeout)
+            : _replyTimeout,
         requestId: requestId,
         conversationId: conversation.id,
         textOnly: false,
@@ -634,7 +639,7 @@ class _AgentPageState extends State<AgentPage> {
     final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final engine = _engine;
-    final turns = engine?.turns ?? const <AgentTurn>[];
+    final turns = engine?.turns ?? _restoredTurns;
     final running = engine?.isRunning ?? false;
     final phase = engine?.phase ?? AgentPhase.idle;
     final errorText = _setupError ?? _engineError(engine);
