@@ -445,6 +445,44 @@ void main() {
     feed.pause(50);
     await _waitFor(() => engine.turns.length == 2);
   });
+
+  test('speakReplies off keeps the reply text and skips TTS', () async {
+    final feed = _Feed();
+    final spoken = <String>[];
+    final engine = AgentEngine(
+      sampleRate: _rate,
+      openMicrophone: () async => feed.stream,
+      closeMicrophone: () async {},
+      recognize: (_) async => 'hello there',
+      respond: (_, __) async* {
+        yield 'This is the first sentence. ';
+        yield 'This is the second sentence.';
+      },
+      speak: (text) async {
+        spoken.add(text);
+      },
+      echoTail: Duration.zero,
+    )..speakReplies = false;
+    addTearDown(() async {
+      await feed.close();
+      engine.dispose();
+    });
+
+    await engine.start();
+    feed.pause();
+    feed.speak();
+    feed.pause(50);
+    await _waitFor(() => engine.turns.isNotEmpty);
+    await _waitFor(
+      () =>
+          engine.turns.single.reply ==
+          'This is the first sentence. This is the second sentence.',
+    );
+    await _waitFor(() => engine.phase == AgentPhase.listening);
+
+    expect(spoken, isEmpty);
+    expect(engine.turns.single.failed, isFalse);
+  });
 }
 
 /// The microphone reopen is fire-and-forget after a reply. Give it a moment so
