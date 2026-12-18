@@ -21041,4 +21041,98 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get interpreterPageNoSpeech =>
       'Hiçbir şey tanınmadı. Mikrofona biraz daha yaklaşarak tekrar deneyin.';
+
+  @override
+  String get agentPageTitle => 'Sesli ajan';
+
+  @override
+  String get agentPageEmptyHint =>
+      'Mikrofona dokunun ve konuşun. Yanıt burada görünür.';
+
+  @override
+  String get agentPageStart => 'Dinlemeyi başlat';
+
+  @override
+  String get agentPageStop => 'Dinlemeyi durdur';
+
+  @override
+  String get agentPageInterrupt => 'Yanıtı durdur ve dinle';
+
+  @override
+  String get agentPageListening => 'Dinleniyor…';
+
+  @override
+  String get agentPageThinking => 'Düşünüyor…';
+
+  @override
+  String get agentPageSpeaking => 'Konuşuyor…';
+
+  @override
+  String get agentPageNewSession => 'Yeni oturum';
+
+  @override
+  String get agentPageNeedsSpeechService =>
+      'Ayarlar → TTS (Ses Hizmetleri) bölümünden bir bulut konuşma tanıma hizmeti ekleyin.';
+
+  @override
+  String get agentPageNoModel => 'Sohbet modeli seçilmedi.';
+
+  @override
+  String get agentSettingsTitle => 'Sesli ajan ayarları';
+
+  @override
+  String get agentSettingsVoice => 'Ses';
+
+  @override
+  String get agentSettingsSpeakReplies => 'Yanıtları seslendir';
+
+  @override
+  String get agentSettingsShowTranscript => 'Söylediklerini göster';
+
+  @override
+  String get agentSettingsConversation => 'Sohbet';
+
+  @override
+  String get agentSettingsModel => 'Model';
+
+  @override
+  String get agentSettingsModelDefault => 'Geçerli uygulama modeli';
+
+  @override
+  String get agentSettingsReplyLanguage => 'Yanıt dili';
+
+  @override
+  String get agentSettingsReplyLanguageAuto => 'Otomatik';
+
+  @override
+  String get agentSettingsLimits => 'Sınırlar';
+
+  @override
+  String get agentSettingsMaxReply => 'En uzun yanıt';
+
+  @override
+  String agentSettingsMaxReplyValue(int tokens) {
+    return '$tokens Token';
+  }
+
+  @override
+  String get agentSettingsMaxUtterance => 'En uzun konuşma';
+
+  @override
+  String agentSettingsMaxUtteranceValue(int seconds) {
+    return '$seconds saniye';
+  }
+
+  @override
+  String get agentSettingsPrompt => 'Sistem istemi';
+
+  @override
+  String get agentSettingsPromptHint =>
+      'Varsayılan konuşma stilini kullanmak için boş bırakın.';
+
+  @override
+  String get agentSettingsPromptDefault => 'Varsayılan konuşma stili';
+
+  @override
+  String get agentSettingsPromptReset => 'Varsayılana sıfırla';
 }

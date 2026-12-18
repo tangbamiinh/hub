@@ -19700,6 +19700,97 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get interpreterPageNoSpeech => '没有识别到内容。请靠近麦克风再试一次。';
+
+  @override
+  String get agentPageTitle => '语音助手';
+
+  @override
+  String get agentPageEmptyHint => '点击麦克风并说话，回复会显示在这里。';
+
+  @override
+  String get agentPageStart => '开始聆听';
+
+  @override
+  String get agentPageStop => '停止聆听';
+
+  @override
+  String get agentPageInterrupt => '停止回复并聆听';
+
+  @override
+  String get agentPageListening => '正在聆听…';
+
+  @override
+  String get agentPageThinking => '思考中…';
+
+  @override
+  String get agentPageSpeaking => '正在说话…';
+
+  @override
+  String get agentPageNewSession => '新会话';
+
+  @override
+  String get agentPageNeedsSpeechService => '请在设置 → TTS（语音服务）中添加云端语音识别服务。';
+
+  @override
+  String get agentPageNoModel => '未选择聊天模型。';
+
+  @override
+  String get agentSettingsTitle => '语音助手设置';
+
+  @override
+  String get agentSettingsVoice => '语音';
+
+  @override
+  String get agentSettingsSpeakReplies => '朗读回复';
+
+  @override
+  String get agentSettingsShowTranscript => '显示我说的话';
+
+  @override
+  String get agentSettingsConversation => '对话';
+
+  @override
+  String get agentSettingsModel => '模型';
+
+  @override
+  String get agentSettingsModelDefault => '当前应用模型';
+
+  @override
+  String get agentSettingsReplyLanguage => '回复语言';
+
+  @override
+  String get agentSettingsReplyLanguageAuto => '自动';
+
+  @override
+  String get agentSettingsLimits => '限制';
+
+  @override
+  String get agentSettingsMaxReply => '最长回复';
+
+  @override
+  String agentSettingsMaxReplyValue(int tokens) {
+    return '$tokens 个 Token';
+  }
+
+  @override
+  String get agentSettingsMaxUtterance => '最长单次发言';
+
+  @override
+  String agentSettingsMaxUtteranceValue(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get agentSettingsPrompt => '系统提示词';
+
+  @override
+  String get agentSettingsPromptHint => '留空以使用默认口语风格。';
+
+  @override
+  String get agentSettingsPromptDefault => '默认口语风格';
+
+  @override
+  String get agentSettingsPromptReset => '恢复默认';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hans`).
@@ -39398,6 +39489,97 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
 
   @override
   String get interpreterPageNoSpeech => '没有识别到内容。请靠近麦克风再试一次。';
+
+  @override
+  String get agentPageTitle => '语音助手';
+
+  @override
+  String get agentPageEmptyHint => '点击麦克风并说话，回复会显示在这里。';
+
+  @override
+  String get agentPageStart => '开始聆听';
+
+  @override
+  String get agentPageStop => '停止聆听';
+
+  @override
+  String get agentPageInterrupt => '停止回复并聆听';
+
+  @override
+  String get agentPageListening => '正在聆听…';
+
+  @override
+  String get agentPageThinking => '思考中…';
+
+  @override
+  String get agentPageSpeaking => '正在说话…';
+
+  @override
+  String get agentPageNewSession => '新会话';
+
+  @override
+  String get agentPageNeedsSpeechService => '请在设置 → TTS（语音服务）中添加云端语音识别服务。';
+
+  @override
+  String get agentPageNoModel => '未选择聊天模型。';
+
+  @override
+  String get agentSettingsTitle => '语音助手设置';
+
+  @override
+  String get agentSettingsVoice => '语音';
+
+  @override
+  String get agentSettingsSpeakReplies => '朗读回复';
+
+  @override
+  String get agentSettingsShowTranscript => '显示我说的话';
+
+  @override
+  String get agentSettingsConversation => '对话';
+
+  @override
+  String get agentSettingsModel => '模型';
+
+  @override
+  String get agentSettingsModelDefault => '当前应用模型';
+
+  @override
+  String get agentSettingsReplyLanguage => '回复语言';
+
+  @override
+  String get agentSettingsReplyLanguageAuto => '自动';
+
+  @override
+  String get agentSettingsLimits => '限制';
+
+  @override
+  String get agentSettingsMaxReply => '最长回复';
+
+  @override
+  String agentSettingsMaxReplyValue(int tokens) {
+    return '$tokens 个 Token';
+  }
+
+  @override
+  String get agentSettingsMaxUtterance => '最长单次发言';
+
+  @override
+  String agentSettingsMaxUtteranceValue(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get agentSettingsPrompt => '系统提示词';
+
+  @override
+  String get agentSettingsPromptHint => '留空以使用默认口语风格。';
+
+  @override
+  String get agentSettingsPromptDefault => '默认口语风格';
+
+  @override
+  String get agentSettingsPromptReset => '恢复默认';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -59204,4 +59386,95 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get interpreterPageNoSpeech => '沒有辨識到內容。請靠近麥克風再試一次。';
+
+  @override
+  String get agentPageTitle => '語音助理';
+
+  @override
+  String get agentPageEmptyHint => '點擊麥克風並說話，回覆會顯示在這裡。';
+
+  @override
+  String get agentPageStart => '開始聆聽';
+
+  @override
+  String get agentPageStop => '停止聆聽';
+
+  @override
+  String get agentPageInterrupt => '停止回覆並聆聽';
+
+  @override
+  String get agentPageListening => '正在聆聽…';
+
+  @override
+  String get agentPageThinking => '思考中…';
+
+  @override
+  String get agentPageSpeaking => '正在說話…';
+
+  @override
+  String get agentPageNewSession => '新工作階段';
+
+  @override
+  String get agentPageNeedsSpeechService => '請在設定 → TTS（語音服務）中新增雲端語音辨識服務。';
+
+  @override
+  String get agentPageNoModel => '未選擇聊天模型。';
+
+  @override
+  String get agentSettingsTitle => '語音助理設定';
+
+  @override
+  String get agentSettingsVoice => '語音';
+
+  @override
+  String get agentSettingsSpeakReplies => '朗讀回覆';
+
+  @override
+  String get agentSettingsShowTranscript => '顯示我說的話';
+
+  @override
+  String get agentSettingsConversation => '對話';
+
+  @override
+  String get agentSettingsModel => '模型';
+
+  @override
+  String get agentSettingsModelDefault => '目前應用程式模型';
+
+  @override
+  String get agentSettingsReplyLanguage => '回覆語言';
+
+  @override
+  String get agentSettingsReplyLanguageAuto => '自動';
+
+  @override
+  String get agentSettingsLimits => '限制';
+
+  @override
+  String get agentSettingsMaxReply => '最長回覆';
+
+  @override
+  String agentSettingsMaxReplyValue(int tokens) {
+    return '$tokens 個 Token';
+  }
+
+  @override
+  String get agentSettingsMaxUtterance => '最長單次發言';
+
+  @override
+  String agentSettingsMaxUtteranceValue(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get agentSettingsPrompt => '系統提示詞';
+
+  @override
+  String get agentSettingsPromptHint => '留空以使用預設口語風格。';
+
+  @override
+  String get agentSettingsPromptDefault => '預設口語風格';
+
+  @override
+  String get agentSettingsPromptReset => '重設為預設值';
 }

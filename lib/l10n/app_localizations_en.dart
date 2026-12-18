@@ -20934,4 +20934,98 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get interpreterPageNoSpeech =>
       'Nothing was recognized. Try again a little closer to the microphone.';
+
+  @override
+  String get agentPageTitle => 'Voice agent';
+
+  @override
+  String get agentPageEmptyHint =>
+      'Tap the microphone and speak. The reply appears here.';
+
+  @override
+  String get agentPageStart => 'Start listening';
+
+  @override
+  String get agentPageStop => 'Stop listening';
+
+  @override
+  String get agentPageInterrupt => 'Stop reply and listen';
+
+  @override
+  String get agentPageListening => 'Listening…';
+
+  @override
+  String get agentPageThinking => 'Thinking…';
+
+  @override
+  String get agentPageSpeaking => 'Speaking…';
+
+  @override
+  String get agentPageNewSession => 'New session';
+
+  @override
+  String get agentPageNeedsSpeechService =>
+      'Add a cloud speech service in Settings → TTS (Voice Services).';
+
+  @override
+  String get agentPageNoModel => 'No chat model is selected.';
+
+  @override
+  String get agentSettingsTitle => 'Voice agent settings';
+
+  @override
+  String get agentSettingsVoice => 'Voice';
+
+  @override
+  String get agentSettingsSpeakReplies => 'Speak replies';
+
+  @override
+  String get agentSettingsShowTranscript => 'Show what you said';
+
+  @override
+  String get agentSettingsConversation => 'Conversation';
+
+  @override
+  String get agentSettingsModel => 'Model';
+
+  @override
+  String get agentSettingsModelDefault => 'Current app model';
+
+  @override
+  String get agentSettingsReplyLanguage => 'Reply language';
+
+  @override
+  String get agentSettingsReplyLanguageAuto => 'Auto';
+
+  @override
+  String get agentSettingsLimits => 'Limits';
+
+  @override
+  String get agentSettingsMaxReply => 'Longest reply';
+
+  @override
+  String agentSettingsMaxReplyValue(int tokens) {
+    return '$tokens tokens';
+  }
+
+  @override
+  String get agentSettingsMaxUtterance => 'Longest utterance';
+
+  @override
+  String agentSettingsMaxUtteranceValue(int seconds) {
+    return '$seconds seconds';
+  }
+
+  @override
+  String get agentSettingsPrompt => 'System prompt';
+
+  @override
+  String get agentSettingsPromptHint =>
+      'Leave empty to use the default spoken style.';
+
+  @override
+  String get agentSettingsPromptDefault => 'Default spoken style';
+
+  @override
+  String get agentSettingsPromptReset => 'Reset to default';
 }

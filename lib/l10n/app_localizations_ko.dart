@@ -20290,4 +20290,96 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get interpreterPageNoSpeech =>
       '인식된 내용이 없습니다. 마이크에 조금 더 가까이서 다시 시도하세요.';
+
+  @override
+  String get agentPageTitle => '음성 에이전트';
+
+  @override
+  String get agentPageEmptyHint => '마이크를 누르고 말하세요. 답변이 여기에 표시됩니다.';
+
+  @override
+  String get agentPageStart => '듣기 시작';
+
+  @override
+  String get agentPageStop => '듣기 중지';
+
+  @override
+  String get agentPageInterrupt => '답변 중지하고 듣기';
+
+  @override
+  String get agentPageListening => '듣는 중…';
+
+  @override
+  String get agentPageThinking => '생각 중…';
+
+  @override
+  String get agentPageSpeaking => '말하는 중…';
+
+  @override
+  String get agentPageNewSession => '새 세션';
+
+  @override
+  String get agentPageNeedsSpeechService =>
+      '설정 → TTS(음성 서비스)에서 클라우드 음성 인식 서비스를 추가하세요.';
+
+  @override
+  String get agentPageNoModel => '선택된 채팅 모델이 없습니다.';
+
+  @override
+  String get agentSettingsTitle => '음성 에이전트 설정';
+
+  @override
+  String get agentSettingsVoice => '음성';
+
+  @override
+  String get agentSettingsSpeakReplies => '답변 읽기';
+
+  @override
+  String get agentSettingsShowTranscript => '내가 한 말 표시';
+
+  @override
+  String get agentSettingsConversation => '대화';
+
+  @override
+  String get agentSettingsModel => '모델';
+
+  @override
+  String get agentSettingsModelDefault => '현재 앱 모델';
+
+  @override
+  String get agentSettingsReplyLanguage => '답변 언어';
+
+  @override
+  String get agentSettingsReplyLanguageAuto => '자동';
+
+  @override
+  String get agentSettingsLimits => '제한';
+
+  @override
+  String get agentSettingsMaxReply => '최대 답변';
+
+  @override
+  String agentSettingsMaxReplyValue(int tokens) {
+    return '$tokens 토큰';
+  }
+
+  @override
+  String get agentSettingsMaxUtterance => '최대 발화';
+
+  @override
+  String agentSettingsMaxUtteranceValue(int seconds) {
+    return '$seconds초';
+  }
+
+  @override
+  String get agentSettingsPrompt => '시스템 프롬프트';
+
+  @override
+  String get agentSettingsPromptHint => '비워 두면 기본 말하기 스타일을 사용합니다.';
+
+  @override
+  String get agentSettingsPromptDefault => '기본 말하기 스타일';
+
+  @override
+  String get agentSettingsPromptReset => '기본값으로 재설정';
 }

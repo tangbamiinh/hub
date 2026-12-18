@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -13,20 +14,22 @@ import '../../../core/services/api/chat_api_service.dart';
 import '../../../core/services/api/stream/stream_chunk.dart';
 import '../../../core/services/screen_wakelock.dart';
 import '../../../icons/lucide_adapter.dart' as lucide;
+import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/ios_tactile.dart';
-import '../services/agent_engine.dart';
 import '../services/agent_conversation.dart';
+import '../services/agent_engine.dart';
 import '../services/agent_prompt.dart';
 import '../services/agent_settings.dart';
 import '../widgets/agent_bubble.dart';
 import '../../interpreter/services/interpreter_asr.dart';
 import '../../interpreter/services/interpreter_audio_route.dart';
+import 'agent_settings_page.dart';
 
-/// Personal voice agent: speak, get a text reply (M1), then a spoken one (M2).
+/// Personal voice agent: speak, get a spoken answer.
 ///
-/// The pipeline is mic -> energy VAD -> ASR -> Umans stream -> bubbles. The
-/// interpreter's capture and segmentation state machine is reused through
-/// [AgentEngine]; the interpreter lane itself stays untouched.
+/// The pipeline is mic -> energy VAD -> ASR -> Umans stream -> sentence
+/// chunker -> TTS. The interpreter's capture and segmentation state machine is
+/// reused through [AgentEngine]; the interpreter lane itself stays untouched.
 class AgentPage extends StatefulWidget {
   const AgentPage({super.key});
 
@@ -39,6 +42,8 @@ class _AgentPageState extends State<AgentPage> {
   AgentEngine? _engine;
   InterpreterMicrophone? _microphone;
   InterpreterRecognizer? _recognizer;
+  String? _defaultProviderKey;
+  String? _defaultModelId;
   String? _providerKey;
   String? _modelId;
   String? _setupError;
@@ -55,12 +60,11 @@ class _AgentPageState extends State<AgentPage> {
     unawaited(_loadSettings());
     final settings = context.read<SettingsProvider>();
     final assistant = context.read<AssistantProvider>().currentAssistant;
-    _providerKey =
-        _settings.providerKey ??
-        assistant?.chatModelProvider ??
-        settings.currentModelProvider;
-    _modelId =
-        _settings.modelId ?? assistant?.chatModelId ?? settings.currentModelId;
+    _defaultProviderKey =
+        assistant?.chatModelProvider ?? settings.currentModelProvider;
+    _defaultModelId = assistant?.chatModelId ?? settings.currentModelId;
+    _providerKey = _defaultProviderKey;
+    _modelId = _defaultModelId;
   }
 
   @override
@@ -90,26 +94,22 @@ class _AgentPageState extends State<AgentPage> {
     setState(() {
       _settings = settings;
       _audio = audio;
-      if (settings.providerKey != null && settings.modelId != null) {
-        _providerKey = settings.providerKey;
-        _modelId = settings.modelId;
-      }
+      _providerKey = settings.providerKey ?? _defaultProviderKey;
+      _modelId = settings.modelId ?? _defaultModelId;
     });
   }
 
   Future<void> _start() async {
     if (_starting) return;
+    final l10n = AppLocalizations.of(context)!;
     final settings = context.read<SettingsProvider>();
     final service = settings.selectedAsrService;
     if (service == null) {
-      setState(
-        () => _setupError =
-            'Add a cloud speech service in Settings → TTS (Voice Services).',
-      );
+      setState(() => _setupError = l10n.agentPageNeedsSpeechService);
       return;
     }
     if (_providerKey == null || _modelId == null) {
-      setState(() => _setupError = 'No chat model is selected.');
+      setState(() => _setupError = l10n.agentPageNoModel);
       return;
     }
     setState(() {
@@ -118,12 +118,12 @@ class _AgentPageState extends State<AgentPage> {
     });
     try {
       await _applyAudioRoute();
-      final recognizer = _recognizer ??= InterpreterRecognizer.from(
+      _recognizer ??= InterpreterRecognizer.from(
         service,
         pool: _settings.languages,
       );
-      final microphone = _microphone ??= InterpreterMicrophone();
-      final engine = _engine ??= _buildEngine(recognizer, microphone);
+      _microphone ??= InterpreterMicrophone();
+      final engine = _engine ??= _buildEngine();
       await engine.start();
       if (engine.isRunning) ScreenWakelock.acquire();
       if (!mounted) return;
@@ -162,15 +162,12 @@ class _AgentPageState extends State<AgentPage> {
     await InterpreterAudioRoute.clear();
   }
 
-  AgentEngine _buildEngine(
-    InterpreterRecognizer recognizer,
-    InterpreterMicrophone microphone,
-  ) {
+  AgentEngine _buildEngine() {
     return AgentEngine(
-        sampleRate: recognizer.sampleRate,
-        openMicrophone: () => microphone.open(recognizer.sampleRate),
-        closeMicrophone: microphone.close,
-        recognize: recognizer.transcribe,
+        sampleRate: _recognizer?.sampleRate ?? 16000,
+        openMicrophone: _openMicrophone,
+        closeMicrophone: _closeMicrophone,
+        recognize: _recognize,
         respond: _respond,
         speak: _speak,
         maxUtterance: Duration(seconds: _settings.maxUtteranceSeconds),
@@ -182,6 +179,26 @@ class _AgentPageState extends State<AgentPage> {
       )
       ..addListener(_onEngineChanged)
       ..speakReplies = _settings.speakReplies;
+  }
+
+  Future<Stream<Uint8List>> _openMicrophone() {
+    final recognizer = _recognizer;
+    final microphone = _microphone;
+    if (recognizer == null || microphone == null) {
+      throw StateError('no recognizer');
+    }
+    return microphone.open(recognizer.sampleRate);
+  }
+
+  Future<void> _closeMicrophone() async {
+    final microphone = _microphone;
+    if (microphone != null) await microphone.close();
+  }
+
+  Future<String> _recognize(Uint8List pcm16) async {
+    final recognizer = _recognizer;
+    if (recognizer == null) throw StateError('no recognizer');
+    return recognizer.transcribe(pcm16);
   }
 
   Future<void> _speak(String text) {
@@ -251,14 +268,40 @@ class _AgentPageState extends State<AgentPage> {
     }
   }
 
+  /// Stops the reply in flight, drops the pending sentences and goes back to
+  /// listening. Tapping is the only interrupt: v1 is half-duplex, with no AEC.
+  Future<void> _interrupt() async {
+    final engine = _engine;
+    if (engine == null) return;
+    final tts = context.read<TtsProvider>();
+    engine.interrupt();
+    final id = _requestId;
+    if (id != null) ChatApiService.cancelRequest(id);
+    await tts.stop();
+    HapticFeedback.lightImpact();
+  }
+
+  Future<void> _stopSession() async {
+    final engine = _engine;
+    if (engine == null || !engine.isRunning) return;
+    final tts = context.read<TtsProvider>();
+    await engine.stop();
+    await _releaseAudioRoute();
+    ScreenWakelock.release();
+    final id = _requestId;
+    if (id != null) ChatApiService.cancelRequest(id);
+    await tts.stop();
+  }
+
   Future<void> _toggle() async {
     final engine = _engine;
     if (engine != null && engine.isRunning) {
-      await engine.stop();
-      await _releaseAudioRoute();
-      ScreenWakelock.release();
-      final id = _requestId;
-      if (id != null) ChatApiService.cancelRequest(id);
+      if (engine.phase == AgentPhase.thinking ||
+          engine.phase == AgentPhase.speaking) {
+        await _interrupt();
+      } else {
+        await _stopSession();
+      }
       if (mounted) setState(() {});
       return;
     }
@@ -270,33 +313,69 @@ class _AgentPageState extends State<AgentPage> {
   /// and clear the bubbles so the next utterance starts fresh.
   Future<void> _newSession() async {
     final tts = context.read<TtsProvider>();
-    final engine = _engine;
-    if (engine != null && engine.isRunning) {
-      await engine.stop();
-      await _releaseAudioRoute();
-      ScreenWakelock.release();
-      final id = _requestId;
-      if (id != null) ChatApiService.cancelRequest(id);
-    }
+    await _stopSession();
     await tts.stop();
-    engine?.clear();
+    _engine?.clear();
     _lastTurnCount = 0;
     if (mounted) setState(() => _setupError = null);
   }
 
+  Future<void> _openSettings() async {
+    await _stopSession();
+    if (!mounted) return;
+    final oldLanguages = List<String>.of(_settings.languages);
+    await Navigator.of(context).push<AgentSettings>(
+      MaterialPageRoute(
+        builder: (_) => AgentSettingsPage(
+          settings: _settings,
+          asrService: context.read<SettingsProvider>().selectedAsrService,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    // Read storage instead of trusting the route result: the settings screen
+    // saves on every change, and the system back gesture returns nothing.
+    final saved = await AgentSettings.load();
+    if (!mounted) return;
+    setState(() {
+      _settings = saved;
+      _providerKey = saved.providerKey ?? _defaultProviderKey;
+      _modelId = saved.modelId ?? _defaultModelId;
+      _setupError = null;
+      _engine
+        ?..speakReplies = saved.speakReplies
+        ..maxUtterance = Duration(seconds: saved.maxUtteranceSeconds)
+        ..echoTail = _outputIsHeadset
+            ? Duration.zero
+            : const Duration(milliseconds: 450);
+      if (!listEquals(oldLanguages, saved.languages)) {
+        final old = _recognizer;
+        _recognizer = null;
+        final closeRecognizer = old?.dispose;
+        if (closeRecognizer != null) unawaited(closeRecognizer());
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final cs = Theme.of(context).colorScheme;
     final engine = _engine;
     final turns = engine?.turns ?? const <AgentTurn>[];
     final running = engine?.isRunning ?? false;
     final phase = engine?.phase ?? AgentPhase.idle;
-    final status = _setupError ?? _statusText(engine, phase);
+    final errorText = _setupError ?? _engineError(engine);
+    final status = _statusText(l10n, engine, phase);
+    final micTooltip = running
+        ? (phase == AgentPhase.thinking || phase == AgentPhase.speaking
+              ? l10n.agentPageInterrupt
+              : l10n.agentPageStop)
+        : l10n.agentPageStart;
     return Scaffold(
       appBar: AppBar(
         leading: Tooltip(
-          // TODO(M4): move to the ARB once the agent strings are localized.
-          message: 'Back',
+          message: l10n.settingsPageBackButton,
           child: IosIconButton(
             icon: lucide.Lucide.ArrowLeft,
             color: cs.onSurface,
@@ -304,17 +383,26 @@ class _AgentPageState extends State<AgentPage> {
             onTap: () => Navigator.of(context).maybePop(),
           ),
         ),
-        // TODO(M4): localize the title.
-        title: const Text('Voice agent'),
+        title: Text(l10n.agentPageTitle),
         actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: IosIconButton(
+              icon: lucide.Lucide.SlidersHorizontal,
+              size: 20,
+              padding: const EdgeInsets.all(8),
+              tooltip: l10n.agentSettingsTitle,
+              enabled: !_starting,
+              onTap: _openSettings,
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 4),
             child: IosIconButton(
               icon: lucide.Lucide.SquarePen,
               size: 20,
               padding: const EdgeInsets.all(8),
-              // TODO(M4): move to the ARB once the agent strings are localized.
-              tooltip: 'New session',
+              tooltip: l10n.agentPageNewSession,
               enabled: turns.isNotEmpty && !_starting,
               onTap: _newSession,
             ),
@@ -326,19 +414,23 @@ class _AgentPageState extends State<AgentPage> {
           children: [
             Expanded(
               child: turns.isEmpty
-                  ? _EmptyState(
-                      hint:
-                          'Tap the microphone and speak. The reply appears here.',
-                    )
+                  ? _EmptyState(hint: l10n.agentPageEmptyHint)
                   : ListView.separated(
                       controller: _scroll,
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                       itemCount: turns.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 12),
-                      itemBuilder: (_, index) =>
-                          AgentBubble(turn: turns[index]),
+                      itemBuilder: (_, index) => AgentBubble(
+                        turn: turns[index],
+                        showUser: _settings.showTranscript,
+                      ),
                     ),
             ),
+            if (errorText != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                child: _Notice(text: errorText),
+              ),
             if (status.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 2, 16, 2),
@@ -349,9 +441,7 @@ class _AgentPageState extends State<AgentPage> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12.5,
-                    color: _setupError != null
-                        ? cs.error
-                        : cs.onSurface.withValues(alpha: 0.6),
+                    color: cs.onSurface.withValues(alpha: 0.6),
                   ),
                 ),
               ),
@@ -361,7 +451,7 @@ class _AgentPageState extends State<AgentPage> {
                 level: engine?.level ?? 0,
                 running: running,
                 busy: _starting,
-                tooltip: running ? 'Stop listening' : 'Start listening',
+                tooltip: micTooltip,
                 onTap: _toggle,
               ),
             ),
@@ -371,15 +461,22 @@ class _AgentPageState extends State<AgentPage> {
     );
   }
 
-  String _statusText(AgentEngine? engine, AgentPhase phase) {
+  String? _engineError(AgentEngine? engine) {
     final error = engine?.error;
-    if (error != null && error.isNotEmpty) return error;
+    return error == null || error.isEmpty ? null : error;
+  }
+
+  String _statusText(
+    AppLocalizations l10n,
+    AgentEngine? engine,
+    AgentPhase phase,
+  ) {
+    if (engine?.error != null && engine!.error!.isNotEmpty) return '';
     return switch (phase) {
-      AgentPhase.listening => 'Listening…',
-      AgentPhase.thinking => 'Thinking…',
-      AgentPhase.speaking => 'Speaking…',
-      // TODO(M4): localize the status labels.
-      AgentPhase.failed => error ?? '',
+      AgentPhase.listening => l10n.agentPageListening,
+      AgentPhase.thinking => l10n.agentPageThinking,
+      AgentPhase.speaking => l10n.agentPageSpeaking,
+      AgentPhase.failed => '',
       AgentPhase.idle => '',
     };
   }
@@ -415,6 +512,33 @@ class _EmptyState extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: cs.errorContainer,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 13,
+          height: 1.35,
+          color: cs.onErrorContainer,
         ),
       ),
     );
