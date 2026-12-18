@@ -171,10 +171,7 @@ void main() {
 
     test('splits CJK sentences that arrive in one delta', () {
       final chunker = SentenceChunker();
-      expect(chunker.add('请预订一张四人桌。我要靠窗的位置。'), [
-        '请预订一张四人桌。',
-        '我要靠窗的位置。',
-      ]);
+      expect(chunker.add('请预订一张四人桌。我要靠窗的位置。'), ['请预订一张四人桌。', '我要靠窗的位置。']);
     });
 
     test('holds back a fragment too short to speak', () {
