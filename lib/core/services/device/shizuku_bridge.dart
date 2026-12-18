@@ -112,14 +112,16 @@ class ShizukuShellResult {
 class ShizukuBridge {
   ShizukuBridge({MethodChannel? channel, TargetPlatform? platform})
     : _channel = channel ?? const MethodChannel(channelName),
-      _platform = platform ?? defaultTargetPlatform;
+      _platformOverride = platform;
 
   static const String channelName = 'app.shizuku_bridge';
 
   static final ShizukuBridge instance = ShizukuBridge();
 
   final MethodChannel _channel;
-  final TargetPlatform _platform;
+  final TargetPlatform? _platformOverride;
+
+  TargetPlatform get _platform => _platformOverride ?? defaultTargetPlatform;
 
   bool get supported => !kIsWeb && _platform == TargetPlatform.android;
 

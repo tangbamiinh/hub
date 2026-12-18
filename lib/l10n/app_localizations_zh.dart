@@ -7068,6 +7068,20 @@ class AppLocalizationsZh extends AppLocalizations {
       '查询本设备的应用使用时长，需要授予使用情况访问权限。';
 
   @override
+  String get assistantEditLocalToolDeviceShellTitle => '设备 Shell（Shizuku）';
+
+  @override
+  String get assistantEditLocalToolDeviceShellSubtitle =>
+      '以 ADB 级权限运行 Shell 命令，每次调用都会请求你的批准。';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusTitle => 'Shizuku 状态';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusSubtitle =>
+      '检查此设备是否可以使用 Shizuku Shell 访问。';
+
+  @override
   String get chatMessageWidgetScreenTimeTotal => '总屏幕时间';
 
   @override
@@ -26855,6 +26869,20 @@ class AppLocalizationsZhHans extends AppLocalizationsZh {
   @override
   String get assistantEditLocalToolScreenTimeSubtitle =>
       '查询本设备的应用使用时长，需要授予使用情况访问权限。';
+
+  @override
+  String get assistantEditLocalToolDeviceShellTitle => '设备 Shell（Shizuku）';
+
+  @override
+  String get assistantEditLocalToolDeviceShellSubtitle =>
+      '以 ADB 级权限运行 Shell 命令，每次调用都会请求你的批准。';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusTitle => 'Shizuku 状态';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusSubtitle =>
+      '检查此设备是否可以使用 Shizuku Shell 访问。';
 
   @override
   String get chatMessageWidgetScreenTimeTotal => '总屏幕时间';
@@ -46659,6 +46687,20 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   @override
   String get assistantEditLocalToolScreenTimeSubtitle =>
       '查詢本裝置的應用使用時長，需要授予使用情況存取權限。';
+
+  @override
+  String get assistantEditLocalToolDeviceShellTitle => '裝置 Shell（Shizuku）';
+
+  @override
+  String get assistantEditLocalToolDeviceShellSubtitle =>
+      '以 ADB 等級權限執行 Shell 命令，每次呼叫都會要求你的核准。';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusTitle => 'Shizuku 狀態';
+
+  @override
+  String get assistantEditLocalToolShizukuStatusSubtitle =>
+      '檢查此裝置是否可以使用 Shizuku Shell 存取。';
 
   @override
   String get chatMessageWidgetScreenTimeTotal => '總螢幕使用時間';

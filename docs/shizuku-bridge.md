@@ -77,11 +77,14 @@ version when the AIDL surface changes so Shizuku restarts an old instance.
 
 - **M6.1 bridge core** (this slice): dependencies, provider, permission, AIDL
   user service, `status`/`requestPermission`/`exec`, Dart client, unit tests.
-- **M6.2 model tools**: `device_shell` and `shizuku_status` in the shared local
-  tool registry (`LocalToolNames`, definitions, dispatcher, labels, approval
-  list), so text chat and the voice agent share one implementation.
-- **M6.3 settings UI**: toggle and status row in the assistant local tools tab
-  and a settings page entry that triggers `requestPermission`.
+- **M6.2 model tools** (done): `device_shell` and `shizuku_status` in the shared
+  local tool registry (`LocalToolNames`, definitions, dispatcher, labels,
+  approval list, local tools tab rows), so text chat and the voice agent share
+  one implementation. `device_shell` asks for Shizuku permission on the first
+  call when it is still denied, and every call goes through the approval gate.
+- **M6.3 settings UI**: dedicated Shizuku settings page (status, grant,
+  diagnostics). The two toggle rows already exist in the assistant local tools
+  tab.
 - **M6.4 on-device verification**: install dev build, grant permission, run
   `pm list packages`, `dumpsys battery`, `settings get`, screenshot capture.
 
