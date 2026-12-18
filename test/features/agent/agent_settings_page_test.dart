@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:Kelivo/features/agent/pages/agent_settings_page.dart';
@@ -52,8 +53,45 @@ Future<void> _pumpPage(
   await tester.pumpAndSettle();
 }
 
+const _audioChannel = MethodChannel('hub/audio_route');
+
+void _mockAudioRoute({
+  List<Map<String, Object?>>? inputs,
+  List<Map<String, Object?>>? outputs,
+}) {
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(_audioChannel, (call) async {
+        if (call.method == 'list') {
+          return <String, Object?>{
+            'inputs':
+                inputs ??
+                [
+                  {
+                    'id': 11,
+                    'label': 'Phone microphone (built-in)',
+                    'type': 'Built-in Mic',
+                  },
+                ],
+            'outputs':
+                outputs ??
+                [
+                  {'id': 21, 'label': 'Phone speaker', 'type': 'Speaker'},
+                  {'id': 22, 'label': 'Pixel Buds', 'type': 'Bluetooth A2DP'},
+                ],
+            'selectable': true,
+          };
+        }
+        if (call.method == 'select') return true;
+        return null;
+      });
+}
+
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_audioChannel, null);
+  });
 
   testWidgets('shows the current values', (tester) async {
     await _pumpPage(tester, AgentSettings());
@@ -116,6 +154,57 @@ void main() {
     await tester.tap(find.text('Reset to default'));
     await tester.pumpAndSettle();
     expect((await _stored(tester))['systemPrompt'], isNull);
+  });
+
+  testWidgets('picks input and output devices and saves them', (tester) async {
+    _mockAudioRoute();
+    await _pumpPage(tester, AgentSettings());
+    await tester.pumpAndSettle();
+    expect(find.text('Microphone'), findsOneWidget);
+    expect(find.text('Speaker'), findsOneWidget);
+    expect(find.text('System default'), findsNWidgets(2));
+
+    await tester.tap(find.text('Microphone'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Phone microphone (built-in)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Phone microphone (built-in)'), findsOneWidget);
+    expect((await _stored(tester))['inputDeviceId'], 11);
+    expect(
+      (await _stored(tester))['inputDeviceLabel'],
+      'Phone microphone (built-in)',
+    );
+
+    await tester.tap(find.text('Speaker'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pixel Buds'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pixel Buds'), findsOneWidget);
+    expect(find.textContaining('A headset keeps'), findsOneWidget);
+    expect((await _stored(tester))['outputDeviceId'], 22);
+    expect((await _stored(tester))['outputDeviceLabel'], 'Pixel Buds');
+  });
+
+  testWidgets('a device that disappeared falls back to the system default', (
+    tester,
+  ) async {
+    _mockAudioRoute();
+    final settings = AgentSettings(
+      inputDeviceId: 99,
+      inputDeviceLabel: 'Old microphone',
+      outputDeviceId: 98,
+      outputDeviceLabel: 'Old headset',
+    );
+    await settings.save();
+    await _pumpPage(tester, settings);
+    await tester.pumpAndSettle();
+    expect(find.text('System default'), findsNWidgets(2));
+    expect(find.text('Old microphone'), findsNothing);
+    expect(find.text('Old headset'), findsNothing);
+    expect((await _stored(tester))['inputDeviceId'], isNull);
+    expect((await _stored(tester))['inputDeviceLabel'], isNull);
+    expect((await _stored(tester))['outputDeviceId'], isNull);
+    expect((await _stored(tester))['outputDeviceLabel'], isNull);
   });
 
   testWidgets('OK returns the edited settings', (tester) async {

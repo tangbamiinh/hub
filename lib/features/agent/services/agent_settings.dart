@@ -22,6 +22,10 @@ class AgentSettings {
     this.providerKey,
     this.modelId,
     this.conversationId,
+    this.inputDeviceId,
+    this.inputDeviceLabel,
+    this.outputDeviceId,
+    this.outputDeviceLabel,
   });
 
   /// Local-only: registered in [BusinessKeyRegistry.localOnlyKeys], otherwise
@@ -66,6 +70,12 @@ class AgentSettings {
   /// next utterance starts a fresh conversation.
   String? conversationId;
 
+  /// Chosen communication-route devices. Null means the system default.
+  int? inputDeviceId;
+  String? inputDeviceLabel;
+  int? outputDeviceId;
+  String? outputDeviceLabel;
+
   AgentSettings copy() => AgentSettings(
     speakReplies: speakReplies,
     showTranscript: showTranscript,
@@ -77,6 +87,10 @@ class AgentSettings {
     providerKey: providerKey,
     modelId: modelId,
     conversationId: conversationId,
+    inputDeviceId: inputDeviceId,
+    inputDeviceLabel: inputDeviceLabel,
+    outputDeviceId: outputDeviceId,
+    outputDeviceLabel: outputDeviceLabel,
   );
 
   Map<String, Object?> toJson() => {
@@ -90,6 +104,10 @@ class AgentSettings {
     'providerKey': providerKey,
     'modelId': modelId,
     'conversationId': conversationId,
+    'inputDeviceId': inputDeviceId,
+    'inputDeviceLabel': inputDeviceLabel,
+    'outputDeviceId': outputDeviceId,
+    'outputDeviceLabel': outputDeviceLabel,
   };
 
   factory AgentSettings.fromJson(Map<String, Object?> json) {
@@ -102,6 +120,8 @@ class AgentSettings {
 
     String? text(Object? value) =>
         value is String && value.trim().isNotEmpty ? value.trim() : null;
+
+    int? deviceId(Object? value) => value is num ? value.toInt() : null;
 
     int intInRange(Object? value, int fallback, int min, int max) {
       if (value is! num) return fallback;
@@ -134,6 +154,10 @@ class AgentSettings {
       providerKey: text(json['providerKey']),
       modelId: text(json['modelId']),
       conversationId: text(json['conversationId']),
+      inputDeviceId: deviceId(json['inputDeviceId']),
+      inputDeviceLabel: text(json['inputDeviceLabel']),
+      outputDeviceId: deviceId(json['outputDeviceId']),
+      outputDeviceLabel: text(json['outputDeviceLabel']),
     );
   }
 

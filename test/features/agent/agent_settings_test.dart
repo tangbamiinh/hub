@@ -23,6 +23,10 @@ void main() {
       expect(settings.providerKey, isNull);
       expect(settings.modelId, isNull);
       expect(settings.conversationId, isNull);
+      expect(settings.inputDeviceId, isNull);
+      expect(settings.inputDeviceLabel, isNull);
+      expect(settings.outputDeviceId, isNull);
+      expect(settings.outputDeviceLabel, isNull);
     });
 
     test('round-trips through JSON', () {
@@ -37,6 +41,10 @@ void main() {
         providerKey: 'umans',
         modelId: 'umans-deepseek-v4.1-flash',
         conversationId: 'voice-conv-1',
+        inputDeviceId: 11,
+        inputDeviceLabel: 'Phone microphone',
+        outputDeviceId: 22,
+        outputDeviceLabel: 'Pixel Buds',
       );
       final restored = AgentSettings.fromJson(settings.toJson());
       expect(restored.speakReplies, isFalse);
@@ -49,6 +57,10 @@ void main() {
       expect(restored.providerKey, 'umans');
       expect(restored.modelId, 'umans-deepseek-v4.1-flash');
       expect(restored.conversationId, 'voice-conv-1');
+      expect(restored.inputDeviceId, 11);
+      expect(restored.inputDeviceLabel, 'Phone microphone');
+      expect(restored.outputDeviceId, 22);
+      expect(restored.outputDeviceLabel, 'Pixel Buds');
     });
 
     test('clamps numbers and rejects unknown reply languages', () {
@@ -85,11 +97,15 @@ void main() {
         'providerKey': '',
         'modelId': '  ',
         'conversationId': '',
+        'inputDeviceLabel': '   ',
+        'outputDeviceLabel': '',
       });
       expect(restored.systemPrompt, isNull);
       expect(restored.providerKey, isNull);
       expect(restored.modelId, isNull);
       expect(restored.conversationId, isNull);
+      expect(restored.inputDeviceLabel, isNull);
+      expect(restored.outputDeviceLabel, isNull);
     });
 
     test('copy does not share the language list', () {
@@ -115,6 +131,10 @@ void main() {
         providerKey: 'umans',
         modelId: 'umans-deepseek-v4.1-flash',
         conversationId: 'voice-conv-1',
+        inputDeviceId: 11,
+        inputDeviceLabel: 'Phone microphone',
+        outputDeviceId: 22,
+        outputDeviceLabel: 'Pixel Buds',
       );
       await settings.save();
 
@@ -129,6 +149,10 @@ void main() {
       expect(loaded.providerKey, 'umans');
       expect(loaded.modelId, 'umans-deepseek-v4.1-flash');
       expect(loaded.conversationId, 'voice-conv-1');
+      expect(loaded.inputDeviceId, 11);
+      expect(loaded.inputDeviceLabel, 'Phone microphone');
+      expect(loaded.outputDeviceId, 22);
+      expect(loaded.outputDeviceLabel, 'Pixel Buds');
     });
 
     test('a corrupt value does not stop the agent', () async {

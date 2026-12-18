@@ -181,14 +181,26 @@ class _AgentPageState extends State<AgentPage> {
     }
   }
 
-  bool get _outputIsHeadset => _audio.output(null)?.isHeadset ?? false;
+  bool get _outputIsHeadset =>
+      _audio.output(_settings.outputDeviceId)?.isHeadset ?? false;
 
-  /// Puts the session on the communication route, the same route the
+  /// Puts the session on the chosen communication route, the same route the
   /// interpreter uses, so replies play as VOICE_COMMUNICATION.
   Future<void> _applyAudioRoute() async {
-    await InterpreterAudioRoute.select(inputId: null, outputId: null);
+    final audio = await InterpreterAudioRoute.list();
     if (!mounted) return;
-    final output = _audio.output(null);
+    setState(() => _audio = audio);
+    final applied = await InterpreterAudioRoute.select(
+      inputId: _settings.inputDeviceId,
+      outputId: _settings.outputDeviceId,
+    );
+    if (!applied &&
+        (_settings.inputDeviceId != null || _settings.outputDeviceId != null)) {
+      // The chosen device went away before the session started.
+      await InterpreterAudioRoute.clear();
+    }
+    if (!mounted) return;
+    final output = _audio.output(_settings.outputDeviceId);
     context.read<TtsProvider>().setPlaybackContext(
       AudioContext(
         android: AudioContextAndroid(
@@ -613,9 +625,11 @@ class _AgentPageState extends State<AgentPage> {
     // Read storage instead of trusting the route result: the settings screen
     // saves on every change, and the system back gesture returns nothing.
     final saved = await AgentSettings.load();
+    final audio = await InterpreterAudioRoute.list();
     if (!mounted) return;
     setState(() {
       _settings = saved;
+      _audio = audio;
       _providerKey = saved.providerKey ?? _defaultProviderKey;
       _modelId = saved.modelId ?? _defaultModelId;
       _setupError = null;

@@ -7,6 +7,7 @@ import '../../../icons/lucide_adapter.dart' as lucide;
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_font_weights.dart';
 import '../../home/widgets/model_icon.dart';
+import '../../interpreter/services/interpreter_audio_route.dart';
 import '../../interpreter/services/interpreter_languages.dart';
 import '../../interpreter/widgets/interpreter_language_sheet.dart';
 import '../../model/widgets/model_select_sheet.dart' show showModelSelector;
@@ -33,9 +34,105 @@ class AgentSettingsPage extends StatefulWidget {
 
 class _AgentSettingsPageState extends State<AgentSettingsPage> {
   late final AgentSettings _settings = widget.settings.copy();
+  InterpreterAudioSnapshot _audio = const InterpreterAudioSnapshot.empty();
+  bool _loadingAudio = true;
 
   static const List<int> _replyChoices = [120, 220, 400, 800];
   static const List<int> _utteranceChoices = [10, 15, 20, 30];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAudio();
+  }
+
+  Future<void> _loadAudio() async {
+    final audio = await InterpreterAudioRoute.list();
+    if (!mounted) return;
+    var dropped = false;
+    setState(() {
+      _audio = audio;
+      _loadingAudio = false;
+      if (audio.find(_settings.inputDeviceId) == null &&
+          _settings.inputDeviceId != null) {
+        _settings.inputDeviceId = null;
+        _settings.inputDeviceLabel = null;
+        dropped = true;
+      }
+      if (audio.find(_settings.outputDeviceId) == null &&
+          _settings.outputDeviceId != null) {
+        _settings.outputDeviceId = null;
+        _settings.outputDeviceLabel = null;
+        dropped = true;
+      }
+    });
+    if (dropped) unawaited(_settings.save());
+  }
+
+  Future<void> _pickDevice({required bool input}) async {
+    final l10n = AppLocalizations.of(context)!;
+    final devices = input ? _audio.inputs : _audio.outputs;
+    final currentId = input
+        ? _settings.inputDeviceId
+        : _settings.outputDeviceId;
+    final picked = await showModalBottomSheet<int?>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(l10n.interpreterSettingsDefaultDevice),
+              trailing: currentId == null
+                  ? Icon(
+                      lucide.Lucide.Check,
+                      size: 18,
+                      color: Theme.of(sheetContext).colorScheme.primary,
+                    )
+                  : null,
+              onTap: () => Navigator.of(sheetContext).pop(-1),
+            ),
+            for (final device in devices)
+              ListTile(
+                title: Text(device.label),
+                trailing: device.id == currentId
+                    ? Icon(
+                        lucide.Lucide.Check,
+                        size: 18,
+                        color: Theme.of(sheetContext).colorScheme.primary,
+                      )
+                    : null,
+                onTap: () => Navigator.of(sheetContext).pop(device.id),
+              ),
+            if (devices.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                child: Text(
+                  l10n.interpreterSettingsDeviceUnavailable,
+                  style: const TextStyle(fontSize: 12.5),
+                ),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    _apply(() {
+      if (input) {
+        _settings.inputDeviceId = picked < 0 ? null : picked;
+        _settings.inputDeviceLabel = picked < 0
+            ? null
+            : _audio.find(picked)?.label;
+      } else {
+        _settings.outputDeviceId = picked < 0 ? null : picked;
+        _settings.outputDeviceLabel = picked < 0
+            ? null
+            : _audio.find(picked)?.label;
+      }
+    });
+  }
 
   void _apply(VoidCallback mutate) {
     setState(mutate);
@@ -210,6 +307,57 @@ class _AgentSettingsPageState extends State<AgentSettingsPage> {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
+          _SectionHeader(l10n.interpreterSettingsAudio),
+          ListTile(
+            title: Text(l10n.interpreterSettingsInput),
+            subtitle: Text(
+              _settings.inputDeviceLabel ??
+                  l10n.interpreterSettingsDefaultDevice,
+            ),
+            trailing: Icon(
+              lucide.Lucide.ChevronRight,
+              size: 18,
+              color: cs.onSurface.withValues(alpha: 0.45),
+            ),
+            onTap: _loadingAudio ? null : () => _pickDevice(input: true),
+          ),
+          ListTile(
+            title: Text(l10n.interpreterSettingsOutput),
+            subtitle: Text(
+              _settings.outputDeviceLabel ??
+                  l10n.interpreterSettingsDefaultDevice,
+            ),
+            trailing: Icon(
+              lucide.Lucide.ChevronRight,
+              size: 18,
+              color: cs.onSurface.withValues(alpha: 0.45),
+            ),
+            onTap: _loadingAudio ? null : () => _pickDevice(input: false),
+          ),
+          if (_audio.output(_settings.outputDeviceId)?.isHeadset ?? false)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                l10n.interpreterSettingsHeadsetHint,
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.35,
+                  color: cs.onSurface.withValues(alpha: 0.55),
+                ),
+              ),
+            ),
+          if (!_audio.selectable && !_loadingAudio)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                l10n.interpreterSettingsRouteUnsupported,
+                style: TextStyle(
+                  fontSize: 12,
+                  height: 1.35,
+                  color: cs.onSurface.withValues(alpha: 0.55),
+                ),
+              ),
+            ),
           _SectionHeader(l10n.agentSettingsVoice),
           SwitchListTile.adaptive(
             value: _settings.speakReplies,
