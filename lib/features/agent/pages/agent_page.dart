@@ -15,6 +15,7 @@ import '../../../core/services/screen_wakelock.dart';
 import '../../../icons/lucide_adapter.dart' as lucide;
 import '../../../shared/widgets/ios_tactile.dart';
 import '../services/agent_engine.dart';
+import '../services/agent_conversation.dart';
 import '../services/agent_prompt.dart';
 import '../services/agent_settings.dart';
 import '../widgets/agent_bubble.dart';
@@ -43,6 +44,7 @@ class _AgentPageState extends State<AgentPage> {
   String? _setupError;
   String? _requestId;
   bool _starting = false;
+  static const AgentConversation _conversation = AgentConversation();
   InterpreterAudioSnapshot _audio = const InterpreterAudioSnapshot.empty();
   final ScrollController _scroll = ScrollController();
   int _lastTurnCount = 0;
@@ -228,7 +230,7 @@ class _AgentPageState extends State<AgentPage> {
       modelId: modelId,
       messages: buildAgentMessages(
         systemPrompt: prompt,
-        history: history,
+        history: _conversation.selectHistory(history),
         userText: text,
       ),
       // Voice turns must not wait for a reasoning pass before the first token.
@@ -264,6 +266,24 @@ class _AgentPageState extends State<AgentPage> {
     HapticFeedback.lightImpact();
   }
 
+  /// Ends the current conversation: stop any turn in flight, stop the voice,
+  /// and clear the bubbles so the next utterance starts fresh.
+  Future<void> _newSession() async {
+    final tts = context.read<TtsProvider>();
+    final engine = _engine;
+    if (engine != null && engine.isRunning) {
+      await engine.stop();
+      await _releaseAudioRoute();
+      ScreenWakelock.release();
+      final id = _requestId;
+      if (id != null) ChatApiService.cancelRequest(id);
+    }
+    await tts.stop();
+    engine?.clear();
+    _lastTurnCount = 0;
+    if (mounted) setState(() => _setupError = null);
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -286,6 +306,20 @@ class _AgentPageState extends State<AgentPage> {
         ),
         // TODO(M4): localize the title.
         title: const Text('Voice agent'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 4),
+            child: IosIconButton(
+              icon: lucide.Lucide.SquarePen,
+              size: 20,
+              padding: const EdgeInsets.all(8),
+              // TODO(M4): move to the ARB once the agent strings are localized.
+              tooltip: 'New session',
+              enabled: turns.isNotEmpty && !_starting,
+              onTap: _newSession,
+            ),
+          ),
+        ],
       ),
       body: SafeArea(
         child: Column(

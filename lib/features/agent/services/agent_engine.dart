@@ -231,6 +231,7 @@ class AgentEngine extends ChangeNotifier {
 
   void clear() {
     _turns.clear();
+    _error = null;
     notifyListeners();
   }
 
