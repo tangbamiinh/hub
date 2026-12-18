@@ -10,6 +10,10 @@ android {
     namespace = "com.psyche.kelivo"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "28.2.13676358"
+    buildFeatures {
+        // Shizuku user service: AIDL interface loaded by the Shizuku server.
+        aidl = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -134,6 +138,9 @@ tasks.findByName("preBuild")?.dependsOn("fetchProot")
 dependencies {
     implementation("androidx.browser:browser:1.9.0")
     implementation("org.tukaani:xz:1.10")
+    // Tier 1 privileged tools: shell-level access through Shizuku (no root).
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
     // Required for core library desugaring (used by flutter_local_notifications)
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
     testImplementation("junit:junit:4.13.2")
